@@ -25,3 +25,4 @@ import "./forms/sf424/index.tsp";
 import "./forms/sf424-r-r/index.tsp";
 import "./forms/sf424-r-r-multi-project-cover/index.tsp";
 import "./forms/labor-standards/index.tsp";
+import "./forms/grants-gov-lobbying/index.tsp";
