@@ -8,6 +8,7 @@ import { DIFF as sf424bMandatory } from "./assurances-for-non-construction-progr
 import { DIFF as sf424bRR } from "./assurances-for-non-construction-programs-sf-424b-r-r.ts";
 import { DIFF as sf424b } from "./assurances-for-non-construction-programs-sf-424b.ts";
 import { DIFF as attachments } from "./attachments.ts";
+import { DIFF as laborStandards } from "./assurances-as-to-labor-standards.ts";
 import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
 import { DIFF as edAbstract } from "./ed-abstract-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
@@ -64,4 +65,5 @@ export const DIFFS: FormDiff[] = [
   short,
   researchCover,
   researchMultiProjectCover,
+  laborStandards,
 ];

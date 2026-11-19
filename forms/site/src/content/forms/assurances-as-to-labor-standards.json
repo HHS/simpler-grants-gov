@@ -1,12 +1,81 @@
 {
   "title": "ASSURANCES AS TO LABOR STANDARDS",
   "slug": "assurances-as-to-labor-standards",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["SF-424 Short"],
   "category": "Certification & Assurance Forms",
   "apps_count": 372,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/700",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/NEH_Labor_Standards-V1.0_F700.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NEH_Labor_Standards-V1.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NEH_Labor_Standards-V1.0_F700.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NEH_Labor_Standards-V1.0_F700.xls",
+  "spec_id": "labor-standards",
+  "omb_number": "3136-0134",
+  "expiration_date": "10/31/2027",
+  "widgets": ["TextWidget"],
+  "description": "NEH's assurances that professional performers and supporting personnel on a funded project are paid at least the prevailing minimum compensation and work in safe conditions. The applicant names its institution; Grants.gov fills in the signature and date.",
+  "notes": [
+    "The paper form names the institution in the middle of its first sentence. The form quotes the sentence's two halves exactly, as the descriptions of the first two sections, with the institution's name between them.",
+    "The burden statement, which Grants.gov shows behind a button, is quoted as the last section. The NEH letterhead and the ESA-38 footer are left out.",
+    "Signature and Submitted Date are filled in by the API on submission (`gg_post_population` rules `signature` and `current_date`), so the form shows them read-only.",
+    "Labels are the DAT's, in title case. Standardizing them on the question bank's labels comes later."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "Assurances as to Labor Standards",
+      "children": [
+        {
+          "kind": "field",
+          "id": "institution-name",
+          "label": "Institution Name",
+          "dat_field": "01-1",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the legal name of the organization.",
+          "constraints": "minLength 1, maxLength 60",
+          "json_path": "organization_name",
+          "xml_path": "NEH_Labor_Standards:ApplicantOrganizationName"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Promise to the Secretary of Labor",
+      "children": [
+        {
+          "kind": "field",
+          "id": "signature",
+          "label": "Signature of Institutional Grants Administrator or AOR",
+          "dat_field": "03-0",
+          "required": "No (completed by Grants.gov upon submission)",
+          "type": "Text (read-only)",
+          "help_text": "Completed by Grants.gov upon submission.",
+          "constraints": "minLength 1, maxLength 144",
+          "post_populated": "signature",
+          "json_path": "signature",
+          "xml_path": "NEH_Labor_Standards:RepresentativeName"
+        },
+        {
+          "kind": "field",
+          "id": "submitted-date",
+          "label": "Date",
+          "dat_field": "03-1",
+          "required": "No (completed by Grants.gov upon submission)",
+          "type": "Date (read-only)",
+          "help_text": "Completed by Grants.gov upon submission.",
+          "constraints": "format date",
+          "post_populated": "current_date",
+          "json_path": "date_signed",
+          "xml_path": "NEH_Labor_Standards:SubmittedDate"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
+    }
+  ]
 }
