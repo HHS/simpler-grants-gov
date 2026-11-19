@@ -31,3 +31,4 @@ import "./forms/sf424b-individual/index.tsp";
 import "./forms/sf424d/index.tsp";
 import "./forms/sf424d-mandatory/index.tsp";
 import "./forms/labor-standards/index.tsp";
+import "./forms/grants-gov-lobbying/index.tsp";
