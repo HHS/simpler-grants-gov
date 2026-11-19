@@ -1,6 +1,7 @@
 {
   "https://apply07.grants.gov/apply/forms/sample/AttachmentForm_1_2-V1.2_F540.xls": "e5d664667c014948b9cc6f35d3b0b61e26b3b9c247d42fbace3067588d013586",
   "https://apply07.grants.gov/apply/forms/sample/BudgetNarrativeAttachments_1_2-V1.2_F543.xls": "3432858a55f5b60f82b29072332a849ae7b6aaa096bcb90bd2ac8566ab3dd1c1",
+  "https://apply07.grants.gov/apply/forms/sample/CD511-V1.1_F276.xls": "0910535d9bf55262ae383482e8e18753b142b828fb580b68cf452a5fc6e2ed8e",
   "https://apply07.grants.gov/apply/forms/sample/ED_Abstract-V1.1_F267.xls": "4b64735c2a716e7e98b4aa1ed6d358cd1cebea8753b237c321c7c77285882499",
   "https://apply07.grants.gov/apply/forms/sample/EPA_KeyContacts_2_0-V2.0_F674.xls": "bc3db7e10eb19bb679020aa11d44d4fd9213331e5814d94568281bd45a3d4d04",
   "https://apply07.grants.gov/apply/forms/sample/GG_LobbyingForm-V1.1_F255.xls": "4489cf1e023991a36a49d4015b323fb87ad152dfa915ef750f0f19c5d5138ba2",
@@ -28,6 +29,7 @@
   "https://apply07.grants.gov/apply/forms/sample/SF424_Short_3_0-V3.0_F711.xls": "a905f905928a730b10d48d0b77cbb59397edb3ad3c99770391e1e160c3fb06df",
   "https://apply07.grants.gov/apply/forms/schemas/AttachmentForm_1_2-V1.2.xsd": "c6b7f40614a2077818f5f3b5df72959f867611b887c5b888005df8adeaa5e8e9",
   "https://apply07.grants.gov/apply/forms/schemas/BudgetNarrativeAttachments_1_2-V1.2.xsd": "33c8bc63905589adae9508ddf08e69c7d8f900b394960f12fdd9b77cbfeb4feb",
+  "https://apply07.grants.gov/apply/forms/schemas/CD511-V1.1.xsd": "f13c05b8e62fe1e7cf0198053f79fdd34efe4b7d10b56974d27a7dd45d013fde",
   "https://apply07.grants.gov/apply/forms/schemas/ED_Abstract-V1.1.xsd": "088219b5d7882755a5428a7d09150d1fc1ba5c79b08ce14d36e0f02f9b3f2d35",
   "https://apply07.grants.gov/apply/forms/schemas/EPA_KeyContacts_2_0-V2.0.xsd": "157a9c8a21cdc39b4c6b5df94c3745ecd4f174cb390187441de862fb35b50b01",
   "https://apply07.grants.gov/apply/forms/schemas/GG_LobbyingForm-V1.1.xsd": "a41d88b19e240dbb5f9b13815c0426d2396414fc1af8d6ab6a96f35855a0a5f7",

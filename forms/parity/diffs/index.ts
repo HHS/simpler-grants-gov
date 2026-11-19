@@ -5,6 +5,7 @@ import { DIFF as attachments } from "./attachments.ts";
 import { DIFF as laborStandards } from "./assurances-as-to-labor-standards.ts";
 import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
 import { DIFF as edAbstract } from "./ed-abstract-form.ts";
+import { DIFF as cd511 } from "./cd511-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
 import { DIFF as grantsGovLobbying } from "./grants-gov-lobbying-form.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
@@ -56,4 +57,5 @@ export const DIFFS: FormDiff[] = [
   researchMultiProjectCover,
   laborStandards,
   grantsGovLobbying,
+  cd511,
 ];
