@@ -8,7 +8,7 @@ import "./form.tsp";
 using SimplerForms;
 using TypeSpec.Xml;
 namespace XSD.SbirSttrInformation;
-alias Form = Forms.SbirSttrInformation.Form;
+alias Form = Forms.SbirSttrInformation.SbirSttrInformation;
 alias target = Mappings.Target.grantsGovXml;
 alias Transform = Mappings.Transforms.Transformation;
 @nsDeclarations

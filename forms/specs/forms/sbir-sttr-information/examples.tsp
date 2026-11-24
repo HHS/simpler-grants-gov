@@ -1,7 +1,7 @@
 import "./form.tsp";
 namespace Forms.SbirSttrInformation.Examples;
 
-const hhsPhaseI: Form = #{
+const hhsPhaseI: SbirSttrInformation = #{
   agency: "HHS",
   sbcControlId: "001234567",
   programType: "SBIR",
