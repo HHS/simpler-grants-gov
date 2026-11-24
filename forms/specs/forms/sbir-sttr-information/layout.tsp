@@ -3,53 +3,53 @@ import "./form.tsp";
 using SimplerForms;
 namespace Forms.SbirSttrInformation;
 
-@UI.layout(Form)
+@UI.layout(SbirSttrInformation)
 model Layout {
   @UI.label("Agency and small business identification")
   application: {
-    agency: Form.agency;
-    otherAgency: Form.otherAgency;
-    sbcControlId: Form.sbcControlId;
-    programType: Form.programType;
-    applicationType: Form.applicationType;
-    phaseILetterOfIntentNumber: Form.phaseILetterOfIntentNumber;
-    agencyTopicSubtopic: Form.agencyTopicSubtopic;
+    agency: SbirSttrInformation.agency;
+    otherAgency: SbirSttrInformation.otherAgency;
+    sbcControlId: SbirSttrInformation.sbcControlId;
+    programType: SbirSttrInformation.programType;
+    applicationType: SbirSttrInformation.applicationType;
+    phaseILetterOfIntentNumber: SbirSttrInformation.phaseILetterOfIntentNumber;
+    agencyTopicSubtopic: SbirSttrInformation.agencyTopicSubtopic;
   };
 
   @UI.label("Small business eligibility and ownership")
   eligibility: {
-    eligibilityCertification: Form.eligibilityCertification;
-    anticipatedPersonnel: Form.anticipatedPersonnel;
-    majorityVentureCapitalOwned: Form.majorityVentureCapitalOwned;
-    facultyOrStudentOwned: Form.facultyOrStudentOwned;
+    eligibilityCertification: SbirSttrInformation.eligibilityCertification;
+    anticipatedPersonnel: SbirSttrInformation.anticipatedPersonnel;
+    majorityVentureCapitalOwned: SbirSttrInformation.majorityVentureCapitalOwned;
+    facultyOrStudentOwned: SbirSttrInformation.facultyOrStudentOwned;
   };
 
   @UI.label("Project and federal assistance questions")
   project: {
-    federalSubcontractsIncluded: Form.federalSubcontractsIncluded;
-    laboratoryOrAgencyNames: Form.laboratoryOrAgencyNames;
-    hubZoneLocated: Form.hubZoneLocated;
-    researchEntirelyInUnitedStates: Form.researchEntirelyInUnitedStates;
-    outsideUnitedStatesExplanation: Form.outsideUnitedStatesExplanation;
-    equivalentFederalWork: Form.equivalentFederalWork;
-    equivalentWorkAgencies: Form.equivalentWorkAgencies;
-    disclosurePermitted: Form.disclosurePermitted;
-    tabaFundsRequested: Form.tabaFundsRequested;
-    commercializationPlan: Form.commercializationPlan;
+    federalSubcontractsIncluded: SbirSttrInformation.federalSubcontractsIncluded;
+    laboratoryOrAgencyNames: SbirSttrInformation.laboratoryOrAgencyNames;
+    hubZoneLocated: SbirSttrInformation.hubZoneLocated;
+    researchEntirelyInUnitedStates: SbirSttrInformation.researchEntirelyInUnitedStates;
+    outsideUnitedStatesExplanation: SbirSttrInformation.outsideUnitedStatesExplanation;
+    equivalentFederalWork: SbirSttrInformation.equivalentFederalWork;
+    equivalentWorkAgencies: SbirSttrInformation.equivalentWorkAgencies;
+    disclosurePermitted: SbirSttrInformation.disclosurePermitted;
+    tabaFundsRequested: SbirSttrInformation.tabaFundsRequested;
+    commercializationPlan: SbirSttrInformation.commercializationPlan;
   };
 
-  @UI.hiddenWhen(Form.programType, "STTR")
+  @UI.hiddenWhen(SbirSttrInformation.programType, "STTR")
   @UI.label("SBIR questions")
   sbir: {
-    phaseIIAwardsReceived: Form.phaseIIAwardsReceived;
-    commercializationHistory: Form.commercializationHistory;
-    principalInvestigatorPrimaryEmployment: Form.principalInvestigatorPrimaryEmployment;
+    phaseIIAwardsReceived: SbirSttrInformation.phaseIIAwardsReceived;
+    commercializationHistory: SbirSttrInformation.commercializationHistory;
+    principalInvestigatorPrimaryEmployment: SbirSttrInformation.principalInvestigatorPrimaryEmployment;
   };
 
   @UI.label("STTR questions")
   sttr: {
-    appointmentAndMinimumEffortCertified: Form.appointmentAndMinimumEffortCertified;
-    smallBusinessAndInstitutionWorkSharesCertified: Form.smallBusinessAndInstitutionWorkSharesCertified;
-    researchPartnerUei: Form.researchPartnerUei;
+    appointmentAndMinimumEffortCertified: SbirSttrInformation.appointmentAndMinimumEffortCertified;
+    smallBusinessAndInstitutionWorkSharesCertified: SbirSttrInformation.smallBusinessAndInstitutionWorkSharesCertified;
+    researchPartnerUei: SbirSttrInformation.researchPartnerUei;
   };
 }
