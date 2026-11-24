@@ -95,6 +95,7 @@ _ALL_FORMS: list[Form] = [
     PHSResearchTrainingGenerated_v5_0,
     NasaPIAndAORGenerated_v1_0,
     RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
 ]
 
@@ -124,6 +125,7 @@ GENERATED_FORMS: list[Form] = [
     PHSResearchTrainingGenerated_v5_0,
     NasaPIAndAORGenerated_v1_0,
     RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
 ]
 
