@@ -107,6 +107,7 @@ _ALL_FORMS: list[Form] = [
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
     RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
 ]
 
@@ -142,6 +143,7 @@ GENERATED_FORMS: list[Form] = [
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
     RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
 ]
 
