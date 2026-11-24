@@ -19,3 +19,4 @@ import "./forms/phs-398-career-development-award-supplemental-form/index.tsp";
 import "./forms/attachments/index.tsp";
 import "./forms/nasa-pi-and-aor/index.tsp";
 import "./forms/research-related-personal-data/index.tsp";
+import "./forms/research-and-related-other-project-information/index.tsp";
