@@ -1,12 +1,439 @@
 {
   "title": "NASA - Other Project Information",
   "slug": "nasa-other-project-information",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["R&R"],
   "category": "Project Details & Work Plan Forms",
   "apps_count": 25,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/303",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/NASA_OtherProjectInformation-V1.0_F303.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NASA_OtherProjectInformation-V1.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NASA_OtherProjectInformation-V1.0_F303.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NASA_OtherProjectInformation-V1.0_F303.xls",
+  "spec_id": "nasa-other-project-information",
+  "omb_number": "2700-0092",
+  "expiration_date": "09/30/2026",
+  "notes": [
+    "Grants.gov v1.0 lists fiscal years 2006–2021. On Yes, the first year and its FTE are required, and entering another year requires its FTE. The active TCAN opportunity uses this same version. A newer fiscal year cannot be entered until NASA or Grants.gov confirms an updated contract or another accepted path.",
+    "The DAT and the first page of the published form report a September 30, 2026 expiration date. Its second page reports October 31, 2025.",
+    "The DAT requires a PDF for Program Specific Data and recommends PDFs for the three other upload fields. The draft displays this guidance. Confirm enforcement of the single-file PDF rule when testing the SGG upload and Submit path.",
+    "The XML excludes dependent answers while No is selected. The local preview currently treats an explicit No in an otherwise empty section as a missing answer, and checking for errors while a fiscal-year selection is disabled can clear that selection."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "NASA Civil Service Personnel",
+      "json_path": "civil_service",
+      "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel",
+      "widget": "FieldsetWidget",
+      "children": [
+        {
+          "kind": "field",
+          "id": "nasa-civil-service-personnel",
+          "label": "1. Will NASA civil service personnel work on this project?",
+          "dat_field": "2-0",
+          "required": true,
+          "type": "Radio group (boolean; XML YesNoDataType)",
+          "widget": "RadioWidget",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "civil_service.personnel_participate",
+          "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:CivilServicePersonnel",
+          "help_text": "Select Yes or No."
+        },
+        {
+          "kind": "section",
+          "label": "1.a. NASA effort by fiscal year",
+          "help_text": "If Yes, provide the total NASA FTEs by Government fiscal year.",
+          "children": [
+            {
+              "kind": "section",
+              "label": "Project year 1",
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "fiscal-year-1",
+                  "label": "Fiscal year 1",
+                  "dat_field": "2-2-1",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project)",
+                  "type": "Dropdown",
+                  "widget": "SelectWidget",
+                  "constraints": "enum [\"2006\", \"2007\", \"2008\", \"2009\", \"2010\", \"2011\", \"2012\", \"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\"]",
+                  "json_path": "civil_service.fiscal_year1",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE1/NASA_OtherProjectInformation:FY1"
+                },
+                {
+                  "kind": "field",
+                  "id": "full-time-equivalents-1",
+                  "label": "Full-time equivalents (FTE) for fiscal year 1",
+                  "dat_field": "2-2-2",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project)",
+                  "type": "Text input (decimal full-time equivalents)",
+                  "widget": "TextWidget",
+                  "constraints": "pattern ^[0-9]{1,5}([.][0-9]{1,2})?$",
+                  "json_path": "civil_service.full_time_equivalents1",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE1/NASA_OtherProjectInformation:FTE1",
+                  "help_text": "Enter the total NASA effort with up to two decimal places."
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "label": "Project year 2",
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "fiscal-year-2",
+                  "label": "Fiscal year 2",
+                  "dat_field": "2-3-1",
+                  "required": false,
+                  "type": "Dropdown",
+                  "widget": "SelectWidget",
+                  "constraints": "enum [\"2006\", \"2007\", \"2008\", \"2009\", \"2010\", \"2011\", \"2012\", \"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\"]",
+                  "json_path": "civil_service.fiscal_year2",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE2/NASA_OtherProjectInformation:FY2"
+                },
+                {
+                  "kind": "field",
+                  "id": "full-time-equivalents-2",
+                  "label": "Full-time equivalents (FTE) for fiscal year 2",
+                  "dat_field": "2-3-2",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project and this fiscal year is selected)",
+                  "type": "Text input (decimal full-time equivalents)",
+                  "widget": "TextWidget",
+                  "constraints": "pattern ^[0-9]{1,5}([.][0-9]{1,2})?$",
+                  "json_path": "civil_service.full_time_equivalents2",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE2/NASA_OtherProjectInformation:FTE2",
+                  "help_text": "Enter the total NASA effort with up to two decimal places."
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "label": "Project year 3",
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "fiscal-year-3",
+                  "label": "Fiscal year 3",
+                  "dat_field": "2-4-1",
+                  "required": false,
+                  "type": "Dropdown",
+                  "widget": "SelectWidget",
+                  "constraints": "enum [\"2006\", \"2007\", \"2008\", \"2009\", \"2010\", \"2011\", \"2012\", \"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\"]",
+                  "json_path": "civil_service.fiscal_year3",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE3/NASA_OtherProjectInformation:FY3"
+                },
+                {
+                  "kind": "field",
+                  "id": "full-time-equivalents-3",
+                  "label": "Full-time equivalents (FTE) for fiscal year 3",
+                  "dat_field": "2-4-2",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project and this fiscal year is selected)",
+                  "type": "Text input (decimal full-time equivalents)",
+                  "widget": "TextWidget",
+                  "constraints": "pattern ^[0-9]{1,5}([.][0-9]{1,2})?$",
+                  "json_path": "civil_service.full_time_equivalents3",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE3/NASA_OtherProjectInformation:FTE3",
+                  "help_text": "Enter the total NASA effort with up to two decimal places."
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "label": "Project year 4",
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "fiscal-year-4",
+                  "label": "Fiscal year 4",
+                  "dat_field": "2-5-1",
+                  "required": false,
+                  "type": "Dropdown",
+                  "widget": "SelectWidget",
+                  "constraints": "enum [\"2006\", \"2007\", \"2008\", \"2009\", \"2010\", \"2011\", \"2012\", \"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\"]",
+                  "json_path": "civil_service.fiscal_year4",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE4/NASA_OtherProjectInformation:FY4"
+                },
+                {
+                  "kind": "field",
+                  "id": "full-time-equivalents-4",
+                  "label": "Full-time equivalents (FTE) for fiscal year 4",
+                  "dat_field": "2-5-2",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project and this fiscal year is selected)",
+                  "type": "Text input (decimal full-time equivalents)",
+                  "widget": "TextWidget",
+                  "constraints": "pattern ^[0-9]{1,5}([.][0-9]{1,2})?$",
+                  "json_path": "civil_service.full_time_equivalents4",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE4/NASA_OtherProjectInformation:FTE4",
+                  "help_text": "Enter the total NASA effort with up to two decimal places."
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "label": "Project year 5",
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "fiscal-year-5",
+                  "label": "Fiscal year 5",
+                  "dat_field": "2-6-1",
+                  "required": false,
+                  "type": "Dropdown",
+                  "widget": "SelectWidget",
+                  "constraints": "enum [\"2006\", \"2007\", \"2008\", \"2009\", \"2010\", \"2011\", \"2012\", \"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\"]",
+                  "json_path": "civil_service.fiscal_year5",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE5/NASA_OtherProjectInformation:FY5"
+                },
+                {
+                  "kind": "field",
+                  "id": "full-time-equivalents-5",
+                  "label": "Full-time equivalents (FTE) for fiscal year 5",
+                  "dat_field": "2-6-2",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project and this fiscal year is selected)",
+                  "type": "Text input (decimal full-time equivalents)",
+                  "widget": "TextWidget",
+                  "constraints": "pattern ^[0-9]{1,5}([.][0-9]{1,2})?$",
+                  "json_path": "civil_service.full_time_equivalents5",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE5/NASA_OtherProjectInformation:FTE5",
+                  "help_text": "Enter the total NASA effort with up to two decimal places."
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "label": "Project year 6",
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "fiscal-year-6",
+                  "label": "Fiscal year 6",
+                  "dat_field": "2-7-1",
+                  "required": false,
+                  "type": "Dropdown",
+                  "widget": "SelectWidget",
+                  "constraints": "enum [\"2006\", \"2007\", \"2008\", \"2009\", \"2010\", \"2011\", \"2012\", \"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\"]",
+                  "json_path": "civil_service.fiscal_year6",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE6/NASA_OtherProjectInformation:FY6"
+                },
+                {
+                  "kind": "field",
+                  "id": "full-time-equivalents-6",
+                  "label": "Full-time equivalents (FTE) for fiscal year 6",
+                  "dat_field": "2-7-2",
+                  "required": "Conditional (required when NASA civil service personnel will work on the project and this fiscal year is selected)",
+                  "type": "Text input (decimal full-time equivalents)",
+                  "widget": "TextWidget",
+                  "constraints": "pattern ^[0-9]{1,5}([.][0-9]{1,2})?$",
+                  "json_path": "civil_service.full_time_equivalents6",
+                  "xml_path": "NASA_OtherProjectInformation:NASACivilServicePersonnel/NASA_OtherProjectInformation:FYFTE6/NASA_OtherProjectInformation:FTE6",
+                  "help_text": "Enter the total NASA effort with up to two decimal places."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Historic Impact",
+      "json_path": "historic_impact",
+      "xml_path": "NASA_OtherProjectInformation:HistoricImpact",
+      "widget": "FieldsetWidget",
+      "children": [
+        {
+          "kind": "field",
+          "id": "historic-impact",
+          "label": "2. Does this project have the potential to affect historic, archeological, or traditional cultural sites (such as Native American burial or ceremonial grounds) or historic objects (such as a historic aircraft or spacecraft)?",
+          "dat_field": "3-0",
+          "required": true,
+          "type": "Radio group (boolean; XML YesNoDataType)",
+          "widget": "RadioWidget",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "historic_impact.could_affect_historic_sites_or_objects",
+          "xml_path": "NASA_OtherProjectInformation:HistoricImpact/NASA_OtherProjectInformation:HistoricImpactQ",
+          "help_text": "Select Yes or No."
+        },
+        {
+          "kind": "field",
+          "id": "historic-impact-explanation",
+          "label": "2.a. Explanation",
+          "dat_field": "3-1",
+          "required": "Conditional (required when there may be a historic impact)",
+          "type": "Text area",
+          "widget": "TextAreaWidget",
+          "help_text": "Explain the potential impact.",
+          "constraints": "minLength 1, maxLength 2000",
+          "json_path": "historic_impact.explanation",
+          "xml_path": "NASA_OtherProjectInformation:HistoricImpact/NASA_OtherProjectInformation:HistoricImpactEx"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "International Participation",
+      "json_path": "international_participation",
+      "xml_path": "NASA_OtherProjectInformation:InternationalParticipation",
+      "widget": "FieldsetWidget",
+      "children": [
+        {
+          "kind": "field",
+          "id": "international-participation",
+          "label": "3. Does this proposed project involve any international participation, either a proposal submitted by a non-U.S. organization or a proposal from a U.S. organization with support from a non-U.S. organization in the form of participants, facilities, equipment, etc.?",
+          "dat_field": "4-0",
+          "required": true,
+          "type": "Radio group (boolean; XML YesNoDataType)",
+          "widget": "RadioWidget",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "international_participation.has_international_participation",
+          "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipationQ",
+          "help_text": "Select Yes or No."
+        },
+        {
+          "kind": "section",
+          "label": "3.a. If Yes, select all that apply",
+          "help_text": "Choose at least one when the project involves international participation.",
+          "children": [
+            {
+              "kind": "field",
+              "id": "international-role-principal-investigator",
+              "label": "PI",
+              "dat_field": "4-1-1",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "international_participation.principal_investigator",
+              "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipationPI"
+            },
+            {
+              "kind": "field",
+              "id": "international-role-co-investigator",
+              "label": "Co-I",
+              "dat_field": "4-1-2",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "international_participation.co_investigator",
+              "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipationCo-I"
+            },
+            {
+              "kind": "field",
+              "id": "international-role-collaborator",
+              "label": "Collaborator",
+              "dat_field": "4-1-3",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "international_participation.collaborator",
+              "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipationCollaborator"
+            },
+            {
+              "kind": "field",
+              "id": "international-role-equipment",
+              "label": "Equipment",
+              "dat_field": "4-1-4",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "international_participation.equipment",
+              "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipationEquipment"
+            },
+            {
+              "kind": "field",
+              "id": "international-role-facility",
+              "label": "Facility",
+              "dat_field": "4-1-5",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "international_participation.facility",
+              "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipationFacility"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "id": "international-participation-explanation",
+          "label": "3.b. Explanation",
+          "dat_field": "4-2",
+          "required": "Conditional (required when the project involves international participation)",
+          "type": "Text area",
+          "widget": "TextAreaWidget",
+          "help_text": "Explain the international participation.",
+          "constraints": "minLength 1, maxLength 2000",
+          "json_path": "international_participation.explanation",
+          "xml_path": "NASA_OtherProjectInformation:InternationalParticipation/NASA_OtherProjectInformation:InternationalParticipatioEx"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Attachments",
+      "children": [
+        {
+          "kind": "field",
+          "id": "program-specific-data",
+          "label": "Program Specific Data",
+          "dat_field": "5-1",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach a PDF using the template provided by NASA, if applicable.",
+          "json_path": "program_specific_data",
+          "xml_path": "NASA_OtherProjectInformation:PSDataAttach",
+          "constraints": "format uuid"
+        },
+        {
+          "kind": "field",
+          "id": "appendices",
+          "label": "5. Appendices",
+          "dat_field": "6-1",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentArrayWidget",
+          "constraints": "format uuid",
+          "help_text": "PDF format is recommended.",
+          "min_items": 0,
+          "max_items": 100,
+          "json_path": "appendices[]",
+          "xml_path": "NASA_OtherProjectInformation:AppendAttach/att:AttachedFile"
+        },
+        {
+          "kind": "field",
+          "id": "endorsement-letters",
+          "label": "6. Non-U.S. Organization Letters of Endorsement",
+          "dat_field": "6-2",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentArrayWidget",
+          "constraints": "format uuid",
+          "help_text": "PDF format is recommended.",
+          "min_items": 0,
+          "max_items": 100,
+          "json_path": "endorsement_letters[]",
+          "xml_path": "NASA_OtherProjectInformation:LetterEndorsAttach/att:AttachedFile"
+        },
+        {
+          "kind": "field",
+          "id": "irb-and-acuc-letters",
+          "label": "7. IRB & ACUC Letters",
+          "dat_field": "6-3",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentArrayWidget",
+          "constraints": "format uuid",
+          "help_text": "PDF format is recommended.",
+          "min_items": 0,
+          "max_items": 100,
+          "json_path": "irb_and_acuc_letters[]",
+          "xml_path": "NASA_OtherProjectInformation:IRBACUCLettersAttach/att:AttachedFile"
+        }
+      ]
+    }
+  ]
 }

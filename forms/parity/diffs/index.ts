@@ -4,6 +4,7 @@ import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
 import { DIFF as edAbstract } from "./ed-abstract-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
+import { DIFF as nasaOtherProjectInformation } from "./nasa-other-project-information.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
 import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-expanded.ts";
@@ -46,4 +47,5 @@ export const DIFFS: FormDiff[] = [
   rrPersonalData,
   rrOtherInfo,
   sbirSttr,
+  nasaOtherProjectInformation,
 ];
