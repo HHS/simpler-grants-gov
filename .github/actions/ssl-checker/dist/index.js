@@ -1,11 +1,11 @@
 'use strict';
 
-var https = require('https');
 var os = require('os');
 require('crypto');
 var fs = require('fs');
 require('path');
 var http = require('http');
+var https = require('https');
 require('net');
 var require$$1 = require('tls');
 var events$1 = require('events');
@@ -28755,21 +28755,6 @@ function info(message) {
 }
 
 //  # Sample index.js (vanilla JS, no build required):
-process.env.INPUT_NAME || "World";
-// from https://github.com/surmon-china/action-ssl-cert-expiry-checker/blob/main/index.js
-// https://docs.github.com/en/actions/creating-actions/creating-a-javascript-action
-// https://github.com/actions/toolkit/tree/main/packages/core
-// domains for test:
-// - normal: google.com
-// - expired: httpforever.com
-// - error: anydomaintest.io
-// - no certificate: It should never happen
-/**
- * Get SSL certificate
- * @param {string} domain
- * @returns {Promise<any>}
- */
-new https.Agent({ timeout: 3000, keepAlive: false });
 const mainACM = async () => {
     const data = fs.readFileSync("certificates.json");
     const certs = JSON.parse(data);
@@ -28788,7 +28773,7 @@ const mainACM = async () => {
                 const domainResult = {
                     domainName: cert.DomainName,
                     allResults: [],
-                    latestResult: null,
+                    latestResult: undefined,
                 };
                 domainResults[cert.DomainName] = domainResult;
             }
@@ -28801,7 +28786,7 @@ const mainACM = async () => {
             };
             const domainResult = domainResults[cert.DomainName];
             domainResult.allResults.push(result);
-            if (result.startDate < 0) {
+            if (result.startDaysAgo < 0) {
                 warning(`Future start date, skipping, ${result.domainName}, ${result.startDate}`);
             }
             if ((domainResult.latestResult == null ||
@@ -28833,17 +28818,9 @@ const mainACM = async () => {
     Object.keys(domainResults).forEach((domain) => {
         const domainResult = domainResults[domain];
         domainResult.latestResult;
-        if (domain === "api.simpler.grants.gov") {
-            console.dir({ domainResult });
-            domainResult.allResults.forEach((result) => {
-                console.dir({ result });
-            });
-        }
         if (domainResult.warning) {
             setFailed(`${domain}, ${domainResult.warning}`);
         }
     });
 };
 mainACM();
-//mainHTTPS();
-//fs.appendFileSync(process.env.GITHUB_OUTPUT, `greeting=${greeting}\n`);
