@@ -25,7 +25,12 @@ jest.mock("next-intl/server", () => ({
 const applications = jest.fn().mockResolvedValue([]);
 
 jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
-  fetchApplications: () => applications() as Promise<ApplicationDetail[]>,
+  fetchApplications: () =>
+    (applications() as Promise<ApplicationDetail[]>).then((apps) => ({
+      applications: apps,
+      totalPages: 1,
+      totalRecords: apps.length,
+    })),
 }));
 
 const mockBreadcrumbs = jest.fn();

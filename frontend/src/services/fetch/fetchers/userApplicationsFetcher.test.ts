@@ -27,14 +27,18 @@ describe("getApplications", () => {
     fetchUserWithMethodMock.mockReturnValue(fetchUserMock);
     const result = await getApplications("1");
 
-    expect(result).toEqual([{ fake: "applications" }]);
+      expect(result).toEqual({
+      applications: [{ fake: "applications" }],
+      totalPages: 1,
+      totalRecords: 1,
+    });
     expect(fetchUserWithMethodMock).toHaveBeenCalledWith("POST");
     expect(fetchUserMock).toHaveBeenCalledWith({
       subPath: "1/applications",
       body: {
         pagination: {
           page_offset: 1,
-          page_size: 5000,
+          page_size: 25,
           sort_order: [
             {
               order_by: "created_at",
@@ -58,14 +62,18 @@ describe("fetchApplications", () => {
     fetchUserWithMethodMock.mockReturnValue(fetchUserMock);
     const result = await fetchApplications();
 
-    expect(result).toEqual([{ fake: "applications" }]);
+      expect(result).toEqual({
+      applications: [{ fake: "applications" }],
+      totalPages: 1,
+      totalRecords: 1,
+    });
     expect(fetchUserWithMethodMock).toHaveBeenCalledWith("POST");
     expect(fetchUserMock).toHaveBeenCalledWith({
       subPath: "1/applications",
       body: {
         pagination: {
           page_offset: 1,
-          page_size: 5000,
+          page_size: 25,
           sort_order: [
             {
               order_by: "created_at",

@@ -141,7 +141,7 @@ const ApplicationsTable = ({
 };
 
 type ApplicationsPageProps = LocalizedPageProps & {
-  searchParams: Promise<{ page?: string }>;
+   searchParams?: Promise<{ page?: string }>;
 };
 
 export default async function Applications({
@@ -151,7 +151,7 @@ export default async function Applications({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const { page } = await searchParams;
+   const { page } = (await searchParams) ?? {};
   const currentPage = Math.max(1, Number(page) || 1);
 
   let result: PaginatedApplications;
