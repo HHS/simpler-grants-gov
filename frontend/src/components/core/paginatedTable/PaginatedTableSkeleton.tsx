@@ -13,7 +13,10 @@ export const PaginatedTableSkeleton = () => {
       data-testid="paginated-table-skeleton"
       aria-busy="true"
     >
-      <Spinner />
+      {/* the visible, translated status text below is announced instead of the spinner's label */}
+      <span aria-hidden="true">
+        <Spinner />
+      </span>
       <span className="margin-left-1 font-sans-sm" role="status">
         {t("loading")}
       </span>

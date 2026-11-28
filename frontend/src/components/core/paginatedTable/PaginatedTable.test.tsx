@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { identity } from "lodash";
 import { UnauthorizedError } from "src/errors";
@@ -20,6 +21,11 @@ jest.mock("src/services/logger/simplerLogger", () => ({
   logger: {
     error: (...args: unknown[]) => mockLoggerError(...args) as unknown,
   },
+}));
+
+const mockRefresh = jest.fn();
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: mockRefresh }),
 }));
 
 // the client shell is tested on its own, here we only verify what it is given
@@ -173,6 +179,17 @@ describe("ResolvedPaginatedTable", () => {
       );
     });
 
+    it("offers a retry that re-renders the current page", async () => {
+      await renderResolved({
+        fetchPage: jest.fn().mockRejectedValue(new Error("nope")),
+      });
+
+      const retry = screen.getByRole("button", { name: "retry" });
+      expect(retry).toBeVisible();
+      await userEvent.click(retry);
+      expect(mockRefresh).toHaveBeenCalledTimes(1);
+    });
+
     it("accepts a node as the error message", async () => {
       await renderResolved({
         fetchPage: jest.fn().mockRejectedValue(new Error("nope")),
@@ -311,5 +328,10 @@ describe("PaginatedTable", () => {
     render(fallback);
     expect(screen.getByTestId("paginated-table-skeleton")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("loading");
+    // only the translated status text is announced, not the spinner's own label
+    expect(
+      screen.getByRole("progressbar", { hidden: true }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 });

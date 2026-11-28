@@ -1905,6 +1905,8 @@ export const messages = {
   PaginatedTable: {
     loading: "Loading...",
     loadingPage: "Loading page {page}",
+    retry: "Try again",
+    retrying: "Trying again...",
     lastPageNotice:
       "The results have changed since this link was created. You’re now viewing the last available page.",
   },
