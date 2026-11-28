@@ -1,3 +1,4 @@
+import OpportunitiesPagination from "src/app/[locale]/(base)/workspace/saved-search-queries/_components/OpportunitiesPagination";
 import { UnauthorizedError } from "src/errors";
 import {
   fetchApplications,
@@ -15,7 +16,6 @@ import { setRequestLocale } from "next-intl/server";
 import { PropsWithChildren } from "react";
 import { Alert, GridContainer } from "@trussworks/react-uswds";
 
-import OpportunitiesPagination from "src/app/[locale]/(base)/workspace/saved-search-queries/_components/OpportunitiesPagination";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import {
   TableCellData,
@@ -141,7 +141,7 @@ const ApplicationsTable = ({
 };
 
 type ApplicationsPageProps = LocalizedPageProps & {
-   searchParams?: Promise<{ page?: string }>;
+  searchParams?: Promise<{ page?: string }>;
 };
 
 export default async function Applications({
@@ -151,7 +151,7 @@ export default async function Applications({
   const { locale } = await params;
   setRequestLocale(locale);
 
-   const { page } = (await searchParams) ?? {};
+  const { page } = (await searchParams) ?? {};
   const currentPage = Math.max(1, Number(page) || 1);
 
   let result: PaginatedApplications;

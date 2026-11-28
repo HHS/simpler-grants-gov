@@ -27,7 +27,7 @@ describe("getApplications", () => {
     fetchUserWithMethodMock.mockReturnValue(fetchUserMock);
     const result = await getApplications("1");
 
-      expect(result).toEqual({
+    expect(result).toEqual({
       applications: [{ fake: "applications" }],
       totalPages: 1,
       totalRecords: 1,
@@ -62,7 +62,7 @@ describe("fetchApplications", () => {
     fetchUserWithMethodMock.mockReturnValue(fetchUserMock);
     const result = await fetchApplications();
 
-      expect(result).toEqual({
+    expect(result).toEqual({
       applications: [{ fake: "applications" }],
       totalPages: 1,
       totalRecords: 1,
