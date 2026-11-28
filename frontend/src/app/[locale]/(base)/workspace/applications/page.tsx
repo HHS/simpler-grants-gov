@@ -1,5 +1,8 @@
 import { UnauthorizedError } from "src/errors";
-import { fetchApplications } from "src/services/fetch/fetchers/userApplicationsFetcher";
+import {
+  fetchApplications,
+  PaginatedApplications,
+} from "src/services/fetch/fetchers/userApplicationsFetcher";
 import {
   ApplicationDetail,
   ApplicationStatus,
@@ -12,6 +15,7 @@ import { setRequestLocale } from "next-intl/server";
 import { PropsWithChildren } from "react";
 import { Alert, GridContainer } from "@trussworks/react-uswds";
 
+import OpportunitiesPagination from "src/app/[locale]/(base)/workspace/saved-search-queries/_components/OpportunitiesPagination";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import {
   TableCellData,
@@ -24,13 +28,8 @@ const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
     <GridContainer>
       <Breadcrumbs
         breadcrumbList={[
-          {
-            title: t("breadcrumbWorkspace"),
-            path: `/workspace`,
-          },
-          {
-            title: t("breadcrumbApplications"),
-          },
+          { title: t("breadcrumbWorkspace"), path: `/workspace` },
+          { title: t("breadcrumbApplications") },
         ]}
       />
       <h1 className="margin-top-0 margin-bottom-7">{t("pageHeading")}</h1>
@@ -41,7 +40,6 @@ const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
 
 const NoStartedApplications = () => {
   const t = useTranslations("Applications.noApplicationsMessage");
-
   return (
     <div className="margin-bottom-15">
       <div className="font-sans-xl text-bold margin-bottom-3">
@@ -54,7 +52,6 @@ const NoStartedApplications = () => {
 
 const ApplicationsErrorPage = () => {
   const t = useTranslations("Applications");
-
   return (
     <ApplicationsPageWrapper>
       <div className="margin-bottom-15">
@@ -113,10 +110,10 @@ const transformTableRowData = (
 };
 
 const ApplicationsTable = ({
-  userApplications,
-}: {
-  userApplications: ApplicationDetail[];
-}) => {
+  applications,
+  totalPages,
+  totalRecords,
+}: PaginatedApplications) => {
   const t = useTranslations();
 
   const headerTitles: TableCellData[] = [
@@ -130,24 +127,36 @@ const ApplicationsTable = ({
   return (
     <div>
       <span className="font-sans-lg text-bold">
-        {t("Applications.numApplications", { num: userApplications.length })}
+        {t("Applications.numApplications", { num: totalRecords })}
       </span>
 
       <TableWithResponsiveHeader
         headerContent={headerTitles}
-        tableRowData={transformTableRowData(userApplications, t)}
+        tableRowData={transformTableRowData(applications, t)}
       />
+
+      {totalPages > 1 && <OpportunitiesPagination totalPages={totalPages} />}
     </div>
   );
 };
 
-export default async function Applications({ params }: LocalizedPageProps) {
+type ApplicationsPageProps = LocalizedPageProps & {
+  searchParams: Promise<{ page?: string }>;
+};
+
+export default async function Applications({
+  params,
+  searchParams,
+}: ApplicationsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  let userApplications: ApplicationDetail[];
+  const { page } = await searchParams;
+  const currentPage = Math.max(1, Number(page) || 1);
+
+  let result: PaginatedApplications;
   try {
-    userApplications = await fetchApplications();
+    result = await fetchApplications(currentPage);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       throw error;
@@ -157,8 +166,8 @@ export default async function Applications({ params }: LocalizedPageProps) {
 
   return (
     <ApplicationsPageWrapper>
-      {userApplications?.length ? (
-        <ApplicationsTable userApplications={userApplications} />
+      {result.applications?.length ? (
+        <ApplicationsTable {...result} />
       ) : (
         <NoStartedApplications />
       )}
