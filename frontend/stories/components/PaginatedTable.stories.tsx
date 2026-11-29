@@ -8,7 +8,7 @@ import {
 import { TableCellData } from "src/components/core/TableWithResponsiveHeader";
 
 // The data fetching PaginatedTable is an async server component, so these stories render
-// its synchronous view (table + pagination), loading skeleton and error states directly.
+// its synchronous view (table + pagination), loading skeleton, error and empty states directly.
 
 const headerContent: TableCellData[] = [
   { cellData: "Close date" },
@@ -88,5 +88,21 @@ export const InitialLoading: StoryObj = {
 export const FetchError: StoryObj = {
   render: () => (
     <PaginatedTableErrorMessage message="We have encountered an error loading your applications, please try again later." />
+  ),
+};
+
+// When the fetcher returns no records, PaginatedTable renders the `emptyMessage` it was given
+// in place of the table and pagination. This mirrors the message used on the applications page.
+export const Empty: StoryObj = {
+  render: () => (
+    <div className="margin-bottom-15" data-testid="paginated-table-empty">
+      <div className="font-sans-xl text-bold margin-bottom-3">
+        You have not started any applications yet.
+      </div>
+      <div>
+        Applications you start or work on will be saved here. Return anytime to
+        view, continue, or manage them.
+      </div>
+    </div>
   ),
 };

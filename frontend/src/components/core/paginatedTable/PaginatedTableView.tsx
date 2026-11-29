@@ -71,6 +71,6 @@ export const PaginatedTableErrorMessage = ({
       {message}
     </Alert>
     {/* outside the alert, whose content is wrapped in a <p> */}
-    {showRetry && <PaginatedTableRetryButton />}
+    {showRetry && <PaginatedTableRetryButton failureMessage={message} />}
   </div>
 );
