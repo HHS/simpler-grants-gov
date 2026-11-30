@@ -56,7 +56,10 @@ jest.mock(
   }),
 );
 
-type UserOrganizationInviteProps = { organizationId: string };
+type UserOrganizationInviteProps = {
+  organizationId: string;
+  externalCollaboratorsEnabled?: boolean;
+};
 
 const UserOrganizationInviteMock = jest.fn<
   void,
@@ -195,6 +198,20 @@ describe("ManageUsersPageContent", () => {
       "invited-users-section",
       "user-org-invite",
     ]);
+  });
+
+  it("passes the external collaborators flag to the invite section", async () => {
+    render(
+      await ManageUsersPageContent({
+        organizationId,
+        authorizedData: authorizedDataStub,
+        externalCollaboratorsEnabled: true,
+      }),
+    );
+
+    expect(
+      UserOrganizationInviteMock.mock.calls[0][0].externalCollaboratorsEnabled,
+    ).toBe(true);
   });
 
   describe("manage permissions links", () => {
