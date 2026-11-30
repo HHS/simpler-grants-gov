@@ -161,19 +161,31 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
           }
         }
 
-        // The generated form lists all three attachments in its Project Information section
+        // The generated form prints each attachment in the section for its paper item
         if (formKey === SF424_GENERATED_OPPORTUNITY_DATA.formKey) {
           await navigateToPrintView(page, printUrl);
 
-          for (const fieldKey of [
-            "areas_affected_attachment",
-            "additional_project_title_attachment",
-            "additional_congressional_attachment",
-          ]) {
+          const generatedAttachmentSections = [
+            {
+              fieldKey: "areas_affected_attachment",
+              sectionId: "form-section-14-areas-affected-by-project",
+            },
+            {
+              fieldKey: "additional_project_title_attachment",
+              sectionId:
+                "form-section-15-descriptive-title-of-applicant-s-project",
+            },
+            {
+              fieldKey: "additional_congressional_attachment",
+              sectionId: "form-section-16-congressional-districts-of",
+            },
+          ] as const;
+
+          for (const { fieldKey, sectionId } of generatedAttachmentSections) {
             if (testData[fieldKey]) {
               await validateAttachmentPrintViewSection(
                 page,
-                "form-section-project-information",
+                sectionId,
                 testData[fieldKey],
               );
             }
