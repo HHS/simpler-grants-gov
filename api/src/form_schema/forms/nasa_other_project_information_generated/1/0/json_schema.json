@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "civil_service": {
+      "$ref": "#/$defs/CivilService"
+    },
+    "historic_impact": {
+      "$ref": "#/$defs/HistoricImpact"
+    },
+    "international_participation": {
+      "$ref": "#/$defs/InternationalParticipation"
+    },
+    "program_specific_data": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach a PDF using the template provided by NASA, if applicable.",
+      "title": "Program Specific Data"
+    },
+    "appendices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 100,
+      "description": "PDF format is recommended.",
+      "title": "5. Appendices"
+    },
+    "endorsement_letters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 100,
+      "description": "PDF format is recommended.",
+      "title": "6. Non-U.S. Organization Letters of Endorsement"
+    },
+    "irb_and_acuc_letters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 100,
+      "description": "PDF format is recommended.",
+      "title": "7. IRB & ACUC Letters"
+    }
+  },
+  "required": [
+    "civil_service",
+    "historic_impact",
+    "international_participation"
+  ],
+  "examples": [
+    {
+      "civil_service": {
+        "personnel_participate": true,
+        "fiscal_year1": "2021",
+        "full_time_equivalents1": "0.50",
+        "fiscal_year2": "2020",
+        "full_time_equivalents2": "0"
+      },
+      "historic_impact": {
+        "could_affect_historic_sites_or_objects": true,
+        "explanation": "The project may affect a historic wind tunnel. The team will consult its steward before work begins."
+      },
+      "international_participation": {
+        "has_international_participation": true,
+        "collaborator": true,
+        "facility": true,
+        "explanation": "An international partner will provide access to an observatory and collaborate on reviewing the results."
+      },
+      "program_specific_data": "00000000-0000-4000-8000-000000000001",
+      "appendices": [
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003"
+      ],
+      "endorsement_letters": [
+        "00000000-0000-4000-8000-000000000004"
+      ],
+      "irb_and_acuc_letters": [
+        "00000000-0000-4000-8000-000000000005"
+      ]
+    },
+    {
+      "civil_service": {
+        "personnel_participate": false
+      },
+      "historic_impact": {
+        "could_affect_historic_sites_or_objects": false
+      },
+      "international_participation": {
+        "has_international_participation": false
+      }
+    }
+  ],
+  "$defs": {
+    "FiscalYear": {
+      "type": "string",
+      "enum": [
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021"
+      ]
+    },
+    "FullTimeEquivalents": {
+      "type": "string",
+      "pattern": "^[0-9]{1,5}([.][0-9]{1,2})?$",
+      "description": "Enter the total NASA effort with up to two decimal places."
+    },
+    "CivilService": {
+      "type": "object",
+      "properties": {
+        "personnel_participate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "title": "1. Will NASA civil service personnel work on this project?"
+        },
+        "fiscal_year1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "title": "Fiscal year 1"
+        },
+        "full_time_equivalents1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "title": "Full-time equivalents (FTE) for fiscal year 1"
+        },
+        "fiscal_year2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "title": "Fiscal year 2"
+        },
+        "full_time_equivalents2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "title": "Full-time equivalents (FTE) for fiscal year 2"
+        },
+        "fiscal_year3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "title": "Fiscal year 3"
+        },
+        "full_time_equivalents3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "title": "Full-time equivalents (FTE) for fiscal year 3"
+        },
+        "fiscal_year4": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "title": "Fiscal year 4"
+        },
+        "full_time_equivalents4": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "title": "Full-time equivalents (FTE) for fiscal year 4"
+        },
+        "fiscal_year5": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "title": "Fiscal year 5"
+        },
+        "full_time_equivalents5": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "title": "Full-time equivalents (FTE) for fiscal year 5"
+        },
+        "fiscal_year6": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "title": "Fiscal year 6"
+        },
+        "full_time_equivalents6": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "title": "Full-time equivalents (FTE) for fiscal year 6"
+        }
+      },
+      "required": [
+        "personnel_participate"
+      ],
+      "then": {
+        "required": [
+          "fiscal_year1",
+          "full_time_equivalents1"
+        ],
+        "dependentRequired": {
+          "fiscal_year2": [
+            "full_time_equivalents2"
+          ],
+          "fiscal_year3": [
+            "full_time_equivalents3"
+          ],
+          "fiscal_year4": [
+            "full_time_equivalents4"
+          ],
+          "fiscal_year5": [
+            "full_time_equivalents5"
+          ],
+          "fiscal_year6": [
+            "full_time_equivalents6"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "personnel_participate": {
+            "const": true
+          }
+        },
+        "required": [
+          "personnel_participate"
+        ]
+      }
+    },
+    "HistoricImpact": {
+      "type": "object",
+      "properties": {
+        "could_affect_historic_sites_or_objects": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "title": "2. Does this project have the potential to affect historic, archeological, or traditional cultural sites (such as Native American burial or ceremonial grounds) or historic objects (such as a historic aircraft or spacecraft)?"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Explain the potential impact.",
+          "title": "2.a. Explanation"
+        }
+      },
+      "required": [
+        "could_affect_historic_sites_or_objects"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "could_affect_historic_sites_or_objects": {
+                "const": true
+              }
+            },
+            "required": [
+              "could_affect_historic_sites_or_objects"
+            ]
+          },
+          "then": {
+            "required": [
+              "explanation"
+            ]
+          }
+        }
+      ]
+    },
+    "InternationalParticipation": {
+      "type": "object",
+      "properties": {
+        "has_international_participation": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "title": "3. Does this proposed project involve any international participation, either a proposal submitted by a non-U.S. organization or a proposal from a U.S. organization with support from a non-U.S. organization in the form of participants, facilities, equipment, etc.?"
+        },
+        "principal_investigator": {
+          "type": "boolean",
+          "title": "PI"
+        },
+        "co_investigator": {
+          "type": "boolean",
+          "title": "Co-I"
+        },
+        "collaborator": {
+          "type": "boolean",
+          "title": "Collaborator"
+        },
+        "equipment": {
+          "type": "boolean",
+          "title": "Equipment"
+        },
+        "facility": {
+          "type": "boolean",
+          "title": "Facility"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Explain the international participation.",
+          "title": "3.b. Explanation"
+        }
+      },
+      "required": [
+        "has_international_participation"
+      ],
+      "then": {
+        "required": [
+          "explanation"
+        ],
+        "anyOf": [
+          {
+            "properties": {
+              "principal_investigator": {
+                "const": true
+              }
+            },
+            "required": [
+              "principal_investigator"
+            ]
+          },
+          {
+            "properties": {
+              "co_investigator": {
+                "const": true
+              }
+            },
+            "required": [
+              "co_investigator"
+            ]
+          },
+          {
+            "properties": {
+              "collaborator": {
+                "const": true
+              }
+            },
+            "required": [
+              "collaborator"
+            ]
+          },
+          {
+            "properties": {
+              "equipment": {
+                "const": true
+              }
+            },
+            "required": [
+              "equipment"
+            ]
+          },
+          {
+            "properties": {
+              "facility": {
+                "const": true
+              }
+            },
+            "required": [
+              "facility"
+            ]
+          }
+        ]
+      },
+      "if": {
+        "properties": {
+          "has_international_participation": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_international_participation"
+        ]
+      }
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    }
+  }
+}

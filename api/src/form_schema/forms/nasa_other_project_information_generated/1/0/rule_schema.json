@@ -1,0 +1,22 @@
+{
+  "program_specific_data": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "appendices": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "endorsement_letters": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "irb_and_acuc_letters": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  }
+}
