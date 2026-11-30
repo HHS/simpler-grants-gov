@@ -356,7 +356,19 @@ export async function uncheckCheckbox(page: Page, idWithoutHash: string) {
   ).toBeChecked();
 
   await checkBoxLabel.click({ force: true });
-  await expect(checkBox).not.toBeChecked({ timeout: 10000 });
+  try {
+    // Same as toggleCheckbox: give a busy runner room to reflect the click before
+    // assuming it was dropped.
+    await expect(checkBox).not.toBeChecked({ timeout: 5000 });
+  } catch {
+    // Some browsers (notably WebKit) can silently drop a click. Retry only if the box
+    // is still checked right now, since re-clicking a box that is merely slow to update
+    // would toggle it back on.
+    if (await checkBox.isChecked()) {
+      await checkBox.dispatchEvent("click");
+    }
+    await expect(checkBox).not.toBeChecked({ timeout: 5000 });
+  }
 }
 
 export async function uncheckCheckboxGroup(

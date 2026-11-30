@@ -37,7 +37,8 @@ Scenario: Selected filters persist after closing and reopening the drawer
 
 Scenario: User can deselect a previously selected filter
     When I open the drawer
-    And I deselect a previously selected filter
+    And I select a filter
+    And I deselect the previously selected filter
     Then the filter should no longer be selected
     And the selected filter count should update accordingly
     And the filter should be removed from the applied search criteria

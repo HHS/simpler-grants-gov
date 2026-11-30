@@ -286,9 +286,8 @@ for (const loginState of LOGIN_STATES) {
 
         await gotoSearchPage(page, context, testInfo, loginState);
 
-        // When I open the drawer
-        await openFilterDrawer(page);
-        await expect(getFilterDrawer(page)).toBeVisible();
+        // When I open the drawer (via keyboard so the button holds focus)
+        await openFilterDrawerWithKeyboard(page, "Enter");
 
         // And I press Escape
         await page.keyboard.press("Escape");
