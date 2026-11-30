@@ -30,6 +30,7 @@ from src.db.models.opportunity_models import (
 )
 from src.form_schema.forms import (
     AttachmentForm_v1_2,
+    AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
@@ -40,11 +41,16 @@ from src.form_schema.forms import (
     GG_LobbyingForm_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
+    NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
+    NSFSuggestedReviewers_v1_1,
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHS398ResearchPlan_v5_0,
+    PHSCareerDevelopmentGenerated_v6_0,
+    PHSResearchTrainingGenerated_v5_0,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
     ProjectAbstractSummary_v2_0,
@@ -619,6 +625,12 @@ class BuildAutomaticOpportunitiesTask(Task):
         ISOLATED_FORM_OPPORTUNITIES = [
             # form names are abbreviated in opportunity number to be under the 40 char limit
             (
+                "E2E-ATTG",
+                "Attachments (Generated)",
+                AttachmentsGenerated_v1_2.form_id,
+                "84fd9552-81fa-4765-a6f0-13ece83d68ab",
+            ),
+            (
                 "E2E-ATT",
                 "Attachment Form",
                 AttachmentForm_v1_2.form_id,
@@ -638,10 +650,28 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "c45674bf-a5e8-4f90-b098-ff5158f08c5e",
             ),
             (
+                "E2E-PRTG",
+                "PHS 398 Research Training Program Plan",
+                PHSResearchTrainingGenerated_v5_0.form_id,
+                "1809b683-2b2f-4419-878f-ade5be1b9334",
+            ),
+            (
+                "E2E-PCDG",
+                "PHS 398 Career Development Award Supplemental Form",
+                PHSCareerDevelopmentGenerated_v6_0.form_id,
+                "a0338d21-e63b-4b66-a40a-cc5a95a1e055",
+            ),
+            (
                 "E2E-EDAG",
                 "ED Abstract Form",
                 EDAbstractGenerated_v1_1.form_id,
                 "ea981400-e64a-4d17-a337-5b26b15f43cd",
+            ),
+            (
+                "E2E-PHSRP",
+                "PHS 398 Research Plan",
+                PHS398ResearchPlan_v5_0.form_id,
+                "42e83601-97ac-5980-9fb1-577d2e1735f5",
             ),
             (
                 "E2E-EPA4700",
@@ -710,6 +740,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "6d58e0cb-9b08-5732-b4a5-4df7f8cedfa7",
             ),
             (
+                "E2E-NSFSR",
+                "NSF Suggested Reviewers",
+                NSFSuggestedReviewers_v1_1.form_id,
+                "97621d95-418a-4c00-96ab-3817c7dc7fe2",
+            ),
+            (
                 "E2E-PABSS",
                 "Project Abstract Summary",
                 ProjectAbstractSummary_v2_0.form_id,
@@ -762,6 +798,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "NSF Senior/Key Person Profile (Expanded) (Generated)",
                 NSFKeyPersonExpandedGenerated_v3_3.form_id,
                 "7b0b7e69-0943-429e-b380-ebaf69985400",
+            ),
+            (
+                "E2E-NASAPIAORG",
+                "NASA - PI and AOR Supplemental Data Sheet (Generated)",
+                NasaPIAndAORGenerated_v1_0.form_id,
+                "17281277-7149-4a77-b13e-89fe7e2f344a",
             ),
             (
                 "E2E-SF424",
