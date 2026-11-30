@@ -162,7 +162,7 @@ export const buildSF424ShortGeneratedHappyPathTestData = (
     pointOfContactPhone: "8888888888",
     pointOfContactFax: "8888888888",
     pointOfContactEmail: `cp${shortSuffix}@example.com`,
-    agree: "true",
+    agree: "Yes",
     authorizedRepresentativePrefix: "Mr.",
     authorizedRepresentativeFirstName: `ARFirst${shortSuffix}`,
     authorizedRepresentativeMiddleName: `ARMid${shortSuffix}`,
