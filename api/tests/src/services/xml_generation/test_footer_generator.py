@@ -55,7 +55,9 @@ class TestFooterGeneration:
         application, submission = application_with_submission
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         # Parse the XML
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
@@ -106,7 +108,9 @@ class TestFooterGeneration:
         db_session.refresh(application)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         submitter_name_elem = root.find(f"{{{FOOTER_NAMESPACES['footer']}}}SubmitterName")
@@ -126,7 +130,9 @@ class TestFooterGeneration:
         db_session.refresh(application)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         submitter_name_elem = root.find(f"{{{FOOTER_NAMESPACES['footer']}}}SubmitterName")
@@ -152,7 +158,9 @@ class TestFooterGeneration:
         db_session.refresh(application)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         received_datetime_elem = root.find(f"{{{FOOTER_NAMESPACES['footer']}}}ReceivedDateTime")
@@ -175,7 +183,9 @@ class TestFooterGeneration:
 
         before_generation = utcnow()
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
         after_generation = utcnow()
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
@@ -208,7 +218,9 @@ class TestFooterGeneration:
             submission.legacy_tracking_number = tracking_num
 
             generator = SubmissionXMLGenerator(application)
-            xml_string = generator.generate_footer_xml(application_submission=submission)
+            xml_string = generator.generate_footer_xml(
+                application_submission=submission, hash_value="test-hash-value"
+            )
 
             root = lxml_etree.fromstring(xml_string.encode("utf-8"))
             tracking_number_elem = root.find(
@@ -223,7 +235,7 @@ class TestFooterGeneration:
 
         generator = SubmissionXMLGenerator(application)
         xml_string = generator.generate_footer_xml(
-            application_submission=submission, pretty_print=False
+            application_submission=submission, hash_value="test-hash-value", pretty_print=False
         )
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
@@ -237,7 +249,9 @@ class TestFooterGeneration:
         application, submission = application_with_submission
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         assert xml_string.startswith("<?xml version=")
         first_line = xml_string.split("\n")[0]
@@ -248,7 +262,9 @@ class TestFooterGeneration:
         application, submission = application_with_submission
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         # Check that namespace declarations are present
         assert 'xmlns="http://apply.grants.gov/system/Footer-V1.0"' in xml_string
@@ -263,37 +279,33 @@ class TestFooterGeneration:
         assert "<ns1:HashValue" in xml_string
         assert 'ns1:hashAlgorithm="SHA-1"' in xml_string
 
-    def test_hash_value_is_deterministic(self, application_with_submission):
-        """Test that hash value is deterministic for same input."""
+    def test_hash_value_is_stamped_in_footer(self, application_with_submission):
+        """Test that the hash value passed in is correctly stamped in the footer XML."""
+        application, submission = application_with_submission
+
+        generator = SubmissionXMLGenerator(application)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="expected-hash-value"
+        )
+
+        root = lxml_etree.fromstring(xml_string.encode("utf-8"))
+        hash_elem = root.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue")
+        assert hash_elem is not None
+        assert hash_elem.text == "expected-hash-value"
+
+    def test_different_hash_values_produce_different_footer_xml(self, application_with_submission):
+        """Test that different hash values passed in produce different HashValue elements."""
         application, submission = application_with_submission
 
         generator1 = SubmissionXMLGenerator(application)
-        xml_string1 = generator1.generate_footer_xml(application_submission=submission)
+        xml_string1 = generator1.generate_footer_xml(
+            application_submission=submission, hash_value="hash-one"
+        )
 
         generator2 = SubmissionXMLGenerator(application)
-        xml_string2 = generator2.generate_footer_xml(application_submission=submission)
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 == hash2
-
-    def test_hash_value_differs_with_tracking_number(self, application_with_submission):
-        """Test that hash value changes when tracking number changes."""
-        application, submission = application_with_submission
-
-        # Generate with original tracking number
-        generator1 = SubmissionXMLGenerator(application)
-        xml_string1 = generator1.generate_footer_xml(application_submission=submission)
-
-        # Change tracking number
-        submission.legacy_tracking_number = 99999999
-
-        generator2 = SubmissionXMLGenerator(application)
-        xml_string2 = generator2.generate_footer_xml(application_submission=submission)
+        xml_string2 = generator2.generate_footer_xml(
+            application_submission=submission, hash_value="hash-two"
+        )
 
         root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
         root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
@@ -307,7 +319,9 @@ class TestFooterGeneration:
         """Test the convenience function generate_application_footer_xml."""
         application, submission = application_with_submission
 
-        xml_string = generate_application_footer_xml(application, submission)
+        xml_string = generate_application_footer_xml(
+            application, submission, hash_value="test-hash-value"
+        )
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         assert root.tag == f"{{{FOOTER_NAMESPACES['footer']}}}GrantSubmissionFooter"
@@ -333,7 +347,9 @@ class TestFooterGeneration:
         db_session.refresh(application)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_footer_xml(application_submission=submission)
+        xml_string = generator.generate_footer_xml(
+            application_submission=submission, hash_value="test-hash-value"
+        )
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         submitter_name_elem = root.find(f"{{{FOOTER_NAMESPACES['footer']}}}SubmitterName")
