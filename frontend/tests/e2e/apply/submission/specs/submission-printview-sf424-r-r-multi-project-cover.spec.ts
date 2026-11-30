@@ -50,8 +50,12 @@ const OPPORTUNITY_NUMBER =
   SF424_R_R_MULTI_PROJECT_COVER_GENERATED_OPPORTUNITY_DATA.opportunityNumber;
 const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
 
-// Every attachment prints in the one section that lists the supporting files.
-const ATTACHMENT_SECTION_ID = "form-section-supporting-files";
+// Each attachment prints in the section for its paper item (18, 20, and 21).
+const ATTACHMENT_SECTION_IDS = [
+  "form-section-18-sf-lll-disclosure-of-lobbying-activities-or-other-explanatory-documentation",
+  "form-section-20-pre-application",
+  "form-section-21-cover-letter-attachment",
+];
 
 const applicantScenarios = [
   {
@@ -153,13 +157,14 @@ for (const { testName, orgLabel } of applicantScenarios) {
       await validateAllPrintViews(page, filledForms);
 
       // --- Attachment Validation ---
-      // validateAttachmentPrintViewSection expects one file per section, and this
-      // section lists every attachment. Count each file name, since one file is
+      // Count each file name across the attachment sections, since one file is
       // attached to more than one question.
       for (const { printUrl, fileCounts } of attachmentChecks) {
         await navigateToPrintView(page, printUrl);
         const listItems = page
-          .locator(`[id="${ATTACHMENT_SECTION_ID}"]`)
+          .locator(
+            ATTACHMENT_SECTION_IDS.map((id) => `[id="${id}"]`).join(", "),
+          )
           .getByRole("listitem");
         for (const [fileName, count] of fileCounts) {
           await expect(listItems.filter({ hasText: fileName })).toHaveCount(
