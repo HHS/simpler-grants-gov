@@ -4,7 +4,13 @@
  * @scenario Local mock Login.gov round trip from an auth-gated page, a "Sign in" click before the page's scripts load (server-side Referer fallback), and browser Back from the IdP
  */
 
-import { expect, test, type Page, type Route } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Page,
+  type Route,
+  type TestInfo,
+} from "@playwright/test";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 
@@ -26,8 +32,11 @@ const appOrigin = (() => {
 const ORIGINAL_PATH = "/workspace?utm_source=e2e&example=value";
 const ORIGINAL_URL = `${appOrigin}${ORIGINAL_PATH}`;
 
-// The API creates this user on first login.
-const MOCK_IDP_SUBJECT = "e2e-login-return-to-destination";
+// The API creates the user on first login. Its lookup-then-insert is not atomic,
+// so each test execution (test and project, repeat, retry) signs in as its own
+// subject and concurrent first logins never race to create the same user.
+const mockIdpSubject = (testInfo: TestInfo): string =>
+  `e2e-login-return-to-destination-${testInfo.testId}-${testInfo.repeatEachIndex}-${testInfo.retry}`;
 
 const ACCOUNT_MENU = 'button[aria-controls="Account"]';
 
@@ -82,8 +91,8 @@ const startSignInFromGatedPage = async (page: Page) => {
   await expect(mockIdpUsernameInput(page)).toBeVisible({ timeout: TIMEOUT });
 };
 
-const completeMockIdpSignIn = async (page: Page) => {
-  await mockIdpUsernameInput(page).fill(MOCK_IDP_SUBJECT);
+const completeMockIdpSignIn = async (page: Page, testInfo: TestInfo) => {
+  await mockIdpUsernameInput(page).fill(mockIdpSubject(testInfo));
   await page.getByRole("button", { name: "Sign-in" }).click();
 };
 
@@ -114,10 +123,10 @@ test.describe("Sign in returns to the original page", () => {
   test(
     "signing in returns to the exact original pathname and query",
     { tag: [SMOKE] },
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       await startSignInFromGatedPage(page);
 
-      await completeMockIdpSignIn(page);
+      await completeMockIdpSignIn(page, testInfo);
 
       await expectSignedInOriginalPage(page);
     },
@@ -126,7 +135,7 @@ test.describe("Sign in returns to the original page", () => {
   test(
     "a sign-in click before the page's scripts load still returns to the original page",
     { tag: [FULL_REGRESSION] },
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       // Abort the app's scripts so the gated page never hydrates: the "Sign in"
       // click is a plain link navigation and nothing is saved to sessionStorage.
       // Only the Referer fallback in /api/auth/login can carry the destination.
@@ -145,7 +154,7 @@ test.describe("Sign in returns to the original page", () => {
 
       // /login needs its scripts to read the fallback and redirect
       await page.unroute(APP_CLIENT_SCRIPTS, blockAppClientScript);
-      await completeMockIdpSignIn(page);
+      await completeMockIdpSignIn(page, testInfo);
 
       await expectSignedInOriginalPage(page);
       // /login clears the fallback once it has used it
