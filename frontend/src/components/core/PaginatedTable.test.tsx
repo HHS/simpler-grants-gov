@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 
 import {
+  isPageOutOfRange,
+  LAST_PAGE_MESSAGE,
   PaginatedTable,
   resolvePageNumber,
 } from "src/components/core/PaginatedTable";
@@ -231,6 +233,47 @@ describe("PaginatedTable", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("first row")).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
+  describe("last page support", () => {
+    it("detects when a page is past the end of the data", () => {
+      expect(isPageOutOfRange(6, 5)).toBe(true);
+      expect(isPageOutOfRange(100, 5)).toBe(true);
+      expect(isPageOutOfRange(5, 5)).toBe(false);
+      expect(isPageOutOfRange(1, 5)).toBe(false);
+      // no pages reported yet means the range cannot be judged out of range
+      expect(isPageOutOfRange(2, 0)).toBe(false);
+    });
+
+    it("shows the last page notice when a message is provided", () => {
+      render(
+        <PaginatedTable
+          headerContent={headerContent}
+          tableRowData={tableRowData}
+          page={5}
+          totalPages={5}
+          lastPageMessage={LAST_PAGE_MESSAGE}
+        />,
+      );
+
+      expect(screen.getByText(LAST_PAGE_MESSAGE)).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Last page, page 5" }),
+      ).toHaveAttribute("aria-current", "page");
+    });
+
+    it("does not show a last page notice by default", () => {
+      render(
+        <PaginatedTable
+          headerContent={headerContent}
+          tableRowData={tableRowData}
+          page={5}
+          totalPages={5}
+        />,
+      );
+
+      expect(screen.queryByText(LAST_PAGE_MESSAGE)).not.toBeInTheDocument();
+    });
   });
 
   describe("loading states", () => {

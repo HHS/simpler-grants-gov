@@ -4,7 +4,7 @@ import clsx from "clsx";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ReactNode, useState } from "react";
-import { Pagination } from "@trussworks/react-uswds";
+import { Alert, Pagination } from "@trussworks/react-uswds";
 
 import Spinner from "src/components/core/Spinner";
 import {
@@ -31,6 +31,20 @@ export const resolvePageNumber = (
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 };
 
+// shown when a link to a page past the end of the data is followed and the
+// last available page is displayed instead - wording from #8335
+export const LAST_PAGE_MESSAGE =
+  "The results have changed since this link was created. You’re now viewing the last available page.";
+
+/**
+ * Whether the requested page is past the end of the paginated data, based on
+ * the total page count reported by the API. When this is true the caller
+ * should fetch the last page (totalPages) instead and display it along with
+ * LAST_PAGE_MESSAGE.
+ */
+export const isPageOutOfRange = (page: number, totalPages: number): boolean =>
+  totalPages > 0 && page > totalPages;
+
 export type PaginatedTableProps = {
   // column title mapping for the table header
   headerContent: TableCellData[];
@@ -51,6 +65,10 @@ export type PaginatedTableProps = {
   loading?: boolean;
   // custom loading indicator, defaults to a spinner with loading text
   loadingContent?: ReactNode;
+  // when provided, rendered as a notice above the table - use with
+  // LAST_PAGE_MESSAGE when the requested page was past the end of the data
+  // and the last available page is being shown instead
+  lastPageMessage?: ReactNode;
   paginationClassName?: string;
 };
 
@@ -72,6 +90,7 @@ export const PaginatedTable = ({
   emptyContent,
   loading = false,
   loadingContent,
+  lastPageMessage,
   paginationClassName,
 }: PaginatedTableProps) => {
   const router = useRouter();
@@ -108,6 +127,16 @@ export const PaginatedTable = ({
 
   return (
     <div aria-busy={isLoading}>
+      {lastPageMessage && (
+        <Alert
+          className="margin-bottom-2"
+          headingLevel="h4"
+          slim={true}
+          type="info"
+        >
+          {lastPageMessage}
+        </Alert>
+      )}
       {isLoading &&
         (loadingContent ?? (
           <div

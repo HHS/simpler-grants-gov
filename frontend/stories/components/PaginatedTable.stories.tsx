@@ -41,6 +41,15 @@ export const ManyPages = {
   },
 };
 
+export const LastPageNotice = {
+  args: {
+    page: 5,
+    totalPages: 5,
+    lastPageMessage:
+      "The results have changed since this link was created. You’re now viewing the last available page.",
+  },
+};
+
 export const Loading = {
   args: {
     loading: true,
