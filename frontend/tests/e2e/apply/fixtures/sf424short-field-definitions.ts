@@ -452,8 +452,6 @@ export const SF424_SHORT_FORM_CONFIG = {
 // Excludes agency_name / funding_opportunity_number / funding_opportunity_title / sam_uei,
 // which are pre-populated from the opportunity cover sheet rather than user-entered
 // (same exclusion pattern as SF424_REQUIRED_FIELD_ERRORS).
-// TODO: verify exact validation copy against the rendered UI - messages below are inferred
-// from field titles in form_json.py, not confirmed against actual error text.
 export const SF424_SHORT_REQUIRED_FIELD_ERRORS: FieldError[] = [
   { fieldId: "organization_name", message: "Legal Name is required" },
   { fieldId: "applicant--street1", message: "Street 1 is required" },
@@ -476,22 +474,31 @@ export const SF424_SHORT_REQUIRED_FIELD_ERRORS: FieldError[] = [
   { fieldId: "project_start_date", message: "Project Start Date is required" },
   { fieldId: "project_end_date", message: "Project End Date is required" },
   {
-    fieldId: "project_director--first_name",
+    fieldId: "project_director--name--first_name",
     message: "First Name is required",
   },
   {
-    fieldId: "project_director--last_name",
+    fieldId: "project_director--name--last_name",
     message: "Last Name is required",
   },
   { fieldId: "project_director--title", message: "Title is required" },
-  { fieldId: "project_director--street1", message: "Street 1 is required" },
-  { fieldId: "project_director--city", message: "City is required" },
-  { fieldId: "project_director--country", message: "Country is required" },
+  { fieldId: "project_director--email", message: "Email is required" },
   {
     fieldId: "project_director--phone_number",
     message: "Telephone Number is required",
   },
-  { fieldId: "project_director--email", message: "Email is required" },
+  {
+    fieldId: "project_director--address--street1",
+    message: "Address Street 1 is required",
+  },
+  {
+    fieldId: "project_director--address--city",
+    message: "Address City is required",
+  },
+  {
+    fieldId: "project_director--address--country",
+    message: "Address Country is required",
+  },
   {
     fieldId: "contact_person--name--first_name",
     message: "First Name is required",
@@ -501,24 +508,24 @@ export const SF424_SHORT_REQUIRED_FIELD_ERRORS: FieldError[] = [
     message: "Last Name is required",
   },
   { fieldId: "contact_person--title", message: "Title is required" },
-  {
-    fieldId: "contact_person--address--street1",
-    message: "Street 1 is required",
-  },
-  { fieldId: "contact_person--address--city", message: "City is required" },
-  {
-    fieldId: "contact_person--address--country",
-    message: "Country is required",
-  },
+  { fieldId: "contact_person--email", message: "Email is required" },
   {
     fieldId: "contact_person--phone_number",
     message: "Telephone Number is required",
   },
-  { fieldId: "contact_person--email", message: "Email is required" },
   {
-    fieldId: "application_certification",
-    message: "Application Certification is required",
+    fieldId: "contact_person--address--street1",
+    message: "Address Street 1 is required",
   },
+  {
+    fieldId: "contact_person--address--city",
+    message: "Address City is required",
+  },
+  {
+    fieldId: "contact_person--address--country",
+    message: "Address Country is required",
+  },
+  { fieldId: "application_certification", message: "** I Agree is required" },
   {
     fieldId: "authorized_representative--first_name",
     message: "First Name is required",
@@ -528,10 +535,7 @@ export const SF424_SHORT_REQUIRED_FIELD_ERRORS: FieldError[] = [
     message: "Last Name is required",
   },
   { fieldId: "authorized_representative_title", message: "Title is required" },
-  {
-    fieldId: "authorized_representative_email",
-    message: "Email is required",
-  },
+  { fieldId: "authorized_representative_email", message: "Email is required" },
   {
     fieldId: "authorized_representative_phone_number",
     message: "Telephone Number is required",
