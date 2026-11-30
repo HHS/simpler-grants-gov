@@ -3,9 +3,10 @@
 import clsx from "clsx";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Pagination } from "@trussworks/react-uswds";
 
+import Spinner from "src/components/core/Spinner";
 import {
   TableCellData,
   TableWithResponsiveHeader,
@@ -45,6 +46,11 @@ export type PaginatedTableProps = {
   errorMessage?: ReactNode;
   // when provided, rendered in place of the table when a page returns no rows
   emptyContent?: ReactNode;
+  // whether page data is currently being fetched - shows a loading indicator
+  // and disables the pagination controls while true
+  loading?: boolean;
+  // custom loading indicator, defaults to a spinner with loading text
+  loadingContent?: ReactNode;
   paginationClassName?: string;
 };
 
@@ -64,13 +70,29 @@ export const PaginatedTable = ({
   totalPages,
   errorMessage,
   emptyContent,
+  loading = false,
+  loadingContent,
   paginationClassName,
 }: PaginatedTableProps) => {
   const router = useRouter();
   const pathname = usePathname() || "";
   const searchParams = useSearchParams();
 
+  // navigating to a new page triggers a fetch for that page's data, which can
+  // be slow - track the page being navigated to so the table shows its
+  // loading state until the parent renders that page's data
+  const [pendingPage, setPendingPage] = useState<number | null>(null);
+  const isNavigating = pendingPage !== null && pendingPage !== page;
+
+  const isLoading = loading || isNavigating;
+
   const updatePage = (newPage: number) => {
+    // page controls are disabled while loading, so ignore any further
+    // navigation until the in-flight page has loaded
+    if (isLoading) {
+      return;
+    }
+    setPendingPage(newPage);
     const params = new URLSearchParams(searchParams?.toString());
     params.set(PAGE_QUERY_PARAM, String(newPage));
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
@@ -80,12 +102,22 @@ export const PaginatedTable = ({
     return <>{errorMessage}</>;
   }
 
-  if (!tableRowData.length && emptyContent) {
+  if (!tableRowData.length && emptyContent && !isLoading) {
     return <>{emptyContent}</>;
   }
 
   return (
-    <>
+    <div aria-busy={isLoading}>
+      {isLoading &&
+        (loadingContent ?? (
+          <div
+            className="display-flex flex-align-center margin-y-2"
+            data-testid="paginated-table-loading"
+          >
+            <Spinner className="margin-right-1" />
+            <span>Loading the table...</span>
+          </div>
+        ))}
       <TableWithResponsiveHeader
         headerContent={headerContent}
         tableRowData={tableRowData}
@@ -93,7 +125,12 @@ export const PaginatedTable = ({
       />
       {totalPages > 0 && (
         <Pagination
-          className={clsx("grants-pagination", paginationClassName)}
+          className={clsx(
+            "grants-pagination",
+            { disabled: isLoading },
+            paginationClassName,
+          )}
+          aria-disabled={isLoading}
           pathname={pathname}
           totalPages={totalPages}
           currentPage={page}
@@ -105,6 +142,6 @@ export const PaginatedTable = ({
           }
         />
       )}
-    </>
+    </div>
   );
 };

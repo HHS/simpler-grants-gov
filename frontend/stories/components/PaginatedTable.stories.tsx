@@ -41,6 +41,12 @@ export const ManyPages = {
   },
 };
 
+export const Loading = {
+  args: {
+    loading: true,
+  },
+};
+
 export const Empty = {
   args: {
     tableRowData: [],

@@ -165,7 +165,7 @@ describe("PaginatedTable", () => {
 
   it("updates the page search param when next and previous are clicked", async () => {
     const user = userEvent.setup();
-    render(
+    const { rerender } = render(
       <PaginatedTable
         headerContent={headerContent}
         tableRowData={tableRowData}
@@ -179,8 +179,18 @@ describe("PaginatedTable", () => {
       scroll: false,
     });
 
+    // the new page of data arrives, clearing the loading state
+    rerender(
+      <PaginatedTable
+        headerContent={headerContent}
+        tableRowData={tableRowData}
+        page={4}
+        totalPages={5}
+      />,
+    );
+
     await user.click(screen.getByRole("button", { name: "Previous page" }));
-    expect(mockPush).toHaveBeenCalledWith("/workspace/applications?page=2", {
+    expect(mockPush).toHaveBeenCalledWith("/workspace/applications?page=3", {
       scroll: false,
     });
   });
@@ -221,6 +231,83 @@ describe("PaginatedTable", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("first row")).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
+  describe("loading states", () => {
+    it("shows a loading indicator and disables pagination while loading", async () => {
+      const user = userEvent.setup();
+      render(
+        <PaginatedTable
+          headerContent={headerContent}
+          tableRowData={tableRowData}
+          page={1}
+          totalPages={5}
+          loading={true}
+        />,
+      );
+
+      expect(screen.getByText("Loading the table...")).toBeInTheDocument();
+      expect(screen.getByRole("progressbar")).toBeInTheDocument();
+      expect(screen.getByRole("navigation")).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+
+      // page controls are disabled while loading, so clicking does not navigate
+      await user.click(screen.getByRole("button", { name: "Page 3" }));
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("shows the loading state after a page is clicked until the new page arrives", async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <PaginatedTable
+          headerContent={headerContent}
+          tableRowData={tableRowData}
+          page={1}
+          totalPages={5}
+        />,
+      );
+
+      expect(
+        screen.queryByText("Loading the table..."),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Next page" }));
+      expect(mockPush).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("Loading the table...")).toBeInTheDocument();
+
+      // once the parent renders the requested page, the loading state clears
+      rerender(
+        <PaginatedTable
+          headerContent={headerContent}
+          tableRowData={tableRowData}
+          page={2}
+          totalPages={5}
+        />,
+      );
+      expect(
+        screen.queryByText("Loading the table..."),
+      ).not.toBeInTheDocument();
+    });
+
+    it("renders a custom loading indicator when one is provided", () => {
+      render(
+        <PaginatedTable
+          headerContent={headerContent}
+          tableRowData={tableRowData}
+          page={1}
+          totalPages={5}
+          loading={true}
+          loadingContent={<div>Fetching more rows</div>}
+        />,
+      );
+
+      expect(screen.getByText("Fetching more rows")).toBeInTheDocument();
+      expect(
+        screen.queryByText("Loading the table..."),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("renders custom empty content when there are no rows", () => {
