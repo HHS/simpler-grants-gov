@@ -1,3 +1,4 @@
+import path from "path";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
 export const SBIR_STTR_GENERATED_OPPORTUNITY_DATA: PrintViewFormData = {
@@ -21,6 +22,10 @@ export const SBIR_STTR_GENERATED_OPPORTUNITY_DATA: PrintViewFormData = {
     disclosure_permitted: "No",
     taba_funds_requested: "No",
     phase_ii_awards_received: "No",
+    commercialization_plan: path.resolve(
+      __dirname,
+      "../../test-upload-files/sample-upload-kb.pdf",
+    ),
     principal_investigator_primary_employment: "No",
   }),
 };
