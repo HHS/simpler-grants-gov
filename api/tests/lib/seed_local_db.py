@@ -552,6 +552,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
     isolated_form_competitions = [
         # form names are abbreviated in opportunity number to be under the 40 char limit
         (
+            "AttachmentForm_1_2_Generated",
+            "E2E-ATTG",
+            "Attachments (Generated)",
+            "84fd9552-81fa-4765-a6f0-13ece83d68ab",
+            "6a9a7a23-fb53-4660-9344-a071ce05ae84",
+        ),
+        (
             "AttachmentForm_1_2",
             "E2E-ATT",
             "ATTACHMENTFORM",
@@ -571,6 +578,20 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "CD511",
             "5b890089-2bb2-4123-82cd-3d321ca62efe",
             "ca184e83-baf2-4212-af4e-d355cf144bf5",
+        ),
+        (
+            "BudgetNarrativeAttachments_1_2_Generated",
+            "E2E-BNAG",
+            "Budget Narrative Attachment Form (Generated)",
+            "c45674bf-a5e8-4f90-b098-ff5158f08c5e",
+            "77e4216a-3a93-4882-8d63-c929ac6bbcea",
+        ),
+        (
+            "AbstractAttachments_Generated",
+            "E2E-EDAG",
+            "ED Abstract Form",
+            "ea981400-e64a-4d17-a337-5b26b15f43cd",
+            "22f91559-1897-4f05-a153-8e86ac30c0a8",
         ),
         (
             "EPA4700_4",
@@ -622,11 +643,60 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "6098d8b0-8025-448e-a407-a0ac56d27d3e",
         ),
         (
+            "OtherNarrativeAttachments_Generated",
+            "E2E-ONAG",
+            "Other Narrative Attachments (Generated)",
+            "3675dfde-0c28-44aa-a733-b3ce88b29b3a",
+            "94f65d58-4b76-4293-b62d-bd6687b5d335",
+        ),
+        (
             "Project_Abstract",
             "E2E-PABS",
             "Project Abstract",
             "d3081452-2cf8-4817-9abf-812e5d794485",
             "70238095-fbae-48c3-9007-83446416b18d",
+        ),
+        (
+            "Project_Abstract_1_2_Generated",
+            "E2E-PABSG",
+            "Project Abstract (Generated)",
+            "2e5d8bcd-bf18-449e-809c-15d21de7a22f",
+            "951d1fed-700b-4aae-b7da-40e0dc41b1a0",
+        ),
+        (
+            "NSF_DeviationAuthorization_Generated",
+            "E2E-NSFDA",
+            "NSF Deviation Authorization",
+            "6d58e0cb-9b08-5732-b4a5-4df7f8cedfa7",
+            "cb1415b3-e90c-5076-93f9-95f68c013935",
+        ),
+        (
+            "NSF_SuggestedReviewers_Generated",
+            "E2E-NSFSR",
+            "NSF Suggested Reviewers",
+            "97621d95-418a-4c00-96ab-3817c7dc7fe2",
+            "5c51d2ad-d5ee-4d45-8811-f18b495e7bed",
+        ),
+        (
+            "PHS398_ResearchPlan_5_0_Generated",
+            "E2E-PHSRP",
+            "PHS 398 Research Plan",
+            "42e83601-97ac-5980-9fb1-577d2e1735f5",
+            "ae3fb60e-5b11-4efd-bd16-147af489c769",
+        ),
+        (
+            "PHS398_ResearchTrainingProgramPlan_5_0_Generated",
+            "E2E-PRTG",
+            "PHS 398 Research Training Program Plan",
+            "1809b683-2b2f-4419-878f-ade5be1b9334",
+            "c3494df9-130b-4e37-bd95-f172eaad3478",
+        ),
+        (
+            "PHS398_CareerDevelopmentAwardSup_6_0_Generated",
+            "E2E-PCDG",
+            "PHS 398 Career Development Award Supplemental Form",
+            "a0338d21-e63b-4b66-a40a-cc5a95a1e055",
+            "ac033fd6-8d97-4823-858f-6fff5703926a",
         ),
         (
             "Project_AbstractSummary_2_0",
@@ -636,11 +706,25 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "c6e468de-2911-494e-aa14-91b527a1f53e",
         ),
         (
+            "Project_AbstractSummary_2_0_Generated",
+            "E2E-PABSSG",
+            "Project Abstract Summary (Generated)",
+            "e7b1eeb7-968e-5ad7-a682-92bf4f6fe478",
+            "3fdad41f-abbd-5b59-ad1e-54316e8637d2",
+        ),
+        (
             "ProjectNarrativeAttachments_1_2",
             "E2E-PNA",
             "Project Narrative Attachment Form",
             "6bdc2df3-6e51-4aea-89af-bade326feba1",
             "3219b68b-c3c5-41d8-b889-d75eafd014d5",
+        ),
+        (
+            "ProjectNarrativeAttachments_1_2_Generated",
+            "E2E-PNAG",
+            "Project Narrative Attachment Form (Generated)",
+            "3b41ad38-a4eb-43e2-b124-7ebf56b05b1a",
+            "8eca966e-5029-4cf9-a4c0-c73618e89dd8",
         ),
         (
             "PerformanceSite",
@@ -676,6 +760,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "NSF Senior/Key Person Profile (Expanded) (Generated)",
             "7b0b7e69-0943-429e-b380-ebaf69985400",
             "9607f84f-ab9b-4d23-a5aa-d055318a5660",
+        ),
+        (
+            "Nasa_PIandAORSupplementalDataSheet_Generated",
+            "E2E-NASAPIAORG",
+            "NASA - PI and AOR Supplemental Data Sheet (Generated)",
+            "17281277-7149-4a77-b13e-89fe7e2f344a",
+            "6e013478-113e-468c-9069-de18e2c42437",
         ),
         (
             "SF424_4_0",

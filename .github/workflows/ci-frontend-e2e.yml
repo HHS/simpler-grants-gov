@@ -361,7 +361,7 @@ jobs:
           } >> override.env
 
           make db-seed-local-with-agencies populate-search-opportunities populate-search-agencies start
-          make run-workflow-service-async
+          make run-submission-consumer-async
           cd ../frontend
 
           # Ensure the API wait script is executable
