@@ -26,7 +26,7 @@ const mainACM = async () => {
 
   for (const cert of certs.CertificateSummaryList) {
     try {
-      if (["ISSUED"].indexOf(cert.Status)) {
+      if (["ISSUED"].indexOf(cert.Status) > -1) {
         const expDate = new Date(cert.NotAfter);
         const expireDate = expDate.toString();
         const remainingDays = Math.floor(
