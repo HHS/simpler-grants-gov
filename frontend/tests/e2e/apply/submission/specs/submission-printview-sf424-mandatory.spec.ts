@@ -41,11 +41,11 @@ import {
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
-// Each upload's print view section, named for the group that asks for it.
+// Each upload's print view section, named for the paper item that asks for it.
 const SF424_MANDATORY_ATTACHMENT_SECTIONS = {
   "project--additional_congressional_districts":
-    "form-section-congressional-districts",
-  "attachments--additional": "form-section-attachments",
+    "form-section-13-congressional-districts-of",
+  "attachments--additional": "form-section-18-certification",
 };
 
 const { testOrgLabel } = playwrightEnv;
