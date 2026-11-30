@@ -8,37 +8,27 @@ import { wrapForExpectedError } from "src/utils/testing/commonTestUtils";
 import { NextRequest } from "next/server";
 
 const mockLoggerError = jest.fn();
-const mockCookieSet = jest.fn();
-const mockCookieDelete = jest.fn();
-let mockExistingFallbackCookie: string | undefined;
-
-jest.mock("next/headers", () => ({
-  cookies: () =>
-    Promise.resolve({
-      get: (name: string) =>
-        name === "login-redirect-fallback" &&
-        mockExistingFallbackCookie !== undefined
-          ? { name, value: mockExistingFallbackCookie }
-          : undefined,
-      set: (...args: unknown[]): unknown => mockCookieSet(...args),
-      delete: (...args: unknown[]): unknown => mockCookieDelete(...args),
-    }),
-}));
 const mockLoggerInfo = jest.fn();
 const mockLoggerWarn = jest.fn();
 const hasCookieMock = jest.fn();
 const setCookieMock = jest.fn();
 const deleteCookieMock = jest.fn();
+let mockExistingFallbackCookie: string | undefined;
 
 jest.mock("src/constants/environments", () => ({
   environment: {
     AUTH_LOGIN_URL: "http://simpler.grants.gov/login",
-    ENVIRONMENT: "prod",
+    ENVIRONMENT: "staging",
   },
 }));
 
 jest.mock("next/headers", () => ({
   cookies: () => ({
+    get: (name: string) =>
+      name === "login-redirect-fallback" &&
+      mockExistingFallbackCookie !== undefined
+        ? { name, value: mockExistingFallbackCookie }
+        : undefined,
     has: hasCookieMock,
     set: setCookieMock,
     delete: deleteCookieMock,
@@ -88,9 +78,7 @@ describe("/api/auth/login GET handler", () => {
   });
   afterEach(() => {
     jest.clearAllMocks();
-    // undo jest.replaceProperty on AUTH_LOGIN_URL
-  afterEach(() => {
-    jest.clearAllMocks();
+    // undo jest.replaceProperty on environment values
     jest.restoreAllMocks();
   });
   it("redirects correctly", async () => {
@@ -135,11 +123,13 @@ describe("/api/auth/login GET handler", () => {
       ),
       "http://simpler.grants.gov/login?piv_required=True",
     );
-    expect(mockCookieSet).toHaveBeenCalledTimes(1);
+    expect(setCookieMock).toHaveBeenCalledTimes(1);
   });
 
   describe("post-sign-in fallback destination", () => {
     it("stores the pathname and query of a same-origin Referer, preserving utm_source", async () => {
+      jest.replaceProperty(environment, "ENVIRONMENT", "prod");
+
       await expectLoginGovRedirect(
         loginRequest({
           host: "simpler.grants.gov",
@@ -148,8 +138,8 @@ describe("/api/auth/login GET handler", () => {
         }),
       );
 
-      expect(mockCookieSet).toHaveBeenCalledTimes(1);
-      expect(mockCookieSet).toHaveBeenCalledWith(
+      expect(setCookieMock).toHaveBeenCalledTimes(1);
+      expect(setCookieMock).toHaveBeenCalledWith(
         "login-redirect-fallback",
         "/workspace?utm_source=grants.gov&a=b",
         {
@@ -160,7 +150,7 @@ describe("/api/auth/login GET handler", () => {
           maxAge: 15 * 60,
         },
       );
-      expect(mockCookieDelete).not.toHaveBeenCalled();
+      expect(deleteCookieMock).not.toHaveBeenCalled();
       expect(mockLoggerError).not.toHaveBeenCalled();
     });
 
@@ -175,7 +165,7 @@ describe("/api/auth/login GET handler", () => {
         ),
       );
 
-      expect(mockCookieSet).toHaveBeenCalledWith(
+      expect(setCookieMock).toHaveBeenCalledWith(
         "login-redirect-fallback",
         "/search?query=x",
         expect.anything(),
@@ -198,8 +188,8 @@ describe("/api/auth/login GET handler", () => {
       async (_, referer) => {
         await expectLoginGovRedirect(loginRequest(referer ? { referer } : {}));
 
-        expect(mockCookieSet).not.toHaveBeenCalled();
-        expect(mockCookieDelete).not.toHaveBeenCalled();
+        expect(setCookieMock).not.toHaveBeenCalled();
+        expect(deleteCookieMock).not.toHaveBeenCalled();
       },
     );
 
@@ -210,11 +200,14 @@ describe("/api/auth/login GET handler", () => {
         loginRequest({ referer: "https://evil.example.com/" }),
       );
 
-      expect(mockCookieSet).not.toHaveBeenCalled();
-      expect(mockCookieDelete).toHaveBeenCalledWith({
+      expect(setCookieMock).not.toHaveBeenCalled();
+      expect(deleteCookieMock).toHaveBeenCalledWith({
         name: "login-redirect-fallback",
         path: "/",
       });
+    });
+  });
+
   describe("session duration override", () => {
     it("stores a valid override for the callback in a lower environment", async () => {
       const error = await loginWith("?session_duration_seconds=60");
