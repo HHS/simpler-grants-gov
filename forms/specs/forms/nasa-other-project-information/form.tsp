@@ -12,6 +12,7 @@ using SimplerForms;
 
 namespace Forms.NasaOtherProjectInformation;
 
+@Sgg.sync(#{ xml: "mapping" })
 @Meta.form(#{
   id: "nasa-other-project-information",
   formName: "NASA – Other Project Information",
