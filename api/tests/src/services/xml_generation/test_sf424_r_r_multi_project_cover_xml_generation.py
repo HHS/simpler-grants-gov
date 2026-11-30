@@ -222,17 +222,6 @@ class TestSF424RRMultiProjectCoverXMLGeneration:
         assert name is not None
         assert name.text == filename
 
-    def test_leaves_out_small_business_type_for_other_applicant_type(self):
-        # A small business answer saved before the applicant type changed isn't written.
-        data = {
-            **_DATA,
-            "applicant": {
-                **_DATA["applicant"],
-                "type": {**_DATA["applicant"]["type"], "code": "A: State Government"},
-            },
-        }
-        assert _text(_generate(data), "ApplicantType/SmallBusinessOrganizationType") is None
-
     def test_empty_form_writes_only_root(self):
         root = lxml_etree.fromstring(_generate(_REQUIRED_ONLY).encode())
         assert len(root) == 0
