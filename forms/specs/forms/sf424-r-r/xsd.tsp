@@ -238,11 +238,6 @@ model ApplicantType {
   applicantTypeCodeOtherExplanation?: string;
 
   @Mapping.from(xml, F.ResearchApplicantType.smallBusiness)
-  @Mapping.when(
-    F.ResearchApplicantType.code,
-    Operator.equals,
-    "R: Small Business"
-  )
   @name("SmallBusinessOrganizationType")
   smallBusinessOrganizationType?: SmallBusiness;
 }
