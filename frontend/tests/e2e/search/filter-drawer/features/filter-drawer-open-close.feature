@@ -28,19 +28,26 @@ Scenario: Drawer closes when clicking 'View Results'
     Then the drawer should not be visible
 
 Scenario: Selected filters persist after closing and reopening the drawer
-  When I open the drawer
-  And I select one or more filters
-  And I close the drawer
-  And I reopen the drawer
-  Then the previously selected filters should still be selected
-  And the drawer should display the selected filter counts correctly
+    When I open the drawer
+    And I select one or more filters
+    And I close the drawer
+    And I reopen the drawer
+    Then the previously selected filters should still be selected
+    And the drawer should display the selected filter counts correctly
+
+Scenario: User can deselect a previously selected filter
+    When I open the drawer
+    And I deselect a previously selected filter
+    Then the filter should no longer be selected
+    And the selected filter count should update accordingly
+    And the filter should be removed from the applied search criteria
 
 Scenario: Drawer open/close does not reset filter selections
-  When I open the drawer
-  And I select multiple filters
-  And I close the drawer
-  And I reopen the drawer
-  Then all previously selected filters should remain selected
+    When I open the drawer
+    And I select multiple filters
+    And I close the drawer
+    And I reopen the drawer
+    Then all previously selected filters should remain selected
 
 # Desktop / Tablet Specific Scenarios
 Scenario: Drawer closes when clicking outside the drawer area
@@ -70,6 +77,12 @@ Examples:
     | key   |
     | Enter |
     | Space |
+
+Scenario: Drawer closes when pressing Escape
+    When I open the drawer
+    And I press 'Escape'
+    Then the drawer should not be visible
+    And the focus should return to the 'Filters' button
 
 Scenario: Focus moves correctly when drawer opens/closes
     When I open the drawer
