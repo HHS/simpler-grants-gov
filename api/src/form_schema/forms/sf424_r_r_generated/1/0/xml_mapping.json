@@ -147,28 +147,19 @@
           "$field": "applicant.type.other_specify"
         },
         "SmallBusinessOrganizationType": {
-          "$when": {
-            "condition": {
-              "field": "applicant.type.code",
-              "operator": "equals",
-              "value": "R: Small Business"
-            },
-            "then": {
-              "isWomenOwned": {
-                "$transform": {
-                  "name": "boolean_to_yes_no",
-                  "value": {
-                    "$field": "applicant.type.small_business.women_owned"
-                  }
-                }
-              },
-              "isSociallyEconomicallyDisadvantaged": {
-                "$transform": {
-                  "name": "boolean_to_yes_no",
-                  "value": {
-                    "$field": "applicant.type.small_business.socially_disadvantaged"
-                  }
-                }
+          "isWomenOwned": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "applicant.type.small_business.women_owned"
+              }
+            }
+          },
+          "isSociallyEconomicallyDisadvantaged": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "applicant.type.small_business.socially_disadvantaged"
               }
             }
           }
