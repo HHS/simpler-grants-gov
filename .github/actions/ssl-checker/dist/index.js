@@ -28754,7 +28754,6 @@ function info(message) {
     process.stdout.write(message + os__namespace.EOL);
 }
 
-//  # Sample index.js (vanilla JS, no build required):
 const mainACM = async () => {
     const data = fs.readFileSync("certificates.json");
     const certs = JSON.parse(data);
@@ -28763,36 +28762,41 @@ const mainACM = async () => {
     const domainResults = {};
     for (const cert of certs.CertificateSummaryList) {
         try {
-            const expDate = new Date(cert.NotAfter);
-            const expireDate = expDate.toString();
-            const remainingDays = Math.floor((expDate - new Date()) / (24 * 60 * 60 * 1000));
-            const stDate = new Date(cert.NotBefore);
-            const startDate = stDate.toString();
-            const daysOld = Math.floor((new Date() - stDate) / (24 * 60 * 60 * 1000));
-            if (!Object.keys(domainResults).includes(cert.DomainName)) {
-                const domainResult = {
+            if (["ISSUED"].indexOf(cert.Status)) {
+                const expDate = new Date(cert.NotAfter);
+                const expireDate = expDate.toString();
+                const remainingDays = Math.floor((expDate - new Date()) / (24 * 60 * 60 * 1000));
+                const stDate = new Date(cert.NotBefore);
+                const startDate = stDate.toString();
+                const daysOld = Math.floor((new Date() - stDate) / (24 * 60 * 60 * 1000));
+                if (!Object.keys(domainResults).includes(cert.DomainName)) {
+                    const domainResult = {
+                        domainName: cert.DomainName,
+                        allResults: [],
+                        latestResult: undefined,
+                    };
+                    domainResults[cert.DomainName] = domainResult;
+                }
+                const result = {
                     domainName: cert.DomainName,
-                    allResults: [],
-                    latestResult: undefined,
+                    startDate: cert.NotBefore,
+                    startDaysAgo: daysOld,
+                    expireDate: cert.NotAfter,
+                    expireDaysLeft: remainingDays,
                 };
-                domainResults[cert.DomainName] = domainResult;
+                const domainResult = domainResults[cert.DomainName];
+                domainResult.allResults.push(result);
+                if (result.startDaysAgo < 0) {
+                    warning(`Future start date, skipping, ${result.domainName}, ${result.startDate}`);
+                }
+                if ((domainResult.latestResult == null ||
+                    result.startDaysAgo < domainResult.latestResult.startDaysAgo) &&
+                    result.startDaysAgo > 0) {
+                    domainResult.latestResult = result;
+                }
             }
-            const result = {
-                domainName: cert.DomainName,
-                startDate: cert.NotBefore,
-                startDaysAgo: daysOld,
-                expireDate: cert.NotAfter,
-                expireDaysLeft: remainingDays,
-            };
-            const domainResult = domainResults[cert.DomainName];
-            domainResult.allResults.push(result);
-            if (result.startDaysAgo < 0) {
-                warning(`Future start date, skipping, ${result.domainName}, ${result.startDate}`);
-            }
-            if ((domainResult.latestResult == null ||
-                result.startDaysAgo < domainResult.latestResult.startDaysAgo) &&
-                result.startDaysAgo > 0) {
-                domainResult.latestResult = result;
+            else {
+                info(`Skipping cert for ${cert.DomainName} due to status, ${cert.Status}`);
             }
         }
         catch (e) {
@@ -28807,6 +28811,7 @@ const mainACM = async () => {
         info(JSON.stringify({ domain, latest, count: domainResult.allResults.length }));
         if (latest?.expireDaysLeft < 10) {
             domainResult.warning = true;
+            setFailed(`${domain}, days left: ${latest?.expireDaysLeft}, expiration date: ${latest?.expireDate}`);
         }
     });
     if (errors.length > 0) {
@@ -28815,12 +28820,5 @@ const mainACM = async () => {
             console.dir(error);
         }
     }
-    Object.keys(domainResults).forEach((domain) => {
-        const domainResult = domainResults[domain];
-        domainResult.latestResult;
-        if (domainResult.warning) {
-            setFailed(`${domain}, ${domainResult.warning}`);
-        }
-    });
 };
 mainACM();

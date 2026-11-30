@@ -1,4 +1,3 @@
-//  # Sample index.js (vanilla JS, no build required):
 import * as core from "@actions/core";
 import fs from "fs";
 interface Result {
@@ -27,47 +26,55 @@ const mainACM = async () => {
 
   for (const cert of certs.CertificateSummaryList) {
     try {
-      if (cert.Status) const expDate = new Date(cert.NotAfter);
-      const expireDate = expDate.toString();
-      const remainingDays = Math.floor(
-        (expDate - new Date()) / (24 * 60 * 60 * 1000),
-      );
-
-      const stDate = new Date(cert.NotBefore);
-      const startDate = stDate.toString();
-      const daysOld = Math.floor((new Date() - stDate) / (24 * 60 * 60 * 1000));
-
-      if (!Object.keys(domainResults).includes(cert.DomainName)) {
-        const domainResult: DomainResult = {
-          domainName: cert.DomainName,
-          allResults: [],
-          latestResult: undefined,
-        };
-        domainResults[cert.DomainName] = domainResult;
-      }
-
-      const result: Result = {
-        domainName: cert.DomainName,
-        startDate: cert.NotBefore,
-        startDaysAgo: daysOld,
-        expireDate: cert.NotAfter,
-        expireDaysLeft: remainingDays,
-      };
-      const domainResult = domainResults[cert.DomainName];
-      domainResult.allResults.push(result);
-
-      if (result.startDaysAgo < 0) {
-        core.warning(
-          `Future start date, skipping, ${result.domainName}, ${result.startDate}`,
+      if (["ISSUED"].indexOf(cert.Status)) {
+        const expDate = new Date(cert.NotAfter);
+        const expireDate = expDate.toString();
+        const remainingDays = Math.floor(
+          (expDate - new Date()) / (24 * 60 * 60 * 1000),
         );
-      }
 
-      if (
-        (domainResult.latestResult == null ||
-          result.startDaysAgo < domainResult.latestResult.startDaysAgo) &&
-        result.startDaysAgo > 0
-      ) {
-        domainResult.latestResult = result;
+        const stDate = new Date(cert.NotBefore);
+        const startDate = stDate.toString();
+        const daysOld = Math.floor(
+          (new Date() - stDate) / (24 * 60 * 60 * 1000),
+        );
+
+        if (!Object.keys(domainResults).includes(cert.DomainName)) {
+          const domainResult: DomainResult = {
+            domainName: cert.DomainName,
+            allResults: [],
+            latestResult: undefined,
+          };
+          domainResults[cert.DomainName] = domainResult;
+        }
+
+        const result: Result = {
+          domainName: cert.DomainName,
+          startDate: cert.NotBefore,
+          startDaysAgo: daysOld,
+          expireDate: cert.NotAfter,
+          expireDaysLeft: remainingDays,
+        };
+        const domainResult = domainResults[cert.DomainName];
+        domainResult.allResults.push(result);
+
+        if (result.startDaysAgo < 0) {
+          core.warning(
+            `Future start date, skipping, ${result.domainName}, ${result.startDate}`,
+          );
+        }
+
+        if (
+          (domainResult.latestResult == null ||
+            result.startDaysAgo < domainResult.latestResult.startDaysAgo) &&
+          result.startDaysAgo > 0
+        ) {
+          domainResult.latestResult = result;
+        }
+      } else {
+        core.info(
+          `Skipping cert for ${cert.DomainName} due to status, ${cert.Status}`,
+        );
       }
     } catch (e) {
       errors.push({ error: e, cert });
