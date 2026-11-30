@@ -1,3 +1,4 @@
+import path from "path";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
 export const RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA: PrintViewFormData =
@@ -13,5 +14,9 @@ export const RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA: PrintViewFormData
       environmental_impact: "No",
       historic_site_designated_or_eligible: "No",
       international_activities_involved: "No",
+      project_narrative: path.resolve(
+        __dirname,
+        "../../test-upload-files/sample-upload-kb.pdf",
+      ),
     }),
   };

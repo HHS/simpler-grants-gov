@@ -39,6 +39,11 @@ export const RR_OTHER_PROJECT_INFO_FORM_CONFIG = {
       "international_activities_involved",
       "6. Does this project involve activities outside of the United States or partnerships with international collaborators?",
     ),
+    project_narrative: {
+      selector: 'input[name="project_narrative-visible"][type="file"]',
+      type: "file",
+      field: "Project Narrative",
+    },
   },
 } satisfies FillFormConfig;
 

@@ -31,6 +31,7 @@ import {
   buildHappyPathTestData,
   buildPrintUrl,
   validateAllPrintViews,
+  validateAttachmentPrintViewSection,
 } from "tests/e2e/utils/submission/print-view-utils";
 import {
   submitApplicationAndVerify,
@@ -133,6 +134,11 @@ for (const { testName, orgLabel } of applicantScenarios) {
       // Open print in a separate tab from the refreshing submission page.
       const printPage = await context.newPage();
       await validateAllPrintViews(printPage, filledForms);
+      await validateAttachmentPrintViewSection(
+        printPage,
+        "form-section-project-documents",
+        filledForms[0].testData.project_narrative,
+      );
     },
   );
 }
