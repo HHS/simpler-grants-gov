@@ -30,7 +30,7 @@ export const buildSF424IndividualHappyPathTestData = (
     state: "MD: Maryland",
     country: "USA: UNITED STATES",
     zipCode: "21218-1234",
-    isUsCitizen: "false",
+    isUsCitizen: "No",
     alienRegistrationNumber: `A${shortSuffix}`,
     citizenshipCountry: "URY: URUGUAY",
     residencyStartDate: "2025-01-15",
