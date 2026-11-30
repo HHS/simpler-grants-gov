@@ -175,4 +175,3 @@ def update_user_organization_roles(
     db_session.refresh(org_user)
 
     return build_organization_user_roles(db_session, org_user)
-  
