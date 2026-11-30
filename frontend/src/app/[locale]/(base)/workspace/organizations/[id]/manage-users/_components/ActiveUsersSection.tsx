@@ -60,8 +60,8 @@ export async function ActiveUsersSection({
   const rolesFetchFailed = Boolean(rolesError);
 
   const tableHeaders: TableCellData[] = [
-    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.emailHeading") },
+    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.roleHeading") },
     ...(showExternal ? [{ cellData: t("usersTable.externalHeading") }] : []),
     ...(showManagePermissions
@@ -131,8 +131,8 @@ export async function ActiveUsersSection({
       };
 
       return [
-        { cellData: name, className: rowClassName },
         { cellData: user.email, className: rowClassName },
+        { cellData: name, className: rowClassName },
         {
           cellData: (
             <RoleManager

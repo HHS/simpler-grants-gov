@@ -135,16 +135,16 @@ describe("ActiveUsersSection", () => {
     };
 
     expect(tableProps.headerContent.map((header) => header.cellData)).toEqual([
-      "usersTable.nameHeading",
       "usersTable.emailHeading",
+      "usersTable.nameHeading",
       "usersTable.roleHeading",
       "usersTable.actionsHeading",
     ]);
 
     const firstRow = tableProps.tableRowData[0];
 
-    expect(firstRow[0].cellData).toBe("Ada Lovelace");
-    expect(firstRow[1].cellData).toBe("ada@example.com");
+    expect(firstRow[0].cellData).toBe("ada@example.com");
+    expect(firstRow[1].cellData).toBe("Ada Lovelace");
 
     const roleCellElement = firstRow[2].cellData as React.ReactElement<{
       organizationId: string;
@@ -315,8 +315,8 @@ describe("ActiveUsersSection", () => {
 
       expect(tableProps.headerContent.map((header) => header.cellData)).toEqual(
         [
-          "usersTable.nameHeading",
           "usersTable.emailHeading",
+          "usersTable.nameHeading",
           "usersTable.roleHeading",
           "usersTable.managePermissionsHeading",
           "usersTable.actionsHeading",
@@ -406,8 +406,8 @@ describe("ActiveUsersSection", () => {
 
       expect(tableProps.headerContent.map((header) => header.cellData)).toEqual(
         [
-          "usersTable.nameHeading",
           "usersTable.emailHeading",
+          "usersTable.nameHeading",
           "usersTable.roleHeading",
           "usersTable.externalHeading",
           "usersTable.actionsHeading",
@@ -427,8 +427,8 @@ describe("ActiveUsersSection", () => {
 
       expect(tableProps.headerContent.map((header) => header.cellData)).toEqual(
         [
-          "usersTable.nameHeading",
           "usersTable.emailHeading",
+          "usersTable.nameHeading",
           "usersTable.roleHeading",
           "usersTable.externalHeading",
           "usersTable.managePermissionsHeading",
