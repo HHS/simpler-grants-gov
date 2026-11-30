@@ -1,5 +1,7 @@
 """Assemble complete submission XML with header, forms, and footer."""
 
+import base64
+import hashlib
 import logging
 from typing import Any
 
@@ -90,9 +92,16 @@ class SubmissionXMLAssembler:
             )
             return None
 
+        # Compute a single hash to stamp on both header and footer.
+        # The submission-level hash is not validated by Grants.gov (deprecated since Release 16.2.1,
+        # June 2018). It is computed here, after the
+        # ApplicationSubmission record exists and the legacy_tracking_number is known, so both
+        # header and footer receive the same value.
+        submission_hash = self._calculate_submission_hash()
+
         # Generate header XML
         header_xml_str = generate_application_header_xml(
-            self.application, pretty_print=pretty_print
+            self.application, hash_value=submission_hash, pretty_print=pretty_print
         )
 
         # Generate form XMLs
@@ -132,7 +141,10 @@ class SubmissionXMLAssembler:
 
         # Generate footer XML
         footer_xml_str = generate_application_footer_xml(
-            self.application, self.application_submission, pretty_print=pretty_print
+            self.application,
+            self.application_submission,
+            hash_value=submission_hash,
+            pretty_print=pretty_print,
         )
 
         # Assemble complete XML
@@ -244,6 +256,29 @@ class SubmissionXMLAssembler:
             xml_bytes = lxml_etree.tostring(root, encoding="UTF-8", xml_declaration=True)
 
         return xml_bytes.decode("utf-8").strip()
+
+    def _calculate_submission_hash(self) -> str:
+        """Compute a SHA-1 hash that uniquely identifies this submission.
+
+        Uses stable application identifiers combined with the legacy_tracking_number so the
+        same value can be stamped on both GrantSubmissionHeader and GrantSubmissionFooter.
+        """
+        application = self.application
+        competition = application.competition
+        opportunity = competition.opportunity
+        tracking_number = self.application_submission.legacy_tracking_number
+
+        hash_data = "|".join(
+            [
+                str(application.application_id) if application.application_id else "",
+                application.application_name or "",
+                opportunity.opportunity_number or "",
+                str(competition.competition_id) if competition.competition_id else "",
+                str(tracking_number) if tracking_number else "",
+            ]
+        )
+        sha1 = hashlib.sha1(hash_data.encode("utf-8"), usedforsecurity=False)
+        return base64.b64encode(sha1.digest()).decode("utf-8")
 
     def _get_schema_location_url(self) -> str | None:
         """Get the schema location URL for xsi:schemaLocation attribute.

@@ -1,7 +1,5 @@
 """Submission XML generation."""
 
-import base64
-import hashlib
 import logging
 from datetime import date
 
@@ -48,7 +46,7 @@ class SubmissionXMLGenerator:
 
         return xml_bytes.decode("utf-8").strip()
 
-    def generate_header_xml(self, pretty_print: bool = True) -> str:
+    def generate_header_xml(self, hash_value: str | None, pretty_print: bool = True) -> str:
         nsmap = {
             "header": HEADER_NAMESPACES["header"],
             "glob": HEADER_NAMESPACES["glob"],
@@ -58,7 +56,7 @@ class SubmissionXMLGenerator:
             f"{{{HEADER_NAMESPACES['header']}}}GrantSubmissionHeader",
             nsmap,
             HEADER_NAMESPACES["glob"],
-            self._calculate_hash_value(),
+            hash_value,
         )
 
         # Namespace redeclarations are handled via nsmap in lxml
@@ -83,7 +81,10 @@ class SubmissionXMLGenerator:
         return self._generate_xml_string(root, pretty_print)
 
     def generate_footer_xml(
-        self, application_submission: ApplicationSubmission, pretty_print: bool = True
+        self,
+        application_submission: ApplicationSubmission,
+        hash_value: str | None,
+        pretty_print: bool = True,
     ) -> str:
         nsmap = {
             None: FOOTER_NAMESPACES["footer"],
@@ -100,9 +101,7 @@ class SubmissionXMLGenerator:
             f"{{{FOOTER_NAMESPACES['footer']}}}GrantSubmissionFooter",
             nsmap,
             FOOTER_NAMESPACES["glob"],
-            self._calculate_footer_hash_value(
-                received_datetime, submitter_name, application_submission.legacy_tracking_number
-            ),
+            hash_value,
         )
 
         footer_ns = FOOTER_NAMESPACES["footer"]
@@ -170,45 +169,23 @@ class SubmissionXMLGenerator:
     def _format_tracking_number(self, tracking_number: int) -> str:
         return f"GRANT{tracking_number:08d}"
 
-    def _calculate_sha1_hash(self, *data_parts: str) -> str:
-        hash_data = "|".join(data_parts)
-        sha1_hash = hashlib.sha1(hash_data.encode("utf-8"), usedforsecurity=False)
-        return base64.b64encode(sha1_hash.digest()).decode("utf-8")
 
-    def _calculate_footer_hash_value(
-        self, received_datetime: str, submitter_name: str, tracking_number: int
-    ) -> str:
-        hash_data_parts = [
-            str(self.application.application_id) if self.application.application_id else "",
-            received_datetime,
-            submitter_name,
-            str(tracking_number),
-        ]
-
-        return self._calculate_sha1_hash(*hash_data_parts)
-
-    def _calculate_hash_value(self) -> str | None:
-        hash_data_parts = [
-            str(self.application.application_id) if self.application.application_id else "",
-            self.application.application_name or "",
-            self.opportunity.opportunity_number or "",
-            str(self.competition.competition_id) if self.competition.competition_id else "",
-        ]
-
-        return self._calculate_sha1_hash(*hash_data_parts)
-
-
-def generate_application_header_xml(application: Application, pretty_print: bool = True) -> str:
+def generate_application_header_xml(
+    application: Application, hash_value: str | None, pretty_print: bool = True
+) -> str:
     generator = SubmissionXMLGenerator(application)
-    return generator.generate_header_xml(pretty_print=pretty_print)
+    return generator.generate_header_xml(hash_value=hash_value, pretty_print=pretty_print)
 
 
 def generate_application_footer_xml(
     application: Application,
     application_submission: ApplicationSubmission,
+    hash_value: str | None,
     pretty_print: bool = True,
 ) -> str:
     generator = SubmissionXMLGenerator(application)
     return generator.generate_footer_xml(
-        application_submission=application_submission, pretty_print=pretty_print
+        application_submission=application_submission,
+        hash_value=hash_value,
+        pretty_print=pretty_print,
     )
