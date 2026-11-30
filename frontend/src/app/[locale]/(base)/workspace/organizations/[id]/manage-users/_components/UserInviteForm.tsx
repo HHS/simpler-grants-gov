@@ -266,8 +266,9 @@ export function UserInviteForm({
           )}
         </Grid>
         {externalCollaboratorsEnabled && (
-          <>
-            <div className="measure-5 margin-top-4">
+          // Lines the content up with the email and role fields (design review)
+          <div style={{ maxWidth: "700px" }}>
+            <div className="margin-top-4">
               <p>
                 {t.rich(
                   "externalCollaborators.roleDescriptions.administrator",
@@ -283,7 +284,7 @@ export function UserInviteForm({
               </p>
             </div>
             <FormGroup
-              className="measure-5 margin-top-5"
+              className="margin-top-5"
               error={!!formState.validationErrors?.confirmRole}
             >
               <h4 className="margin-top-0 margin-bottom-1">
@@ -310,7 +311,7 @@ export function UserInviteForm({
               </p>
             </FormGroup>
             {inviteButton}
-          </>
+          </div>
         )}
       </form>
     </>
