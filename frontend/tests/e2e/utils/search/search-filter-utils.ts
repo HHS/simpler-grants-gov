@@ -531,6 +531,8 @@ export const validateTopLevelAndNestedSelectedFilterCounts = async (
 // The drawer does not render a numeric count in the accordion title. Selected
 // state is shown by the checked options plus the simpler-selected-filter
 // highlight on the accordion (SearchFilterAccordion.tsx), so assert both.
+// The "Any ..." checkbox (id ending in -any, see AnyOptionCheckbox.tsx) is checked
+// whenever nothing else is, so it is not counted as a selected option.
 export async function expectSelectedFilterCount(
   page: Page,
   queryParamKey: string,
@@ -540,9 +542,9 @@ export async function expectSelectedFilterCount(
     `[data-testid="accordionItem_opportunity-filter-${queryParamKey}"]`,
   );
 
-  await expect(accordion.locator("input[type='checkbox']:checked")).toHaveCount(
-    expectedCount,
-  );
+  await expect(
+    accordion.locator("input[type='checkbox']:checked:not([id$='-any'])"),
+  ).toHaveCount(expectedCount);
 
   if (expectedCount > 0) {
     await expect(accordion).toHaveClass(/simpler-selected-filter/);
