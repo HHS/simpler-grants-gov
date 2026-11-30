@@ -31,6 +31,7 @@ import {
   buildHappyPathTestData,
   buildPrintUrl,
   validateAllPrintViews,
+  validateAttachmentPrintViewSection,
 } from "tests/e2e/utils/submission/print-view-utils";
 import {
   submitApplicationAndVerify,
@@ -132,6 +133,11 @@ for (const { testName, orgLabel } of applicantScenarios) {
 
       // --- Print View Validation (one print url per form) ---
       await validateAllPrintViews(page, filledForms);
+      await validateAttachmentPrintViewSection(
+        page,
+        "form-section-project-and-federal-assistance-questions",
+        filledForms[0].testData.commercialization_plan,
+      );
     },
   );
 }

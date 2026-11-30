@@ -106,6 +106,11 @@ export const SBIR_STTR_FORM_CONFIG = {
         "9. Have you received SBIR Phase II awards from the Federal Government? If yes, provide a company commercialization history in accordance with agency-specific instructions using this attachment.",
       printTestId: "phase_ii_awards_received",
     },
+    commercialization_plan: {
+      selector: 'input[name="commercialization_plan-visible"][type="file"]',
+      type: "file",
+      field: "Commercialization Plan",
+    },
     principal_investigator_primary_employment: {
       selector:
         'input[name="principal_investigator_primary_employment"][value="false"]',
