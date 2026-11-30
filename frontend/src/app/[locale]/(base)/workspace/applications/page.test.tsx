@@ -3,12 +3,15 @@ import { axe } from "jest-axe";
 import { identity } from "lodash";
 import Applications from "src/app/[locale]/(base)/workspace/applications/page";
 import { UnauthorizedError } from "src/errors";
+import { ApplicationsPage } from "src/services/fetch/fetchers/userApplicationsFetcher";
 import {
   ApplicationDetail,
   ApplicationStatus,
 } from "src/types/applicationResponseTypes";
 import { DeepPartial } from "src/utils/testing/commonTestUtils";
 import { localeParams } from "src/utils/testing/intlMocks";
+
+import { LAST_PAGE_MESSAGE } from "src/components/core/PaginatedTable";
 
 jest.mock("react", () => ({
   ...jest.requireActual<typeof import("react")>("react"),
@@ -22,11 +25,46 @@ jest.mock("next-intl/server", () => ({
   setRequestLocale: identity,
 }));
 
-const applications = jest.fn().mockResolvedValue([]);
+const applicationsPage = jest.fn();
 
 jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
-  fetchApplications: () => applications() as Promise<ApplicationDetail[]>,
+  fetchApplicationsPage: (page: number) =>
+    applicationsPage(page) as Promise<ApplicationsPage>,
 }));
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  usePathname: () => "/en/workspace/applications",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+const mockUrlUpdater = jest.fn();
+
+jest.mock("src/components/core/ClientSideUrlUpdater", () => ({
+  ClientSideUrlUpdater: (props: { param?: string; value?: string }) => {
+    mockUrlUpdater(props);
+    return null;
+  },
+}));
+
+const pageResult = (
+  applications: unknown[],
+  totalPages = 1,
+  totalRecords?: number,
+) => ({
+  applications,
+  paginationInfo: {
+    order_by: "created_at",
+    page_offset: 1,
+    page_size: 25,
+    sort_direction: "descending",
+    total_pages: totalPages,
+    total_records: totalRecords ?? applications.length,
+  },
+});
+
+const noSearchParams = Promise.resolve({});
+const searchParamsWithPage = (page: string) => Promise.resolve({ page });
 
 const mockBreadcrumbs = jest.fn();
 
@@ -45,11 +83,14 @@ describe("Applications", () => {
 
   describe("no applications have been saved", () => {
     beforeEach(() => {
-      applications.mockResolvedValue([]);
+      applicationsPage.mockResolvedValue(pageResult([]));
     });
 
     it("passes the correct breadcrumbs", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(screen.getByTestId("mock-breadcrumbs")).toBeInTheDocument();
@@ -68,7 +109,10 @@ describe("Applications", () => {
     });
 
     it("renders correct text", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(await screen.findByText("primary")).toBeVisible();
@@ -76,7 +120,10 @@ describe("Applications", () => {
     });
 
     it("passes accessibility scan", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -86,27 +133,35 @@ describe("Applications", () => {
 
   describe("there was error fetching applications", () => {
     beforeEach(() => {
-      applications.mockRejectedValue(new Error("failure"));
+      applicationsPage.mockRejectedValue(new Error("failure"));
     });
 
     it("general errors render an alert", async () => {
-      applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockRejectedValue(new Error("failure"));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(await screen.findByTestId("alert")).toBeVisible();
     });
 
     it("unauthorized errors continue up the stack", async () => {
-      applications.mockRejectedValue(
+      applicationsPage.mockRejectedValue(
         new UnauthorizedError("No active session"),
       );
-      await expect(Applications({ params: localeParams })).rejects.toThrow();
+      await expect(
+        Applications({ params: localeParams, searchParams: noSearchParams }),
+      ).rejects.toThrow();
     });
 
     it("passes accessibility scan", async () => {
-      applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockRejectedValue(new Error("failure"));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -137,8 +192,11 @@ describe("Applications", () => {
     });
 
     it("passes accessibility scan", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -146,8 +204,11 @@ describe("Applications", () => {
     });
 
     it("renders headings", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(
@@ -168,24 +229,33 @@ describe("Applications", () => {
     });
 
     it("renders close date", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(await screen.findByText("November 11, 2025")).toBeVisible();
     });
 
     it("renders application filing name", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(await screen.findByText("first!!!")).toBeVisible();
     });
 
     it("renders opportunity name and agency", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
       render(component);
 
       expect(
@@ -198,8 +268,11 @@ describe("Applications", () => {
 
     describe("renders status", () => {
       it("if in draft", async () => {
-        applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
+        applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+        const component = await Applications({
+          params: localeParams,
+          searchParams: noSearchParams,
+        });
         render(component);
 
         expect(
@@ -208,13 +281,18 @@ describe("Applications", () => {
       });
 
       it("if submitted", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            application_status: ApplicationStatus.SUBMITTED,
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        applicationsPage.mockResolvedValue(
+          pageResult([
+            {
+              ...basicApplication,
+              application_status: ApplicationStatus.SUBMITTED,
+            },
+          ]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams: noSearchParams,
+        });
         render(component);
 
         expect(
@@ -223,13 +301,18 @@ describe("Applications", () => {
       });
 
       it("if approved", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            application_status: ApplicationStatus.ACCEPTED,
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        applicationsPage.mockResolvedValue(
+          pageResult([
+            {
+              ...basicApplication,
+              application_status: ApplicationStatus.ACCEPTED,
+            },
+          ]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams: noSearchParams,
+        });
         render(component);
 
         expect(
@@ -240,8 +323,11 @@ describe("Applications", () => {
 
     describe("renders type", () => {
       it("if started as an individual", async () => {
-        applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
+        applicationsPage.mockResolvedValue(pageResult([basicApplication]));
+        const component = await Applications({
+          params: localeParams,
+          searchParams: noSearchParams,
+        });
         render(component);
 
         expect(
@@ -250,18 +336,114 @@ describe("Applications", () => {
       });
 
       it("if started as an organization", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            organization: {
-              sam_gov_entity: { legal_business_name: "Great Organization" },
+        applicationsPage.mockResolvedValue(
+          pageResult([
+            {
+              ...basicApplication,
+              organization: {
+                sam_gov_entity: { legal_business_name: "Great Organization" },
+              },
             },
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+          ]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams: noSearchParams,
+        });
         render(component);
 
         expect(await screen.findByText("Great Organization")).toBeVisible();
+      });
+    });
+  });
+  describe("pagination", () => {
+    let basicApplication: DeepPartial<ApplicationDetail>;
+    beforeEach(() => {
+      basicApplication = {
+        application_id: "1a4d247b-ca08-4855-bdcd-e48432cd6d71",
+        application_name: "first!!!",
+        application_status: ApplicationStatus.IN_PROGRESS,
+        competition: {
+          closing_date: "2025-11-11",
+          competition_id: "642a4dda-8c13-4bc6-bbae-1a0d133d90a6",
+          competition_title: "Truth common can board.",
+          is_open: true,
+          opening_date: "2025-10-26",
+          opportunity: {
+            agency_name: "Health Resources and Services Administration",
+            opportunity_id: "c9e472ab-2561-4ac3-b514-63781bc6a404",
+            opportunity_title: "Local Pilot-equivalent Opportunity",
+          },
+        },
+      };
+    });
+
+    it("fetches page 1 when no page search param is present", async () => {
+      applicationsPage.mockResolvedValue(pageResult([basicApplication], 3, 60));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
+      render(component);
+
+      expect(applicationsPage).toHaveBeenCalledWith(1);
+    });
+
+    it("fetches and renders the page named in the search params", async () => {
+      applicationsPage.mockResolvedValue(pageResult([basicApplication], 3, 60));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: searchParamsWithPage("2"),
+      });
+      render(component);
+
+      expect(applicationsPage).toHaveBeenCalledWith(2);
+      expect(screen.getByRole("button", { name: "Page 2" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(
+        screen.getByRole("button", { name: "Next page" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Previous page" }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows pagination with a single page when there is only one page", async () => {
+      applicationsPage.mockResolvedValue(pageResult([basicApplication], 1, 1));
+      const component = await Applications({
+        params: localeParams,
+        searchParams: noSearchParams,
+      });
+      render(component);
+
+      expect(
+        screen.getByRole("button", { name: "Last page, page 1" }),
+      ).toBeInTheDocument();
+    });
+
+    it("refetches the last page and shows a notice when the page is out of range", async () => {
+      applicationsPage.mockImplementation((page: number) =>
+        Promise.resolve(
+          page === 2
+            ? pageResult([basicApplication], 2, 30)
+            : pageResult([], 2, 30),
+        ),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams: searchParamsWithPage("9"),
+      });
+      render(component);
+
+      expect(applicationsPage).toHaveBeenCalledWith(9);
+      expect(applicationsPage).toHaveBeenCalledWith(2);
+      expect(await screen.findByText(LAST_PAGE_MESSAGE)).toBeVisible();
+      expect(await screen.findByText("first!!!")).toBeVisible();
+      expect(mockUrlUpdater).toHaveBeenCalledWith({
+        param: "page",
+        value: "2",
       });
     });
   });
