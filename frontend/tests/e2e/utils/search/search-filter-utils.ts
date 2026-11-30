@@ -335,6 +335,39 @@ export async function toggleCheckbox(page: Page, idWithoutHash: string) {
   }
 }
 
+/**
+ * Unchecks a checkbox that is currently checked. toggleCheckbox only ever checks (it returns
+ * early when the box is already checked), so it can't deselect a filter or clear a default one
+ * such as Forecasted.
+ */
+export async function uncheckCheckbox(page: Page, idWithoutHash: string) {
+  const checkBox = page.locator(`input[id="${idWithoutHash}"]`).first();
+  const checkBoxLabel = page
+    .locator(`label[for="${idWithoutHash}"]:visible`)
+    .first();
+  const timeout = targetEnv !== "local" ? 120000 : 30000;
+  await checkBox.waitFor({ state: "attached", timeout });
+  await checkBoxLabel.waitFor({ state: "visible", timeout });
+  await checkBoxLabel.scrollIntoViewIfNeeded();
+  await expect(checkBox).toBeEnabled();
+  await expect(
+    checkBox,
+    `Expected ${idWithoutHash} to be checked before unchecking it`,
+  ).toBeChecked();
+
+  await checkBoxLabel.click({ force: true });
+  await expect(checkBox).not.toBeChecked({ timeout: 10000 });
+}
+
+export async function uncheckCheckboxGroup(
+  page: Page,
+  checkboxObject: Record<string, string>,
+) {
+  for (const checkboxID of Object.keys(checkboxObject)) {
+    await uncheckCheckbox(page, checkboxID);
+  }
+}
+
 export async function toggleCheckboxGroup(
   page: Page,
   checkboxObject: Record<string, string>,

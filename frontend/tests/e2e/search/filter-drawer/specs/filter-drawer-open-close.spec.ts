@@ -29,6 +29,7 @@ import {
   openFilterDrawerWithKeyboard,
   selectAdditionalFilters,
   toggleCheckboxGroup,
+  uncheckCheckboxGroup,
 } from "tests/e2e/utils/search/search-filter-utils";
 import { waitForSearchResultsInitialLoad } from "tests/e2e/utils/search/search-utils";
 
@@ -412,8 +413,8 @@ for (const loginState of LOGIN_STATES) {
 
         await expectSelectedFilterCount(page, "fundingInstrument", 1);
 
-        // Deselect the filter
-        await toggleCheckboxGroup(page, FUNDING_INSTRUMENT_GRANT);
+        // Deselect the filter (toggleCheckboxGroup only checks, so it can't do this)
+        await uncheckCheckboxGroup(page, FUNDING_INSTRUMENT_GRANT);
 
         // Verify the filter is no longer selected
         for (const id of Object.keys(FUNDING_INSTRUMENT_GRANT)) {
