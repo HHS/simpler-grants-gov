@@ -27,7 +27,7 @@ const mainACM = async () => {
 
   for (const cert of certs.CertificateSummaryList) {
     try {
-      const expDate = new Date(cert.NotAfter);
+      if (cert.Status) const expDate = new Date(cert.NotAfter);
       const expireDate = expDate.toString();
       const remainingDays = Math.floor(
         (expDate - new Date()) / (24 * 60 * 60 * 1000),
@@ -84,6 +84,9 @@ const mainACM = async () => {
     );
     if (latest?.expireDaysLeft < 10) {
       domainResult.warning = true;
+      core.setFailed(
+        `${domain}, days left: ${latest?.expireDaysLeft}, expiration date: ${latest?.expireDate}`,
+      );
     }
   });
 
@@ -93,15 +96,6 @@ const mainACM = async () => {
       console.dir(error);
     }
   }
-
-  Object.keys(domainResults).forEach((domain) => {
-    const domainResult = domainResults[domain];
-    const latest = domainResult.latestResult;
-
-    if (domainResult.warning) {
-      core.setFailed(`${domain}, ${domainResult.warning}`);
-    }
-  });
 };
 
 mainACM();
