@@ -6,6 +6,8 @@ interface Result {
   startDaysAgo: number;
   expireDate: Date;
   expireDaysLeft: number;
+  inUse: boolean;
+  status: string;
 }
 
 interface DomainResult {
@@ -26,7 +28,7 @@ const mainACM = async () => {
 
   for (const cert of certs.CertificateSummaryList) {
     try {
-      if (["ISSUED"].indexOf(cert.Status) > -1) {
+      if (["ISSUED", "EXPIRED"].indexOf(cert.Status) > -1 || cert.InUse) {
         const expDate = new Date(cert.NotAfter);
         const expireDate = expDate.toString();
         const remainingDays = Math.floor(
@@ -54,6 +56,8 @@ const mainACM = async () => {
           startDaysAgo: daysOld,
           expireDate: cert.NotAfter,
           expireDaysLeft: remainingDays,
+          inUse: cert.InUse,
+          status: cert.Status,
         };
         const domainResult = domainResults[cert.DomainName];
         domainResult.allResults.push(result);
@@ -73,12 +77,13 @@ const mainACM = async () => {
         }
       } else {
         core.info(
-          `Skipping cert for ${cert.DomainName} due to status, ${cert.Status}`,
+          `Skipping cert for ${cert.DomainName} due to status, ${cert.Status}, in use: ${cert.InUse}`,
         );
       }
     } catch (e) {
       errors.push({ error: e, cert });
       console.error(e);
+      core.setFailed(`Error encountered: ${e}`);
     }
   }
 
@@ -92,7 +97,7 @@ const mainACM = async () => {
     if (latest?.expireDaysLeft < 10) {
       domainResult.warning = true;
       core.setFailed(
-        `${domain}, days left: ${latest?.expireDaysLeft}, expiration date: ${latest?.expireDate}`,
+        `${domain}, status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`,
       );
     }
   });
