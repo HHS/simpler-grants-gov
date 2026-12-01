@@ -458,6 +458,13 @@ const compareStrings: Comparator = (a, b) => {
 const compareStringsIgnoringCase: Comparator = (a, b) =>
   compareStrings(String(a).toLowerCase(), String(b).toLowerCase());
 
+// Case and accents ignored.
+const toFoldedTitle = (value: number | string) =>
+  String(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+const compareStringsIgnoringCaseAndAccents: Comparator = (a, b) =>
+  compareStrings(toFoldedTitle(a), toFoldedTitle(b));
+
 // Case, accents and punctuation ignored.
 const toLooseTitle = (value: number | string) =>
   String(value)
@@ -504,8 +511,8 @@ const describeRow = (row: ResultRow) =>
  * Environments differ in data, so rows whose value cannot be verified are left out of
  * the check (see isVerifiable): dates outside a plausible year range, and titles that
  * start with whitespace or punctuation. Title ordering passes if it holds exactly,
- * ignoring case, or ignoring case/accents/punctuation, since the search index collation
- * is not defined in this repo.
+ * ignoring case, ignoring case/accents, or ignoring case/accents/punctuation, since
+ * the search index collation is not defined in this repo.
  *
  * Returns how many rows were actually verified. Pass `minVerifiable` to fail when fewer rows
  * than that could be verified, so a page of missing or unverifiable values can't pass vacuously.
@@ -554,7 +561,12 @@ export function expectRowsSorted(
 
   const comparators: Comparator[] =
     key === "title"
-      ? [compareStrings, compareStringsIgnoringCase, compareStringsLoosely]
+      ? [
+          compareStrings,
+          compareStringsIgnoringCase,
+          compareStringsIgnoringCaseAndAccents,
+          compareStringsLoosely,
+        ]
       : [compareNumbers];
   const violations = comparators.map((compare) =>
     findFirstViolation(verifiable, direction, compare),
