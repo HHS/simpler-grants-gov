@@ -106,6 +106,11 @@ locals {
   waf_blocked_ipv4_cidrs = distinct(concat(
     local.csirc_202611301100_a,
   ))
+
+  # Credential headers kept out of the extra ACLs' logs; their sampling is off since redaction doesn't cover sampled requests.
+  waf_redacted_headers = ["authorization", "cookie", "x-api-key", "x-sgg-token", "x-sgg-internal-token", "x-oauth-login-gov"]
+
+  enable_mtls_alb_waf = local.has_public_alb && var.enable_mtls_load_balancer
 }
 
 resource "aws_wafv2_ip_set" "blocked_ips" {
@@ -118,10 +123,9 @@ resource "aws_wafv2_ip_set" "blocked_ips" {
 }
 
 # Secure-mode API Gateway reaches the internal ALB over a VPC link, bypassing the public ALB's WAF; block at the stage instead.
-resource "aws_wafv2_web_acl" "api_gateway_ip_block" {
-  # checkov:skip=CKV_AWS_192:IP block only; managed rule groups stay on the ALB WAF to avoid double evaluation
+resource "aws_wafv2_web_acl" "api_gateway" {
   count = var.enable_api_gateway ? 1 : 0
-  name  = "${var.service_name}-api-gateway-ip-block"
+  name  = "${var.service_name}-api-gateway-wafv2-web-acl"
   scope = "REGIONAL"
 
   default_action {
@@ -159,14 +163,62 @@ resource "aws_wafv2_web_acl" "api_gateway_ip_block" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "Block-ThreatIntelIPs"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
+    }
+  }
+
+  # These two groups satisfy CKV2_AWS_77; public-mode API traffic already passes both at the ALB.
+  rule {
+    name     = "AWS-AWSManagedRulesKnownBadInputsRuleSet"
+    priority = 1
+    override_action {
+      none {}
+    }
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesKnownBadInputsRuleSet"
+        vendor_name = "AWS"
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWS-AWSManagedRulesKnownBadInputsRuleSet"
+      sampled_requests_enabled   = false
+    }
+  }
+
+  rule {
+    name     = "AWS-AWSManagedRulesAnonymousIpList"
+    priority = 2
+    override_action {
+      none {}
+    }
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesAnonymousIpList"
+        vendor_name = "AWS"
+
+        # Matches the ALB's exemption, but Count instead of Allow so later rules still evaluate.
+        rule_action_override {
+          action_to_use {
+            count {}
+          }
+
+          name = "HostingProviderIPList"
+        }
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWS-AWSManagedRulesAnonymousIpList"
+      sampled_requests_enabled   = false
     }
   }
 
   visibility_config {
     cloudwatch_metrics_enabled = true
-    metric_name                = "${var.service_name}-api-gateway-ip-block"
-    sampled_requests_enabled   = true
+    metric_name                = "${var.service_name}-api-gateway-wafv2-web-acl"
+    sampled_requests_enabled   = false
   }
 }
 
@@ -180,11 +232,101 @@ resource "aws_cloudwatch_log_group" "api_gateway_waf" {
 resource "aws_wafv2_web_acl_logging_configuration" "api_gateway_waf" {
   count                   = var.enable_api_gateway ? 1 : 0
   log_destination_configs = [aws_cloudwatch_log_group.api_gateway_waf[0].arn]
-  resource_arn            = aws_wafv2_web_acl.api_gateway_ip_block[0].arn
+  resource_arn            = aws_wafv2_web_acl.api_gateway[0].arn
+
+  dynamic "redacted_fields" {
+    for_each = local.waf_redacted_headers
+    content {
+      single_header {
+        name = redacted_fields.value
+      }
+    }
+  }
 }
 
 resource "aws_wafv2_web_acl_association" "api_gateway_stage" {
   count        = var.enable_api_gateway ? 1 : 0
   resource_arn = aws_api_gateway_stage.api_v1_stage[0].arn
-  web_acl_arn  = aws_wafv2_web_acl.api_gateway_ip_block[0].arn
+  web_acl_arn  = aws_wafv2_web_acl.api_gateway[0].arn
+}
+
+# The mTLS (SOAP) ALB in slot 1 has no WAF; IP block only, keeping SOAP payloads out of managed rule groups.
+resource "aws_wafv2_web_acl" "mtls_alb_ip_block" {
+  # checkov:skip=CKV_AWS_192:IP block only; the mTLS ALB is deliberately kept out of managed rule groups (see aws_lb.alb)
+  count = local.enable_mtls_alb_waf ? 1 : 0
+  name  = "${var.service_name}-mtls-ip-block"
+  scope = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  rule {
+    name     = "Block-ThreatIntelIPs"
+    priority = 0
+
+    action {
+      block {}
+    }
+
+    statement {
+      or_statement {
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.blocked_ips[0].arn
+          }
+        }
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.blocked_ips[0].arn
+            ip_set_forwarded_ip_config {
+              header_name       = "X-Forwarded-For"
+              fallback_behavior = "NO_MATCH"
+              position          = "ANY"
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "Block-ThreatIntelIPs"
+      sampled_requests_enabled   = false
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "${var.service_name}-mtls-ip-block"
+    sampled_requests_enabled   = false
+  }
+}
+
+resource "aws_cloudwatch_log_group" "mtls_alb_waf" {
+  # checkov:skip=CKV_AWS_158:Matches the ALB WAF log group, which also has no CMK
+  count             = local.enable_mtls_alb_waf ? 1 : 0
+  name              = "aws-waf-logs-wafv2-web-acl-${var.service_name}-mtls"
+  retention_in_days = 1827 # 5 years
+}
+
+resource "aws_wafv2_web_acl_logging_configuration" "mtls_alb_waf" {
+  count                   = local.enable_mtls_alb_waf ? 1 : 0
+  log_destination_configs = [aws_cloudwatch_log_group.mtls_alb_waf[0].arn]
+  resource_arn            = aws_wafv2_web_acl.mtls_alb_ip_block[0].arn
+
+  dynamic "redacted_fields" {
+    for_each = local.waf_redacted_headers
+    content {
+      single_header {
+        name = redacted_fields.value
+      }
+    }
+  }
+}
+
+resource "aws_wafv2_web_acl_association" "mtls_alb" {
+  count        = local.enable_mtls_alb_waf ? 1 : 0
+  resource_arn = aws_lb.alb[1].arn
+  web_acl_arn  = aws_wafv2_web_acl.mtls_alb_ip_block[0].arn
 }
