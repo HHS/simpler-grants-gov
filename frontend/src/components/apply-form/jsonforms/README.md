@@ -21,7 +21,7 @@ Import from `index.ts`, or `server.ts` on the server. Lint rules (below) block i
 
 - **The page and print view:** `JsonFormsFields` and its props, `JsonFormsUiSchema`, `ApiWarning`.
 - **The server:** `prepareJsonFormsUiSchema` in `server.ts`, kept apart so the server logger stays out of client bundles.
-- **Renderer authors and the form library:** `defaultRenderers`, `uswdsRenderers`, `RANK`, `FormPage`, `isFieldRequired`, `formOutline`, `sectionId`, `findUnsupportedControls`.
+- **Renderer authors and the form library:** `defaultRenderers`, `uswdsRenderers`, `RANK`, `FormPage`, `isFieldRequired`, `HeadingLevel`, `Heading`, `useHeadingLevel`, `FORM_HEADING_LEVEL`, `MarkdownDescription`, `formOutline`, `sectionId`, `findUnsupportedControls`.
 - **Deprecated:** `sggRenderers`, `SggWidgetContext`, `convertJsonFormsUiSchema`, `controlToNodes`.
 
 `JsonFormsFields` takes the standard `<JsonForms>` props (`schema`, `uischema`, `data`, `readonly`, `config`, `onChange`, `renderers`) and three from the page:
@@ -52,6 +52,13 @@ Testers rank with the bands in `RANK`; the highest rank wins.
 | `OPT_IN`     | 30   | A renderer a control asks for by name in `options.widget`, and `Legacy*` pins |
 
 `options.widget` names describe the field, not its implementation (the `Widget` enum in `forms/specs/ui/widgets.tsp`). A native control that becomes the default claims the SGG widget's name, so switching needs no layout edits and reaches every form at once.
+
+### Sections
+
+`UswdsGroupLayout` renders a labeled group as a form section: a fieldset with the id navigation links to (`sectionId`), named by its heading (`aria-labelledby`), with the same classes as the SGG renderer's sections. The root layout and unlabeled groups render their elements alone.
+
+- **Heading levels:** A section's heading is one level below the nearest heading (`useHeadingLevel`), so a section inside a section is one level deeper. The form's sections are h4, one below `FORM_HEADING_LEVEL`. `Heading` renders an ARIA heading below h6.
+- **Descriptions:** A group's `options.description` is markdown, rendered with `MarkdownDescription` ([`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx)). Raw HTML shows as text, headings become bold paragraphs so the description stays out of the page outline, and links open in a new tab.
 
 ### Adding a native control
 

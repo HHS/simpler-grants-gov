@@ -7,10 +7,10 @@ import {
 import { defaultRenderers } from "src/components/apply-form/jsonforms";
 import UswdsUnknownRenderer from "./additional/UswdsUnknownRenderer";
 import UswdsObjectRenderer from "./complex/UswdsObjectRenderer";
+import UswdsGroupLayout from "./layouts/UswdsGroupLayout";
 import UswdsHorizontalLayout from "./layouts/UswdsHorizontalLayout";
 import UswdsVerticalLayout from "./layouts/UswdsVerticalLayout";
 import { chooseSggWidgetType } from "./sgg/chooseSggWidgetType";
-import SggGroupLayout from "./sgg/SggGroupLayout";
 import SggWidgetControl from "./sgg/SggWidgetControl";
 
 /*
@@ -21,10 +21,10 @@ import SggWidgetControl from "./sgg/SggWidgetControl";
 const NAMES = new Map<unknown, string>([
   [UswdsVerticalLayout, "UswdsVerticalLayout"],
   [UswdsHorizontalLayout, "UswdsHorizontalLayout"],
+  [UswdsGroupLayout, "UswdsGroupLayout"],
   [UswdsObjectRenderer, "UswdsObjectRenderer"],
   [UswdsUnknownRenderer, "UswdsUnknownRenderer"],
   [SggWidgetControl, "SggWidgetControl"],
-  [SggGroupLayout, "SggGroupLayout"],
 ]);
 
 /** The `Widget` enum in forms/specs/ui/widgets.tsp. */

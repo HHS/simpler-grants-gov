@@ -8,6 +8,9 @@ import UswdsUnknownRenderer, {
 import UswdsObjectRenderer, {
   uswdsObjectRendererTester,
 } from "./complex/UswdsObjectRenderer";
+import UswdsGroupLayout, {
+  uswdsGroupLayoutTester,
+} from "./layouts/UswdsGroupLayout";
 import UswdsHorizontalLayout, {
   uswdsHorizontalLayoutTester,
 } from "./layouts/UswdsHorizontalLayout";
@@ -24,11 +27,19 @@ import { sggRenderers } from "./sgg";
 export { RANK } from "./rank";
 export { FormPage, useFormPage, type FormPageValue } from "./FormPage";
 export { isFieldRequired } from "./isFieldRequired";
+export {
+  FORM_HEADING_LEVEL,
+  Heading,
+  HeadingLevel,
+  useHeadingLevel,
+} from "./layouts/HeadingLevel";
+export { MarkdownDescription } from "./layouts/MarkdownDescription";
 
 /** Our USWDS renderer set. */
 export const uswdsRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: uswdsVerticalLayoutTester, renderer: UswdsVerticalLayout },
   { tester: uswdsHorizontalLayoutTester, renderer: UswdsHorizontalLayout },
+  { tester: uswdsGroupLayoutTester, renderer: UswdsGroupLayout },
   { tester: uswdsObjectRendererTester, renderer: UswdsObjectRenderer },
   { tester: uswdsUnknownRendererTester, renderer: UswdsUnknownRenderer },
 ];

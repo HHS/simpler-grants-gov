@@ -21,10 +21,15 @@ export type JsonFormsUiSchema = UISchemaElement;
 
 export {
   defaultRenderers,
+  FORM_HEADING_LEVEL,
   FormPage,
+  Heading,
+  HeadingLevel,
   isFieldRequired,
+  MarkdownDescription,
   RANK,
   useFormPage,
+  useHeadingLevel,
   uswdsRenderers,
 } from "./renderers";
 export {

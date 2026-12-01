@@ -2,7 +2,6 @@
 
 import type { JsonFormsRendererRegistryEntry } from "@jsonforms/core";
 
-import SggGroupLayout, { sggGroupLayoutTester } from "./SggGroupLayout";
 import SggWidgetControl, {
   legacySggWidgetControlTester,
   sggWidgetControlTester,
@@ -17,7 +16,6 @@ import SggWidgetControl, {
 export const sggRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: sggWidgetControlTester, renderer: SggWidgetControl },
   { tester: legacySggWidgetControlTester, renderer: SggWidgetControl },
-  { tester: sggGroupLayoutTester, renderer: SggGroupLayout },
 ];
 
 export {
