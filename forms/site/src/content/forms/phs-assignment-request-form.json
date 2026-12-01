@@ -1,12 +1,223 @@
 {
   "title": "PHS Assignment Request Form",
   "slug": "phs-assignment-request-form",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["R&R"],
   "category": "Agency-Specific Supplement Forms",
   "apps_count": 237461,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/833",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/PHS_AssignmentRequestForm_4_0-V4.0_F833.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS_AssignmentRequestForm_4_0-V4.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS_AssignmentRequestForm_4_0-V4.0_F833.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS_AssignmentRequestForm_4_0-V4.0_F833.xls",
+  "omb_number": "0925-0001",
+  "expiration_date": "12/31/2027",
+  "spec_id": "phs-assignment-request-form",
+  "widgets": ["TextWidget", "TextAreaWidget"],
+  "description": "Suggest awarding components, study sections, and scientific expertise for your application. You can also name people you would prefer not review it and explain why.",
+  "children": [
+    {
+      "kind": "section",
+      "label": "Awarding component assignment suggestions",
+      "help_text": "All fields are optional. Enter the short abbreviation for each awarding component, such as NCI (up to 7 characters). Suggest components listed in the funding opportunity, or enter an appropriate Notice of Special Interest in Box 4B of the R&R Cover Form. NIH considers suggestions but may assign your application elsewhere.",
+      "children": [
+        {
+          "kind": "field",
+          "label": "Suggested awarding component 1",
+          "dat_field": "A-2-2",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 7",
+          "json_path": "suggested_awarding_component1",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent1",
+          "id": "suggested-awarding-component-1"
+        },
+        {
+          "kind": "field",
+          "label": "Suggested awarding component 2",
+          "dat_field": "A-2-3",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 7",
+          "json_path": "suggested_awarding_component2",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent2",
+          "id": "suggested-awarding-component-2"
+        },
+        {
+          "kind": "field",
+          "label": "Suggested awarding component 3",
+          "dat_field": "A-2-4",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 7",
+          "json_path": "suggested_awarding_component3",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent3",
+          "id": "suggested-awarding-component-3"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Study section assignment suggestions",
+      "help_text": "Enter one study section code per box, such as AIRT or CAMP. Use up to 20 characters. Remove spaces, hyphens, and parentheses. Enter the code only. Leave these boxes blank if you are responding to a Request for Applications (RFA). See NIH’s PHS Assignment Information page for study section codes and awarding component abbreviations.",
+      "children": [
+        {
+          "kind": "field",
+          "label": "Suggested study section 1",
+          "dat_field": "A-3-2",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 20, pattern ^[^\\s()\\-]*$",
+          "json_path": "suggested_study_section1",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:SuggestedStudySection1",
+          "id": "suggested-study-section-1"
+        },
+        {
+          "kind": "field",
+          "label": "Suggested study section 2",
+          "dat_field": "A-3-3",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 20, pattern ^[^\\s()\\-]*$",
+          "json_path": "suggested_study_section2",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:SuggestedStudySection2",
+          "id": "suggested-study-section-2"
+        },
+        {
+          "kind": "field",
+          "label": "Suggested study section 3",
+          "dat_field": "A-3-4",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 20, pattern ^[^\\s()\\-]*$",
+          "json_path": "suggested_study_section3",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:SuggestedStudySection3",
+          "id": "suggested-study-section-3"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Rationale for assignment suggestions",
+      "help_text": "Explain why you made these suggestions. If you contacted NIH staff, include their names. Use up to 1,000 characters.",
+      "children": [
+        {
+          "kind": "field",
+          "label": "Rationale for assignment suggestions",
+          "dat_field": "A-4-1",
+          "required": false,
+          "type": "string",
+          "widget": "TextAreaWidget",
+          "constraints": "minLength 0, maxLength 1000",
+          "json_path": "rationale_suggestions",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:RationaleSuggestions",
+          "id": "rationale-suggestions"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Scientific areas of expertise",
+      "help_text": "List the scientific expertise needed to review your application. Use up to 40 characters per entry. Leave out individual names.",
+      "children": [
+        {
+          "kind": "field",
+          "label": "Scientific expertise 1",
+          "dat_field": "A-5-2",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 40",
+          "json_path": "expertise1",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:Expertise1",
+          "id": "expertise-1"
+        },
+        {
+          "kind": "field",
+          "label": "Scientific expertise 2",
+          "dat_field": "A-5-3",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 40",
+          "json_path": "expertise2",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:Expertise2",
+          "id": "expertise-2"
+        },
+        {
+          "kind": "field",
+          "label": "Scientific expertise 3",
+          "dat_field": "A-5-4",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 40",
+          "json_path": "expertise3",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:Expertise3",
+          "id": "expertise-3"
+        },
+        {
+          "kind": "field",
+          "label": "Scientific expertise 4",
+          "dat_field": "A-5-5",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 40",
+          "json_path": "expertise4",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:Expertise4",
+          "id": "expertise-4"
+        },
+        {
+          "kind": "field",
+          "label": "Scientific expertise 5",
+          "dat_field": "A-5-6",
+          "required": false,
+          "type": "string",
+          "widget": "TextWidget",
+          "constraints": "minLength 0, maxLength 40",
+          "json_path": "expertise5",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:Expertise5",
+          "id": "expertise-5"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Individuals who should not review",
+      "help_text": "List anyone who should not review your application and explain why. Include their name and affiliation so NIH staff can identify them. Use up to 1,000 characters.",
+      "children": [
+        {
+          "kind": "field",
+          "label": "Individuals who should not review and why",
+          "dat_field": "A-6-1",
+          "required": false,
+          "type": "string",
+          "widget": "TextAreaWidget",
+          "constraints": "minLength 0, maxLength 1000",
+          "json_path": "not_review",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:NotReview",
+          "id": "not-review"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All 13 fields are optional. The form does not copy answers from the funding opportunity or the SF-424 R&R cover. The cover's Box 4B and the opportunity instructions help applicants choose an awarding component.",
+    "The legacy form gives applicants 3 awarding component boxes, 3 study section boxes and 5 expertise boxes. Keep those positions in XML. If only study section 3 is filled, Grants.gov receives study section 3.",
+    "The DAT and PDF give different short codes in one example. The form uses AIRT in its help and checks that a code has no spaces, hyphens, or parentheses.",
+    "The DAT includes a View Burden Statement action and estimates 30 minutes to complete the form. Follow [#13226](https://github.com/HHS/simpler-grants-gov/issues/13226) for consistent burden statement display.",
+    "Repeated field instructions are presented once per section.",
+    "NIH says study section suggestions do not apply to requests for applications (RFAs). The form gives that instruction. It does not infer a funding opportunity type or enforce a conditional rule.",
+    "The DAT links to the NIH directory. The shared group descriptions display plain text, so the preview gives the name of the page."
+  ],
+  "risks": [
+    "The form checks code format. Applicants still need to confirm that the awarding component participates and the study section is appropriate.",
+    "The API packages all included form PDFs and XML. Before enabling the form, verify that NIH referral staff receive the preferences and that they stay out of the assembled application for reviewers and program staff."
+  ]
 }
