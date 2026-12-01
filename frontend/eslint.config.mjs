@@ -156,4 +156,58 @@ export default defineConfig(...vitalsPlugin, [
       "no-console": ["error", {}],
     },
   },
+  {
+    // The JSON Forms renderer's boundary with the SGG app. See
+    // src/components/apply-form/jsonforms/README.md#boundary-rules
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.*"],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          basePath: path.join(__dirname, "src"),
+          zones: [
+            {
+              // 1. Only sgg/ folders, JsonFormsFields and server.ts depend on the SGG app.
+              target: [
+                "./components/apply-form/jsonforms/index.ts",
+                "./components/apply-form/jsonforms/{load,answers}/*.ts",
+                "./components/apply-form/jsonforms/warnings/**/*",
+                "./components/apply-form/jsonforms/renderers/*.ts",
+                "./components/apply-form/jsonforms/renderers/!(sgg)/**/*",
+              ],
+              from: "./",
+              except: ["./components/apply-form/jsonforms"],
+              message:
+                "Stable JSON Forms code can't depend on the SGG app. Put the adapter in an sgg/ folder.",
+            },
+            ...["load", "answers", "renderers"].map((stage) => ({
+              // 2. Only a stage's index.ts imports its deprecated sgg/ folder.
+              target: [
+                "./components/apply-form/jsonforms/*.{ts,tsx}",
+                `./components/apply-form/jsonforms/!(${stage})/**/*`,
+                `./components/apply-form/jsonforms/${stage}/!(index).{ts,tsx}`,
+                `./components/apply-form/jsonforms/${stage}/!(sgg)/**/*`,
+              ],
+              from: `./components/apply-form/jsonforms/${stage}/sgg`,
+              message: `Import deprecated ${stage} code through ${stage}/index.ts.`,
+            })),
+            {
+              // 3. The rest of the app imports only the public entry points.
+              target: [
+                "./!(components)/**/*",
+                "./components/!(apply-form)/**/*",
+                "./components/apply-form/!(jsonforms)/**/*",
+                "./components/apply-form/*.{ts,tsx}",
+              ],
+              from: "./components/apply-form/jsonforms",
+              except: ["./index.ts", "./server.ts"],
+              message:
+                "Import the JSON Forms renderer from jsonforms/index.ts (or jsonforms/server.ts on the server).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

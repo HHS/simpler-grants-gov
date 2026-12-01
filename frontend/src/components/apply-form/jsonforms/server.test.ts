@@ -1,7 +1,7 @@
 import type { UISchemaElement } from "@jsonforms/core";
 import { RJSFSchema } from "@rjsf/utils";
 
-import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/prepareUiSchema";
+import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/server";
 
 const mockLoggerWarn = jest.fn();
 

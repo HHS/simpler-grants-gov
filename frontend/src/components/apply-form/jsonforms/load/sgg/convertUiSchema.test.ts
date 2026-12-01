@@ -9,8 +9,7 @@ import { validateUiSchema } from "src/utils/applyForm/validateUiSchema";
 import {
   controlToNodes,
   convertJsonFormsUiSchema,
-  groupName,
-} from "src/components/apply-form/jsonforms/convertUiSchema";
+} from "src/components/apply-form/jsonforms/load";
 
 const schema: RJSFSchema = {
   type: "object",
@@ -374,13 +373,5 @@ describe("convertJsonFormsUiSchema", () => {
     expect(
       convertJsonFormsUiSchema(uiSchema, schema).unsupportedControls,
     ).toEqual(["#/properties/nested/properties/people"]);
-  });
-});
-
-describe("groupName", () => {
-  it("slugs a label into a stable section name", () => {
-    expect(groupName("Section A: Budget Summary")).toEqual(
-      "section-a-budget-summary",
-    );
   });
 });

@@ -2,22 +2,25 @@ import {
   rankWith,
   uiTypeIs,
   type JsonFormsRendererRegistryEntry,
+  type JsonSchema,
   type UISchemaElement,
 } from "@jsonforms/core";
-import { RJSFSchema } from "@rjsf/utils";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { shapeFormData } from "src/utils/applyForm/applyFormUtils";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
-import { JsonFormsFields } from "src/components/apply-form/jsonforms/JsonFormsFields";
+import {
+  defaultRenderers,
+  JsonFormsFields,
+  RANK,
+  type JsonFormsFieldsProps,
+} from "src/components/apply-form/jsonforms";
 
-jest.mock("src/utils/applyForm/applyFormUtils", () => {
-  const actual = jest.requireActual<
-    typeof import("src/utils/applyForm/applyFormUtils")
-  >("src/utils/applyForm/applyFormUtils");
-  return { ...actual, shapeFormData: jest.fn(actual.shapeFormData) };
-});
-
-const schema: RJSFSchema = {
+const schema: JsonSchema = {
   type: "object",
   required: ["title"],
   properties: {
@@ -27,7 +30,7 @@ const schema: RJSFSchema = {
   },
 };
 
-const uiSchema = {
+const uischema = {
   type: "Group",
   label: "The Form",
   elements: [
@@ -53,21 +56,22 @@ const uiSchema = {
   ],
 } as UISchemaElement;
 
-const renderFields = (formData: object = {}) =>
+const renderFields = (props: Partial<JsonFormsFieldsProps> = {}) =>
   render(
     <form>
       <JsonFormsFields
-        errors={null}
-        formData={formData}
         schema={schema}
-        uiSchema={uiSchema}
+        uischema={uischema}
+        data={{}}
+        warnings={[]}
+        {...props}
       />
     </form>,
   );
 
 describe("JsonFormsFields", () => {
   it("renders each control with the widget and field name the SGG renderer would use", () => {
-    renderFields({ title: "Saved title" });
+    renderFields({ data: { title: "Saved title" } });
 
     const title = screen.getByTestId("title");
     expect(title).toHaveAttribute("name", "title");
@@ -76,24 +80,19 @@ describe("JsonFormsFields", () => {
   });
 
   it("labels and describes a field with the control's label and description over the schema's", () => {
-    render(
-      <JsonFormsFields
-        errors={null}
-        formData={{}}
-        schema={schema}
-        uiSchema={{
-          type: "VerticalLayout",
-          elements: [
-            {
-              type: "Control",
-              scope: "#/properties/title",
-              label: "Title of the Project",
-              options: { description: "Use the title on the cover page." },
-            },
-          ],
-        }}
-      />,
-    );
+    renderFields({
+      uischema: {
+        type: "VerticalLayout",
+        elements: [
+          {
+            type: "Control",
+            scope: "#/properties/title",
+            label: "Title of the Project",
+            options: { description: "Use the title on the cover page." },
+          },
+        ],
+      } as UISchemaElement,
+    });
 
     expect(screen.getByText("Title of the Project")).toBeInTheDocument();
     expect(screen.queryByText("Project Title")).not.toBeInTheDocument();
@@ -112,7 +111,7 @@ describe("JsonFormsFields", () => {
   });
 
   it("evaluates rules against the saved data", () => {
-    renderFields({ has_partner: "yes" });
+    renderFields({ data: { has_partner: "yes" } });
 
     expect(screen.getByTestId("partner_name")).toBeEnabled();
   });
@@ -121,100 +120,213 @@ describe("JsonFormsFields", () => {
     renderFields();
     expect(screen.getByTestId("partner_name")).toBeDisabled();
 
-    const hasPartner = screen.getByTestId("has_partner");
-    fireEvent.change(hasPartner, { target: { value: "yes" } });
-    fireEvent.input(hasPartner, { target: { value: "yes" } });
+    fireEvent.change(screen.getByTestId("has_partner"), {
+      target: { value: "yes" },
+    });
 
     expect(screen.getByTestId("partner_name")).toBeEnabled();
   });
 
-  it("rebuilds the rule data once per keystroke", () => {
-    renderFields();
-    jest.mocked(shapeFormData).mockClear();
+  it("reports the applicant's changes, but not the data it loads with", async () => {
+    const onChange = jest.fn();
+    renderFields({ data: { title: "Saved title" }, onChange });
 
-    fireEvent.input(screen.getByTestId("has_partner"), {
-      target: { value: "y" },
+    fireEvent.change(screen.getByTestId("title"), {
+      target: { value: "New title" },
     });
 
-    expect(shapeFormData).toHaveBeenCalledTimes(1);
+    // JSON Forms debounces onChange.
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({ data: { title: "New title" } }),
+    );
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the applicant's answers when the page passes an equal list of warnings", () => {
+    const data = {};
+    const { rerender } = renderFields({ data });
+    fireEvent.change(screen.getByTestId("title"), {
+      target: { value: "New title" },
+    });
+
+    // The page re-renders with a new, empty list of warnings when the form becomes dirty.
+    rerender(
+      <form>
+        <JsonFormsFields
+          schema={schema}
+          uischema={uischema}
+          data={data}
+          warnings={[]}
+        />
+      </form>,
+    );
+
+    expect(screen.getByTestId("title")).toHaveValue("New title");
+  });
+
+  it("keeps the applicant's answers when the page passes different warnings", () => {
+    const data = {};
+    const { rerender } = renderFields({ data });
+    fireEvent.change(screen.getByTestId("title"), {
+      target: { value: "New title" },
+    });
+
+    // The page moves warnings up when a list entry is deleted, without new data.
+    rerender(
+      <form>
+        <JsonFormsFields
+          schema={schema}
+          uischema={uischema}
+          data={data}
+          warnings={[{ field: "$.partner_name", message: "Enter a name" }]}
+        />
+      </form>,
+    );
+
+    expect(screen.getByTestId("title")).toHaveValue("New title");
+    expect(screen.getByText("Enter a name")).toBeInTheDocument();
+  });
+
+  it("replaces the applicant's answers when the page passes new data", () => {
+    const { rerender } = renderFields({ data: {} });
+    fireEvent.change(screen.getByTestId("title"), {
+      target: { value: "New title" },
+    });
+
+    rerender(
+      <form>
+        <JsonFormsFields
+          schema={schema}
+          uischema={uischema}
+          data={{ title: "Saved title" }}
+          warnings={[]}
+        />
+      </form>,
+    );
+
+    expect(screen.getByTestId("title")).toHaveValue("Saved title");
+  });
+
+  it("shows a warning about a missing object on the required field the page matched it to", () => {
+    render(
+      <form>
+        <JsonFormsFields
+          schema={{
+            type: "object",
+            properties: {
+              applicant: {
+                type: "object",
+                required: ["first_name"],
+                properties: {
+                  first_name: { type: "string", title: "First Name" },
+                },
+              },
+            },
+          }}
+          uischema={{
+            type: "Control",
+            scope: "#/properties/applicant/properties/first_name",
+          }}
+          data={{}}
+          warnings={[
+            {
+              field: "$.applicant",
+              message: "'applicant' is a required property",
+              formatted: "First Name is required",
+              definition: "/properties/applicant/properties/first_name",
+            },
+          ]}
+        />
+      </form>,
+    );
+
+    expect(screen.getByTestId("applicant--first_name")).toHaveAttribute(
+      "aria-describedby",
+      expect.stringContaining("error-for-applicant--first_name"),
+    );
+  });
+
+  it("shows each warning on the field at the warning's path", () => {
+    renderFields({
+      warnings: [
+        {
+          field: "$.title",
+          message: "'title' is a required property",
+          formatted: "Project Title is required",
+        },
+      ],
+    });
+
+    expect(screen.getByText("Project Title is required")).toBeInTheDocument();
+    expect(screen.getByTestId("title")).toHaveAttribute(
+      "aria-describedby",
+      expect.stringContaining("error-for-title"),
+    );
+  });
+
+  it("disables every field when the form is read-only", () => {
+    renderFields({ data: { has_partner: "yes" }, readonly: true });
+
+    expect(screen.getByTestId("title")).toBeDisabled();
+    expect(screen.getByTestId("partner_name")).toBeDisabled();
   });
 
   it("uses the print widgets when printing", () => {
-    render(
-      <JsonFormsFields
-        errors={null}
-        formData={{ title: "Saved title" }}
-        schema={schema}
-        uiSchema={uiSchema}
-        isFormLocked
-        print
-      />,
-    );
+    renderFields({
+      data: { title: "Saved title" },
+      readonly: true,
+      config: { print: true },
+    });
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText("Saved title")).toBeInTheDocument();
   });
 
   it("skips a control a widget can't render", () => {
-    const nestedListSchema: RJSFSchema = {
-      type: "object",
-      properties: {
-        title: { type: "string", title: "Project Title" },
-        budget: {
-          type: "object",
-          properties: {
-            line_items: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: { amount: { type: "string" } },
+    renderFields({
+      schema: {
+        type: "object",
+        properties: {
+          title: { type: "string", title: "Project Title" },
+          budget: {
+            type: "object",
+            properties: {
+              line_items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: { amount: { type: "string" } },
+                },
               },
             },
           },
         },
       },
-    };
-    render(
-      <JsonFormsFields
-        errors={null}
-        formData={{}}
-        schema={nestedListSchema}
-        uiSchema={{
-          type: "VerticalLayout",
-          elements: [
-            { type: "Control", scope: "#/properties/title" },
-            {
-              type: "Control",
-              scope: "#/properties/budget/properties/line_items",
-            },
-          ],
-        }}
-      />,
-    );
+      uischema: {
+        type: "VerticalLayout",
+        elements: [
+          { type: "Control", scope: "#/properties/title" },
+          {
+            type: "Control",
+            scope: "#/properties/budget/properties/line_items",
+          },
+        ],
+      } as UISchemaElement,
+    });
 
     expect(screen.getByTestId("title")).toBeInTheDocument();
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     expect(screen.queryByText(/No applicable/)).not.toBeInTheDocument();
   });
 
-  it("renders an element with an extra renderer ranked above the SGG ones", () => {
+  it("renders an element with a renderer ranked above the default ones", () => {
     const groups: JsonFormsRendererRegistryEntry[] = [
       {
-        tester: rankWith(20, uiTypeIs("Group")),
+        tester: rankWith(RANK.OPT_IN, uiTypeIs("Group")),
         renderer: () => <p>Extra group</p>,
       },
     ];
-    render(
-      <form>
-        <JsonFormsFields
-          errors={null}
-          formData={{}}
-          schema={schema}
-          uiSchema={uiSchema}
-          extraRenderers={groups}
-        />
-      </form>,
-    );
+    renderFields({ renderers: [...defaultRenderers, ...groups] });
 
     expect(screen.getByText("Extra group")).toBeInTheDocument();
     expect(screen.queryByTestId("title")).not.toBeInTheDocument();

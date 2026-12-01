@@ -2,69 +2,100 @@
 
 Instead of the [SGG UI schema](../README.md#ui-schema), a form can use a [JSON Forms](https://jsonforms.io/docs/) UI schema. To opt in, the form's API response sets `form_renderer` to `"jsonforms"`. When `form_renderer` is `"sgg"` or missing, the form uses the SGG UI schema.
 
-## Terminology
+JSON Forms holds the answers, evaluates rules and picks a renderer for each element. The page around the form (navigation, saving, the warnings summary) is still the SGG app's. This folder is the boundary between the two.
 
-A field in a JSON Forms form can be rendered by two kinds of widget:
+## How a form crosses the boundary
 
-| Term                         | What it is                                                                                                                                   | Where it's used                                                                          |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **SGG widget**               | One of the existing USWDS widgets in `widgets/`, patterned after RJSF widgets and registered in `widgetComponents`                           | Every field in an SGG form, and every field the SGG adapter can map in a JSON Forms form |
-| **Custom JSON Forms widget** | A component we write with JSON Forms' API (a tester plus `withJsonFormsControlProps` or `withJsonFormsLayoutProps`) instead of an SGG widget | The form library's sections and collapsible list. The apply form doesn't use any yet     |
+The folders follow a form's lifecycle. Each stage's `index.ts` is its seam: stable exports first, then a deprecated group of SGG adapters with the condition that ends it. Adapter code lives in an `sgg/` folder inside its stage, so each can be deleted on its own.
 
-The **SGG adapter** (`AdaptedControl`, `AdaptedLayout`) is what lets JSON Forms render a control with an SGG widget.
+| Stage            | What happens                                                                                                                  | What still crosses into SGG (`sgg/`)                                                                                         | Delete the `sgg/` folder when                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `load/` (server) | `getFormData` prepares the form. `formOutline` lists its sections; `findUnsupportedControls` finds controls that can't render | The SGG section/field tree (`convertJsonFormsUiSchema`), read by navigation, `buildWarningTree` and the UI schema validator  | Navigation reads `formOutline` and the warnings summary reads the API's warnings |
+| `renderers/`     | `JsonFormsFields` renders the form with our USWDS renderer set                                                                | `SggWidgetControl` draws a control with an SGG widget, for controls without a native renderer                                | `renderers/index.test.ts` shows no control resolving to an SGG widget            |
+| `warnings/`      | The page's API warnings reach each control through JSON Forms' `additionalErrors`                                             | Nothing                                                                                                                      | —                                                                                |
+| `answers/`       | The page saves the answers                                                                                                    | The save action reads the HTML `<form>`'s FormData, so inputs need SGG field names (`dataPathToHtmlName`: `people[0]--name`) | The page saves the JSON Forms data from `onChange`                               |
 
-In these READMEs, "renderer" means the form-level renderer: the SGG renderer, or the JSON Forms renderer in `JsonFormsFields`. JSON Forms' own API calls individual widgets "renderers" (e.g. the `renderers` and `extraRenderers` lists), but we call them widgets to keep the two apart.
+## Public API
 
-## How it works
+Import from `index.ts`, or `server.ts` on the server. Lint rules (below) block imports of anything else.
 
-- **Layout and rules:** JSON Forms handles the layout and the rules that show, hide, enable or disable fields. Every field is still rendered by an SGG widget, through the same `renderFieldNode` → `getFieldConfig` → `renderWidget` path the SGG renderer uses.
-- **Conversion:** `getFormData` converts the JSON Forms UI schema into an SGG UI schema with `prepareJsonFormsUiSchema` (`prepareUiSchema.ts`), which calls `convertJsonFormsUiSchema` (`convertUiSchema.ts`) and logs what the conversion drops. Navigation, validation warnings and the UI schema validator all read the converted SGG UI schema. `JsonFormsFields` receives the original JSON Forms UI schema and uses it to render the form.
-- **Saving and validation:** These work the same way as for SGG forms. Every widget submits under its SGG field name in the HTML `<form>`. JSON Forms runs with `validationMode="NoValidation"` and only evaluates rules, against a copy of the answers that's refreshed from the `<form>` on every input.
+- **The page and print view:** `JsonFormsFields` and its props, `JsonFormsUiSchema`, `ApiWarning`.
+- **The server:** `prepareJsonFormsUiSchema` in `server.ts`, kept apart so the server logger stays out of client bundles.
+- **Renderer authors and the form library:** `defaultRenderers`, `uswdsRenderers`, `RANK`, `FormPage`, `isFieldRequired`, `formOutline`, `sectionId`, `findUnsupportedControls`.
+- **Deprecated:** `sggRenderers`, `SggWidgetContext`, `convertJsonFormsUiSchema`, `controlToNodes`.
 
-## How controls map to SGG UI schema nodes
+`JsonFormsFields` takes the standard `<JsonForms>` props (`schema`, `uischema`, `data`, `readonly`, `config`, `onChange`, `renderers`) and three from the page:
 
-| JSON Forms element                            | SGG UI schema node(s)                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Control on a scalar                           | One `field`                                                                                       |
-| Control with `options.readonly: true`         | One `null` field (rendered disabled)                                                              |
-| Control with `options.widget`                 | One `field` with that `widget`, if it names an SGG widget                                         |
-| Control with `label` or `options.description` | One `field` whose `schema` overrides the JSON schema's `title` and `description`                  |
-| Control on an object                          | One `field` per leaf of the object                                                                |
-| Control on a top-level array of objects       | One `fieldList`, whose fields follow `options.detail` when it's set and the item schema otherwise |
-| `Group` with a `label`                        | A `section` named with `groupName(label)`                                                         |
-| Any other layout                              | Its children, flattened into the parent                                                           |
+- `warnings`: the API's validation warnings, shown on the control at each warning's path.
+- `onListEntryRemove(path, index)`: called when a list entry is deleted, with the list's path in the warnings' format (`$.people`), so the page can move later entries' warnings up.
+- `sggFormContext` (deprecated): the `formContext` SGG widgets read.
 
-## How widgets are picked
+Renderers read everything else from JSON Forms: `enabled` (from `readonly` and rules), `errors` (from `warnings`), `config.print`, and the data. Required fields use `isFieldRequired`, the SGG renderer's rule: a field is required when it and every object above it, up to its list entry or the form's root, is required. JSON Forms' own `required` prop checks only the parent, which would mark fields in optional objects required.
 
-`JsonFormsFields` picks a widget for each element by rank. Each widget is registered with a tester that scores how well it matches an element, and the highest score wins. A control that can't be rendered by an existing SGG widget is skipped, so the applicant doesn't see it, and the server logs a warning for it:
+## Renderers
 
-| Rank     | Widgets                                                                  | Used for                                                                     |
-| -------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| 1        | `SkipControl`                                                            | Controls that can't be rendered by an existing SGG widget, which are skipped |
-| 10       | The SGG adapter (`AdaptedControl`, `AdaptedLayout`)                      | Everything else                                                              |
-| Above 10 | Custom JSON Forms widgets, registered in `renderers` or `extraRenderers` | Whatever their tester matches                                                |
+`renderers/` is organized like [`@jsonforms/material-renderers`](https://github.com/eclipsesource/jsonforms/tree/master/packages/material-renderers/src), so its conventions are easy to trace:
 
-See [Adding a new widget](../widgets/README.md#adding-a-new-widget) for an SGG widget, and [Adding a custom JSON Forms widget](#adding-a-custom-json-forms-widget) below.
+- Kind folders: `layouts/`, `complex/`, `controls/` and `additional/`.
+- `Uswds<Thing><Kind>` names, like `UswdsObjectRenderer`.
+- One file per renderer, exporting the component, its camelCase tester and the wrapped default.
+
+### Ranks
+
+Testers rank with the bands in `RANK`; the highest rank wins.
+
+| Band         | Rank | Used for                                                                      |
+| ------------ | ---- | ----------------------------------------------------------------------------- |
+| `UNKNOWN`    | 1    | `UswdsUnknownRenderer`, which hides a control no other renderer matches       |
+| `SGG_WIDGET` | 10   | `renderers/sgg/`: an SGG widget, for controls without a native renderer       |
+| `DEFAULT`    | 20   | The native renderer for a kind of element                                     |
+| `OPT_IN`     | 30   | A renderer a control asks for by name in `options.widget`, and `Legacy*` pins |
+
+`options.widget` names describe the field, not its implementation (the `Widget` enum in `forms/specs/ui/widgets.tsp`). A native control that becomes the default claims the SGG widget's name, so switching needs no layout edits and reaches every form at once.
+
+### Adding a native control
+
+One PR per stage, so each stage can be reverted on its own.
+
+| Stage                 | What changes                                                                                                                      | Who sees it                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 0. Name               | A new `Widget` enum entry (`Money`, or `CheckboxPreview` when replacing one); a test form's layout names it                       | Nobody: the app ignores unknown names |
+| 1. Preview (optional) | A renderer in the form library's `previewRenderers` at `OPT_IN`                                                                   | The form library's preview            |
+| 2. Port               | `controls/Uswds<Name>Control.tsx` at `OPT_IN`, with tests; delete the form library's copy                                         | Apply forms that name it              |
+| 3. Default            | The tester matches the schema type and claims the SGG name at `DEFAULT`; remove any `*Preview` name. The tracker snapshot changes | Every JSON Forms form of that type    |
+| 4. Retire             | `chooseSggWidgetType` drops the name. Delete `renderers/sgg/` once the tracker has no SGG rows                                    | —                                     |
+
+Escape hatches: revert the stage's PR, or pin one unlocked form to the SGG widget with a `Legacy<Name>` widget name (`LegacyCheckbox`). Every pin has to go before `renderers/sgg/` is deleted.
+
+A native control renders its inputs with `dataPathToHtmlName(path)` as their `name`, until the page saves from `onChange` (see `answers/`).
+
+## Boundary rules
+
+`import/no-restricted-paths` in `frontend/eslint.config.mjs` enforces three rules (test files are exempt):
+
+1. Only `sgg/` folders, `JsonFormsFields.tsx` and `server.ts` import from the rest of the SGG app.
+2. Only a stage's `index.ts` imports its `sgg/` folder.
+3. The rest of the app imports only `index.ts` and `server.ts`.
+
+Import across folders with absolute `src/components/apply-form/jsonforms/...` paths, and within a folder with `./`.
+
+`load/`, `answers/` and `warnings/` are plain TypeScript, and React lives only in `renderers/` and `JsonFormsFields.tsx`, so splitting the folder into components and utils later only changes import paths and lint globs.
+
+## How SGG widgets run inside JSON Forms
+
+`SggWidgetControl` builds a widget's props with the SGG renderer's `getFieldConfig`, then replaces what JSON Forms knows better (`buildSggWidgetProps`): the value and its changes, the warnings at the control's path, the HTML name for its data path, and whether it's required or enabled. The widget runs controlled (`updateOnInput`), so each change updates JSON Forms' data and rules re-evaluate as the applicant types. `toSchemaValue` gives each value the type the save action gives it, so a rule and the saved answer agree.
+
+- **Radio buttons** stay uncontrolled. They report each change anyway, and controlled they render without the `value` the save action reads.
+- **An unchecked checkbox** holds `false` in JSON Forms' data, where the save action leaves it out.
+- **Widgets without a controlled mode** (multi-select, budget, table) show their saved value but don't update JSON Forms' data, so a rule can't depend on them. No JSON Forms form uses them.
+
+## Hidden couplings
+
+- The SGG app reads inputs by HTML name: `actions.ts` shapes FormData named `people[0]--name` into `people[0].name`.
+- Section ids (`form-section-<name>`) must match the navigation links that `getFieldsForNav` builds from the SGG tree; both come from `sectionName`.
+- Warnings reach a control only when the warning's `field` is the control's path (`$.people[0].name` on `people.0.name`). The page's `buildWarningTree` still formats them and drops warnings that match no field in the SGG tree.
 
 ## Known limitations
 
-These limitations come from the SGG widgets, not from JSON Forms. The SGG field-list widget renders each list entry itself, outside of JSON Forms, so JSON Forms never processes what's inside an entry:
-
-- **Rules on fields inside a list aren't applied.** Those fields always show.
-- **A list nested inside an object or a list entry isn't supported.** For example, a budget's line items (`budget.line_items`) or each key contact's phone numbers (`contacts[].phones`). It's skipped, so the applicant doesn't see it and no answer is collected for it.
-
-The server logs a warning when a form uses either one.
-
-JSON Forms itself supports both. Its own list components render each entry through JSON Forms at that entry's path (e.g. `contacts.0`). A rule's condition is resolved relative to that path, so rules inside an entry are evaluated against that entry. A nested list inside an entry is rendered the same way. Replacing the SGG field-list widget with a custom JSON Forms list widget would remove both limitations.
-
-## Adding a custom JSON Forms widget
-
-A custom JSON Forms widget ranked above the SGG adapter (rank 10) takes over whatever its tester matches, so it doesn't need an SGG widget. The form library's section and collapsible list widgets are examples (`forms/site/src/components/forms/preview/renderers.ts`).
-
-1. Write the widget with `withJsonFormsControlProps` (or `withJsonFormsLayoutProps`), and a tester ranked above 10.
-2. Add it to the `renderers` list in `renderers.tsx`. (JSON Forms calls individual widgets "renderers".)
-3. Have the tester match a UI schema option, so only the controls that ask for the widget get it.
-4. Follow the same rules as the SGG widgets, because saving and validation still go through the HTML `<form>`:
-   - **Field names:** Render inputs with the same HTML field names the SGG widgets use (e.g. `address--city`, from `getFieldNameForHtml`). Otherwise the answers aren't saved.
-   - **Validation warnings:** Read warnings from `AdapterContext` to show them on the widget's fields.
-   - **Print mode:** Check `print` in the same context so the print view works.
+- **Lists** still render with the SGG field-list widget, only at the top of the form. It doesn't apply rules on fields inside an entry; the server logs each one.
+- **The SGG list options** (`minItemsHeading`, `maxItemsHelperText`, and so on) have no JSON Forms equivalent yet.
