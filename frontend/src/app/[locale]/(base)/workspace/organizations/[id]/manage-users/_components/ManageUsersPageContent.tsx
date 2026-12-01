@@ -98,7 +98,10 @@ export async function ManageUsersPageContent({
         showManagePermissions={externalCollaboratorsEnabled && canManageMembers}
       />
       <InvitedUsersSection invitedUsers={invitedUsersList} />
-      <UserOrganizationInvite organizationId={organizationId} />
+      <UserOrganizationInvite
+        organizationId={organizationId}
+        externalCollaboratorsEnabled={externalCollaboratorsEnabled}
+      />
     </GridContainer>
   );
 }
