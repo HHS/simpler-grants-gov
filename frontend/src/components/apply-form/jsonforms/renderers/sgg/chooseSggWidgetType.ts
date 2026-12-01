@@ -21,7 +21,7 @@ export const namedWidget = (uischema: ControlElement): string | undefined => {
  * widget `options.widget` names, when it's an SGG widget, or the one the field's schema
  * implies. In print, return the print widget for an editable field. Return `undefined` when
  * no SGG widget can render the control: an object, whose properties are dispatched on their
- * own.
+ * own, or a list of objects, which `UswdsArrayLayout` renders.
  */
 export const chooseSggWidgetType = ({
   uischema,
@@ -33,7 +33,7 @@ export const chooseSggWidgetType = ({
   print?: boolean;
 }): WidgetTypes | undefined => {
   if (!fieldSchema || fieldSchema.properties) return undefined;
-  if (isObjectList(fieldSchema)) return "FieldList";
+  if (isObjectList(fieldSchema)) return undefined;
 
   const named = namedWidget(uischema);
   const explicit =

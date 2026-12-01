@@ -8,7 +8,6 @@ import {
   type UISchemaElement,
 } from "@jsonforms/core";
 import { JsonForms } from "@jsonforms/react";
-import type { FormattedFormValidationWarning } from "src/types/applyForm/types";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -92,10 +91,9 @@ export const JsonFormsFields = ({
         rootSchema: schema as SggFormContext["rootSchema"],
         rootFormData: data,
       },
-      warnings: warnings as FormattedFormValidationWarning[],
       isFormLocked: readonly,
     }),
-    [sggFormContext, schema, data, warnings, readonly],
+    [sggFormContext, schema, data, readonly],
   );
 
   // JSON Forms reports its data once on load and again whenever `data` is replaced; report

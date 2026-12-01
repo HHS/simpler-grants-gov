@@ -22,7 +22,8 @@ import { MarkdownDescription } from "./MarkdownDescription";
  * links to (`form-section-<name>`), a heading one level below the nearest heading, and the
  * group's description as markdown. Use the same markup and classes as `FieldsetWidget`, so
  * JSON Forms forms and SGG forms look alike. The root layout is the form itself, whose title
- * the page already shows, so render it and unlabeled groups as their elements alone.
+ * the page already shows, so render it and unlabeled groups as their elements alone. Inside
+ * a list entry, render a smaller sub-section without the id, since every entry repeats it.
  */
 export const UswdsGroupLayout = ({ visible, ...props }: LayoutProps) => {
   const rootUiSchema = useJsonForms().core?.uischema;
@@ -35,9 +36,11 @@ export const UswdsGroupLayout = ({ visible, ...props }: LayoutProps) => {
   if (props.uischema === rootUiSchema || !label) return children;
 
   const description = options?.description as string | undefined;
+  const inEntry = /(^|\.)\d+(\.|$)/.test(props.path);
   return (
     <Fieldset
-      id={sectionId(label)}
+      id={inEntry ? undefined : sectionId(label)}
+      className={inEntry ? "margin-top-3" : undefined}
       // Name the section by its heading, so assistive technology announces it.
       aria-labelledby={headingId}
     >
@@ -45,7 +48,11 @@ export const UswdsGroupLayout = ({ visible, ...props }: LayoutProps) => {
         <Heading
           level={level + 1}
           id={headingId}
-          className="usa-legend font-sans-lg margin-bottom-05 margin-top-5"
+          className={
+            inEntry
+              ? "text-bold font-sans-sm margin-top-0"
+              : "usa-legend font-sans-lg margin-bottom-05 margin-top-5"
+          }
         >
           {label}
         </Heading>

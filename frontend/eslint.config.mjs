@@ -168,7 +168,8 @@ export default defineConfig(...vitalsPlugin, [
           basePath: path.join(__dirname, "src"),
           zones: [
             {
-              // 1. Only sgg/ folders, JsonFormsFields and server.ts depend on the SGG app.
+              // 1. Only sgg/ folders, JsonFormsFields and server.ts depend on the SGG app,
+              //    beyond the shared components in src/components/core.
               target: [
                 "./components/apply-form/jsonforms/index.ts",
                 "./components/apply-form/jsonforms/{load,answers}/*.ts",
@@ -177,7 +178,11 @@ export default defineConfig(...vitalsPlugin, [
                 "./components/apply-form/jsonforms/renderers/!(sgg)/**/*",
               ],
               from: "./",
-              except: ["./components/apply-form/jsonforms"],
+              // Shared presentational components (labels, errors, icons) are allowed.
+              except: [
+                "./components/apply-form/jsonforms",
+                "./components/core",
+              ],
               message:
                 "Stable JSON Forms code can't depend on the SGG app. Put the adapter in an sgg/ folder.",
             },

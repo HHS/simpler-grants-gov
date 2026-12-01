@@ -309,34 +309,13 @@ describe("JsonFormsFields", () => {
     expect(screen.getByText("Saved title")).toBeInTheDocument();
   });
 
-  it("skips a control a widget can't render", () => {
+  it("skips a control that points to no property in the schema", () => {
     renderFields({
-      schema: {
-        type: "object",
-        properties: {
-          title: { type: "string", title: "Project Title" },
-          budget: {
-            type: "object",
-            properties: {
-              line_items: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: { amount: { type: "string" } },
-                },
-              },
-            },
-          },
-        },
-      },
       uischema: {
         type: "VerticalLayout",
         elements: [
           { type: "Control", scope: "#/properties/title" },
-          {
-            type: "Control",
-            scope: "#/properties/budget/properties/line_items",
-          },
+          { type: "Control", scope: "#/properties/missing" },
         ],
       } as UISchemaElement,
     });

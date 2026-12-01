@@ -1,8 +1,4 @@
-import {
-  RuleEffect,
-  type ControlElement,
-  type UISchemaElement,
-} from "@jsonforms/core";
+import { type ControlElement, type UISchemaElement } from "@jsonforms/core";
 import { RJSFSchema } from "@rjsf/utils";
 import { validateUiSchema } from "src/utils/applyForm/validateUiSchema";
 
@@ -283,7 +279,7 @@ describe("controlToNodes", () => {
       ]);
     });
 
-    it("leaves out a list nested in the entry, and reports it", () => {
+    it("leaves a list nested in the entry out of the tree", () => {
       const listControl = list([
         control("#/properties/role"),
         control("#/properties/phones"),
@@ -292,29 +288,6 @@ describe("controlToNodes", () => {
       expect(childDefinitions(listControl)).toEqual([
         ["field", "/properties/contacts/items/properties/role"],
       ]);
-      expect(
-        convertJsonFormsUiSchema(listControl, listSchema).unsupportedControls,
-      ).toEqual(["#/properties/contacts -> #/properties/phones"]);
-    });
-
-    it("reports the rules on the entry's fields, which the field list does not apply", () => {
-      const uiSchema = {
-        type: "Group",
-        elements: [
-          list([
-            control("#/properties/role", {
-              rule: {
-                effect: RuleEffect.ENABLE,
-                condition: { scope: "#/properties/name", schema: {} },
-              },
-            }),
-          ]),
-        ],
-      } as UISchemaElement;
-
-      expect(
-        convertJsonFormsUiSchema(uiSchema, listSchema).ignoredListRules,
-      ).toEqual(["#/properties/contacts -> #/properties/role"]);
     });
   });
 });
@@ -364,14 +337,11 @@ describe("convertJsonFormsUiSchema", () => {
   it("lists every control a widget can't render", () => {
     const uiSchema = {
       type: "Group",
-      elements: [
-        control("#/properties/title"),
-        control("#/properties/nested/properties/people"),
-      ],
+      elements: [control("#/properties/title"), control("#/properties/absent")],
     } as UISchemaElement;
 
     expect(
       convertJsonFormsUiSchema(uiSchema, schema).unsupportedControls,
-    ).toEqual(["#/properties/nested/properties/people"]);
+    ).toEqual(["#/properties/absent"]);
   });
 });
