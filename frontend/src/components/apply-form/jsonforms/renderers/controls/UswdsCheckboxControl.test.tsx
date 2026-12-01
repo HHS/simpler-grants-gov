@@ -90,24 +90,33 @@ describe("UswdsCheckboxControl", () => {
 
 describe("uswdsCheckboxControlTester", () => {
   it.each<[string, JsonSchema, { widget?: string; print?: boolean }, number]>([
+    ["names no widget", agrees, {}, RANK.DEFAULT],
+    ["names Checkbox", agrees, { widget: "Checkbox" }, RANK.DEFAULT],
+    [
+      "names Checkbox on a text field",
+      { type: "string" },
+      { widget: "Checkbox" },
+      RANK.DEFAULT,
+    ],
+    ["names no widget on a text field", { type: "string" }, {}, NOT_APPLICABLE],
+    ["names another widget", agrees, { widget: "Radio" }, NOT_APPLICABLE],
+    [
+      "pins the SGG checkbox",
+      agrees,
+      { widget: "LegacyCheckbox" },
+      NOT_APPLICABLE,
+    ],
     [
       "names CheckboxPreview",
       agrees,
       { widget: "CheckboxPreview" },
-      RANK.OPT_IN,
-    ],
-    ["names no widget", agrees, {}, NOT_APPLICABLE],
-    ["names another widget", agrees, { widget: "Radio" }, NOT_APPLICABLE],
-    [
-      "names CheckboxPreview in print",
-      agrees,
-      { widget: "CheckboxPreview", print: true },
       NOT_APPLICABLE,
     ],
+    ["names no widget in print", agrees, { print: true }, NOT_APPLICABLE],
     [
-      "names CheckboxPreview on an object",
+      "names Checkbox on an object",
       { type: "object", properties: {} },
-      { widget: "CheckboxPreview" },
+      { widget: "Checkbox" },
       NOT_APPLICABLE,
     ],
   ])("ranks a control that %s", (_, fieldSchema, options, rank) => {

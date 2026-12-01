@@ -69,8 +69,11 @@ export const UswdsCheckboxControl = (props: ControlProps) => {
 };
 
 export const uswdsCheckboxControlTester = rankWith(
-  RANK.OPT_IN,
-  isNativeControl({ widgets: ["CheckboxPreview"] }),
+  RANK.DEFAULT,
+  isNativeControl({
+    widgets: ["Checkbox"],
+    fieldMatches: (fieldSchema) => fieldSchema.type === "boolean",
+  }),
 );
 
 export default withJsonFormsControlProps(UswdsCheckboxControl);

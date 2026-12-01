@@ -10,7 +10,7 @@ exports[`defaultRenderers draws a string control that names each widget with the
   "Budget424aSectionD": "SggWidgetControl (Budget424aSectionD)",
   "Budget424aSectionE": "SggWidgetControl (Budget424aSectionE)",
   "Budget424aSectionF": "SggWidgetControl (Budget424aSectionF)",
-  "Checkbox": "SggWidgetControl (Checkbox)",
+  "Checkbox": "UswdsCheckboxControl",
   "CollapsibleFieldList": "SggWidgetControl (Text)",
   "FieldList": "SggWidgetControl (Text)",
   "MultiSelect": "SggWidgetControl (MultiSelect)",
@@ -27,7 +27,7 @@ exports[`defaultRenderers draws a string control that names each widget with the
 exports[`defaultRenderers draws each type of control with the renderer in the tracker 1`] = `
 {
   "attachment": "SggWidgetControl (Attachment)",
-  "boolean": "SggWidgetControl (Checkbox)",
+  "boolean": "UswdsCheckboxControl",
   "enum": "SggWidgetControl (Select)",
   "integer": "SggWidgetControl (Text)",
   "list of attachments": "SggWidgetControl (AttachmentArray)",
