@@ -41,6 +41,16 @@ export const isNativeControl = ({
     },
   );
 
+/** Whether a field holds free text or a number: not a yes/no, enum, or attachment field. */
+export const isTextField = (fieldSchema: JsonSchema): boolean =>
+  fieldSchema.type !== "boolean" &&
+  !fieldSchema.enum?.length &&
+  fieldSchema.format !== "uuid";
+
+/** Whether a field's text is long enough for a text area, as the SGG renderer decides. */
+export const isLongText = (fieldSchema: JsonSchema): boolean =>
+  typeof fieldSchema.maxLength === "number" && fieldSchema.maxLength > 255;
+
 /** Return the warnings at the control's path, one per line in JSON Forms' `errors`. */
 export const controlWarnings = (errors: string): string[] =>
   errors ? errors.split("\n") : [];

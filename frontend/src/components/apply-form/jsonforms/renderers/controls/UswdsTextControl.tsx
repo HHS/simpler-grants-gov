@@ -17,7 +17,9 @@ import { FieldErrors } from "src/components/core/forms/FieldErrors";
 import {
   controlWarnings,
   describedBy,
+  isLongText,
   isNativeControl,
+  isTextField,
 } from "./nativeControl";
 
 type InputType = ComponentProps<typeof TextInput>["type"];
@@ -107,8 +109,12 @@ const displayValue = (data: unknown, isNumber: boolean): string | number => {
 };
 
 export const uswdsTextControlTester = rankWith(
-  RANK.OPT_IN,
-  isNativeControl({ widgets: ["TextPreview"] }),
+  RANK.DEFAULT,
+  isNativeControl({
+    widgets: ["Text"],
+    fieldMatches: (fieldSchema) =>
+      isTextField(fieldSchema) && !isLongText(fieldSchema),
+  }),
 );
 
 export default withJsonFormsControlProps(UswdsTextControl);

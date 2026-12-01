@@ -19,7 +19,7 @@ exports[`defaultRenderers draws a string control that names each widget with the
   "Radio": "SggWidgetControl (Radio)",
   "Select": "SggWidgetControl (Select)",
   "Table": "SggWidgetControl (Text)",
-  "Text": "SggWidgetControl (Text)",
+  "Text": "UswdsTextControl",
   "TextArea": "SggWidgetControl (TextArea)",
 }
 `;
@@ -29,14 +29,14 @@ exports[`defaultRenderers draws each type of control with the renderer in the tr
   "attachment": "SggWidgetControl (Attachment)",
   "boolean": "UswdsCheckboxControl",
   "enum": "SggWidgetControl (Select)",
-  "integer": "SggWidgetControl (Text)",
+  "integer": "UswdsTextControl",
   "list of attachments": "SggWidgetControl (AttachmentArray)",
   "list of enum values": "SggWidgetControl (MultiSelect)",
   "list of objects": "UswdsArrayLayout",
   "list of strings": "UswdsArrayLayout",
   "long string": "SggWidgetControl (TextArea)",
-  "number": "SggWidgetControl (Text)",
+  "number": "UswdsTextControl",
   "object": "UswdsObjectRenderer",
-  "string": "SggWidgetControl (Text)",
+  "string": "UswdsTextControl",
 }
 `;
