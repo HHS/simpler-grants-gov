@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: Environment to deploy to
+        description: Environment to run in
         required: true
         default: "infra-dev"
         type: choice
