@@ -11,6 +11,9 @@ import UswdsObjectRenderer, {
 import UswdsCheckboxControl, {
   uswdsCheckboxControlTester,
 } from "./controls/UswdsCheckboxControl";
+import UswdsTextAreaControl, {
+  uswdsTextAreaControlTester,
+} from "./controls/UswdsTextAreaControl";
 import UswdsTextControl, {
   uswdsTextControlTester,
 } from "./controls/UswdsTextControl";
@@ -54,6 +57,7 @@ export const uswdsRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: uswdsObjectRendererTester, renderer: UswdsObjectRenderer },
   { tester: uswdsCheckboxControlTester, renderer: UswdsCheckboxControl },
   { tester: uswdsTextControlTester, renderer: UswdsTextControl },
+  { tester: uswdsTextAreaControlTester, renderer: UswdsTextAreaControl },
   { tester: uswdsUnknownRendererTester, renderer: UswdsUnknownRenderer },
 ];
 
