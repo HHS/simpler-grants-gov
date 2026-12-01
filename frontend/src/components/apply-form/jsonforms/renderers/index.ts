@@ -8,6 +8,9 @@ import UswdsUnknownRenderer, {
 import UswdsObjectRenderer, {
   uswdsObjectRendererTester,
 } from "./complex/UswdsObjectRenderer";
+import UswdsCheckboxControl, {
+  uswdsCheckboxControlTester,
+} from "./controls/UswdsCheckboxControl";
 import UswdsArrayLayout, {
   uswdsArrayLayoutTester,
 } from "./layouts/UswdsArrayLayout";
@@ -46,6 +49,7 @@ export const uswdsRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: uswdsGroupLayoutTester, renderer: UswdsGroupLayout },
   { tester: uswdsArrayLayoutTester, renderer: UswdsArrayLayout },
   { tester: uswdsObjectRendererTester, renderer: UswdsObjectRenderer },
+  { tester: uswdsCheckboxControlTester, renderer: UswdsCheckboxControl },
   { tester: uswdsUnknownRendererTester, renderer: UswdsUnknownRenderer },
 ];
 

@@ -1,7 +1,7 @@
 import type { RJSFSchema } from "@rjsf/utils";
 import { shapeFormData } from "src/utils/applyForm/applyFormUtils";
 
-import { toSchemaValue } from "./buildSggWidgetProps";
+import { toSchemaValue } from "./toSchemaValue";
 
 /*
   Type parity: a controlled SGG widget's value, after toSchemaValue, has the type the save
