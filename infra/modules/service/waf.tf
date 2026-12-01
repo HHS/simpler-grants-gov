@@ -3,7 +3,7 @@
 # /nofos/readability* paths only redirect and need no coverage. Use anchored
 # alternatives without captures for AWS WAF regex compatibility.
 locals {
-  # Priority 0 is the threat-intel IP block; every other rule follows it.
+  # Priority 0 is the IP block rule.
   pdf_readability_priority_base           = 1
   pdf_readability_managed_priority_offset = local.pdf_readability_priority_base + (var.pdf_readability_waf == null ? 0 : 2)
   # Bot rules sit before managed groups, whose Allow overrides would otherwise terminate evaluation.

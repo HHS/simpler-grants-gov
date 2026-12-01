@@ -1,7 +1,5 @@
-# Source IPs blocked at every public ALB and API Gateway stage. Keep one list per notice so expired ones drop out cleanly.
 locals {
-  # HHS CSIRC Emergency Enterprise Block Notification 202611301100-A (ARTEX IOCs), 2026-11-30; CSIRC expects a 30-day block.
-  csirc_202611301100_a = [
+  waf_blocked_ipv4_cidrs = [
     "37.123.196.201/32",
     "62.60.226.185/32",
     "134.122.203.148/32",
@@ -103,11 +101,7 @@ locals {
     "45.197.4.138/32",
   ]
 
-  waf_blocked_ipv4_cidrs = distinct(concat(
-    local.csirc_202611301100_a,
-  ))
-
-  # Credential headers kept out of the extra ACLs' logs; their sampling is off since redaction doesn't cover sampled requests.
+  # Redacted from WAF logs.
   waf_redacted_headers = ["authorization", "cookie", "x-api-key", "x-sgg-token", "x-sgg-internal-token", "x-oauth-login-gov"]
 
   enable_mtls_alb_waf = local.has_public_alb && var.enable_mtls_load_balancer
@@ -116,13 +110,13 @@ locals {
 resource "aws_wafv2_ip_set" "blocked_ips" {
   count              = local.has_public_alb || var.enable_api_gateway ? 1 : 0
   name               = "${var.service_name}-blocked-ips"
-  description        = "Threat-intel source IPs blocked per HHS CSIRC enterprise block notifications"
+  description        = "Blocked source IPs"
   scope              = "REGIONAL"
   ip_address_version = "IPV4"
   addresses          = local.waf_blocked_ipv4_cidrs
 }
 
-# Secure-mode API Gateway reaches the internal ALB over a VPC link, bypassing the public ALB's WAF; block at the stage instead.
+# WAF for the API Gateway stage.
 resource "aws_wafv2_web_acl" "api_gateway" {
   count = var.enable_api_gateway ? 1 : 0
   name  = "${var.service_name}-api-gateway-wafv2-web-acl"
@@ -167,7 +161,7 @@ resource "aws_wafv2_web_acl" "api_gateway" {
     }
   }
 
-  # These two groups satisfy CKV2_AWS_77; public-mode API traffic already passes both at the ALB.
+  # Required by CKV2_AWS_77.
   rule {
     name     = "AWS-AWSManagedRulesKnownBadInputsRuleSet"
     priority = 1
@@ -250,9 +244,9 @@ resource "aws_wafv2_web_acl_association" "api_gateway_stage" {
   web_acl_arn  = aws_wafv2_web_acl.api_gateway[0].arn
 }
 
-# The mTLS (SOAP) ALB in slot 1 has no WAF; IP block only, keeping SOAP payloads out of managed rule groups.
+# IP-block-only WAF for the mTLS ALB.
 resource "aws_wafv2_web_acl" "mtls_alb_ip_block" {
-  # checkov:skip=CKV_AWS_192:IP block only; the mTLS ALB is deliberately kept out of managed rule groups (see aws_lb.alb)
+  # checkov:skip=CKV_AWS_192:IP block only; see aws_lb.alb
   count = local.enable_mtls_alb_waf ? 1 : 0
   name  = "${var.service_name}-mtls-ip-block"
   scope = "REGIONAL"
