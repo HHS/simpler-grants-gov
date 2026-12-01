@@ -28774,6 +28774,7 @@ const mainACM = async () => {
                         domainName: cert.DomainName,
                         allResults: [],
                         latestResult: undefined,
+                        inUse: undefined,
                     };
                     domainResults[cert.DomainName] = domainResult;
                 }
@@ -28796,6 +28797,7 @@ const mainACM = async () => {
                     result.startDaysAgo > 0) {
                     domainResult.latestResult = result;
                 }
+                domainResult.inUse = result.inUse ? result : domainResult.inUse;
             }
             else {
                 info(`Skipping cert for ${cert.DomainName} due to status, ${cert.Status}, in use: ${cert.InUse}`);
@@ -28804,16 +28806,24 @@ const mainACM = async () => {
         catch (e) {
             errors.push({ error: e, cert });
             console.error(e);
+            setFailed(`Error encountered: ${e}`);
         }
     }
     Object.keys(domainResults).forEach((domain) => {
         const domainResult = domainResults[domain];
         const latest = domainResult.latestResult;
+        const inUse = domainResult.inUse;
         //console.log("domain", domain);
         info(JSON.stringify({ domain, latest, count: domainResult.allResults.length }));
+        if (!latest?.inUse && latest?.expireDaysLeft > 0) {
+            domainResult.warning = true;
+            if (inUse?.expireDaysLeft < 5) {
+                warning(`${domain}, not in use, must be switched in before expiration of original cert, days left: ${inUse?.expireDaysLeft}, expiration date: ${inUse?.expireDate}`);
+            }
+        }
         if (latest?.expireDaysLeft < 10) {
             domainResult.warning = true;
-            setFailed(`${domain}, status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
+            setFailed(`${domain}, ${latest?.expireDaysLeft < 0 ? "expired" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
         }
     });
     if (errors.length > 0) {

@@ -14,6 +14,7 @@ interface DomainResult {
   domainName: string;
   allResults: Result[];
   latestResult?: Result;
+  inUse?: Result;
   warning?: Boolean;
 }
 
@@ -46,6 +47,7 @@ const mainACM = async () => {
             domainName: cert.DomainName,
             allResults: [],
             latestResult: undefined,
+            inUse: undefined,
           };
           domainResults[cert.DomainName] = domainResult;
         }
@@ -75,6 +77,7 @@ const mainACM = async () => {
         ) {
           domainResult.latestResult = result;
         }
+        domainResult.inUse = result.inUse ? result : domainResult.inUse;
       } else {
         core.info(
           `Skipping cert for ${cert.DomainName} due to status, ${cert.Status}, in use: ${cert.InUse}`,
@@ -90,14 +93,24 @@ const mainACM = async () => {
   Object.keys(domainResults).forEach((domain) => {
     const domainResult = domainResults[domain];
     const latest = domainResult.latestResult;
+    const inUse = domainResult.inUse;
     //console.log("domain", domain);
     core.info(
       JSON.stringify({ domain, latest, count: domainResult.allResults.length }),
     );
-    if (latest?.expireDaysLeft < 10) {
+
+    if (!latest?.inUse && latest?.expireDaysLeft > 0) {
+      domainResult.warning = true;
+      if (inUse?.expireDaysLeft < 5) {
+        core.warning(
+          `${domain}, not in use, must be switched in before expiration of original cert, days left: ${inUse?.expireDaysLeft}, expiration date: ${inUse?.expireDate}`,
+        );
+      }
+    }
+    if (latest?.inUse && latest?.expireDaysLeft < 10) {
       domainResult.warning = true;
       core.setFailed(
-        `${domain}, status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`,
+        `${domain}, ${latest?.expireDaysLeft < 0 ? "EXPIRED" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`,
       );
     }
   });
