@@ -26,8 +26,6 @@ const SESSION_ENDPOINT = "/api/auth/session";
 // Header dropdown shown only to signed-in users, and its link to the auth-gated dashboard
 const WORKSPACE_NAV = "Workspace";
 const WORKSPACE_DASHBOARD_LINK = "Workspace dashboard";
-// debounce window of debouncedUserFetcher in src/services/fetch/fetchers/clientUserFetcher.ts
-const SESSION_FETCH_DEBOUNCE_MS = 500;
 const TIMEOUT = targetEnv === "local" ? 15000 : 60000;
 
 // Seeded/provisioned user that belongs to an organization in every environment.
@@ -200,20 +198,19 @@ test.describe("User-initiated logout", () => {
         "Multi-tab logout E2E runs only on desktop Chrome (uses the desktop header dropdown)",
       );
 
-      // Given the user is logged in, with two tabs sharing the session
+      // Given the user is logged in, with two tabs sharing the session. The other
+      // tab loads last, so its page-load session check is as recent as possible.
       await authenticateE2eUser(page, context, false, LOGOUT_TEST_USER);
-      const otherTab = await context.newPage();
-      // controls this tab's clock so the session check debounce can be passed without waiting
-      await otherTab.clock.install();
-      await otherTab.goto("/", { waitUntil: "domcontentloaded" });
       await expectLoggedIn(page);
+      const otherTab = await context.newPage();
+      await otherTab.goto("/", { waitUntil: "domcontentloaded" });
       await expectLoggedIn(otherTab);
       const workspaceNav = otherTab
         .locator("header")
         .getByRole("button", { name: WORKSPACE_NAV, exact: true });
       await expect(workspaceNav).toBeVisible();
 
-      // When the user signs out in the first tab
+      // When the user immediately signs out in the first tab
       const signOut = await openAccountMenuAndGetSignOut(page, false);
       await signOut.click();
       await expectLogoutRoundTripComplete(page);
@@ -221,10 +218,10 @@ test.describe("User-initiated logout", () => {
       // Then the other tab has not been told yet (nothing polls the session)...
       await expect(otherTab.locator(ACCOUNT_MENU)).toHaveCount(1);
 
-      // When, a moment later, the other tab navigates in-app (client-side) to an
-      // auth-gated page. The session fetcher reuses a result from the last 500ms
-      // (clientUserFetcher), which a person switching tabs would never hit.
-      await otherTab.clock.fastForward(SESSION_FETCH_DEBOUNCE_MS + 1);
+      // When the other tab immediately navigates in-app (client-side, not a reload)
+      // to an auth-gated page. This can fall inside the 500ms in which a debounced
+      // session check would reuse the page-load "signed in" result, so the route
+      // change has to ask the server.
       await workspaceNav.click();
       await otherTab
         .locator("header")
