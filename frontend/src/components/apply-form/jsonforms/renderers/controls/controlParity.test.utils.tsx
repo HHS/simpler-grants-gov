@@ -136,12 +136,14 @@ export const renderNative = (
 /**
  * Return a form's markup. Controlled inputs keep their value as a DOM property rather than an
  * attribute: an empty input gets value="", and a select marks its option selected without the
- * attribute. Both submit the same answer, so leave them out.
+ * attribute. Both submit the same answer, so leave them out. Also leave out the empty
+ * `options` attribute the SGG select leaks from its turned-off ComboBox.
  */
 export const markup = ({ container }: { container: HTMLElement }): string =>
   container.innerHTML
     .replace(/(<input[^>]*) value=""/g, "$1")
-    .replaceAll(' selected=""', "");
+    .replaceAll(' selected=""', "")
+    .replaceAll(' options=""', "");
 
 /** Return what a drawn form submits. */
 export const submitted = ({ container }: { container: HTMLElement }) =>

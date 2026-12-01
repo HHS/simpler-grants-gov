@@ -1,13 +1,16 @@
 "use client";
 
 import {
+  createTranslator,
   UPDATE_CORE,
+  type JsonFormsI18nState,
   type JsonFormsRendererRegistryEntry,
   type JsonSchema,
   type Middleware,
   type UISchemaElement,
 } from "@jsonforms/core";
 import { JsonForms } from "@jsonforms/react";
+import { getSimpleTranslationsSync } from "src/i18n/getMessagesSync";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -49,6 +52,23 @@ export type JsonFormsFieldsProps = {
   // SGG renderer props: remove with renderers/sgg/.
   /** @deprecated What SGG widgets expect from RJSF's formContext. */
   sggFormContext?: SggFormContext;
+};
+
+/**
+ * Label enum options with the app's `Form` messages, as the SGG select does
+ * (`getEnumOptions`), so `AL: Alabama` reads `Alabama`. JSON Forms asks for an option's label
+ * with the key `<path>.<value>` and the value as the default; leave every other text as it is.
+ * A text that matches by chance is safe: the lookup returns it unchanged unless it's a `Form` key.
+ */
+const i18n: JsonFormsI18nState = {
+  translate: createTranslator((key, defaultMessage) =>
+    defaultMessage !== undefined && key.endsWith(`.${defaultMessage}`)
+      ? getSimpleTranslationsSync({
+          nameSpace: "Form",
+          translateableString: defaultMessage,
+        })
+      : defaultMessage,
+  ),
 };
 
 /**
@@ -130,6 +150,7 @@ export const JsonFormsFields = ({
           renderers={renderers}
           readonly={readonly}
           config={config}
+          i18n={i18n}
           validationMode="NoValidation"
           additionalErrors={additionalErrors}
           onChange={handleChange}

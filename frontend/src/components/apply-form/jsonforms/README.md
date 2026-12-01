@@ -30,7 +30,7 @@ Import from `index.ts`, or `server.ts` on the server. Lint rules (below) block i
 - `onListEntryRemove(path, index)`: called when a list entry is deleted, with the list's path in the warnings' format (`$.people`), so the page can move later entries' warnings up.
 - `sggFormContext` (deprecated): the `formContext` SGG widgets read.
 
-Renderers read everything else from JSON Forms: `enabled` (from `readonly` and rules), `errors` (from `warnings`), `config.print`, and the data. Required fields use `isFieldRequired`, the SGG renderer's rule: a field is required when it and every object above it, up to its list entry or the form's root, is required. JSON Forms' own `required` prop checks only the parent, which would mark fields in optional objects required.
+Renderers read everything else from JSON Forms: `enabled` (from `readonly` and rules), `errors` (from `warnings`), `config.print`, the data, and enum option labels (`options`, translated with the app's `Form` messages, so `AL: Alabama` reads `Alabama`). Required fields use `isFieldRequired`, the SGG renderer's rule: a field is required when it and every object above it, up to its list entry or the form's root, is required. JSON Forms' own `required` prop checks only the parent, which would mark fields in optional objects required.
 
 ## Renderers
 
