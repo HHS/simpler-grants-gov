@@ -783,6 +783,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "48ca2c11-7d9a-5b25-9269-8d3eed3fe254",
         ),
         (
+            "NASA_OtherProjectInformation_Generated",
+            "E2E-NASAOPI",
+            "NASA Other Project Information (Generated)",
+            "463a781d-99c5-40e8-aa6a-ab9422278d43",
+            "b23da88f-b8a9-4ce9-bfaa-d2a948678277",
+        ),
+        (
             "Nasa_PIandAORSupplementalDataSheet_Generated",
             "E2E-NASAPIAORG",
             "NASA - PI and AOR Supplemental Data Sheet (Generated)",

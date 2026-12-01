@@ -67,6 +67,7 @@ Feature: Apply - Application Form Happy Path
       | Research & Related Personal Data |
       | Research And Related Other Project Information |
       | SBIR/STTR Information |
+      | NASA Other Project Information |
       | Attachments                        |
  
   # Expected happy path form status on the application landing page:
