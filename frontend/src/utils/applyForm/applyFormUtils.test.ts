@@ -162,6 +162,14 @@ describe("pruneEmptyNestedFields", () => {
     const empty = {};
     expect(pruneEmptyNestedFields(empty)).toEqual(empty);
   });
+  it.each([false, 0])(
+    "keeps a nested object whose only answer is %s",
+    (answer) => {
+      expect(
+        pruneEmptyNestedFields({ debt: { answer, explanation: undefined } }),
+      ).toEqual({ debt: { answer } });
+    },
+  );
   it("prunes all empty objects and objects containing only undefined properties", () => {
     const undefinedFields = {
       whatever: {
