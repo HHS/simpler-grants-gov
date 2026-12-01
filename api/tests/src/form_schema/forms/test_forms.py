@@ -7,6 +7,7 @@ from src.form_schema.forms import (
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
 )
+from src.form_schema.forms.nasa_other_project_information_generated import FORM as NASA_OPI
 from src.form_schema.forms.research_and_related_other_project_information_generated import (
     FORM as OTHER_PROJECT_INFO,
 )
@@ -14,6 +15,11 @@ from src.form_schema.forms.research_related_personal_data_generated import FORM 
 from src.form_schema.forms.sbir_sttr_information_generated import FORM as SBIR_STTR
 
 EXPECTED_FORM_DATA = {
+    303: {
+        "form_name": "NASA – Other Project Information",
+        "omb_number": "2700-0092",
+        "expiration_date": "09/30/2026",
+    },
     787: {
         "form_name": "SBIR/STTR Information",
         "omb_number": "4040-0001",
@@ -451,7 +457,8 @@ def test_phs_form_identity(form, legacy_id):
 
 
 @pytest.mark.parametrize(
-    "form,legacy_id", [(PERSONAL_DATA, 357), (OTHER_PROJECT_INFO, 619), (SBIR_STTR, 787)]
+    "form,legacy_id",
+    [(PERSONAL_DATA, 357), (OTHER_PROJECT_INFO, 619), (SBIR_STTR, 787), (NASA_OPI, 303)],
 )
 def test_research_questionnaire_identity(form, legacy_id):
     expected = EXPECTED_FORM_DATA[legacy_id]

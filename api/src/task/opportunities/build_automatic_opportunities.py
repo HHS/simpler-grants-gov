@@ -41,6 +41,7 @@ from src.form_schema.forms import (
     GG_LobbyingForm_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
@@ -819,6 +820,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "Research & Related Personal Data (Generated)",
                 RRPersonalDataGenerated_v1_2.form_id,
                 "34f51b1c-f338-569e-8df0-db9121de06b5",
+            ),
+            (
+                "E2E-NASAOPI",
+                "NASA Other Project Information (Generated)",
+                NasaOtherProjectInformationGenerated_v1_0.form_id,
+                "463a781d-99c5-40e8-aa6a-ab9422278d43",
             ),
             (
                 "E2E-NASAPIAORG",
