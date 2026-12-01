@@ -149,7 +149,7 @@ describe("ManagePermissionsPageContent", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("calls notFound when the applications list returns a 404", async () => {
+  it("calls notFound and logs when the applications list returns a 404", async () => {
     await expect(
       renderContent(
         authorizedDataWith({}, { statusCode: 404, error: "not found" }),
@@ -157,6 +157,14 @@ describe("ManagePermissionsPageContent", () => {
     ).rejects.toThrow("NEXT_NOT_FOUND");
 
     expect(notFoundMock).toHaveBeenCalled();
+    expect(loggerErrorMock).toHaveBeenCalledWith(
+      {
+        organizationId,
+        statusCode: 404,
+        error: "not found",
+      },
+      "Organization not found while retrieving organization applications list",
+    );
   });
 
   it("renders the top level error and logs when the applications list fails", async () => {

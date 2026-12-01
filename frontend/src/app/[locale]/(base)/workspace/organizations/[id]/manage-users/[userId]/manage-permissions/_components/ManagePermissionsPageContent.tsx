@@ -46,6 +46,14 @@ export async function ManagePermissionsPageContent({
   };
 
   if (organizationApplicationsList?.statusCode === 404) {
+    logger.error(
+      {
+        organizationId,
+        statusCode: organizationApplicationsList.statusCode,
+        error: organizationApplicationsList.error,
+      },
+      "Organization not found while retrieving organization applications list",
+    );
     notFound();
   }
 
