@@ -88,24 +88,44 @@ describe("UswdsTextAreaControl", () => {
 
 describe("uswdsTextAreaControlTester", () => {
   it.each<[string, JsonSchema, { widget?: string; print?: boolean }, number]>([
+    ["names no widget on a long text field", summary, {}, RANK.DEFAULT],
+    ["names TextArea", summary, { widget: "TextArea" }, RANK.DEFAULT],
+    [
+      "names TextArea on a short text field",
+      { type: "string", maxLength: 60 },
+      { widget: "TextArea" },
+      RANK.DEFAULT,
+    ],
+    [
+      "names no widget on a short text field",
+      { type: "string", maxLength: 255 },
+      {},
+      NOT_APPLICABLE,
+    ],
+    [
+      "names no widget on a long enum field",
+      { type: "string", maxLength: 1000, enum: ["a"] },
+      {},
+      NOT_APPLICABLE,
+    ],
+    ["names another widget", summary, { widget: "Text" }, NOT_APPLICABLE],
+    [
+      "pins the SGG text area",
+      summary,
+      { widget: "LegacyTextArea" },
+      NOT_APPLICABLE,
+    ],
     [
       "names TextAreaPreview",
       summary,
       { widget: "TextAreaPreview" },
-      RANK.OPT_IN,
-    ],
-    ["names no widget", summary, {}, NOT_APPLICABLE],
-    ["names another widget", summary, { widget: "Text" }, NOT_APPLICABLE],
-    [
-      "names TextAreaPreview in print",
-      summary,
-      { widget: "TextAreaPreview", print: true },
       NOT_APPLICABLE,
     ],
+    ["names no widget in print", summary, { print: true }, NOT_APPLICABLE],
     [
-      "names TextAreaPreview on an object",
+      "names TextArea on an object",
       { type: "object", properties: {} },
-      { widget: "TextAreaPreview" },
+      { widget: "TextArea" },
       NOT_APPLICABLE,
     ],
   ])("ranks a control that %s", (_, fieldSchema, options, rank) => {

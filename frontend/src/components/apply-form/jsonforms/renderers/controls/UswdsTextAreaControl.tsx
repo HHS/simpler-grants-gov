@@ -14,7 +14,9 @@ import { DynamicFieldLabel } from "src/components/core/forms/DynamicFieldLabel";
 import { FieldErrors } from "src/components/core/forms/FieldErrors";
 import {
   controlWarnings,
+  isLongText,
   isNativeControl,
+  isTextField,
 } from "./nativeControl";
 
 /**
@@ -71,8 +73,12 @@ export const UswdsTextAreaControl = (props: ControlProps) => {
 };
 
 export const uswdsTextAreaControlTester = rankWith(
-  RANK.OPT_IN,
-  isNativeControl({ widgets: ["TextAreaPreview"] }),
+  RANK.DEFAULT,
+  isNativeControl({
+    widgets: ["TextArea"],
+    fieldMatches: (fieldSchema) =>
+      isTextField(fieldSchema) && isLongText(fieldSchema),
+  }),
 );
 
 export default withJsonFormsControlProps(UswdsTextAreaControl);
