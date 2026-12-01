@@ -28821,9 +28821,9 @@ const mainACM = async () => {
                 warning(`${domain}, not in use, must be switched in before expiration of original cert, days left: ${inUse?.expireDaysLeft}, expiration date: ${inUse?.expireDate}`);
             }
         }
-        if (latest?.expireDaysLeft < 10) {
+        if (latest?.inUse && latest?.expireDaysLeft < 10) {
             domainResult.warning = true;
-            setFailed(`${domain}, ${latest?.expireDaysLeft < 0 ? "expired" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
+            setFailed(`${domain}, ${latest?.expireDaysLeft < 0 ? "EXPIRED" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
         }
     });
     if (errors.length > 0) {
