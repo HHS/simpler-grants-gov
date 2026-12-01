@@ -1872,6 +1872,8 @@ export const messages = {
       accessSelectedDescription:
         "Select the application(s) the user can access from the list below",
       applicationListLegend: "Application Selection",
+      noApplicationsStarted:
+        "This organization has not started any applications on Simpler Grants.",
       selectedApplicationsHeading: "Selected application(s)",
       noApplicationsSelected: "No applications selected.",
       allApplications: "All applications",

@@ -1,16 +1,17 @@
-import { AuthorizedData } from "src/types/authTypes";
+import TopLevelError from "src/app/[locale]/(base)/error/page";
+import { logger } from "src/services/logger/simplerLogger";
+import { AuthorizedData, FetchedResource } from "src/types/authTypes";
+import { OrganizationApplicationListItem } from "src/types/organizationTypes";
 import { hasConfirmedPrivilege } from "src/utils/hasConfirmedPrivilege";
 
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 import { CurrentPermissions } from "./CurrentPermissions";
-import {
-  mockManagedUserPermissions,
-  mockOrganizationApplications,
-} from "./mockPermissionsData";
+import { mockManagedUserPermissions } from "./mockPermissionsData";
 import { PermissionsPageNav } from "./PermissionsPageNav";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
 
@@ -27,8 +28,8 @@ export async function ManagePermissionsPageContent({
     );
   }
 
-  // The gate only blocks on a 403 from a fetched resource, and this page has
-  // none yet, so the privilege check result has to be enforced here.
+  // The gate only blocks on a 403 from a fetched resource, so the privilege
+  // check result has to be enforced here.
   const canManageMembers = hasConfirmedPrivilege(
     authorizedData.confirmedPrivileges,
     organizationId,
@@ -37,6 +38,39 @@ export async function ManagePermissionsPageContent({
   if (!canManageMembers) {
     return <UnauthorizedMessage />;
   }
+
+  // 403s are already handled by AuthorizationGate's onUnauthorized, so only
+  // other failure statuses need to be checked here.
+  const { organizationApplicationsList } = authorizedData.fetchedResources as {
+    organizationApplicationsList?: FetchedResource;
+  };
+
+  if (organizationApplicationsList?.statusCode === 404) {
+    notFound();
+  }
+
+  if (
+    !organizationApplicationsList?.data ||
+    organizationApplicationsList.error ||
+    organizationApplicationsList.statusCode !== 200
+  ) {
+    logger.error(
+      {
+        organizationId,
+        statusCode: organizationApplicationsList?.statusCode,
+        error: organizationApplicationsList?.error,
+      },
+      "Error retrieving organization applications list",
+    );
+    return <TopLevelError />;
+  }
+
+  const applications = (
+    organizationApplicationsList.data as OrganizationApplicationListItem[]
+  ).map(({ application_id, application_name }) => ({
+    applicationId: application_id,
+    applicationName: application_name,
+  }));
 
   const t = await getTranslations("ManagePermissions");
   const tManageUsers = await getTranslations("ManageUsers");
@@ -88,7 +122,7 @@ export async function ManagePermissionsPageContent({
               selectedApplicationIds: user.selectedApplicationIds,
               isExternal: user.isExternal,
             }}
-            applications={mockOrganizationApplications}
+            applications={applications}
           />
         </div>
         <PermissionsPageNav
