@@ -114,11 +114,13 @@ describe("SggWidgetControl", () => {
   it("renders the same markup as the SGG renderer for the same fields", () => {
     // Controlled inputs keep their value as a DOM property rather than an attribute: an empty
     // input gets value="", and a select marks its option selected without the attribute.
-    // Both submit the same answer, so compare the markup without them.
+    // Both submit the same answer, so compare the markup without them. Also leave out the
+    // empty `options` attribute the SGG select leaks, which the native select doesn't copy.
     const normalize = (html: string) =>
       html
         .replace(/(<input[^>]*) value=""/g, "$1")
-        .replaceAll(' selected=""', "");
+        .replaceAll(' selected=""', "")
+        .replaceAll(' options=""', "");
 
     expect(normalize(jsonFormsHtml())).toEqual(normalize(sggHtml()));
   });

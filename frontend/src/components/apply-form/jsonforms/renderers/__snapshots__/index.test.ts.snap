@@ -17,7 +17,7 @@ exports[`defaultRenderers draws a string control that names each widget with the
   "Print": "SggWidgetControl (Text)",
   "PrintAttachment": "SggWidgetControl (Text)",
   "Radio": "SggWidgetControl (Radio)",
-  "Select": "SggWidgetControl (Select)",
+  "Select": "UswdsSelectControl",
   "Table": "SggWidgetControl (Text)",
   "Text": "UswdsTextControl",
   "TextArea": "UswdsTextAreaControl",
@@ -28,7 +28,7 @@ exports[`defaultRenderers draws each type of control with the renderer in the tr
 {
   "attachment": "SggWidgetControl (Attachment)",
   "boolean": "UswdsCheckboxControl",
-  "enum": "SggWidgetControl (Select)",
+  "enum": "UswdsSelectControl",
   "integer": "UswdsTextControl",
   "list of attachments": "SggWidgetControl (AttachmentArray)",
   "list of enum values": "SggWidgetControl (MultiSelect)",

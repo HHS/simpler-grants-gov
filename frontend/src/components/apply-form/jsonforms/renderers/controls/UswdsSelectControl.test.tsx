@@ -108,19 +108,36 @@ describe("UswdsSelectControl", () => {
 
 describe("uswdsSelectControlTester", () => {
   it.each<[string, JsonSchema, { widget?: string; print?: boolean }, number]>([
-    ["names SelectPreview", state, { widget: "SelectPreview" }, RANK.OPT_IN],
-    ["names no widget", state, {}, NOT_APPLICABLE],
-    ["names another widget", state, { widget: "Radio" }, NOT_APPLICABLE],
+    ["names no widget on an enum field", state, {}, RANK.DEFAULT],
+    ["names no widget on a number enum field", year, {}, RANK.DEFAULT],
+    ["names Select", state, { widget: "Select" }, RANK.DEFAULT],
     [
-      "names SelectPreview in print",
-      state,
-      { widget: "SelectPreview", print: true },
+      "names Select on a text field",
+      { type: "string" },
+      { widget: "Select" },
+      RANK.DEFAULT,
+    ],
+    ["names no widget on a text field", { type: "string" }, {}, NOT_APPLICABLE],
+    [
+      "names Select on a yes/no field",
+      { type: "boolean" },
+      { widget: "Select" },
       NOT_APPLICABLE,
     ],
     [
-      "names SelectPreview on a list",
+      "names no widget on a yes/no enum field",
+      { type: "boolean", enum: [true, false] },
+      {},
+      NOT_APPLICABLE,
+    ],
+    ["names another widget", state, { widget: "Radio" }, NOT_APPLICABLE],
+    ["pins the SGG select", state, { widget: "LegacySelect" }, NOT_APPLICABLE],
+    ["names SelectPreview", state, { widget: "SelectPreview" }, NOT_APPLICABLE],
+    ["names no widget in print", state, { print: true }, NOT_APPLICABLE],
+    [
+      "names no widget on a list of enum values",
       { type: "array", items: { type: "string", enum: ["a", "b"] } },
-      { widget: "SelectPreview" },
+      {},
       NOT_APPLICABLE,
     ],
   ])("ranks a control that %s", (_, fieldSchema, options, rank) => {

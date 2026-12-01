@@ -8,6 +8,7 @@ import { defaultRenderers } from "src/components/apply-form/jsonforms";
 import UswdsUnknownRenderer from "./additional/UswdsUnknownRenderer";
 import UswdsObjectRenderer from "./complex/UswdsObjectRenderer";
 import UswdsCheckboxControl from "./controls/UswdsCheckboxControl";
+import UswdsSelectControl from "./controls/UswdsSelectControl";
 import UswdsTextAreaControl from "./controls/UswdsTextAreaControl";
 import UswdsTextControl from "./controls/UswdsTextControl";
 import UswdsArrayLayout from "./layouts/UswdsArrayLayout";
@@ -31,6 +32,7 @@ const NAMES = new Map<unknown, string>([
   [UswdsCheckboxControl, "UswdsCheckboxControl"],
   [UswdsTextControl, "UswdsTextControl"],
   [UswdsTextAreaControl, "UswdsTextAreaControl"],
+  [UswdsSelectControl, "UswdsSelectControl"],
   [UswdsUnknownRenderer, "UswdsUnknownRenderer"],
   [SggWidgetControl, "SggWidgetControl"],
 ]);

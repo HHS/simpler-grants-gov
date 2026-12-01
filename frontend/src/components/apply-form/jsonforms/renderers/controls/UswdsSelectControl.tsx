@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  and,
   rankWith,
+  schemaMatches,
   type ControlProps,
   type OwnPropsOfEnum,
 } from "@jsonforms/core";
@@ -84,9 +86,19 @@ export const UswdsSelectControl = (props: ControlProps & OwnPropsOfEnum) => {
   );
 };
 
+/**
+ * Match an enum field, or a field the layout names Select. Leave yes/no fields to the SGG
+ * select, which labels their options Yes and No.
+ */
 export const uswdsSelectControlTester = rankWith(
-  RANK.OPT_IN,
-  isNativeControl({ widgets: ["SelectPreview"] }),
+  RANK.DEFAULT,
+  and(
+    isNativeControl({
+      widgets: ["Select"],
+      fieldMatches: (fieldSchema) => Boolean(fieldSchema.enum?.length),
+    }),
+    schemaMatches((fieldSchema) => fieldSchema.type !== "boolean"),
+  ),
 );
 
 export default withJsonFormsEnumProps(UswdsSelectControl);
