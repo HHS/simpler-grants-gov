@@ -1,4 +1,4 @@
-# Source IPs blocked on every public ALB's WAF ahead of all other rules. Keep one list per notice so expired ones drop out cleanly.
+# Source IPs blocked at every public ALB and API Gateway stage. Keep one list per notice so expired ones drop out cleanly.
 locals {
   # HHS CSIRC Emergency Enterprise Block Notification 202611301100-A (ARTEX IOCs), 2026-11-30; CSIRC expects a 30-day block.
   csirc_202611301100_a = [
@@ -109,10 +109,82 @@ locals {
 }
 
 resource "aws_wafv2_ip_set" "blocked_ips" {
-  count              = local.has_public_alb ? 1 : 0
+  count              = local.has_public_alb || var.enable_api_gateway ? 1 : 0
   name               = "${var.service_name}-blocked-ips"
   description        = "Threat-intel source IPs blocked per HHS CSIRC enterprise block notifications"
   scope              = "REGIONAL"
   ip_address_version = "IPV4"
   addresses          = local.waf_blocked_ipv4_cidrs
+}
+
+# Secure-mode API Gateway reaches the internal ALB over a VPC link, bypassing the public ALB's WAF; block at the stage instead.
+resource "aws_wafv2_web_acl" "api_gateway_ip_block" {
+  # checkov:skip=CKV_AWS_192:IP block only; managed rule groups stay on the ALB WAF to avoid double evaluation
+  count = var.enable_api_gateway ? 1 : 0
+  name  = "${var.service_name}-api-gateway-ip-block"
+  scope = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  rule {
+    name     = "Block-ThreatIntelIPs"
+    priority = 0
+
+    action {
+      block {}
+    }
+
+    statement {
+      or_statement {
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.blocked_ips[0].arn
+          }
+        }
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.blocked_ips[0].arn
+            ip_set_forwarded_ip_config {
+              header_name       = "X-Forwarded-For"
+              fallback_behavior = "NO_MATCH"
+              position          = "ANY"
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "Block-ThreatIntelIPs"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "${var.service_name}-api-gateway-ip-block"
+    sampled_requests_enabled   = true
+  }
+}
+
+resource "aws_cloudwatch_log_group" "api_gateway_waf" {
+  # checkov:skip=CKV_AWS_158:Matches the ALB WAF log group, which also has no CMK
+  count             = var.enable_api_gateway ? 1 : 0
+  name              = "aws-waf-logs-wafv2-web-acl-${var.service_name}-api-gateway"
+  retention_in_days = 1827 # 5 years
+}
+
+resource "aws_wafv2_web_acl_logging_configuration" "api_gateway_waf" {
+  count                   = var.enable_api_gateway ? 1 : 0
+  log_destination_configs = [aws_cloudwatch_log_group.api_gateway_waf[0].arn]
+  resource_arn            = aws_wafv2_web_acl.api_gateway_ip_block[0].arn
+}
+
+resource "aws_wafv2_web_acl_association" "api_gateway_stage" {
+  count        = var.enable_api_gateway ? 1 : 0
+  resource_arn = aws_api_gateway_stage.api_v1_stage[0].arn
+  web_acl_arn  = aws_wafv2_web_acl.api_gateway_ip_block[0].arn
 }
