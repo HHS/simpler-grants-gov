@@ -18,3 +18,7 @@ import "./forms/phs-398-research-training-program-plan/index.tsp";
 import "./forms/phs-398-career-development-award-supplemental-form/index.tsp";
 import "./forms/attachments/index.tsp";
 import "./forms/nasa-pi-and-aor/index.tsp";
+import "./forms/research-related-personal-data/index.tsp";
+import "./forms/research-and-related-other-project-information/index.tsp";
+import "./forms/sbir-sttr-information/index.tsp";
+import "./forms/nasa-other-project-information/index.tsp";

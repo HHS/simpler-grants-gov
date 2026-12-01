@@ -4,6 +4,7 @@ import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
 import { DIFF as edAbstract } from "./ed-abstract-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
+import { DIFF as nasaOtherProjectInformation } from "./nasa-other-project-information.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
 import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-expanded.ts";
@@ -16,8 +17,11 @@ import { DIFF as projectAbstractSummary } from "./project-abstract-summary.ts";
 import { DIFF as projectAbstract } from "./project-abstract.ts";
 import { DIFF as projectNarrative } from "./project-narrative-attachment-form.ts";
 import { DIFF as performanceSites } from "./project-performance-site-location-s.ts";
+import { DIFF as rrOtherInfo } from "./research-and-related-other-project-information.ts";
 import { DIFF as rrKeyPersonExpanded } from "./research-and-related-senior-key-person-profile-expanded.ts";
+import { DIFF as rrPersonalData } from "./research-related-personal-data.ts";
 import { DIFF as rrKeyPerson } from "./research-related-senior-key-person-profile.ts";
+import { DIFF as sbirSttr } from "./sbir-sttr-information.ts";
 
 /** Every form the suite checks. A plan with a `spec_id` must be listed here. */
 export const DIFFS: FormDiff[] = [
@@ -40,4 +44,8 @@ export const DIFFS: FormDiff[] = [
   nsfReviewers,
   projectAbstractSummary,
   nasaPiAndAor,
+  rrPersonalData,
+  rrOtherInfo,
+  sbirSttr,
+  nasaOtherProjectInformation,
 ];
