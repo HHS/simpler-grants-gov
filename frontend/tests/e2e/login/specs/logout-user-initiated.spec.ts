@@ -2,6 +2,7 @@
  * @feature User-initiated logout
  * @featureFile e2e/login/features/logout-user-initiated.feature
  * @scenario Logout via the Sign out option, protected-page lockout, no private data on public pages, re-login
+ * @scenario Logout in one tab removes signed-in navigation from another tab on its next navigation
  */
 
 import { expect, test, type Page } from "@playwright/test";
@@ -10,7 +11,7 @@ import { openMobileNav } from "tests/e2e/playwrightUtils";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 
-const { SMOKE } = VALID_TAGS;
+const { SMOKE, FULL_REGRESSION } = VALID_TAGS;
 const { baseUrl, targetEnv, testOrgLabel } = playwrightEnv;
 
 // Authenticated page that needs only a valid session token (not an email on the
@@ -22,6 +23,11 @@ const ACCOUNT_MENU = 'button[aria-controls="Account"]';
 const SIGN_IN = 'a:has-text("Sign In"), button:has-text("Sign In")';
 const SIGN_OUT_LINK = 'a[href="/api/auth/logout"]';
 const SESSION_ENDPOINT = "/api/auth/session";
+// Header dropdown shown only to signed-in users, and its link to the auth-gated dashboard
+const WORKSPACE_NAV = "Workspace";
+const WORKSPACE_DASHBOARD_LINK = "Workspace dashboard";
+// debounce window of debouncedUserFetcher in src/services/fetch/fetchers/clientUserFetcher.ts
+const SESSION_FETCH_DEBOUNCE_MS = 500;
 const TIMEOUT = targetEnv === "local" ? 15000 : 60000;
 
 // Seeded/provisioned user that belongs to an organization in every environment.
@@ -57,6 +63,24 @@ const confirmLoginGovSignOutIfShown = async (page: Page) => {
   } catch {
     // Page was mid-navigation; the next poll iteration retries.
   }
+};
+
+const expectLogoutRoundTripComplete = async (page: Page) => {
+  await expect
+    .poll(
+      async () => {
+        await confirmLoginGovSignOutIfShown(page);
+        return (await getSessionState(page)).isLoggedIn ?? false;
+      },
+      {
+        timeout: TIMEOUT,
+        message:
+          "app session still active after Sign out; the logout round trip did not complete. " +
+          "Locally, check AUTH_LOGOUT_URL (frontend) and LOGOUT_FINAL_DESTINATION (API) use the same host as baseURL; " +
+          "on staging, check the failure screenshot for a Login.gov confirmation page",
+      },
+    )
+    .toBe(false);
 };
 
 // Open the Account menu (mobile: nav first) and return the Sign out link.
@@ -127,21 +151,7 @@ test.describe("User-initiated logout", () => {
       // Note: SignOutNavLink stores the current page as post-auth-redirect, so the
       // app may return the user to the authenticated page, where the auth gate now
       // blocks them. Assert on state, not on a specific landing URL.
-      await expect
-        .poll(
-          async () => {
-            await confirmLoginGovSignOutIfShown(page);
-            return (await getSessionState(page)).isLoggedIn ?? false;
-          },
-          {
-            timeout: TIMEOUT,
-            message:
-              "app session still active after Sign out; the logout round trip did not complete. " +
-              "Locally, check AUTH_LOGOUT_URL (frontend) and LOGOUT_FINAL_DESTINATION (API) use the same host as baseURL; " +
-              "on staging, check the failure screenshot for a Login.gov confirmation page",
-          },
-        )
-        .toBe(false);
+      await expectLogoutRoundTripComplete(page);
       // ...and the user is back on the application, not stranded at the IdP.
       // Cookies are host-scoped, so this must be the SAME origin Playwright seeded.
       await expect
@@ -178,6 +188,62 @@ test.describe("User-initiated logout", () => {
       await expectLoggedIn(page);
       await expectAuthenticatedContent(page);
       expect((await getSessionState(page)).isLoggedIn).toBe(true);
+    },
+  );
+
+  test(
+    "logging out in one tab removes signed-in navigation from another tab on its next navigation",
+    { tag: [FULL_REGRESSION] },
+    async ({ page, context }, testInfo) => {
+      test.skip(
+        testInfo.project.name !== "Chrome",
+        "Multi-tab logout E2E runs only on desktop Chrome (uses the desktop header dropdown)",
+      );
+
+      // Given the user is logged in, with two tabs sharing the session
+      await authenticateE2eUser(page, context, false, LOGOUT_TEST_USER);
+      const otherTab = await context.newPage();
+      // controls this tab's clock so the session check debounce can be passed without waiting
+      await otherTab.clock.install();
+      await otherTab.goto("/", { waitUntil: "domcontentloaded" });
+      await expectLoggedIn(page);
+      await expectLoggedIn(otherTab);
+      const workspaceNav = otherTab
+        .locator("header")
+        .getByRole("button", { name: WORKSPACE_NAV, exact: true });
+      await expect(workspaceNav).toBeVisible();
+
+      // When the user signs out in the first tab
+      const signOut = await openAccountMenuAndGetSignOut(page, false);
+      await signOut.click();
+      await expectLogoutRoundTripComplete(page);
+
+      // Then the other tab has not been told yet (nothing polls the session)...
+      await expect(otherTab.locator(ACCOUNT_MENU)).toHaveCount(1);
+
+      // When, a moment later, the other tab navigates in-app (client-side) to an
+      // auth-gated page. The session fetcher reuses a result from the last 500ms
+      // (clientUserFetcher), which a person switching tabs would never hit.
+      await otherTab.clock.fastForward(SESSION_FETCH_DEBOUNCE_MS + 1);
+      await workspaceNav.click();
+      await otherTab
+        .locator("header")
+        .getByRole("link", { name: WORKSPACE_DASHBOARD_LINK, exact: true })
+        .click();
+      await expect(otherTab).toHaveURL(/\/workspace$/, { timeout: TIMEOUT });
+
+      // Then the auth gate shows the signed-out state with no private content
+      await expect(
+        otherTab
+          .locator(".usa-alert--error")
+          .filter({ hasText: "Not signed in" }),
+      ).toBeVisible({ timeout: TIMEOUT });
+      await expect(otherTab.getByRole("heading", { level: 1 })).toHaveCount(0);
+      await expect(otherTab.getByText(PRIVATE_DATA)).toHaveCount(0);
+
+      // And the header no longer shows signed-in navigation
+      await expectLoggedOut(otherTab);
+      await expect(workspaceNav).toHaveCount(0);
     },
   );
 });
