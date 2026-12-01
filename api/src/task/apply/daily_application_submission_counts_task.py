@@ -40,7 +40,7 @@ class DailyApplicationSubmissionCountsTask(Task):
     - Simpler: local applications table (webform)
 
     S2S de-dup (org+competition pair) is intentionally deferred to a spike ticket.
-    NR emit failures are caught and logged; they never cause the job to fail.
+    NR emit failures propagate and fail the job so the job completion alert fires.
     """
 
     def __init__(self, db_session: db.Session, target_date: date | None = None) -> None:
@@ -162,9 +162,9 @@ class DailyApplicationSubmissionCountsTask(Task):
         """
         Counts Simpler webform submissions (application_status = accepted) for the target date.
 
-        application_status = 'accepted' means the submission completed the full pipeline
-        (PDF generated and delivered). Using 'submitted' would include applications still
-        in-flight or stuck in the queue, which would overcount.
+        application_status = 'accepted' means the submission package was successfully
+        built and stored in S3 (XML generated, manifest created, zip complete).
+        Using 'submitted' would include applications still in-flight, which would overcount.
         """
         with self.db_session.begin():
             stmt = select(func.count(Application.application_id)).where(
