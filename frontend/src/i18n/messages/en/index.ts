@@ -1831,9 +1831,37 @@ export const messages = {
         label: "Add to organization",
         success: "User invited to organization",
       },
+      externalCollaborators: {
+        heading: "Invite new users",
+        inputs: {
+          email: {
+            label: "Enter email address",
+            hint: "Enter a valid email address",
+          },
+          role: {
+            label: "Select the user's role.",
+            hint: "Choose a role from the drop-down menu.",
+            placeholder: "- Select role -",
+          },
+        },
+        roleDescriptions: {
+          administrator:
+            "<strong>Administrators</strong> have access to all permissions and all applications for their organization. These permissions include the ability to manage organization details, edit applications, edit forms, submit applications, and manage users, among other privileges.",
+          collaborator:
+            "<strong>Collaborators</strong> have access to some or all applications for their organization. Their permissions include the ability to edit applications, forms, saved opportunities, and to submit applications.",
+        },
+        confirmation: {
+          heading: "Send invitation",
+          label:
+            "I understand that applications contain proprietary information. I have verified the authority of this user to perform the assigned role. I accept that, if assigned, the Administrator role will grant a user permission to assign roles to other users on the organization's behalf. I will periodically review the list of users in my organization and update their permissions as necessary.",
+          note: "By checking the box, I confirm the role selection above.",
+        },
+        button: "Send invitation",
+      },
       validationErrors: {
         email: "Email is required",
         role: "Role is required",
+        confirmRole: "This is a required field.",
       },
     },
   },
