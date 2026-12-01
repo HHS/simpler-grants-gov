@@ -76,6 +76,19 @@ ignore:
       version: "3.15.2"
       type: binary
 
+  # NOFO Builder's Debian Linux image is outside the Windows-only tarfile advisory.
+  # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
+  # Builder rule: https://github.com/HHS/simpler-grants-pdf-builder/pull/1445
+  # 3.14 backport: https://github.com/python/cpython/pull/161356
+  # Last checked: 2026-12-01. Review by 2026-12-08.
+  # Remove once the patched NOFO base image passes Anchore without this rule.
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.14.10"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+
   # NOFO Builder uses Python 3.14.10. Mirror the three medium findings from Builder PR #1400.
   # https://github.com/HHS/simpler-grants-pdf-builder/pull/1400
   # Review by 2026-12-02. Remove once a patched NOFO image passes without these rules.
