@@ -41,6 +41,12 @@ from tests.src.form_schema.parity.xml.diffs import (
     project_performance_site_location,
     rr_key_person_expanded_generated,
     rr_key_person_generated,
+    sf424_generated,
+    sf424_individual_generated,
+    sf424_mandatory_generated,
+    sf424_r_r_generated,
+    sf424_r_r_multi_project_cover_generated,
+    sf424_short_generated,
 )
 from tests.src.form_schema.parity.xml.harness import flatten_form
 from tests.src.form_schema.parity.xml.harness.compare import (
@@ -78,6 +84,12 @@ DIFFS = [
     phs_398_career_development_award_supplemental_form_generated.DIFF,
     phs_398_research_training_program_plan_generated.DIFF,
     nasa_pi_and_aor_generated.DIFF,
+    sf424_individual_generated.DIFF,
+    sf424_short_generated.DIFF,
+    sf424_mandatory_generated.DIFF,
+    sf424_generated.DIFF,
+    sf424_r_r_generated.DIFF,
+    sf424_r_r_multi_project_cover_generated.DIFF,
 ]
 
 
