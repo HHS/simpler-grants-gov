@@ -1,6 +1,6 @@
 // Frontend source is imported, not type-checked: checking it would need the frontend's own
 // tsconfig and packages, and the frontend's CI already checks it. These declarations cover
-// only what the site touches, loosely typed. Delete with the rest of src/vendor/sgg.
+// only what the site touches, loosely typed.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 declare module "@sgg/frontend/types/applyForm/types" {
@@ -15,7 +15,6 @@ declare module "@sgg/frontend/types/applyForm/types" {
   };
   export type UiSchema = any;
   export type UiSchemaNode = any;
-  export type SchemaField = any;
   export type UiSchemaField = any;
   export type UiSchemaFieldList = any;
   export type WidgetTypes = string;
@@ -88,4 +87,62 @@ declare module "@sgg/frontend/components/apply-form/widgets/WidgetRenderers" {
 
 declare module "@sgg/frontend/i18n/messages/en/index" {
   export const messages: Record<string, unknown>;
+}
+
+declare module "@sgg/frontend/components/apply-form/jsonforms" {
+  import type {
+    ControlElement,
+    JsonFormsRendererRegistryEntry,
+    JsonSchema,
+    UISchemaElement,
+  } from "@jsonforms/core";
+  import type { RJSFSchema } from "@rjsf/utils";
+  import type {
+    UiSchema,
+    UiSchemaField,
+  } from "@sgg/frontend/types/applyForm/types";
+  import type { JSX, ReactNode } from "react";
+
+  export type ApiWarning = {
+    field: string;
+    message: string;
+    formatted?: string;
+  };
+  export const JsonFormsFields: (props: {
+    schema: JsonSchema;
+    uischema: UISchemaElement;
+    data: object;
+    readonly?: boolean;
+    config?: { print?: boolean };
+    onChange?: (state: { data: unknown }) => void;
+    renderers?: JsonFormsRendererRegistryEntry[];
+    warnings: ApiWarning[];
+    onListEntryRemove?: (path: string, index: number) => void;
+  }) => JSX.Element;
+
+  export const RANK: {
+    UNKNOWN: number;
+    SGG_WIDGET: number;
+    DEFAULT: number;
+    OPT_IN: number;
+  };
+  export const defaultRenderers: JsonFormsRendererRegistryEntry[];
+  export const HeadingLevel: (props: {
+    level: number;
+    fieldHeadingId?: string;
+    children: ReactNode;
+  }) => JSX.Element;
+  export const MarkdownDescription: (props: { text: string }) => JSX.Element;
+  export const sectionName: (label: string) => string;
+
+  /** @deprecated */
+  export const controlToNodes: (
+    control: ControlElement,
+    schema: RJSFSchema,
+  ) => UiSchemaField[];
+  /** @deprecated */
+  export const convertJsonFormsUiSchema: (
+    uiSchema: UISchemaElement,
+    schema: RJSFSchema,
+  ) => { uiSchema: UiSchema; unsupportedControls: string[] };
 }
