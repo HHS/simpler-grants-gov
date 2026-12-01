@@ -5,6 +5,7 @@ import pytest
 from src.db.models.competition_models import Form
 from src.form_schema.forms import (
     AttachmentForm_v1_2,
+    AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
@@ -34,7 +35,13 @@ from src.form_schema.forms import (
     SF424b_v1_1,
     SF424c_v2_0,
     SF424d_v1_1,
+    SF424Generated_v4_0,
+    SF424IndividualGenerated_v2_0,
+    SF424MandatoryGenerated_v3_0,
+    SF424RRGenerated_v5_0,
+    SF424RRMultiProjectCoverGenerated_v4_0,
     SF424Short_v3_0,
+    SF424ShortGenerated_v3_0,
     SFLLL_v2_0,
     SupplementaryNEHCoverSheet_v3_0,
 )
@@ -84,8 +91,18 @@ def sf424_v4_0():
 
 
 @pytest.fixture(scope="session")
+def sf424_generated_v4_0():
+    return setup_resolved_form(SF424Generated_v4_0)
+
+
+@pytest.fixture(scope="session")
 def sf424_short_v3_0():
     return setup_resolved_form(SF424Short_v3_0)
+
+
+@pytest.fixture(scope="session")
+def sf424_short_generated_v3_0():
+    return setup_resolved_form(SF424ShortGenerated_v3_0)
 
 
 @pytest.fixture(scope="session")
@@ -228,9 +245,15 @@ def key_contacts_generated_v2_0():
     return setup_resolved_form(KeyContactsGenerated_v2_0)
 
 
-@pytest.fixture(scope="session")
-def attachment_form_v1_2():
-    return setup_resolved_form(AttachmentForm_v1_2)
+@pytest.fixture(
+    scope="session",
+    params=[
+        pytest.param(AttachmentForm_v1_2, id="handwritten"),
+        pytest.param(AttachmentsGenerated_v1_2, id="generated"),
+    ],
+)
+def attachment_form_v1_2(request):
+    return setup_resolved_form(request.param)
 
 
 @pytest.fixture(
@@ -273,6 +296,26 @@ def nsf_key_person_expanded_generated_v3_3():
 @pytest.fixture(scope="session")
 def nasa_pi_and_aor_generated_v1_0():
     return setup_resolved_form(NasaPIAndAORGenerated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def sf424_individual_generated_v2_0():
+    return setup_resolved_form(SF424IndividualGenerated_v2_0)
+
+
+@pytest.fixture(scope="session")
+def sf424_mandatory_generated_v3_0():
+    return setup_resolved_form(SF424MandatoryGenerated_v3_0)
+
+
+@pytest.fixture(scope="session")
+def sf424_r_r_generated_v5_0():
+    return setup_resolved_form(SF424RRGenerated_v5_0)
+
+
+@pytest.fixture(scope="session")
+def sf424_r_r_multi_project_cover_generated_v4_0():
+    return setup_resolved_form(SF424RRMultiProjectCoverGenerated_v4_0)
 
 
 @pytest.fixture(scope="session")

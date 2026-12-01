@@ -1,5 +1,13 @@
 from datetime import datetime
 
+import pytest
+
+from src.form_schema.forms import (
+    PHS398ResearchPlan_v5_0,
+    PHSCareerDevelopmentGenerated_v6_0,
+    PHSResearchTrainingGenerated_v5_0,
+)
+
 EXPECTED_FORM_DATA = {
     713: {
         "form_name": "Application for Federal Assistance (SF-424)",
@@ -123,10 +131,45 @@ EXPECTED_FORM_DATA = {
         "omb_number": "2700-0092",
         "expiration_date": "11/30/2029",
     },
+    668: {
+        "form_name": "Application for Federal Domestic Assistance - Individual",
+        "omb_number": "4040-0005",
+        "expiration_date": "01/31/2029",
+    },
+    712: {
+        "form_name": "SF424 Mandatory Form",
+        "omb_number": "4040-0020",
+        "expiration_date": "03/31/2029",
+    },
+    768: {
+        "form_name": "Application for Federal Assistance (SF 424 R&R)",
+        "omb_number": "4040-0001",
+        "expiration_date": "01/31/2029",
+    },
+    769: {
+        "form_name": "SF-424 R&R Multi-Project Cover",
+        "omb_number": "4040-0001",
+        "expiration_date": "01/31/2029",
+    },
     308: {
         "form_name": "NSF Suggested Reviewers",
         "omb_number": "3145-0058",
         "expiration_date": "11/30/2026",
+    },
+    797: {
+        "form_name": "PHS 398 Research Plan",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
+    },
+    798: {
+        "form_name": "PHS 398 Research Training Program Plan",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
+    },
+    799: {
+        "form_name": "PHS 398 Career Development Award Supplemental Form",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
     },
 }
 
@@ -140,6 +183,22 @@ def test_sf424_v4_0(sf424_v4_0):
     )
 
 
+def test_sf424_generated_v4_0(sf424_generated_v4_0):
+    form = sf424_generated_v4_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_sf424_forms_have_distinct_instructions(sf424_v4_0, sf424_generated_v4_0):
+    assert sf424_v4_0.form_instruction_id != sf424_generated_v4_0.form_instruction_id
+
+
 def test_sf424_short_v3_0(sf424_short_v3_0):
     expected_values = EXPECTED_FORM_DATA.get(sf424_short_v3_0.legacy_form_id)
     assert sf424_short_v3_0.omb_number == expected_values["omb_number"]
@@ -147,6 +206,22 @@ def test_sf424_short_v3_0(sf424_short_v3_0):
         sf424_short_v3_0.expiration_date
         == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
     )
+
+
+def test_sf424_short_generated_v3_0(sf424_short_generated_v3_0):
+    form = sf424_short_generated_v3_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_sf424_short_forms_have_distinct_instructions(sf424_short_v3_0, sf424_short_generated_v3_0):
+    assert sf424_short_v3_0.form_instruction_id != sf424_short_generated_v3_0.form_instruction_id
 
 
 def test_sf424a_v1_0(sf424a_v1_0):
@@ -376,6 +451,60 @@ def test_nasa_pi_and_aor_generated_v1_0(nasa_pi_and_aor_generated_v1_0):
     assert form.form_instruction_id is not None
 
 
+def test_sf424_individual_generated_v2_0(sf424_individual_generated_v2_0):
+    form = sf424_individual_generated_v2_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_sf424_mandatory_generated_v3_0(sf424_mandatory_generated_v3_0):
+    form = sf424_mandatory_generated_v3_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_sf424_r_r_generated_v5_0(sf424_r_r_generated_v5_0):
+    form = sf424_r_r_generated_v5_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_sf424_r_r_multi_project_cover_generated_v4_0(
+    sf424_r_r_multi_project_cover_generated_v4_0,
+):
+    form = sf424_r_r_multi_project_cover_generated_v4_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
 def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
     form = nsf_suggested_reviewers_v1_1
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
@@ -385,5 +514,23 @@ def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
         form.expiration_date
         == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
     )
+    assert form.sgg_version == "1.0"
+    assert form.form_renderer == "jsonforms"
+
+
+@pytest.mark.parametrize(
+    ("form", "legacy_id"),
+    [
+        (PHS398ResearchPlan_v5_0, 797),
+        (PHSCareerDevelopmentGenerated_v6_0, 799),
+        (PHSResearchTrainingGenerated_v5_0, 798),
+    ],
+)
+def test_phs_form_identity(form, legacy_id):
+    expected = EXPECTED_FORM_DATA[legacy_id]
+    assert form.legacy_form_id == legacy_id
+    assert form.form_name == expected["form_name"]
+    assert form.omb_number == expected["omb_number"]
+    assert form.expiration_date == datetime.strptime(expected["expiration_date"], "%m/%d/%Y").date()
     assert form.sgg_version == "1.0"
     assert form.form_renderer == "jsonforms"

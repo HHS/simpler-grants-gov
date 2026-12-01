@@ -47,17 +47,35 @@ Feature: Apply - Application Form Failure Path
 			| key-contacts                         | Key Contacts                                | required fields left empty                        |
 			| nasa-pi-and-aor                      | NASA PI and AOR                             | required fields left empty                        |
 			| other-narrative-attachment           | Other Narrative Attachments                 | no file uploaded for required attachment fields   |
+			| phs-research-plan                    | PHS 398 Research Plan                       | Research Strategy attachment missing              |
+			| phs-research-training | PHS 398 Research Training Program Plan | required fields left empty |
+			| phs-career-development | PHS 398 Career Development Award Supplemental Form | required fields left empty |
 			| project-abstract-summary             | Project Abstract Summary                    | required fields left empty                        |
 			| project-abstract                     | Project Abstract                            | required fields left empty                        |
 			| project-narrative-attachment         | Project Narrative Attachment                | no file uploaded for required attachment fields   |
 			| project-performance-site-location    | Project/Performance Site Location(s)        | required fields left empty                        |
 			| senior-key-person                    | Senior/Key Person Profile                   | required fields left empty                        |
 			| sf424                                | Application for Federal Assistance (SF-424) | required fields left empty                        |
+			| sf424-individual                     | SF-424 Individual                           | required fields left empty                        |
+			| sf424-mandatory                      | SF424 Mandatory Form                        | required fields left empty                        |
+			| sf424-r-r                            | SF-424 (R&R)                                | required fields left empty                        |
+			| sf424-r-r-multi-project-cover        | SF-424 R&R Multi-Project Cover              | required fields left empty                        |
 			| sf424a                               | SF-424A                                     | required fields left empty                        |
 			| sf424b                               | SF-424B                                     | required fields left empty                        |
 			| sf424d                               | SF-424D                                     | required fields left empty                        |
+			| sf424short                           | SF-424 Short                                | required fields left empty                        |
 			| sflll                                | SF-LLL                                      | required fields left empty                        |
 			| suppcoversheet-neh-grantsprogram     | Supplementary Cover Sheet                   | required fields left empty                        |
 
 	# Expected failure path form status on the application landing page:
 	# "incomplete" -> displays "Some issues found. Check your entries."
+
+	Scenario Outline: Empty optional Attachments form saves as complete
+		Given an applicant opens the <variant> Attachments form
+		When the applicant saves without uploading any files
+		Then the form and the application page show the form as complete
+
+		Examples:
+			| variant     |
+			| handwritten |
+			| generated   |

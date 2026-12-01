@@ -1,5 +1,11 @@
-import { ATTACHMENT_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/attachment-data";
-import { ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/attachment-field-definitions";
+import {
+  ATTACHMENT_GENERATED_OPPORTUNITY_DATA,
+  ATTACHMENT_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/attachment-data";
+import {
+  ATTACHMENT_FORM_CONFIG,
+  ATTACHMENT_GENERATED_FORM_CONFIG,
+} from "tests/e2e/apply/fixtures/attachment-field-definitions";
 import {
   BUDGET_NARRATIVE_GENERATED_OPPORTUNITY_DATA,
   BUDGET_NARRATIVE_OPPORTUNITY_DATA,
@@ -32,6 +38,12 @@ import {
   OTHER_NARRATIVE_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/other-narrative-attachment-data";
 import { OTHER_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/other-narrative-attachment-field-definitions";
+import { PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-career-development-data";
+import { PHS_CAREER_DEVELOPMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-career-development-field-definitions";
+import { PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-plan-form-data";
+import { PHS_RESEARCH_PLAN_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-research-plan-form-field-definitions";
+import { PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-training-data";
+import { PHS_RESEARCH_TRAINING_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-research-training-field-definitions";
 import {
   PROJECT_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_OPPORTUNITY_DATA,
@@ -56,16 +68,34 @@ import { RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtur
 import { RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
 import { RR_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-expanded-field-definitions";
 import { RR_KEY_PERSON_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-field-definitions";
-import { SF424_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424-data";
+import {
+  SF424_GENERATED_OPPORTUNITY_DATA,
+  SF424_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/sf424-data";
 import { SF424_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-field-definitions";
+import { SF424_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-generated-field-definitions";
+import { SF424_INDIVIDUAL_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424-individual-data";
+import { SF424_INDIVIDUAL_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-individual-field-definitions";
+import { SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424-mandatory-data";
+import { SF424_MANDATORY_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-mandatory-field-definitions";
+import { SF424_R_R_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424-r-r-data";
+import { SF424_R_R_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-r-r-field-definitions";
+import { SF424_R_R_MULTI_PROJECT_COVER_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424-r-r-multi-project-cover-data";
+import { SF424_R_R_MULTI_PROJECT_COVER_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-r-r-multi-project-cover-field-definitions";
 import { SF424A_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424a-data";
 import { SF424A_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424a-field-definitions";
 import { SF424B_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424b-data";
 import { SF424B_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-field-definitions";
 import { SF424C_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424c-data";
 import { SF424C_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424c-field-definitions";
-import { SF424_SHORT_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424short-data";
-import { SF424_SHORT_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424short-field-definitions";
+import {
+  SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
+  SF424_SHORT_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/sf424short-data";
+import {
+  SF424_SHORT_FORM_CONFIG,
+  SF424_SHORT_GENERATED_FORM_CONFIG,
+} from "tests/e2e/apply/fixtures/sf424short-field-definitions";
 import { SFLLL_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sfLLL-data";
 import { SFLLL_FORM_CONFIG } from "tests/e2e/apply/fixtures/sfLLL-field-definitions";
 import { SUPP_COVER_SHEET_NEH_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/supp-cover-sheet-neh-grantsprogram-data";
@@ -84,6 +114,7 @@ import type {
  */
 const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   ATTACHMENT_OPPORTUNITY_DATA,
+  ATTACHMENT_GENERATED_OPPORTUNITY_DATA,
   GRANTSGOV_LOBBYING_OPPORTUNITY_DATA,
   KEY_CONTACTS_OPPORTUNITY_DATA,
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
@@ -102,6 +133,9 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   PROJECT_ABSTRACT_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
   ED_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
+  PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA,
+  PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA,
+  PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA,
   EPA_KEY_CONTACTS_OPPORTUNITY_DATA,
   EPA_KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
@@ -109,7 +143,13 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
   NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
   SF424_OPPORTUNITY_DATA,
+  SF424_INDIVIDUAL_GENERATED_OPPORTUNITY_DATA,
+  SF424_GENERATED_OPPORTUNITY_DATA,
+  SF424_R_R_GENERATED_OPPORTUNITY_DATA,
+  SF424_R_R_MULTI_PROJECT_COVER_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
+  SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
+  SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
   SF424A_OPPORTUNITY_DATA,
   SF424B_OPPORTUNITY_DATA,
   SF424C_OPPORTUNITY_DATA,
@@ -123,6 +163,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
  */
 const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   attachment: ATTACHMENT_FORM_CONFIG,
+  attachmentGenerated: ATTACHMENT_GENERATED_FORM_CONFIG,
   grantsGovLobbying: GRANTSGOV_LOBBYING_FORM_CONFIG,
   keyContacts: KEY_CONTACTS_FORM_CONFIG,
   keyContactsGenerated: KEY_CONTACTS_FORM_CONFIG,
@@ -141,13 +182,22 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   projectAbstract: PROJECT_ABSTRACT_FORM_CONFIG,
   projectAbstractGenerated: PROJECT_ABSTRACT_FORM_CONFIG,
   edAbstractGenerated: ED_ABSTRACT_FORM_CONFIG,
+  phsResearchPlanGenerated: PHS_RESEARCH_PLAN_FORM_CONFIG,
+  phsCareerDevelopmentGenerated: PHS_CAREER_DEVELOPMENT_FORM_CONFIG,
+  phsResearchTrainingGenerated: PHS_RESEARCH_TRAINING_FORM_CONFIG,
   epaKeyContacts: EPA_KEY_CONTACTS_FORM_CONFIG,
   epaKeyContactsGenerated: EPA_KEY_CONTACTS_FORM_CONFIG,
   rrKeyPersonGenerated: RR_KEY_PERSON_FORM_CONFIG,
   rrKeyPersonExpandedGenerated: RR_KEY_PERSON_EXPANDED_FORM_CONFIG,
   nsfKeyPersonExpandedGenerated: NSF_KEY_PERSON_EXPANDED_FORM_CONFIG,
   sf424: SF424_FORM_CONFIG,
+  sf424IndividualGenerated: SF424_INDIVIDUAL_FORM_CONFIG,
+  sf424Generated: SF424_GENERATED_FORM_CONFIG,
+  sf424RRGenerated: SF424_R_R_FORM_CONFIG,
+  sf424RRMultiProjectCoverGenerated: SF424_R_R_MULTI_PROJECT_COVER_FORM_CONFIG,
   sf424short: SF424_SHORT_FORM_CONFIG,
+  sf424shortGenerated: SF424_SHORT_GENERATED_FORM_CONFIG,
+  sf424MandatoryGenerated: SF424_MANDATORY_FORM_CONFIG,
   sf424a: SF424A_FORM_CONFIG,
   sf424b: SF424B_FORM_CONFIG,
   sf424c: SF424C_FORM_CONFIG,

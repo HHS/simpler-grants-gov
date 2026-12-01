@@ -30,6 +30,7 @@ from src.db.models.opportunity_models import (
 )
 from src.form_schema.forms import (
     AttachmentForm_v1_2,
+    AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
@@ -47,6 +48,9 @@ from src.form_schema.forms import (
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHS398ResearchPlan_v5_0,
+    PHSCareerDevelopmentGenerated_v6_0,
+    PHSResearchTrainingGenerated_v5_0,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
     ProjectAbstractSummary_v2_0,
@@ -61,7 +65,13 @@ from src.form_schema.forms import (
     SF424b_v1_1,
     SF424c_v2_0,
     SF424d_v1_1,
+    SF424Generated_v4_0,
+    SF424IndividualGenerated_v2_0,
+    SF424MandatoryGenerated_v3_0,
+    SF424RRGenerated_v5_0,
+    SF424RRMultiProjectCoverGenerated_v4_0,
     SF424Short_v3_0,
+    SF424ShortGenerated_v3_0,
     SFLLL_v2_0,
     SupplementaryNEHCoverSheet_v3_0,
     get_active_forms,
@@ -621,6 +631,12 @@ class BuildAutomaticOpportunitiesTask(Task):
         ISOLATED_FORM_OPPORTUNITIES = [
             # form names are abbreviated in opportunity number to be under the 40 char limit
             (
+                "E2E-ATTG",
+                "Attachments (Generated)",
+                AttachmentsGenerated_v1_2.form_id,
+                "84fd9552-81fa-4765-a6f0-13ece83d68ab",
+            ),
+            (
                 "E2E-ATT",
                 "Attachment Form",
                 AttachmentForm_v1_2.form_id,
@@ -640,10 +656,28 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "c45674bf-a5e8-4f90-b098-ff5158f08c5e",
             ),
             (
+                "E2E-PRTG",
+                "PHS 398 Research Training Program Plan",
+                PHSResearchTrainingGenerated_v5_0.form_id,
+                "1809b683-2b2f-4419-878f-ade5be1b9334",
+            ),
+            (
+                "E2E-PCDG",
+                "PHS 398 Career Development Award Supplemental Form",
+                PHSCareerDevelopmentGenerated_v6_0.form_id,
+                "a0338d21-e63b-4b66-a40a-cc5a95a1e055",
+            ),
+            (
                 "E2E-EDAG",
                 "ED Abstract Form",
                 EDAbstractGenerated_v1_1.form_id,
                 "ea981400-e64a-4d17-a337-5b26b15f43cd",
+            ),
+            (
+                "E2E-PHSRP",
+                "PHS 398 Research Plan",
+                PHS398ResearchPlan_v5_0.form_id,
+                "42e83601-97ac-5980-9fb1-577d2e1735f5",
             ),
             (
                 "E2E-EPA4700",
@@ -778,16 +812,52 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "17281277-7149-4a77-b13e-89fe7e2f344a",
             ),
             (
+                "E2E-SF424INDG",
+                "Application for Federal Domestic Assistance - Individual (Generated)",
+                SF424IndividualGenerated_v2_0.form_id,
+                "9b289ebf-b283-4f99-8e52-2f5574b5d998",
+            ),
+            (
+                "E2E-SF424RRG",
+                "Application for Federal Assistance (SF 424 R&R) (Generated)",
+                SF424RRGenerated_v5_0.form_id,
+                "1000d30f-4679-4f47-851a-fb044fa63bd9",
+            ),
+            (
+                "E2E-RRMPCG",
+                "SF-424 R&R Multi-Project Cover (Generated)",
+                SF424RRMultiProjectCoverGenerated_v4_0.form_id,
+                "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            ),
+            (
                 "E2E-SF424",
                 "Application for Federal Assistance (SF-424)",
                 SF424_v4_0.form_id,
                 "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             ),
             (
+                "E2E-SF424G",
+                "Application for Federal Assistance (SF-424) (Generated)",
+                SF424Generated_v4_0.form_id,
+                "0e79ba36-1deb-4806-aef5-9c99d4514310",
+            ),
+            (
                 "E2E-SF424SHORT",
                 "SF-424 Short Organizational",
                 SF424Short_v3_0.form_id,
                 "425c2ffe-6fbd-4852-ab72-b64467fe3df0",
+            ),
+            (
+                "E2E-SF424SHORTG",
+                "SF-424 Short Organizational (Generated)",
+                SF424ShortGenerated_v3_0.form_id,
+                "349938c3-85b2-44ab-bd38-2c6ffc3d9b91",
+            ),
+            (
+                "E2E-SF424MANDATORYG",
+                "SF424 Mandatory Form (Generated)",
+                SF424MandatoryGenerated_v3_0.form_id,
+                "a8350acc-77b5-448e-b78b-2fc0002a9c88",
             ),
             (
                 "E2E-SF424A",

@@ -552,6 +552,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
     isolated_form_competitions = [
         # form names are abbreviated in opportunity number to be under the 40 char limit
         (
+            "AttachmentForm_1_2_Generated",
+            "E2E-ATTG",
+            "Attachments (Generated)",
+            "84fd9552-81fa-4765-a6f0-13ece83d68ab",
+            "6a9a7a23-fb53-4660-9344-a071ce05ae84",
+        ),
+        (
             "AttachmentForm_1_2",
             "E2E-ATT",
             "ATTACHMENTFORM",
@@ -671,6 +678,27 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "5c51d2ad-d5ee-4d45-8811-f18b495e7bed",
         ),
         (
+            "PHS398_ResearchPlan_5_0_Generated",
+            "E2E-PHSRP",
+            "PHS 398 Research Plan",
+            "42e83601-97ac-5980-9fb1-577d2e1735f5",
+            "ae3fb60e-5b11-4efd-bd16-147af489c769",
+        ),
+        (
+            "PHS398_ResearchTrainingProgramPlan_5_0_Generated",
+            "E2E-PRTG",
+            "PHS 398 Research Training Program Plan",
+            "1809b683-2b2f-4419-878f-ade5be1b9334",
+            "c3494df9-130b-4e37-bd95-f172eaad3478",
+        ),
+        (
+            "PHS398_CareerDevelopmentAwardSup_6_0_Generated",
+            "E2E-PCDG",
+            "PHS 398 Career Development Award Supplemental Form",
+            "a0338d21-e63b-4b66-a40a-cc5a95a1e055",
+            "ac033fd6-8d97-4823-858f-6fff5703926a",
+        ),
+        (
             "Project_AbstractSummary_2_0",
             "E2E-PABSS",
             "Project Abstract Summary",
@@ -741,6 +769,27 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "6e013478-113e-468c-9069-de18e2c42437",
         ),
         (
+            "SF424_Individual_Generated",
+            "E2E-SF424INDG",
+            "Application for Federal Domestic Assistance - Individual (Generated)",
+            "9b289ebf-b283-4f99-8e52-2f5574b5d998",
+            "f6727e55-70f7-416c-9da1-b6c4af0f8c76",
+        ),
+        (
+            "RR_SF424_5_0_Generated",
+            "E2E-SF424RRG",
+            "Application for Federal Assistance (SF 424 R&R) (Generated)",
+            "1000d30f-4679-4f47-851a-fb044fa63bd9",
+            "f0b44b97-6a91-44a8-a62f-a9d33849c55e",
+        ),
+        (
+            "RR_SF424_Multi_Project_Cover_4_0_Generated",
+            "E2E-RRMPCG",
+            "SF-424 R&R Multi-Project Cover (Generated)",
+            "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            "70a20140-6daf-4394-b795-e409f1a628f2",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",
@@ -748,11 +797,32 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "f0a1b2c3-d4e5-6789-0abc-def123456789",
         ),
         (
+            "SF424_4_0_Generated",
+            "E2E-SF424G",
+            "Application for Federal Assistance (SF-424) (Generated)",
+            "0e79ba36-1deb-4806-aef5-9c99d4514310",
+            "4f322ebf-6c5a-4746-903a-cec4b82183b4",
+        ),
+        (
             "SF424_Short_3_0",
             "E2E-SF424SHORT",
             "SF-424 Short Organizational",
             "425c2ffe-6fbd-4852-ab72-b64467fe3df0",
             "e5a3d7f1-9c26-4b84-9a15-6d3f827a1b4e",
+        ),
+        (
+            "SF424_Short_Generated",
+            "E2E-SF424SHORTG",
+            "SF-424 Short Organizational (Generated)",
+            "349938c3-85b2-44ab-bd38-2c6ffc3d9b91",
+            "eb8722d2-9581-4fe0-88d8-82d312202264",
+        ),
+        (
+            "SF424_Mandatory_3_0_Generated",
+            "E2E-SF424MANDATORYG",
+            "SF424 Mandatory Form (Generated)",
+            "a8350acc-77b5-448e-b78b-2fc0002a9c88",
+            "af749b1e-8c46-48d7-bb1a-a0f59f3d1351",
         ),
         (
             "SF424A",
