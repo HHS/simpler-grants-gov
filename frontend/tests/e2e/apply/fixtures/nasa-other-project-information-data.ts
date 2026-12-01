@@ -15,6 +15,7 @@ export const NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA: PrintViewFormData 
       historicExplanation:
         "The project team will consult with the site owner before starting fieldwork.",
       internationalParticipation: "Yes",
+      equipment: "Yes",
       internationalExplanation:
         "A Canadian university will lend equipment for the project.",
       programSpecificData: path.resolve(

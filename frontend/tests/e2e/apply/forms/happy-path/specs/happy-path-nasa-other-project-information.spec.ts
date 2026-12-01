@@ -60,6 +60,7 @@ test(
     await expect(
       page.locator(config.fields.internationalParticipation.selector),
     ).toBeChecked();
+    await expect(page.locator(config.fields.equipment.selector)).toBeChecked();
     await expect(fiscalYear).toHaveValue(data.fiscalYear);
     await expect(effort).toHaveValue(data.fullTimeEquivalents);
     await expect(

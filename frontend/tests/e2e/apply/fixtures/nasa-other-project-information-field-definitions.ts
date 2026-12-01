@@ -52,6 +52,13 @@ export const NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG = {
       internationalParticipationId,
       INTERNATIONAL_PARTICIPATION,
     ),
+    equipment: {
+      selector:
+        'input[name="international_participation--equipment"][type="checkbox"]',
+      type: "checkbox",
+      field: "Equipment",
+      printTestId: "international_participation--equipment",
+    },
     internationalExplanation: {
       selector: "#international_participation--explanation",
       type: "textarea",
