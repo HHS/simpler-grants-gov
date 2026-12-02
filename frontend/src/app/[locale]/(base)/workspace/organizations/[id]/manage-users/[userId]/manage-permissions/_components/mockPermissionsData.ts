@@ -28,26 +28,3 @@ export const mockManagedUserPermissions: ManagedUserPermissions = {
   accessScope: "all",
   selectedApplicationIds: [],
 };
-
-export const mockOrganizationApplications: PermissionsApplication[] = [
-  {
-    applicationId: "mock-application-1",
-    applicationName: "Application Name 1",
-  },
-  {
-    applicationId: "mock-application-2",
-    applicationName: "Application Name 2",
-  },
-  {
-    applicationId: "mock-application-3",
-    applicationName: "Application Name 3",
-  },
-  {
-    applicationId: "mock-application-4",
-    applicationName: "Application Name 4",
-  },
-  {
-    applicationId: "mock-application-5",
-    applicationName: "Application Name 5",
-  },
-];

@@ -10,6 +10,13 @@ mock_provider "aws" {
       ids = ["sg-0123456789abcdef0"]
     }
   }
+  # Known at plan so the web ACL's rule set (which references it) stays countable.
+  mock_resource "aws_wafv2_ip_set" {
+    override_during = plan
+    defaults = {
+      arn = "arn:aws:wafv2:us-east-1:123456789012:regional/ipset/test-blocked-ips/00000000-0000-0000-0000-000000000000"
+    }
+  }
 }
 mock_provider "external" {
   mock_data "external" {
@@ -38,12 +45,12 @@ run "default_preserves_existing_services" {
   }
 
   assert {
-    condition     = length(aws_wafv2_web_acl.waf[0].rule) == 7
-    error_message = "Other services must retain exactly the seven existing rules."
+    condition     = length(aws_wafv2_web_acl.waf[0].rule) == 8
+    error_message = "Other services must retain the seven existing rules plus the IP block."
   }
   assert {
-    condition     = sort([for r in aws_wafv2_web_acl.waf[0].rule : tostring(r.priority)]) == tolist(["0", "1", "2", "3", "4", "5", "6"])
-    error_message = "Default managed priorities must remain unchanged."
+    condition     = sort([for r in aws_wafv2_web_acl.waf[0].rule : tostring(r.priority)]) == tolist(["0", "1", "2", "3", "4", "5", "6", "7"])
+    error_message = "Default managed priorities must shift by one behind the IP block."
   }
 }
 
@@ -55,25 +62,25 @@ run "dev_observation_rules_precede_managed_allows" {
   }
 
   assert {
-    condition     = length(aws_wafv2_web_acl.waf[0].rule) == 9
+    condition     = length(aws_wafv2_web_acl.waf[0].rule) == 10
     error_message = "Opting in must add only the two pilot rules."
   }
   assert {
     condition = alltrue([
       for r in aws_wafv2_web_acl.waf[0].rule :
-      startswith(r.name, "NOFO-PDFReadability-") ? length(r.action[0].count) == 1 && length(r.action[0].block) == 0 : r.priority >= 2
+      startswith(r.name, "NOFO-PDFReadability-") ? length(r.action[0].count) == 1 && length(r.action[0].block) == 0 : r.name == "Block-ThreatIntelIPs" ? r.priority == 0 : r.priority >= 3
     ])
     error_message = "Pilot rules must start in Count; all managed groups must follow them."
   }
   assert {
     condition = alltrue([
       for r in aws_wafv2_web_acl.waf[0].rule :
-      r.name == "NOFO-PDFReadability-EmergencyBlock" ? r.priority == 0 : r.name == "NOFO-PDFReadability-UploadRate" ? r.priority == 1 : true
+      r.name == "NOFO-PDFReadability-EmergencyBlock" ? r.priority == 1 : r.name == "NOFO-PDFReadability-UploadRate" ? r.priority == 2 : true
     ])
-    error_message = "Emergency block must be first and rate limiting second."
+    error_message = "Emergency block must directly follow the IP block, then rate limiting."
   }
   assert {
-    condition     = sort([for r in aws_wafv2_web_acl.waf[0].rule : tostring(r.priority)]) == tolist(["0", "1", "2", "3", "4", "5", "6", "7", "8"])
+    condition     = sort([for r in aws_wafv2_web_acl.waf[0].rule : tostring(r.priority)]) == tolist(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"])
     error_message = "Rule priorities must remain unique."
   }
   assert {
@@ -244,7 +251,7 @@ run "workspace_prefixed_nofo_is_supported" {
     pdf_readability_waf = {}
   }
   assert {
-    condition     = length(aws_wafv2_web_acl.waf[0].rule) == 9
+    condition     = length(aws_wafv2_web_acl.waf[0].rule) == 10
     error_message = "Workspace-prefixed NOFO services must be able to opt in."
   }
 }

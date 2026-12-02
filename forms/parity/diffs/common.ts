@@ -81,6 +81,43 @@ const starred = (
     : reason,
 });
 
+// =============================================================================
+// ITEM NUMBERS
+// =============================================================================
+
+/** A label whose item number is in its section's title, such as "3. Date Received". */
+export const numberInSection = (
+  plan: string,
+  source: string,
+  also?: string,
+): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason: `The item number is in the section header, not the question text.${also ? ` ${also}` : ""}`,
+});
+
+/** A lettered label written with its full item number, such as "8a. Legal Name". */
+export const fullItemNumber = (
+  plan: string,
+  source: string,
+  also?: string,
+): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason: `The label includes the item number with the letter (8a, not a.), so it makes sense on its own in the error list. The DAT prints the number only on the item's heading.${also ? ` ${also}` : ""}`,
+});
+
+/** The DAT's I Agree label, whose "**" points to the footnote about the certifications list. */
+export const agreeFootnote = (plan: string, source: string): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason:
+    "The DAT's ** points to the footnote about the list of certifications. The form prints that footnote in the certification statement, so the label leaves the marker off.",
+});
+
 /** A DAT that stars a field its Required column marks optional, because a condition requires it. */
 export const conditionalStar = (label: string, source = label): Pinned =>
   starred(
@@ -95,14 +132,6 @@ export const entryStar = (label: string, source = label): Pinned =>
     label,
     `* ${source}`,
     "The DAT stars this field in every entry. The entries are optional, so the field is required only within an entry the applicant adds, and the plan's label has no star.",
-  );
-
-/** A DAT that requires a field but doesn't star its label. */
-export const unstarredRequired = (label: string, source: string): Pinned =>
-  starred(
-    `* ${label}`,
-    source,
-    "The DAT's Required column says Yes, but its label has no star. The plan stars every required field.",
   );
 
 /** A field the DAT requires, within an optional, repeating entry. */
@@ -156,25 +185,18 @@ export const emailMinLength = (paths: string[]): Record<string, Pinned> =>
     paths.map((path) => [`${path}/minLength`, EMAIL_MIN_LENGTH]),
   );
 
-/** Yes/No answers, which the form stores as booleans. */
-export const YES_NO_BOOLEAN: Recorded = {
-  category: "intentional",
-  reason:
-    "The form stores this answer as a boolean. The XML mapping's boolean_to_yes_no transform writes the XSD's “Y: Yes” or “N: No”.",
-};
-
-/** The DAT's Yes and No radio buttons, which the plan lists as one answer. */
-export const RADIO_OPTIONS: Recorded = {
+/** Congressional districts, whose format the DAT states and the XSD doesn't. */
+export const DISTRICT_FORMAT: Recorded = {
   category: "upstream",
   reason:
-    "The DAT lists each radio button as a field of its own. The plan lists the question once, with a Yes/No answer.",
+    "The DAT's help gives the format: two characters, a hyphen, and three characters, such as CA-005 or 00-000. globLib:CongressionalDistrictDataType allows any 1 to 6 characters. The shared congressional district question follows the DAT.",
 };
 
-/** Dollar amounts, which the form stores as strings. */
-export const BUDGET_AMOUNT: Recorded = {
-  category: "intentional",
+/** The I Agree checkbox, which the DAT requires checking and the XSD lets be No. */
+export const MUST_AGREE: Recorded = {
+  category: "upstream",
   reason:
-    "globLib:BudgetAmountDataType is a decimal from 0 to 999999999999.99. The form stores the amount as a string of up to 12 digits with optional cents, as the API's budget forms do, so no amount is rounded. The XML mapping's currency_format transform writes it with two decimal places.",
+    "The DAT requires checking I Agree, so the plan accepts only Y: Yes. globLib:YesNoDataType also allows N: No.",
 };
 
 // =============================================================================
