@@ -151,6 +151,11 @@ EXPECTED_FORM_DATA = {
         "omb_number": "4040-0001",
         "expiration_date": "01/31/2029",
     },
+    306: {
+        "form_name": "NSF Deviation Authorization",
+        "omb_number": "3145-0058",
+        "expiration_date": "11/30/2026",
+    },
     308: {
         "form_name": "NSF Suggested Reviewers",
         "omb_number": "3145-0058",
@@ -503,6 +508,20 @@ def test_sf424_r_r_multi_project_cover_generated_v4_0(
     )
     assert form.sgg_version == "1.0"
     assert form.form_instruction_id is not None
+
+
+def test_nsf_deviation_authorization_v1_1(nsf_deviation_authorization_v1_1):
+    form = nsf_deviation_authorization_v1_1
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.legacy_form_id == 306
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_renderer == "jsonforms"
 
 
 def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
