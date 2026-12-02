@@ -173,6 +173,29 @@ def _build_opportunities(
         agency_code="USAID-ETH",
     )
 
+    # IDs are hardcoded to de-duplicate multiple seeding runs
+    sort_traits = (
+        # Opportunities to test title sorting
+        ("426e700e-e51d-40c4-9b8c-46ee9637899c", "has_lower_a_title"),
+        ("f9596e02-573e-4eb9-9045-200b96d87e6c", "has_upper_a_title"),
+        ("abaa120c-30a4-467e-9439-5104d4376c94", "has_lower_z_title"),
+        ("4de5fe15-0882-458c-818d-e6540abbf502", "has_upper_z_title"),
+        ("8105ed3a-5cc4-48fd-a8bd-54bef17f3592", "has_lower_accented_a_title"),
+        ("2ac6521c-4999-4752-a0ec-edc2ab670692", "has_upper_accented_a_title"),
+        # Opportunities to test award floor sorting
+        ("ab46ea40-2f49-4059-8ad5-a9eebcb50251", "has_nonzero_award_floor"),
+        ("840e05ff-087d-4bc4-b68b-a8d935e3645a", "has_zero_award_floor"),
+        ("71f71c3d-95d3-4641-8772-cbe806655479", "has_null_award_floor"),
+        # Opportunities to test award ceiling sorting
+        ("3acae453-3753-4ad2-a94f-616ae94c9e62", "has_nonzero_award_ceiling"),
+        ("1fa0d25b-5669-4ec3-aaa9-67c63fb7aef6", "has_zero_award_ceiling"),
+        ("9e4f2be9-2912-41bd-87ec-52120985b616", "has_null_award_ceiling"),
+    )
+    for id_str, trait in sort_traits:
+        opportunity_id = uuid.UUID(id_str)
+        if db_session.get(Opportunity, opportunity_id) is None:
+            factories.OpportunityFactory.create(opportunity_id=opportunity_id, **{trait: True})
+
     logger.info("Finished creating opportunities")
 
 

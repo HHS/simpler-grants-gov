@@ -1,5 +1,8 @@
 import { Organization } from "src/types/applicationResponseTypes";
-import { OrganizationInviteRecord } from "src/types/organizationTypes";
+import {
+  OrganizationApplicationListItem,
+  OrganizationInviteRecord,
+} from "src/types/organizationTypes";
 import {
   OrganizationInvitationStatus,
   OrganizationLegacyUser,
@@ -63,6 +66,18 @@ export const getOrganizationRoles = async (
     subPath: `${organizationId}/roles/list`,
   });
   const json = (await resp.json()) as { data: UserRole[] };
+  return json.data;
+};
+
+export const getOrganizationApplications = async (
+  organizationId: string,
+): Promise<OrganizationApplicationListItem[]> => {
+  const resp = await fetchOrganizationWithMethod("POST")({
+    subPath: `${organizationId}/applications/list`,
+  });
+  const json = (await resp.json()) as {
+    data: OrganizationApplicationListItem[];
+  };
   return json.data;
 };
 
