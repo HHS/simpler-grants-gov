@@ -75,14 +75,7 @@ ignore:
       name: python
       version: "3.15.2"
       type: binary
-  # tarfile extraction filters on Windows only; our images are Linux
-  - vulnerability: CVE-2026-107784
-    package:
-      name: python
-      version: "3.15.2"
-      type: binary
-
-  # API and analytics use Python 3.15.2 on Amazon Linux, also outside the
+  # API and analytics use Python 3.15.2 on Amazon Linux, outside the
   # Windows-only tarfile advisory.
   # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
   # 3.15 backport: https://github.com/python/cpython/pull/161356
