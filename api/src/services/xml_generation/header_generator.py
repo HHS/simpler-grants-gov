@@ -35,7 +35,7 @@ class SubmissionXMLGenerator:
 
         hash_element = lxml_etree.SubElement(root, f"{{{global_namespace}}}HashValue")
         hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "none")
-        hash_element.text = "0"
+        hash_element.text = "AA=="
 
         return root
 

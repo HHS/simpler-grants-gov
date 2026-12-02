@@ -68,7 +68,7 @@ class TestFooterGeneration:
         hash_value_elem = root.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue")
         assert hash_value_elem is not None
         assert hash_value_elem.get(f"{{{FOOTER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
-        assert hash_value_elem.text == "0"
+        assert hash_value_elem.text == "AA=="
 
         # Verify ReceivedDateTime
         received_datetime_elem = root.find(f"{{{FOOTER_NAMESPACES['footer']}}}ReceivedDateTime")
@@ -263,7 +263,7 @@ class TestFooterGeneration:
         assert 'ns1:hashAlgorithm="none"' in xml_string
 
     def test_hash_value_is_zero_with_none_algorithm(self, application_with_submission):
-        """Test that HashValue is always 0 with hashAlgorithm=none."""
+        """Test that HashValue is always AA== (zero byte) with hashAlgorithm=none."""
         application, submission = application_with_submission
 
         generator = SubmissionXMLGenerator(application)
@@ -272,7 +272,7 @@ class TestFooterGeneration:
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         hash_elem = root.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue")
         assert hash_elem is not None
-        assert hash_elem.text == "0"
+        assert hash_elem.text == "AA=="
         assert hash_elem.get(f"{{{FOOTER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
 
     def test_convenience_function(self, application_with_submission):

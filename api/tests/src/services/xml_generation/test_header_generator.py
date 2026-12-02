@@ -80,7 +80,7 @@ class TestSubmissionXMLGenerator:
         hash_value_elem = root.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue")
         assert hash_value_elem is not None
         assert hash_value_elem.get(f"{{{HEADER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
-        assert hash_value_elem.text == "0"
+        assert hash_value_elem.text == "AA=="
 
         # Verify header fields
         agency_name_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}AgencyName")
@@ -299,14 +299,14 @@ class TestSubmissionXMLGenerator:
         assert closing_date_elem.text == "2025-12-31"
 
     def test_hash_value_is_zero_with_none_algorithm(self, application):
-        """Test that HashValue is always 0 with hashAlgorithm=none."""
+        """Test that HashValue is always AA== (zero byte) with hashAlgorithm=none."""
         generator = SubmissionXMLGenerator(application)
         xml_string = generator.generate_header_xml()
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         hash_elem = root.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue")
         assert hash_elem is not None
-        assert hash_elem.text == "0"
+        assert hash_elem.text == "AA=="
         assert hash_elem.get(f"{{{HEADER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
 
     def test_generate_header_not_pretty_print(self, application):
