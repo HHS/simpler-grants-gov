@@ -48,6 +48,9 @@ export function ConfirmPermissionsModal({
             closer
             unstyled
             className="padding-105 text-center"
+            // least destructive action first (provisional decision pending
+            // design review)
+            data-focus
           >
             {t("cancel")}
           </ModalToggleButton>

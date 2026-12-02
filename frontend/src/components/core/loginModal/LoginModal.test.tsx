@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 
 import { RefObject } from "react";
 import { ModalRef } from "@trussworks/react-uswds";
@@ -71,6 +71,12 @@ describe("LoginModal", () => {
       />,
     );
 
+    // react-uswds replaces the ref with its modal handle on mount; open it, since
+    // a closed dialog is hidden from assistive technology
+    act(() => {
+      modalRef.current.toggleModal(undefined, true);
+    });
+
     const modal = within(screen.getByRole("dialog"));
     expect(modal.getByRole("link", { name: "Sign In" })).toBeInTheDocument();
     expect(modal.getByRole("button", { name: "Close" })).toBeInTheDocument();
@@ -93,6 +99,10 @@ describe("LoginModal", () => {
         modalId="login-modal"
       />,
     );
+
+    act(() => {
+      modalRef.current.toggleModal(undefined, true);
+    });
 
     expect(screen.getByRole("link", { name: "Sign In" })).toHaveAccessibleName(
       "Sign In",

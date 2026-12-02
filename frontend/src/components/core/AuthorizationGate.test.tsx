@@ -121,6 +121,40 @@ describe("AuthorizationGate", () => {
     expect(mockOnError).not.toHaveBeenCalled();
     expect(screen.getByText("HELLO")).toBeInTheDocument();
   });
+  describe("default error handling", () => {
+    // onUnauthorized runs inside the resource check, so throwing from it reaches
+    // the default onError the way an unexpected error would
+    const renderWithUnexpectedError = async (message: string) => {
+      const component = await AuthorizationGate({
+        children: <div>HELLO</div>,
+        onUnauthorized: () => {
+          throw new Error(message);
+        },
+        resourcePromises: {
+          firstResource: Promise.reject(
+            new ApiRequestError("forbidden", "unauthorized", 403),
+          ),
+        },
+      });
+      render(component as JSX.Element);
+    };
+
+    it("shows the error message as the alert heading", async () => {
+      await renderWithUnexpectedError("Something went wrong");
+
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Something went wrong" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("HELLO")).not.toBeInTheDocument();
+    });
+
+    it("does not render an empty heading when the error has no message", async () => {
+      await renderWithUnexpectedError("");
+
+      expect(screen.getByTestId("alert")).toBeInTheDocument();
+      expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    });
+  });
   it("passes down all fetched resources via provider", async () => {
     const ProviderTester = () => {
       const resources = useAuthorizedData();

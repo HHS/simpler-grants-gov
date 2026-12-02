@@ -16,6 +16,8 @@ import { useTranslations } from "next-intl";
 import { ReactNode, RefObject, useCallback, useRef, useState } from "react";
 import {
   Alert,
+  AlertHeading,
+  AlertText,
   Button,
   ErrorMessage,
   FormGroup,
@@ -86,6 +88,9 @@ function ApiKeyNameInput({
       <TextInput
         id={inputId}
         name="api-key-name"
+        // first field takes initial focus (provisional decision pending design
+        // review)
+        data-focus
         value={apiKeyName}
         onChange={(e) => updateApiKeyName(e.target?.value)}
         type="text"
@@ -128,6 +133,9 @@ function DeleteConfirmationInput({
       <TextInput
         id={inputId}
         name="delete-confirmation"
+        // the typed confirmation guards the delete, so it takes initial focus
+        // (provisional decision pending design review)
+        data-focus
         value={deleteConfirmation}
         onChange={(e) => updateDeleteConfirmation(e.target?.value)}
         type="text"
@@ -242,13 +250,9 @@ function CreateSuccessContent({
       <ModalHeading id={`${modalId}-heading`}>
         {t("createSuccessHeading")}
       </ModalHeading>
-      <Alert
-        type="warning"
-        headingLevel="h3"
-        heading={t("createSuccessAlertHeading")}
-        className="margin-top-2"
-      >
-        {t("createSuccessAlertMessage")}
+      <Alert type="warning" className="margin-top-2">
+        <AlertHeading level="h3">{t("createSuccessAlertHeading")}</AlertHeading>
+        <AlertText>{t("createSuccessAlertMessage")}</AlertText>
       </Alert>
       <p>
         {t.rich("createSuccessKeyName", {
@@ -556,24 +560,21 @@ export default function ApiKeyModal({
         ) : (
           <>
             {apiError && (
-              <Alert
-                type="error"
-                headingLevel="h3"
-                heading={
-                  isCreate
+              <Alert type="error" role="alert" className="margin-top-2">
+                <AlertHeading level="h3">
+                  {isCreate
                     ? t("createErrorHeading")
                     : isEdit
                       ? t("editErrorHeading")
-                      : t("deleteErrorHeading")
-                }
-                role="alert"
-                className="margin-top-2"
-              >
-                {isCreate
-                  ? t("createErrorMessage")
-                  : isEdit
-                    ? t("editErrorMessage")
-                    : t("deleteErrorMessage")}
+                      : t("deleteErrorHeading")}
+                </AlertHeading>
+                <AlertText>
+                  {isCreate
+                    ? t("createErrorMessage")
+                    : isEdit
+                      ? t("editErrorMessage")
+                      : t("deleteErrorMessage")}
+                </AlertText>
               </Alert>
             )}
 

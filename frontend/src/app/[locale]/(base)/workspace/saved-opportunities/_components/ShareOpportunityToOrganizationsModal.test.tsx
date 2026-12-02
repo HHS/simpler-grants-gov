@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { ShareOpportunityToOrganizationsModal } from "src/app/[locale]/(base)/workspace/saved-opportunities/_components/ShareOpportunityToOrganizationsModal";
 import { Organization } from "src/types/applicationResponseTypes";
 import { BaseOpportunity } from "src/types/opportunity/opportunityResponseTypes";
@@ -128,6 +128,11 @@ describe("ShareOpportunityToOrganizationsModal", () => {
         onSavedOrganizationsChange={jest.fn()}
       />,
     );
+
+    // react-uswds 13 hides closed dialogs from assistive technology
+    act(() => {
+      modalRef.current?.toggleModal(undefined, true);
+    });
 
     expect(screen.getByText(/A Great Opportunity3/)).toBeInTheDocument();
     const organizationCheckbox = screen.getByRole("checkbox");

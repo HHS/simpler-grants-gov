@@ -75,7 +75,9 @@ export const LoginModalBody = ({
       <ModalFooter>
         <div className="usa-button-group">
           <div className="usa-button-group__item">
-            <LoginLink className="usa-button">
+            {/* sign in is the purpose of this dialog, so it takes initial
+                focus (provisional decision pending design review) */}
+            <LoginLink className="usa-button" data-focus>
               {buttonText}
               <USWDSIcon
                 className="usa-icon margin-right-05 margin-left-neg-05"

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { EditSavedSearchModal } from "./EditSavedSearchModal";
 
@@ -45,7 +46,7 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
 
     const toggle = await screen.findByTestId(
       "open-edit-saved-search-modal-button-1",
@@ -60,7 +61,7 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
   it("modal can be closed as expected", async () => {
     const { rerender } = render(
@@ -95,7 +96,7 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
   });
   it("displays validation error if submitted without a name", async () => {
     const { rerender } = render(
@@ -222,6 +223,9 @@ describe("EditSavedSearchModal", () => {
         savedSearchId="1"
         editText="edit"
       />,
+    );
+    fireEvent.click(
+      screen.getByTestId("open-edit-saved-search-modal-button-1"),
     );
     expect(screen.getByRole("textbox")).toHaveValue("excellent query");
   });

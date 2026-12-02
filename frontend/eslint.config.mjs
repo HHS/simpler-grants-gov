@@ -83,6 +83,11 @@ export default defineConfig(...vitalsPlugin, [
       ...pluginJest.configs.recommended.rules,
       ...testingLibraryPlugin.configs["flat/react"].rules,
       ...jestDomPlugin.configs["flat/recommended"].rules,
+      // assertion helpers from src/utils/testing count as assertions
+      "jest/expect-expect": [
+        "warn",
+        { assertFunctionNames: ["expect", "expectDialogClosed"] },
+      ],
     },
   },
   {

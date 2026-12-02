@@ -1,4 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { DeleteSavedSearchModal } from "./DeleteSavedSearchModal";
 
@@ -33,6 +34,7 @@ jest.useFakeTimers();
 describe("DeleteSavedSearchModal", () => {
   afterEach(() => {
     clientFetchMock.mockReset();
+    mockUseUser.mockReturnValue({ user: { isLoggedIn: true } });
     jest.clearAllTimers();
   });
 
@@ -71,7 +73,7 @@ describe("DeleteSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
 
     const toggle = await screen.findByTestId(
       "open-delete-saved-search-modal-button-1",
@@ -86,7 +88,7 @@ describe("DeleteSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
   it("modal can be closed as expected", async () => {
     const { rerender } = render(
@@ -121,7 +123,83 @@ describe("DeleteSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
+  });
+
+  // Cancel takes initial focus, so Enter on it must only cancel. The modal used
+  // to delete on any Enter key press inside the dialog.
+  it("does not delete when Enter is pressed on Cancel", async () => {
+    render(
+      <DeleteSavedSearchModal
+        savedSearchId="1"
+        deleteText="delete"
+        queryName="excellent query"
+      />,
+    );
+    const toggle = await screen.findByTestId(
+      "open-delete-saved-search-modal-button-1",
+    );
+    act(() => toggle.click());
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "cancelText" }), {
+      key: "Enter",
+    });
+
+    expect(clientFetchMock).not.toHaveBeenCalled();
+  });
+
+  it("deletes once, without a close path or a second request, while the delete is pending", async () => {
+    clientFetchMock.mockReturnValue(new Promise(() => undefined));
+    render(
+      <DeleteSavedSearchModal
+        savedSearchId="1"
+        deleteText="delete"
+        queryName="excellent query"
+      />,
+    );
+    const toggle = await screen.findByTestId(
+      "open-delete-saved-search-modal-button-1",
+    );
+    act(() => toggle.click());
+
+    const deleteButton = screen.getByTestId("delete-saved-search-button-1");
+    act(() => deleteButton.click());
+    act(() => deleteButton.click());
+
+    expect(clientFetchMock).toHaveBeenCalledTimes(1);
+    expect(deleteButton).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("loading");
+    expect(screen.getByRole("button", { name: "cancelText" })).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Close this window" }),
+    ).not.toBeInTheDocument();
+  });
+
+  // e.g. signed out in another tab: no request is sent, so the dialog must not
+  // get stuck in a pending state that cannot be dismissed
+  it("stays dismissible when delete is pressed while signed out", async () => {
+    mockUseUser.mockReturnValue({ user: { isLoggedIn: false } });
+    render(
+      <DeleteSavedSearchModal
+        savedSearchId="1"
+        deleteText="delete"
+        queryName="excellent query"
+      />,
+    );
+    const toggle = await screen.findByTestId(
+      "open-delete-saved-search-modal-button-1",
+    );
+    act(() => toggle.click());
+
+    const deleteButton = screen.getByTestId("delete-saved-search-button-1");
+    act(() => deleteButton.click());
+
+    expect(clientFetchMock).not.toHaveBeenCalled();
+    expect(deleteButton).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("button", { name: "cancelText" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Close this window" }),
+    ).toBeInTheDocument();
   });
 
   it("displays an API error if API returns an error", async () => {

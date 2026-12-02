@@ -4,14 +4,14 @@ import { useTranslations } from "next-intl";
 import React, { RefObject } from "react";
 import {
   Alert,
-  Button,
+  AlertText,
   ButtonGroup,
   ModalFooter,
   ModalRef,
   ModalToggleButton,
 } from "@trussworks/react-uswds";
 
-import { LoadingButton } from "src/components/core/LoadingButton";
+import { PendingActionButton } from "src/components/core/PendingActionButton";
 import { SimplerModal } from "src/components/core/SimplerModal";
 
 export interface RoleChangeModalProps {
@@ -41,6 +41,8 @@ export function RoleChangeModal({
       modalRef={modalRef}
       titleText={modalTitle}
       className="text-wrap"
+      // closing would not cancel a request already in flight
+      dismissible={!isSubmitting}
       onClose={onCancel}
     >
       <p className="font-sans-2xs margin-y-4">{modalDescription}</p>
@@ -51,27 +53,23 @@ export function RoleChangeModal({
             slim
             type="error"
             noIcon
-            headingLevel="h6"
             role="alert"
             data-testid="role-change-error"
           >
-            {errorMessage}
+            <AlertText>{errorMessage}</AlertText>
           </Alert>
         </div>
       )}
 
       <ModalFooter>
         <ButtonGroup>
-          {isSubmitting ? (
-            <LoadingButton
-              id="role-change-confirm-button"
-              message={t("saving")}
-            />
-          ) : (
-            <Button type="button" onClick={onConfirm}>
-              {t("confirm")}
-            </Button>
-          )}
+          <PendingActionButton
+            isPending={isSubmitting}
+            pendingText={t("saving")}
+            onClick={onConfirm}
+          >
+            {t("confirm")}
+          </PendingActionButton>
           <ModalToggleButton
             modalRef={modalRef}
             closer
@@ -80,6 +78,9 @@ export function RoleChangeModal({
             onClick={onCancel}
             disabled={isSubmitting}
             aria-busy={isSubmitting}
+            // least destructive action takes initial focus (provisional
+            // decision pending design review)
+            data-focus
           >
             {t("cancel")}
           </ModalToggleButton>

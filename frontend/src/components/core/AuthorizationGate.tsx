@@ -22,7 +22,7 @@ import {
   ReactElement,
   ReactNode,
 } from "react";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading } from "@trussworks/react-uswds";
 
 import { UnauthenticatedMessage } from "./UnauthenticatedMessage";
 
@@ -131,7 +131,11 @@ export async function AuthorizationGate({
   onUnauthorized,
   onUnauthenticated = () => <UnauthenticatedMessage />,
   onError = (e: Error) => (
-    <Alert heading={e.message} type="error" headingLevel="h2" />
+    <Alert type="error">
+      {/* react-uswds 12 removed Alert's `heading` prop, which skipped empty
+          headings; keep not rendering an empty one */}
+      {e.message && <AlertHeading level="h2">{e.message}</AlertHeading>}
+    </Alert>
   ),
   requiredPrivileges,
   resourcePromises,

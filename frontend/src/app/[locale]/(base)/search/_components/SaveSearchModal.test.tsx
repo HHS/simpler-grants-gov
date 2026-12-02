@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { identity, noop } from "lodash";
 import { SaveSearchModal } from "src/app/[locale]/(base)/search/_components/SaveSearchModal";
+import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 const fakeSearchParams = new URLSearchParams();
 
@@ -40,14 +41,14 @@ describe("SaveSearchModal", () => {
   it("displays a working modal toggle button", async () => {
     const { rerender } = render(<SaveSearchModal onSave={noop} />);
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
 
     const toggle = await screen.findByTestId("open-save-search-modal-button");
     toggle.click();
 
     rerender(<SaveSearchModal onSave={noop} />);
 
-    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
   it("modal can be closed as expected", async () => {
     const { rerender } = render(<SaveSearchModal onSave={noop} />);
@@ -62,7 +63,7 @@ describe("SaveSearchModal", () => {
 
     rerender(<SaveSearchModal onSave={noop} />);
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
   });
   it("displays validation error if submitted without a name", async () => {
     const { rerender } = render(<SaveSearchModal onSave={noop} />);

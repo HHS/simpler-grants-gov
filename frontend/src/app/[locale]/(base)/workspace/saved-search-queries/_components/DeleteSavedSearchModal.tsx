@@ -7,14 +7,13 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { RefObject, useCallback, useMemo, useRef, useState } from "react";
 import {
-  Button,
   ModalFooter,
   ModalHeading,
   ModalRef,
   ModalToggleButton,
 } from "@trussworks/react-uswds";
 
-import { LoadingButton } from "src/components/core/LoadingButton";
+import { PendingActionButton } from "src/components/core/PendingActionButton";
 import SimplerAlert from "src/components/core/SimplerAlert";
 import { SimplerModal } from "src/components/core/SimplerModal";
 import { USWDSIcon } from "src/components/core/USWDSIcon";
@@ -74,10 +73,12 @@ export function DeleteSavedSearchModal({
   const [updated, setUpdated] = useState<boolean>();
 
   const handleSubmit = useCallback(() => {
-    setLoading(true);
+    // no request is sent when signed out, so don't enter the pending state:
+    // it blocks closing the dialog and would never be cleared
     if (!user?.isLoggedIn) {
       return;
     }
+    setLoading(true);
     clientFetch("/api/user/saved-searches", {
       method: "DELETE",
       body: JSON.stringify({ searchId: savedSearchId }),
@@ -122,9 +123,8 @@ export function DeleteSavedSearchModal({
         // The success state is a heading and a close button with nothing to
         // describe, so it intentionally goes without a description.
         descriptionId={updated ? undefined : `${modalId}-description`}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") handleSubmit();
-        }}
+        // closing would not cancel a request already in flight
+        dismissible={!loading}
         onClose={onClose}
       >
         {updated ? (
@@ -151,30 +151,26 @@ export function DeleteSavedSearchModal({
             )}
 
             <ModalFooter>
-              {loading ? (
-                <LoadingButton
-                  id={`delete-saved-search-button-${savedSearchId}`}
-                  message={t("loading")}
-                />
-              ) : (
-                <>
-                  <Button
-                    type={"button"}
-                    onClick={handleSubmit}
-                    data-testid={`delete-saved-search-button-${savedSearchId}`}
-                  >
-                    {t("deleteText")}
-                  </Button>
-                  <ModalToggleButton
-                    modalRef={modalRef}
-                    closer
-                    unstyled
-                    onClick={onClose}
-                  >
-                    {t("cancelText")}
-                  </ModalToggleButton>
-                </>
-              )}
+              <PendingActionButton
+                isPending={!!loading}
+                pendingText={t("loading")}
+                onClick={handleSubmit}
+                testId={`delete-saved-search-button-${savedSearchId}`}
+              >
+                {t("deleteText")}
+              </PendingActionButton>
+              <ModalToggleButton
+                modalRef={modalRef}
+                closer
+                unstyled
+                onClick={onClose}
+                disabled={!!loading}
+                // least destructive action first (provisional decision pending
+                // design review)
+                data-focus
+              >
+                {t("cancelText")}
+              </ModalToggleButton>
             </ModalFooter>
           </>
         )}

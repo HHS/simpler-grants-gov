@@ -40,6 +40,9 @@ export const PivRequiredModal = () => {
         <LoginLink
           className="usa-button"
           queryParameters={{ piv_required: "true" }}
+          // signing in again is the only action, so it takes initial focus
+          // (provisional decision pending design review)
+          data-focus
         >
           {t("button")}
         </LoginLink>

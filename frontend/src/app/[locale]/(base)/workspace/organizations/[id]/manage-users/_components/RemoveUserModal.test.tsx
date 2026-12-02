@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { type RefObject } from "react";
 
@@ -42,6 +42,10 @@ describe("RemoveUserModal", () => {
         onCancel={cancelHandler}
       />,
     );
+    // react-uswds 13 hides closed dialogs from assistive technology
+    act(() => {
+      modalReference.current?.toggleModal(undefined, true);
+    });
 
     expect(screen.getByText("header")).toBeVisible();
     expect(screen.getByText("description for Ada Lovelace")).toBeVisible();
@@ -60,40 +64,55 @@ describe("RemoveUserModal", () => {
     expect(confirmHandler).toHaveBeenCalledTimes(1);
   });
 
-  it("disables buttons and shows removing state when submitting", () => {
+  it("keeps the confirm button mounted while submitting, without allowing a second submission or dismissal", () => {
     const modalReference: RefObject<ModalRef | null> = { current: null };
+    const confirmHandler = jest.fn<void, []>();
 
     const { rerender } = render(
       <RemoveUserModal
         isSubmitting={false}
         modalRef={modalReference}
         userName="Ada Lovelace"
-        onConfirm={jest.fn()}
+        onConfirm={confirmHandler}
         onCancel={jest.fn()}
       />,
     );
+    // react-uswds 13 hides closed dialogs from assistive technology
+    act(() => {
+      modalReference.current?.toggleModal(undefined, true);
+    });
 
     expect(screen.getByRole("button", { name: "removeUser" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "cancel" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Close this window" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     rerender(
       <RemoveUserModal
         isSubmitting
         modalRef={modalReference}
         userName="Ada Lovelace"
-        onConfirm={jest.fn()}
+        onConfirm={confirmHandler}
         onCancel={jest.fn()}
       />,
     );
 
-    const submittingButton = screen.getByRole("button", {
-      name: "removing",
-    });
-    const cancelButton = screen.getByRole("button", {
-      name: "cancel",
-    });
+    // the same button stays mounted (so it keeps focus), marked busy rather than
+    // disabled, and ignores further activation
+    const submittingButton = screen.getByRole("button", { name: "removing" });
+    expect(submittingButton).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(submittingButton);
+    expect(confirmHandler).not.toHaveBeenCalled();
 
-    expect(submittingButton).toBeDisabled();
-    expect(cancelButton).toBeDisabled();
+    // the request cannot be cancelled, so no close path is offered while pending
+    expect(screen.getByRole("button", { name: "cancel" })).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Close this window" }),
+    ).not.toBeInTheDocument();
+
+    // the pending state is announced
+    expect(screen.getByRole("status")).toHaveTextContent("removing");
   });
 });

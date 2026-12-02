@@ -66,6 +66,9 @@ export const DeleteFileModal = ({
             disabled={deletePending}
             modalRef={modalRef}
             unstyled
+            // least destructive action first (provisional decision pending
+            // design review)
+            data-focus
           >
             {t("cancelDeleteCta")}
           </ModalToggleButton>

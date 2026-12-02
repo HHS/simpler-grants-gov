@@ -37,4 +37,4 @@ _See [USWDS Design Tokens](https://designsystem.digital.gov/design-tokens/)_
 
 Do not infer design decisions that deviate from USWDS defaults. 
 
-A design system allows us to move quickly and avoid striving for pixel perfection. But it also means that mockups can sometimes be sketchy and challenging to interpret. If a mockup is similar to an existing USWDS style, the designer likely intended to use that style. If a mockup includes obvious deviations, suggest that existing patterns be used instead. Any deviations from USWDS defaults should be explicitly discussed and documented. 
+A design system allows us to move quickly and avoid striving for pixel perfection. But it also means that mockups can sometimes be sketchy and challenging to interpret. If a mockup is similar to an existing USWDS style, the designer likely intended to use that style. If a mockup includes obvious deviations, suggest that existing patterns be used instead. Any deviations from USWDS defaults should be explicitly discussed and documented. Current deviations are listed in [React USWDS](./react-uswds.md#visual-compatibility-with-uswds-314).

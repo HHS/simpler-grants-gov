@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
+import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { StrictMode } from "react";
 
@@ -21,15 +22,17 @@ describe("PivRequiredModal", () => {
     sessionStorage.clear();
   });
 
-  it("renders the dialog", () => {
+  it("renders the dialog, closed and hidden from assistive technology", () => {
     render(<PivRequiredModal />);
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expectDialogClosed();
   });
 
   // This modal renders directly above the footer on every page, which is why WAVE
   // reported its dangling aria-describedby as a footer issue.
   // https://github.com/HHS/simpler-grants-gov/issues/11493
   it("describes the dialog with an element that exists", () => {
+    // a dialog only has an accessible name and description while it is open
+    sessionStorage.setItem("showPivError", "true");
     render(<PivRequiredModal />);
 
     const dialog = screen.getByRole("dialog");
@@ -65,7 +68,7 @@ describe("PivRequiredModal", () => {
       (value) => {
         if (value) sessionStorage.setItem("showPivError", value);
         render(<PivRequiredModal />);
-        expect(screen.getByRole("dialog")).toHaveClass("is-hidden");
+        expectDialogClosed();
       },
     );
 
@@ -74,7 +77,7 @@ describe("PivRequiredModal", () => {
     it("opens after navigating once the flag is set after mount", () => {
       mockUsePathname.mockReturnValue("/login");
       const { rerender } = render(<PivRequiredModal />);
-      expect(screen.getByRole("dialog")).toHaveClass("is-hidden");
+      expectDialogClosed();
 
       sessionStorage.setItem("showPivError", "true");
       mockUsePathname.mockReturnValue("/search");
@@ -100,12 +103,12 @@ describe("PivRequiredModal", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "Close this window" }),
       );
-      expect(screen.getByRole("dialog")).toHaveClass("is-hidden");
+      expectDialogClosed();
       expect(sessionStorage.getItem("showPivError")).toBeNull();
 
       mockUsePathname.mockReturnValue("/search");
       rerender(<PivRequiredModal />);
-      expect(screen.getByRole("dialog")).toHaveClass("is-hidden");
+      expectDialogClosed();
     });
   });
 });

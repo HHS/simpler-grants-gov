@@ -2,12 +2,14 @@ import { useClientFetch } from "src/hooks/useClientFetch";
 import { postUserEvent } from "src/services/event/postUserEvent";
 import { ApplicantTypes } from "src/types/competitionsResponseTypes";
 import { UserOrganization } from "src/types/userTypes";
+import { shouldSubmitOnEnter } from "src/utils/keyboardUtils";
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { RefObject, useCallback, useState } from "react";
 import {
   Alert,
+  AlertText,
   Button,
   ErrorMessage,
   FormGroup,
@@ -86,6 +88,8 @@ export const StartApplicationModal = ({
   ]);
 
   const handleSubmit = useCallback(() => {
+    // a request is already in flight
+    if (updating) return;
     const isValidSubmission = validateSubmission();
     if (!isValidSubmission) {
       return;
@@ -135,6 +139,7 @@ export const StartApplicationModal = ({
     selectedOrganization,
     validateSubmission,
     clientFetch,
+    updating,
   ]);
 
   const onClose = useCallback(() => {
@@ -170,7 +175,7 @@ export const StartApplicationModal = ({
       className="text-wrap maxw-tablet-lg font-sans-xs"
       modalId={"start-application"}
       onKeyDown={(e) => {
-        if (e.key === "Enter") handleSubmit();
+        if (shouldSubmitOnEnter(e)) handleSubmit();
       }}
       onClose={onClose}
       onOpen={onOpen}
@@ -178,19 +183,28 @@ export const StartApplicationModal = ({
       {organizationsError ? (
         <Alert
           type="error"
-          headingLevel="h4"
           noIcon={true}
           slim={true}
           className="margin-bottom-2"
         >
-          {t.rich("organizationLoadError", {
-            telephone: (chunk) => <a href="tel:18005184726">{chunk}</a>,
-            email: (chunk) => <a href="mailto:simpler@grants.gov">{chunk}</a>,
-            br: () => <br />,
-          })}
+          <AlertText>
+            {t.rich("organizationLoadError", {
+              telephone: (chunk) => <a href="tel:18005184726">{chunk}</a>,
+              email: (chunk) => <a href="mailto:simpler@grants.gov">{chunk}</a>,
+              br: () => <br />,
+            })}
+          </AlertText>
         </Alert>
       ) : null}
-      <h1 className="usa-modal__heading" id="start-application-heading">
+      {/* The heading takes initial focus: the description, eligibility banner
+          and fields that follow vary by applicant type, so the dialog opens at
+          its start (provisional decision pending design review). */}
+      <h1
+        className="usa-modal__heading"
+        id="start-application-heading"
+        tabIndex={-1}
+        data-focus
+      >
         {t("title")}
       </h1>
       <StartApplicationDescription

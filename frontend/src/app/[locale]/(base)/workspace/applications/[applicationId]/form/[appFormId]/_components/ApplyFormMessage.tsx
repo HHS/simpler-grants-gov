@@ -1,7 +1,7 @@
 import { FormattedFormValidationWarning } from "src/types/applyForm/types";
 
 import { useTranslations } from "next-intl";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading, AlertText } from "@trussworks/react-uswds";
 
 const getWarningKey = (warning: FormattedFormValidationWarning): string => {
   return `${warning.htmlField ?? warning.field ?? warning.definition}-${warning.message}`;
@@ -91,12 +91,8 @@ export const ApplyFormMessage = ({
     return <></>;
   } else if (error) {
     return (
-      <Alert
-        heading={t("errorTitle")}
-        headingLevel="h2"
-        type="error"
-        validation
-      >
+      <Alert type="error" validation>
+        <AlertHeading level="h2">{t("errorTitle")}</AlertHeading>
         {errorMessage}
       </Alert>
     );
@@ -105,11 +101,10 @@ export const ApplyFormMessage = ({
       <Alert
         // Added data-testid to ensure success and warning alerts are detectable in tests
         data-testid="alert"
-        heading={t("savedTitle")}
-        headingLevel="h2"
         type="warning"
         validation
       >
+        <AlertHeading level="h2">{t("savedTitle")}</AlertHeading>
         {t("validationMessage")}
         <ul>
           {uniqueValidationWarnings.map((warning) => {
@@ -140,13 +135,9 @@ export const ApplyFormMessage = ({
   } else {
     return (
       // Added data-testid to ensure success and warning alerts are detectable in tests
-      <Alert
-        data-testid="alert"
-        heading={t("savedTitle")}
-        headingLevel="h3"
-        type="success"
-      >
-        {t("savedMessage")}
+      <Alert data-testid="alert" type="success">
+        <AlertHeading level="h3">{t("savedTitle")}</AlertHeading>
+        <AlertText>{t("savedMessage")}</AlertText>
       </Alert>
     );
   }

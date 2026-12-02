@@ -5,8 +5,19 @@ import {
   LoginModalProvider,
   useLoginModal,
 } from "src/services/auth/LoginModalProvider";
+import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { ModalToggleButton } from "@trussworks/react-uswds";
+
+// opens the shared login modal the way consumers do, through its ref
+const Opener = () => {
+  const { loginModalRef } = useLoginModal();
+  return (
+    <ModalToggleButton data-testid="modal-toggle" modalRef={loginModalRef}>
+      open
+    </ModalToggleButton>
+  );
+};
 
 describe("LoginModalProvider", () => {
   it("renders a login modal", () => {
@@ -18,8 +29,14 @@ describe("LoginModalProvider", () => {
   // the DOM of a typical page load. Empty defaults previously left an unlabeled
   // link, an unlabeled button, and a dangling aria-labelledby here.
   // https://github.com/HHS/simpler-grants-gov/issues/11493
-  it("labels the modal before any consumer sets its text", () => {
-    render(<LoginModalProvider />);
+  it("labels the modal before any consumer sets its text", async () => {
+    render(
+      <LoginModalProvider>
+        <Opener />
+      </LoginModalProvider>,
+    );
+    // a dialog only has an accessible name and description while it is open
+    await userEvent.click(screen.getByTestId("modal-toggle"));
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveAccessibleName("title");
@@ -83,10 +100,10 @@ describe("LoginModalProvider", () => {
     );
 
     // expect(screen.getByText("help")).toBeInTheDocument();
-    expect(screen.getByRole("dialog")).toHaveClass("is-hidden");
+    expectDialogClosed();
     const modalToggle = screen.getByTestId("modal-toggle");
     await userEvent.click(modalToggle);
 
-    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
