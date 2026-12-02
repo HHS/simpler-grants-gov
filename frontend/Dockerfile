@@ -65,6 +65,10 @@ RUN apt-get update \
   libc6=2.36-9+deb12u14 \
   libgcrypt20=1.10.1-3+deb12u1 \
   libgnutls30=3.7.9-2+deb12u7 \
+  libpam-modules=1.5.2-6+deb12u3 \
+  libpam-modules-bin=1.5.2-6+deb12u3 \
+  libpam-runtime=1.5.2-6+deb12u3 \
+  libpam0g=1.5.2-6+deb12u3 \
   libpcre2-8-0=10.42-1+deb12u2 \
   perl-base=5.36.0-7+deb12u4 \
   libsystemd0=252.39-1~deb12u2 \
@@ -72,6 +76,8 @@ RUN apt-get update \
   libcap2=1:2.66-4+deb12u3+b1 \
   sed=4.9-1+deb12u1 \
   wget=1.21.3-1+deb12u1 \
+  libzstd1=1.5.4+dfsg2-5+deb12u1 \
+  zlib1g=1:1.2.13.dfsg-1+deb12u1 \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
