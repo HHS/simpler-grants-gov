@@ -92,9 +92,12 @@ export const ApplicationPicker = ({
             </ul>
           </div>
         ) : (
-          <p className="margin-top-0" data-testid="no-applications-selected">
-            {t("noApplicationsSelected")}
-          </p>
+          <ul
+            className="usa-list margin-top-0"
+            data-testid="no-applications-selected"
+          >
+            <li>{t("noApplicationsSelected")}</li>
+          </ul>
         )}
       </Grid>
     </Grid>
