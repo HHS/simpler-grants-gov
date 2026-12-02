@@ -409,6 +409,8 @@ describe("ActiveUsersSection", () => {
       ]);
 
       expect(currentRoleId).toBe(ORG_ADMIN_ROLE_ID);
+    });
+  });
 
   describe("external collaborator column", () => {
     const roles: UserRole[] = [
