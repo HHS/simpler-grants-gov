@@ -1641,6 +1641,13 @@ export const messages = {
     "YEM: YEMEN": "Yemen",
     "ZMB: ZAMBIA": "Zambia",
     "ZWE: ZIMBABWE": "Zimbabwe",
+    // The SF424 Mandatory XSD codes its choices; label them with the DAT's wording.
+    FundingRequest: "Funding Request",
+    StateReviewAvailable:
+      "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+    StateReviewNotSelected:
+      "b. Program is subject to E.O. 12372 but has not been selected by State for review.",
+    StateReviewNotNeeded: "c. Program is not covered by E.O. 12372.",
   },
   Settings: {
     pageTitle: "Settings | Simpler.Grants.gov",
@@ -1744,15 +1751,14 @@ export const messages = {
       "Visit <link>sam.gov</link> to make changes to your organization's details.",
     rosterTable: {
       title: "Organization roster",
-      explanation: "Your organization's active members are listed below.",
-      manageUsersExplanation:
-        "Manage Users to add or update roles and permissions.",
       manageUsersCTA: "Manage Users",
       headings: {
         email: "Email",
         name: "Name",
         roles: "Roles",
+        external: "Label",
       },
+      externalLabel: "External",
     },
   },
   ManageUsers: {
@@ -1760,9 +1766,9 @@ export const messages = {
     breadcrumbWorkspace: "Workspace",
     breadcrumbOrganizations: "Organizations",
     pageHeading: "Manage users",
-    activeUsersHeading: "Active Users Roster",
+    activeUsersHeading: "User roster",
     activeUsersTableDescription:
-      "Adjust permissions for active users so they have the right access for their role.",
+      "Manage user status, roles, and permissions for members of your organization.",
     activeUsersFetchError:
       "We have encountered an error retrieving the Active Users roster, please try again later.",
     activeUsersTableZeroState: "There are no active users.",
@@ -1797,6 +1803,8 @@ export const messages = {
       editPermissions: "Edit",
       editPermissionsFor: "permissions for {name}",
       emailHeading: "Email",
+      externalHeading: "Label",
+      externalLabel: "External",
       managePermissionsHeading: "Manage permissions",
       member: "Member",
       nameHeading: "Name",
@@ -1831,9 +1839,37 @@ export const messages = {
         label: "Add to organization",
         success: "User invited to organization",
       },
+      externalCollaborators: {
+        heading: "Invite new users",
+        inputs: {
+          email: {
+            label: "Enter email address",
+            hint: "Enter a valid email address",
+          },
+          role: {
+            label: "Select the user's role.",
+            hint: "Choose a role from the drop-down menu.",
+            placeholder: "- Select role -",
+          },
+        },
+        roleDescriptions: {
+          administrator:
+            "<strong>Administrators</strong> have access to all permissions and all applications for their organization. These permissions include the ability to manage organization details, edit applications, edit forms, submit applications, and manage users, among other privileges.",
+          collaborator:
+            "<strong>Collaborators</strong> have access to some or all applications for their organization. Their permissions include the ability to edit applications, forms, saved opportunities, and to submit applications.",
+        },
+        confirmation: {
+          heading: "Send invitation",
+          label:
+            "I understand that applications contain proprietary information. I have verified the authority of this user to perform the assigned role. I accept that, if assigned, the Administrator role will grant a user permission to assign roles to other users on the organization's behalf. I will periodically review the list of users in my organization and update their permissions as necessary.",
+          note: "By checking the box, I confirm the role selection above.",
+        },
+        button: "Send invitation",
+      },
       validationErrors: {
         email: "Email is required",
         role: "Role is required",
+        confirmRole: "This is a required field.",
       },
     },
   },
