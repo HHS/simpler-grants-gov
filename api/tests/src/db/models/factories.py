@@ -2588,7 +2588,7 @@ class ForeignVAllApplicationsFactory(BaseFactory):
     submission_method = "Workspace"
     status = "Validated"
     datereceived = factory.LazyFunction(
-        lambda: datetime_util.utcnow().strftime("%m/%d/%Y %H:%M:%S")
+        lambda: datetime_util.get_now_us_eastern_datetime().strftime("%Y%m%d%H%M%S")
     )
     org_duns = factory.Faker("numerify", text="##########")
     competitionid = factory.Sequence(lambda n: str(3000 + n))

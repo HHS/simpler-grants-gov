@@ -1,5 +1,6 @@
 import logging
 from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import click
 from sqlalchemy import func, select
@@ -16,9 +17,7 @@ from src.task.task_blueprint import task_blueprint
 
 logger = logging.getLogger(__name__)
 
-# Legacy Oracle stores DATERECEIVED in US/Eastern. Using a fixed UTC-5 offset (EST)
-# avoids DST ambiguity; counts may shift by an hour on DST boundaries.
-EASTERN_TZ = timezone(timedelta(hours=-5))
+EASTERN_TZ = ZoneInfo("America/New_York")
 
 NR_EVENT_TYPE = "DailySubmissionCount"
 
@@ -52,31 +51,23 @@ class DailyApplicationSubmissionCountsTask(Task):
         )
 
     def run_task(self) -> None:
-        # UTC is the canonical form. Legacy methods convert to Eastern strings internally;
-        # Simpler uses UTC datetimes directly against the submitted_at column.
-        utc_start = datetime.combine(self.target_date, time.min, tzinfo=EASTERN_TZ).astimezone(
-            timezone.utc
-        )
-        utc_end = datetime.combine(
-            self.target_date + timedelta(days=1), time.min, tzinfo=EASTERN_TZ
-        ).astimezone(timezone.utc)
-
-        self._count_legacy_submissions(utc_start, utc_end)
-        self._count_simpler_submissions(utc_start, utc_end)
+        self._count_legacy_submissions()
+        self._count_simpler_submissions()
 
     # ------------------------------------------------------------------
     # Legacy (FDW)
     # ------------------------------------------------------------------
 
-    def _count_legacy_submissions(self, utc_start: datetime, utc_end: datetime) -> None:
+    def _count_legacy_submissions(self) -> None:
         """
-        Orchestrates all legacy channel counts. Converts UTC boundaries to Eastern
-        strings once and passes them to each channel-specific helper.
+        Orchestrates all legacy channel counts. Builds Eastern date strings directly
+        from target_date and passes them to each channel-specific helper.
         """
         # datereceived is stored as a YYYYMMDDHHMMSS string in Oracle.
+        # target_date is already Eastern, so no conversion needed.
         # YYYYMMDD prefix comparison is chronologically correct and covers the full day.
-        window_start = utc_start.astimezone(EASTERN_TZ).strftime("%Y%m%d")
-        window_end = utc_end.astimezone(EASTERN_TZ).strftime("%Y%m%d")
+        window_start = self.target_date.strftime("%Y%m%d")
+        window_end = (self.target_date + timedelta(days=1)).strftime("%Y%m%d")
 
         self._count_webform_channels(window_start, window_end)
         self._count_raw_channels(window_start, window_end)
@@ -158,14 +149,22 @@ class DailyApplicationSubmissionCountsTask(Task):
     # Simpler webform
     # ------------------------------------------------------------------
 
-    def _count_simpler_submissions(self, utc_start: datetime, utc_end: datetime) -> None:
+    def _count_simpler_submissions(self) -> None:
         """
         Counts Simpler webform submissions (application_status = accepted) for the target date.
 
         application_status = 'accepted' means the submission package was successfully
         built and stored in S3 (XML generated, manifest created, zip complete).
         Using 'submitted' would include applications still in-flight, which would overcount.
+
+        target_date is Eastern; UTC boundaries are derived here since submitted_at is a UTC column.
         """
+        utc_start = datetime.combine(self.target_date, time.min, tzinfo=EASTERN_TZ).astimezone(
+            timezone.utc
+        )
+        utc_end = datetime.combine(
+            self.target_date + timedelta(days=1), time.min, tzinfo=EASTERN_TZ
+        ).astimezone(timezone.utc)
         with self.db_session.begin():
             stmt = select(func.count(Application.application_id)).where(
                 Application.application_status == ApplicationStatus.ACCEPTED,
@@ -193,9 +192,7 @@ class DailyApplicationSubmissionCountsTask(Task):
             "count": count,
             "submission_date": str(self.target_date),
         }
-        logger.info(
-            "Emitting %s event", NR_EVENT_TYPE, extra={"event_type": NR_EVENT_TYPE, **payload}
-        )
+        logger.info("Emitting NR event", extra={"event_type": NR_EVENT_TYPE, **payload})
         nr_events.record_custom_event(NR_EVENT_TYPE, payload)
 
 
