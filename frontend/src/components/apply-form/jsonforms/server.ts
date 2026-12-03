@@ -1,21 +1,22 @@
+import type { UISchemaElement } from "@jsonforms/core";
 import type { RJSFSchema } from "@rjsf/utils";
 import { logger } from "src/services/logger/simplerLogger";
 import type { UiSchema } from "src/types/applyForm/types";
 import { processFormSchema } from "src/utils/applyForm/applyFormUtils";
 
-import {
-  convertJsonFormsUiSchema,
-  type JsonFormsUiSchema,
-} from "./convertUiSchema";
+import { convertJsonFormsUiSchema } from "src/components/apply-form/jsonforms/load";
 
 /*
-  Server-side setup for a form rendered with JSON Forms, called from getFormData.
+  The server's entry point: setup for a form rendered with JSON Forms, called from
+  getFormData. Kept apart from index.ts so the server logger stays out of client bundles.
 */
 
 /**
- * The section/field tree for a JSON Forms form, which navigation, warnings and the UI
- * schema validator read. Logs each control the tree leaves out. Throws if the form's JSON
- * schema can't be processed.
+ * Return the section/field tree for a JSON Forms form, which navigation, warnings and the
+ * UI schema validator read. Log each control the form can't render. Throw if the form's
+ * JSON schema can't be processed.
+ *
+ * @deprecated Returns the SGG section/field tree; see load/index.ts.
  */
 export const prepareJsonFormsUiSchema = ({
   formId,
@@ -25,7 +26,7 @@ export const prepareJsonFormsUiSchema = ({
 }: {
   formId: string;
   formName: string;
-  uiSchema: JsonFormsUiSchema;
+  uiSchema: UISchemaElement;
   jsonSchema: RJSFSchema;
 }): UiSchema => {
   const { formSchema } = processFormSchema(jsonSchema);

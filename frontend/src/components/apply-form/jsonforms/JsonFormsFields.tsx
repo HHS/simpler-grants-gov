@@ -1,99 +1,143 @@
 "use client";
 
-import type { JsonFormsRendererRegistryEntry } from "@jsonforms/core";
+import {
+  UPDATE_CORE,
+  type JsonFormsRendererRegistryEntry,
+  type JsonSchema,
+  type Middleware,
+  type UISchemaElement,
+} from "@jsonforms/core";
 import { JsonForms } from "@jsonforms/react";
-import type { RJSFSchema } from "@rjsf/utils";
 import type { FormattedFormValidationWarning } from "src/types/applyForm/types";
+
+import { useCallback, useEffect, useMemo, useRef } from "react";
+
 import {
-  getRequiredProperties,
-  shapeFormData,
-} from "src/utils/applyForm/applyFormUtils";
-
-import { useCallback, useMemo, useRef, useState, type FormEvent } from "react";
-
-import type { RenderFieldNodeProps } from "src/components/apply-form/FormFields";
-import type { JsonFormsUiSchema } from "./convertUiSchema";
+  defaultRenderers,
+  FormPage,
+  SggWidgetContext,
+  type FormPageValue,
+  type SggFormContext,
+  type SggWidgetContextValue,
+} from "src/components/apply-form/jsonforms/renderers";
 import {
-  AdapterContext,
-  renderers,
-  type AdapterContextValue,
-} from "./renderers";
+  dataPathToWarningPath,
+  toAdditionalErrors,
+  type ApiWarning,
+} from "src/components/apply-form/jsonforms/warnings";
 
-const NO_EXTRA_RENDERERS: JsonFormsRendererRegistryEntry[] = [];
+export type JsonFormsFieldsProps = {
+  // Standard JSON Forms props: same names and meaning as <JsonForms>.
+  schema: JsonSchema;
+  uischema: UISchemaElement;
+  data: object;
+  readonly?: boolean;
+  config?: { print?: boolean };
+  /** Called when the applicant changes an answer, not when the form first loads. */
+  onChange?: (state: { data: unknown }) => void;
+  /** Replaces the registry, as in JSON Forms. Defaults to `defaultRenderers`. */
+  renderers?: JsonFormsRendererRegistryEntry[];
+
+  // Harness props: how the SGG page talks to the form.
+  /** The API's validation warnings, shown on the control at each warning's path. */
+  warnings: ApiWarning[];
+  /**
+   * Called when a list entry is deleted, with the list's path in the warnings' format
+   * (`$.people`), so the page can move later entries' warnings up.
+   */
+  onListEntryRemove?: (path: string, index: number) => void;
+
+  // SGG renderer props: remove with renderers/sgg/.
+  /** @deprecated What SGG widgets expect from RJSF's formContext. */
+  sggFormContext?: SggFormContext;
+};
 
 /**
- * The body of a form whose UI schema is JSON Forms. Takes the same props as `FormFields`
- * and renders into the same `<form>`, so saving is unchanged: every widget still submits
- * under its own field name and the save action shapes the FormData as it always has.
- *
- * JSON Forms keeps its own copy of the data only to evaluate rules. It is refreshed from
- * the form on every input, so a field enabled by another field's answer changes as soon
- * as that answer does.
+ * The body of a form whose UI schema is JSON Forms. JSON Forms holds the answers and
+ * evaluates rules; the page passes the API's warnings in and hears about changes and deleted
+ * list entries. It renders inside the page's `<form>`, whose FormData the save action still
+ * reads (see answers/).
  */
 export const JsonFormsFields = ({
-  errors,
-  formData,
   schema,
-  uiSchema,
-  formContext,
-  isFormLocked,
-  print,
-  extraRenderers = NO_EXTRA_RENDERERS,
-}: {
-  errors: FormattedFormValidationWarning[] | null;
-  formData: object;
-  schema: RJSFSchema;
-  uiSchema: JsonFormsUiSchema;
-  formContext?: RenderFieldNodeProps["formContext"];
-  isFormLocked?: boolean;
-  print?: boolean;
-  /** Renderers to rank against the SGG ones, for widgets only the form library has. */
-  extraRenderers?: JsonFormsRendererRegistryEntry[];
-}) => {
-  const [ruleData, setRuleData] = useState<object>(formData);
-  const allRenderers = useMemo(
-    () => [...renderers, ...extraRenderers],
-    [extraRenderers],
+  uischema,
+  data,
+  readonly = false,
+  config,
+  onChange,
+  renderers = defaultRenderers,
+  warnings,
+  onListEntryRemove,
+  sggFormContext,
+}: JsonFormsFieldsProps) => {
+  // JSON Forms resets its data to `data` whenever `additionalErrors` changes, so rebuild the
+  // errors only when the warnings' contents change, not on each new array from the page.
+  const warningsKey = JSON.stringify(warnings);
+  const additionalErrors = useMemo(
+    () => toAdditionalErrors(JSON.parse(warningsKey) as ApiWarning[]),
+    [warningsKey],
   );
 
-  const adapterContext = useMemo<AdapterContextValue>(
+  const formPage = useMemo<FormPageValue>(
     () => ({
-      schema,
-      formData,
-      errors,
-      requiredFieldPaths: getRequiredProperties(schema),
-      rootUiSchema: uiSchema,
-      formContext,
-      isFormLocked,
-      print,
+      removeListEntry: (path, index) =>
+        onListEntryRemove?.(dataPathToWarningPath(path), index),
     }),
-    [schema, formData, errors, uiSchema, formContext, isFormLocked, print],
+    [onListEntryRemove],
   );
 
-  // Most inputs fire both onInput and onChange for one native event; refresh once.
-  const lastEvent = useRef<Event | null>(null);
-  const refreshRuleData = useCallback(
-    (event: FormEvent<HTMLDivElement>) => {
-      if (event.nativeEvent === lastEvent.current) return;
-      lastEvent.current = event.nativeEvent;
-      const form = event.currentTarget.closest("form");
-      if (form) setRuleData(shapeFormData(new FormData(form), schema));
+  const sggWidgetContext = useMemo<SggWidgetContextValue>(
+    () => ({
+      formContext: sggFormContext ?? {
+        rootSchema: schema as SggFormContext["rootSchema"],
+        rootFormData: data,
+      },
+      warnings: warnings as FormattedFormValidationWarning[],
+      isFormLocked: readonly,
+    }),
+    [sggFormContext, schema, data, warnings, readonly],
+  );
+
+  // JSON Forms reports its data once on load and again whenever `data` is replaced; report
+  // only the applicant's changes. Its report is debounced, so it comes after this effect.
+  const loadedData = useRef<unknown>(data);
+  useEffect(() => {
+    loadedData.current = data;
+  }, [data]);
+  const handleChange = useCallback(
+    ({ data: next }: { data: unknown }) => {
+      if (next !== loadedData.current) onChange?.({ data: next });
     },
-    [schema],
+    [onChange],
+  );
+
+  // JSON Forms also resets its data to `data` when only the warnings change, like after a
+  // deleted list entry moves them up. Keep the applicant's unsaved answers unless the page
+  // passes new data.
+  const middleware = useCallback<Middleware>(
+    (state, action, reducer) =>
+      action.type === UPDATE_CORE && action.data === loadedData.current
+        ? reducer(state, { ...action, data: state.data as unknown })
+        : reducer(state, action),
+    [],
   );
 
   return (
-    <AdapterContext.Provider value={adapterContext}>
-      <div onInput={refreshRuleData} onChange={refreshRuleData}>
+    <FormPage.Provider value={formPage}>
+      <SggWidgetContext.Provider value={sggWidgetContext}>
         <JsonForms
-          schema={schema as object}
-          uischema={uiSchema}
-          data={ruleData}
-          renderers={allRenderers}
-          readonly={isFormLocked || print}
+          schema={schema}
+          uischema={uischema}
+          data={data}
+          renderers={renderers}
+          readonly={readonly}
+          config={config}
           validationMode="NoValidation"
+          additionalErrors={additionalErrors}
+          onChange={handleChange}
+          middleware={middleware}
         />
-      </div>
-    </AdapterContext.Provider>
+      </SggWidgetContext.Provider>
+    </FormPage.Provider>
   );
 };

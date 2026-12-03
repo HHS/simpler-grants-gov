@@ -2,7 +2,7 @@ import { RJSFSchema } from "@rjsf/utils";
 import { APIResponse } from "src/types/apiResponseTypes";
 import { UiSchema } from "src/types/applyForm/types";
 
-import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms/convertUiSchema";
+import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms";
 import { iso8601Date, RegexMatchedString } from "./generalTypes";
 
 export type FormInstruction = {

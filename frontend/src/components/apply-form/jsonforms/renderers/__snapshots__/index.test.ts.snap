@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`defaultRenderers draws a string control that names each widget with the renderer in the tracker 1`] = `
+{
+  "Attachment": "SggWidgetControl (Attachment)",
+  "AttachmentArray": "SggWidgetControl (AttachmentArray)",
+  "Budget424aSectionA": "SggWidgetControl (Budget424aSectionA)",
+  "Budget424aSectionB": "SggWidgetControl (Budget424aSectionB)",
+  "Budget424aSectionC": "SggWidgetControl (Budget424aSectionC)",
+  "Budget424aSectionD": "SggWidgetControl (Budget424aSectionD)",
+  "Budget424aSectionE": "SggWidgetControl (Budget424aSectionE)",
+  "Budget424aSectionF": "SggWidgetControl (Budget424aSectionF)",
+  "Checkbox": "SggWidgetControl (Checkbox)",
+  "CollapsibleFieldList": "SggWidgetControl (Text)",
+  "FieldList": "SggWidgetControl (Text)",
+  "MultiSelect": "SggWidgetControl (MultiSelect)",
+  "Print": "SggWidgetControl (Text)",
+  "PrintAttachment": "SggWidgetControl (Text)",
+  "Radio": "SggWidgetControl (Radio)",
+  "Select": "SggWidgetControl (Select)",
+  "Table": "SggWidgetControl (Text)",
+  "Text": "SggWidgetControl (Text)",
+  "TextArea": "SggWidgetControl (TextArea)",
+}
+`;
+
+exports[`defaultRenderers draws each type of control with the renderer in the tracker 1`] = `
+{
+  "attachment": "SggWidgetControl (Attachment)",
+  "boolean": "SggWidgetControl (Checkbox)",
+  "enum": "SggWidgetControl (Select)",
+  "integer": "SggWidgetControl (Text)",
+  "list of attachments": "SggWidgetControl (AttachmentArray)",
+  "list of enum values": "SggWidgetControl (MultiSelect)",
+  "list of objects": "SggWidgetControl (FieldList)",
+  "list of strings": "SggWidgetControl (Select)",
+  "long string": "SggWidgetControl (TextArea)",
+  "number": "SggWidgetControl (Text)",
+  "object": "UswdsObjectRenderer",
+  "string": "SggWidgetControl (Text)",
+}
+`;
