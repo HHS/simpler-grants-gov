@@ -23,11 +23,11 @@ const initialValues = {
   isExternal: false,
 };
 
-const renderForm = () =>
+const renderForm = (applicationsList = applications) =>
   render(
     <UpdatePermissionsForm
       initialValues={initialValues}
-      applications={applications}
+      applications={applicationsList}
     />,
   );
 
@@ -66,6 +66,21 @@ describe("UpdatePermissionsForm", () => {
   it("shows all applications as selected while access isn't limited", () => {
     renderForm();
 
+    expect(screen.getByTestId("all-applications")).toHaveTextContent(
+      "allApplications",
+    );
+  });
+
+  it("explains when the organization has no applications", () => {
+    renderForm([]);
+
+    expect(screen.getByTestId("no-applications-started")).toHaveTextContent(
+      "noApplicationsStarted",
+    );
+    expect(
+      screen.queryByRole("checkbox", { name: /Application Name/ }),
+    ).not.toBeInTheDocument();
+    // the right-hand column still shows "All applications" for the default scope
     expect(screen.getByTestId("all-applications")).toHaveTextContent(
       "allApplications",
     );
