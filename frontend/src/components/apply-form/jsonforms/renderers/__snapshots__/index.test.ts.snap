@@ -10,33 +10,33 @@ exports[`defaultRenderers draws a string control that names each widget with the
   "Budget424aSectionD": "SggWidgetControl (Budget424aSectionD)",
   "Budget424aSectionE": "SggWidgetControl (Budget424aSectionE)",
   "Budget424aSectionF": "SggWidgetControl (Budget424aSectionF)",
-  "Checkbox": "SggWidgetControl (Checkbox)",
+  "Checkbox": "UswdsCheckboxControl",
   "CollapsibleFieldList": "SggWidgetControl (Text)",
   "FieldList": "SggWidgetControl (Text)",
   "MultiSelect": "SggWidgetControl (MultiSelect)",
   "Print": "SggWidgetControl (Text)",
   "PrintAttachment": "SggWidgetControl (Text)",
   "Radio": "SggWidgetControl (Radio)",
-  "Select": "SggWidgetControl (Select)",
+  "Select": "UswdsSelectControl",
   "Table": "SggWidgetControl (Text)",
-  "Text": "SggWidgetControl (Text)",
-  "TextArea": "SggWidgetControl (TextArea)",
+  "Text": "UswdsTextControl",
+  "TextArea": "UswdsTextAreaControl",
 }
 `;
 
 exports[`defaultRenderers draws each type of control with the renderer in the tracker 1`] = `
 {
   "attachment": "SggWidgetControl (Attachment)",
-  "boolean": "SggWidgetControl (Checkbox)",
-  "enum": "SggWidgetControl (Select)",
-  "integer": "SggWidgetControl (Text)",
+  "boolean": "UswdsCheckboxControl",
+  "enum": "UswdsSelectControl",
+  "integer": "UswdsTextControl",
   "list of attachments": "SggWidgetControl (AttachmentArray)",
   "list of enum values": "SggWidgetControl (MultiSelect)",
   "list of objects": "UswdsArrayLayout",
   "list of strings": "UswdsArrayLayout",
-  "long string": "SggWidgetControl (TextArea)",
-  "number": "SggWidgetControl (Text)",
+  "long string": "UswdsTextAreaControl",
+  "number": "UswdsTextControl",
   "object": "UswdsObjectRenderer",
-  "string": "SggWidgetControl (Text)",
+  "string": "UswdsTextControl",
 }
 `;

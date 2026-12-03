@@ -8,6 +8,18 @@ import UswdsUnknownRenderer, {
 import UswdsObjectRenderer, {
   uswdsObjectRendererTester,
 } from "./complex/UswdsObjectRenderer";
+import UswdsCheckboxControl, {
+  uswdsCheckboxControlTester,
+} from "./controls/UswdsCheckboxControl";
+import UswdsSelectControl, {
+  uswdsSelectControlTester,
+} from "./controls/UswdsSelectControl";
+import UswdsTextAreaControl, {
+  uswdsTextAreaControlTester,
+} from "./controls/UswdsTextAreaControl";
+import UswdsTextControl, {
+  uswdsTextControlTester,
+} from "./controls/UswdsTextControl";
 import UswdsArrayLayout, {
   uswdsArrayLayoutTester,
 } from "./layouts/UswdsArrayLayout";
@@ -46,6 +58,10 @@ export const uswdsRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: uswdsGroupLayoutTester, renderer: UswdsGroupLayout },
   { tester: uswdsArrayLayoutTester, renderer: UswdsArrayLayout },
   { tester: uswdsObjectRendererTester, renderer: UswdsObjectRenderer },
+  { tester: uswdsCheckboxControlTester, renderer: UswdsCheckboxControl },
+  { tester: uswdsTextControlTester, renderer: UswdsTextControl },
+  { tester: uswdsTextAreaControlTester, renderer: UswdsTextAreaControl },
+  { tester: uswdsSelectControlTester, renderer: UswdsSelectControl },
   { tester: uswdsUnknownRendererTester, renderer: UswdsUnknownRenderer },
 ];
 
