@@ -104,7 +104,9 @@ describe("StartApplicationModalControl", () => {
     );
 
     await waitFor(() => {
-      expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+        "is-hidden",
+      );
     });
 
     const toggle = await screen.findByTestId(
@@ -137,7 +139,9 @@ describe("StartApplicationModalControl", () => {
       />,
     );
     await waitFor(() => {
-      expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+        "is-hidden",
+      );
     });
   });
   it("displays login modal on click if user is not logged in", async () => {

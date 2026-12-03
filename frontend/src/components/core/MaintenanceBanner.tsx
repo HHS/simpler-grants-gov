@@ -2,7 +2,7 @@
 
 import { useFeatureFlags } from "src/hooks/useFeatureFlags";
 
-import { Alert, GridContainer } from "@trussworks/react-uswds";
+import { Alert, AlertText, GridContainer } from "@trussworks/react-uswds";
 
 type Props = {
   message: string;
@@ -27,12 +27,11 @@ export default function MaintenanceBanner({ message }: Props) {
       <GridContainer className="padding-y-1">
         <Alert
           type="info"
-          headingLevel="h2"
           slim={true}
           className="border-0"
           data-testid="maintenance-banner"
         >
-          {message}
+          <AlertText>{message}</AlertText>
         </Alert>
       </GridContainer>
     </div>

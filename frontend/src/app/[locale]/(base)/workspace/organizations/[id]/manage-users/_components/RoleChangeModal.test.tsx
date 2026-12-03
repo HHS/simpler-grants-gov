@@ -24,6 +24,10 @@ interface ButtonGroupProps {
   children: ReactNode;
 }
 
+interface AlertTextProps {
+  children: ReactNode;
+}
+
 interface AlertProps {
   children: ReactNode;
   [key: string]: unknown;
@@ -68,12 +72,17 @@ jest.mock("@trussworks/react-uswds", () => {
     );
   };
 
+  const AlertText = ({ children }: AlertTextProps) => (
+    <p className="usa-alert__text">{children}</p>
+  );
+
   return {
     ModalFooter,
     Button,
     ModalToggleButton,
     ButtonGroup,
     Alert,
+    AlertText,
   };
 });
 

@@ -40,6 +40,7 @@ export const PivRequiredModal = () => {
         <LoginLink
           className="usa-button"
           queryParameters={{ piv_required: "true" }}
+          data-focus
         >
           {t("button")}
         </LoginLink>

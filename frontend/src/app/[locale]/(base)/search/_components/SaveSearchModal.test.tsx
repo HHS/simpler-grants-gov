@@ -40,7 +40,9 @@ describe("SaveSearchModal", () => {
   it("displays a working modal toggle button", async () => {
     const { rerender } = render(<SaveSearchModal onSave={noop} />);
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
 
     const toggle = await screen.findByTestId("open-save-search-modal-button");
     toggle.click();
@@ -62,7 +64,9 @@ describe("SaveSearchModal", () => {
 
     rerender(<SaveSearchModal onSave={noop} />);
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
   });
   it("displays validation error if submitted without a name", async () => {
     const { rerender } = render(<SaveSearchModal onSave={noop} />);
@@ -123,5 +127,24 @@ describe("SaveSearchModal", () => {
     const success = await screen.findByText("successDescription");
 
     expect(success).toBeInTheDocument();
+  });
+
+  it("saves on Enter in the name field but not on Enter on Cancel", async () => {
+    clientFetchMock.mockResolvedValue({ id: "123" });
+    render(<SaveSearchModal onSave={noop} />);
+
+    const toggle = await screen.findByTestId("open-save-search-modal-button");
+    act(() => {
+      toggle.click();
+    });
+
+    const input = await screen.findByTestId("textInput");
+    fireEvent.change(input, { target: { value: "save search name" } });
+
+    fireEvent.keyDown(screen.getByText("cancelText"), { key: "Enter" });
+    expect(clientFetchMock).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(clientFetchMock).toHaveBeenCalledTimes(1);
   });
 });

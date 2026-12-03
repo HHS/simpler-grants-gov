@@ -8,6 +8,15 @@ import {
 
 import { ModalToggleButton } from "@trussworks/react-uswds";
 
+const Opener = () => {
+  const { loginModalRef } = useLoginModal();
+  return (
+    <ModalToggleButton data-testid="modal-toggle" modalRef={loginModalRef}>
+      open
+    </ModalToggleButton>
+  );
+};
+
 describe("LoginModalProvider", () => {
   it("renders a login modal", () => {
     render(<LoginModalProvider />);
@@ -18,8 +27,13 @@ describe("LoginModalProvider", () => {
   // the DOM of a typical page load. Empty defaults previously left an unlabeled
   // link, an unlabeled button, and a dangling aria-labelledby here.
   // https://github.com/HHS/simpler-grants-gov/issues/11493
-  it("labels the modal before any consumer sets its text", () => {
-    render(<LoginModalProvider />);
+  it("labels the modal before any consumer sets its text", async () => {
+    render(
+      <LoginModalProvider>
+        <Opener />
+      </LoginModalProvider>,
+    );
+    await userEvent.click(screen.getByTestId("modal-toggle"));
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveAccessibleName("title");
@@ -83,7 +97,9 @@ describe("LoginModalProvider", () => {
     );
 
     // expect(screen.getByText("help")).toBeInTheDocument();
-    expect(screen.getByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
     const modalToggle = screen.getByTestId("modal-toggle");
     await userEvent.click(modalToggle);
 

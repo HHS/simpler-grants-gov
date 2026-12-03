@@ -9,7 +9,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertText } from "@trussworks/react-uswds";
 
 type ApiKeyAlertContextValue = {
   alertMessage?: string;
@@ -79,12 +79,11 @@ export function ApiKeyAlert() {
       {alertMessage && (
         <Alert
           type="success"
-          headingLevel="h2"
           slim
           className="margin-bottom-3"
           data-testid="api-key-alert"
         >
-          {alertMessage}
+          <AlertText>{alertMessage}</AlertText>
         </Alert>
       )}
     </div>

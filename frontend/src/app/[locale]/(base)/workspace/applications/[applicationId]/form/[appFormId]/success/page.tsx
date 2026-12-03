@@ -3,7 +3,7 @@ import withFeatureFlag from "src/services/featureFlags/withFeatureFlag";
 import { WithFeatureFlagProps } from "src/types/uiTypes";
 
 import { redirect } from "next/navigation";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading, AlertText } from "@trussworks/react-uswds";
 
 export function generateMetadata() {
   const meta: Metadata = {
@@ -18,12 +18,9 @@ function FormSuccess() {
   return (
     <>
       <h1>Form save success</h1>
-      <Alert
-        heading="Successful form submission"
-        headingLevel="h3"
-        type="success"
-      >
-        You successfully submitted the form.
+      <Alert type="success">
+        <AlertHeading level="h3">Successful form submission</AlertHeading>
+        <AlertText>You successfully submitted the form.</AlertText>
       </Alert>
     </>
   );

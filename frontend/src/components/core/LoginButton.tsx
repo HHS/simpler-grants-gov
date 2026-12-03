@@ -8,9 +8,11 @@ export function LoginLink({
   children,
   className,
   queryParameters,
+  "data-focus": dataFocus,
 }: {
   className?: string;
   queryParameters?: Record<string, string>;
+  "data-focus"?: boolean;
 } & PropsWithChildren) {
   let linkUrl = LOGIN_URL;
   if (queryParameters) {
@@ -21,6 +23,7 @@ export function LoginLink({
       href={linkUrl}
       key="login-link"
       className={className}
+      data-focus={dataFocus}
       onClick={() => {
         storeCurrentPage(location.pathname, location.search);
         postUserEvent({
