@@ -67,9 +67,8 @@ class TestFooterGeneration:
         # Verify HashValue element
         hash_value_elem = root.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue")
         assert hash_value_elem is not None
-        assert hash_value_elem.get(f"{{{FOOTER_NAMESPACES['glob']}}}hashAlgorithm") == "SHA-1"
-        assert hash_value_elem.text is not None
-        assert len(hash_value_elem.text) > 0
+        assert hash_value_elem.get(f"{{{FOOTER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
+        assert hash_value_elem.text == "AA=="
 
         # Verify ReceivedDateTime
         received_datetime_elem = root.find(f"{{{FOOTER_NAMESPACES['footer']}}}ReceivedDateTime")
@@ -261,47 +260,20 @@ class TestFooterGeneration:
 
         # Check that glob elements use the ns1: prefix
         assert "<ns1:HashValue" in xml_string
-        assert 'ns1:hashAlgorithm="SHA-1"' in xml_string
+        assert 'ns1:hashAlgorithm="none"' in xml_string
 
-    def test_hash_value_is_deterministic(self, application_with_submission):
-        """Test that hash value is deterministic for same input."""
+    def test_hash_value_is_zero_with_none_algorithm(self, application_with_submission):
+        """Test that HashValue is always AA== (zero byte) with hashAlgorithm=none."""
         application, submission = application_with_submission
 
-        generator1 = SubmissionXMLGenerator(application)
-        xml_string1 = generator1.generate_footer_xml(application_submission=submission)
+        generator = SubmissionXMLGenerator(application)
+        xml_string = generator.generate_footer_xml(application_submission=submission)
 
-        generator2 = SubmissionXMLGenerator(application)
-        xml_string2 = generator2.generate_footer_xml(application_submission=submission)
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 == hash2
-
-    def test_hash_value_differs_with_tracking_number(self, application_with_submission):
-        """Test that hash value changes when tracking number changes."""
-        application, submission = application_with_submission
-
-        # Generate with original tracking number
-        generator1 = SubmissionXMLGenerator(application)
-        xml_string1 = generator1.generate_footer_xml(application_submission=submission)
-
-        # Change tracking number
-        submission.legacy_tracking_number = 99999999
-
-        generator2 = SubmissionXMLGenerator(application)
-        xml_string2 = generator2.generate_footer_xml(application_submission=submission)
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 != hash2
+        root = lxml_etree.fromstring(xml_string.encode("utf-8"))
+        hash_elem = root.find(f"{{{FOOTER_NAMESPACES['glob']}}}HashValue")
+        assert hash_elem is not None
+        assert hash_elem.text == "AA=="
+        assert hash_elem.get(f"{{{FOOTER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
 
     def test_convenience_function(self, application_with_submission):
         """Test the convenience function generate_application_footer_xml."""

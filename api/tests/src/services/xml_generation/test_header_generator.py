@@ -79,9 +79,8 @@ class TestSubmissionXMLGenerator:
         # Verify HashValue element
         hash_value_elem = root.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue")
         assert hash_value_elem is not None
-        assert hash_value_elem.get(f"{{{HEADER_NAMESPACES['glob']}}}hashAlgorithm") == "SHA-1"
-        assert hash_value_elem.text is not None
-        assert len(hash_value_elem.text) > 0
+        assert hash_value_elem.get(f"{{{HEADER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
+        assert hash_value_elem.text == "AA=="
 
         # Verify header fields
         agency_name_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}AgencyName")
@@ -299,49 +298,16 @@ class TestSubmissionXMLGenerator:
         closing_date_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}ClosingDate")
         assert closing_date_elem.text == "2025-12-31"
 
-    def test_hash_value_is_deterministic(self, application):
-        """Test that hash value is deterministic for same input."""
-        generator1 = SubmissionXMLGenerator(application)
-        xml_string1 = generator1.generate_header_xml()
+    def test_hash_value_is_zero_with_none_algorithm(self, application):
+        """Test that HashValue is always AA== (zero byte) with hashAlgorithm=none."""
+        generator = SubmissionXMLGenerator(application)
+        xml_string = generator.generate_header_xml()
 
-        generator2 = SubmissionXMLGenerator(application)
-        xml_string2 = generator2.generate_header_xml()
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 == hash2
-
-    def test_hash_value_changes_with_different_application(self, enable_factory_create):
-        """Test that hash value changes for different applications."""
-        opportunity = OpportunityFactory.create()
-        competition = CompetitionFactory.create(opportunity=opportunity, competition_forms=[])
-
-        application1 = ApplicationFactory.create(
-            competition=competition,
-            application_name="First Application",
-        )
-        generator1 = SubmissionXMLGenerator(application1)
-        xml_string1 = generator1.generate_header_xml()
-
-        # Create a different application with different name
-        application2 = ApplicationFactory.create(
-            competition=competition,
-            application_name="Different Application",
-        )
-        generator2 = SubmissionXMLGenerator(application2)
-        xml_string2 = generator2.generate_header_xml()
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 != hash2
+        root = lxml_etree.fromstring(xml_string.encode("utf-8"))
+        hash_elem = root.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue")
+        assert hash_elem is not None
+        assert hash_elem.text == "AA=="
+        assert hash_elem.get(f"{{{HEADER_NAMESPACES['glob']}}}hashAlgorithm") == "none"
 
     def test_generate_header_not_pretty_print(self, application):
         """Test header generation without pretty printing."""
@@ -389,7 +355,7 @@ class TestSubmissionXMLGenerator:
 
         # Check that glob elements use the glob: prefix
         assert "<glob:HashValue" in xml_string
-        assert 'glob:hashAlgorithm="SHA-1"' in xml_string
+        assert 'glob:hashAlgorithm="none"' in xml_string
 
     def test_both_agency_name_and_code_null(self, enable_factory_create):
         """Test when both agency name and code are None."""

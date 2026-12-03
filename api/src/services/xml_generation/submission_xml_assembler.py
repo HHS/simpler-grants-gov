@@ -132,7 +132,9 @@ class SubmissionXMLAssembler:
 
         # Generate footer XML
         footer_xml_str = generate_application_footer_xml(
-            self.application, self.application_submission, pretty_print=pretty_print
+            self.application,
+            self.application_submission,
+            pretty_print=pretty_print,
         )
 
         # Assemble complete XML
