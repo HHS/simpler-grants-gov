@@ -27,6 +27,7 @@ from src.db.models.staging.instructions import Tinstructions
 from src.db.models.staging.opportunity import Topportunity, TopportunityCfda
 from src.db.models.staging.staging_base import StagingBase
 from src.util import datetime_util
+from src.util.string_utils import remove_replacement_characters
 
 logger = logging.getLogger(__name__)
 
@@ -199,7 +200,11 @@ def transform_assistance_listing(
         )
 
     target_assistance_listing.assistance_listing_number = source_assistance_listing.cfdanumber
-    target_assistance_listing.program_title = source_assistance_listing.programtitle
+    # Legacy program titles can contain replacement characters where a special
+    # character like ® was lost before the data reached us
+    target_assistance_listing.program_title = remove_replacement_characters(
+        source_assistance_listing.programtitle
+    )
 
     transform_update_create_timestamp(
         source_assistance_listing, target_assistance_listing, log_extra=log_extra
