@@ -13,5 +13,14 @@ shared.LABEL = "production"
 shared.STARTED_BY = "nofo-history-prod"
 
 
-if __name__ == "__main__":
+def main():
+    shared.install_interruption_handlers()
     shared.prepare()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(f"Production preparation failed: {error}", file=shared.sys.stderr)
+        raise SystemExit(1)

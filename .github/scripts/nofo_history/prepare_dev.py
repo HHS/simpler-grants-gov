@@ -260,7 +260,10 @@ def prepare():
     cluster, service_name = output("service_cluster_name"), output("service_name")
     service = require_stable_service(cluster, service_name, label=LABEL.capitalize())
     require_no_preparation(
-        cluster, service["taskDefinition"], label=LABEL
+        cluster,
+        service["taskDefinition"],
+        started_by=STARTED_BY,
+        label=LABEL,
     )
     # Pin the revision used by the service, not the latest task-definition family.
     definition = aws(
@@ -385,9 +388,13 @@ def interrupted(signum, frame):
     raise RuntimeError("Preparation interrupted; requesting task cleanup.")
 
 
-if __name__ == "__main__":
+def install_interruption_handlers():
     signal.signal(signal.SIGTERM, interrupted)
     signal.signal(signal.SIGINT, interrupted)
+
+
+if __name__ == "__main__":
+    install_interruption_handlers()
     try:
         prepare()
     except Exception as error:
