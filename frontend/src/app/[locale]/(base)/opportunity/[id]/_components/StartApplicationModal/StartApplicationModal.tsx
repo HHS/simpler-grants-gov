@@ -2,7 +2,6 @@ import { useClientFetch } from "src/hooks/useClientFetch";
 import { postUserEvent } from "src/services/event/postUserEvent";
 import { ApplicantTypes } from "src/types/competitionsResponseTypes";
 import { UserOrganization } from "src/types/userTypes";
-import { shouldSubmitOnEnter } from "src/utils/keyboardUtils";
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -88,7 +87,6 @@ export const StartApplicationModal = ({
   ]);
 
   const handleSubmit = useCallback(() => {
-    // a request is already in flight
     if (updating) return;
     const isValidSubmission = validateSubmission();
     if (!isValidSubmission) {
@@ -175,7 +173,8 @@ export const StartApplicationModal = ({
       className="text-wrap maxw-tablet-lg font-sans-xs"
       modalId={"start-application"}
       onKeyDown={(e) => {
-        if (shouldSubmitOnEnter(e)) handleSubmit();
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+          handleSubmit();
       }}
       onClose={onClose}
       onOpen={onOpen}
@@ -196,9 +195,6 @@ export const StartApplicationModal = ({
           </AlertText>
         </Alert>
       ) : null}
-      {/* The heading takes initial focus: the description, eligibility banner
-          and fields that follow vary by applicant type, so the dialog opens at
-          its start (provisional decision pending design review). */}
       <h1
         className="usa-modal__heading"
         id="start-application-heading"

@@ -4,9 +4,6 @@
  * @scenario Authentication dialog
  * @scenario Form dialog
  * @scenario Destructive confirmation dialog
- *
- * Focus handling depends on real layout (focus-trap decides what is tabbable
- * from rendered styles), so it is covered here rather than in Jest.
  */
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -20,8 +17,6 @@ const { targetEnv } = playwrightEnv;
 
 const TIMEOUT = targetEnv === "local" ? 30000 : 120000;
 
-// Presses Tab (or Shift+Tab) repeatedly and checks focus never leaves the dialog.
-// Enough presses to wrap around every control in these dialogs at least once.
 const expectFocusTrappedInDialog = async (
   page: Page,
   dialog: Locator,
@@ -33,23 +28,11 @@ const expectFocusTrappedInDialog = async (
   }
 };
 
-// The server renders openers as plain buttons; once the page hydrates they
-// control their dialog. Waiting for that avoids pressing a button that does
-// nothing yet.
+// openers only control their dialog once the page has hydrated
 const expectOpenerReady = async (opener: Locator) => {
   await expect(opener).toHaveAttribute("aria-controls", /.+/, {
     timeout: TIMEOUT,
   });
-};
-
-// The dialog wrapper has no layout box of its own, so check its heading is shown.
-const expectDialogShown = async (dialog: Locator) => {
-  await expect(dialog.getByRole("heading").first()).toBeVisible();
-};
-
-// Closed dialogs are hidden from assistive technology, so none should be found.
-const expectNoOpenDialog = async (page: Page) => {
-  await expect(page.getByRole("dialog")).toHaveCount(0);
 };
 
 test.describe("Modal focus management", () => {
@@ -68,7 +51,6 @@ test.describe("Modal focus management", () => {
     async ({ page }) => {
       await page.goto("/search", { waitUntil: "domcontentloaded" });
 
-      // signed out, saving an opportunity asks the user to sign in first
       const saveButton = page
         .getByRole("button", { name: "Save opportunity" })
         .first();
@@ -79,7 +61,7 @@ test.describe("Modal focus management", () => {
       const dialog = page.getByRole("dialog", {
         name: "Sign in to save this opportunity",
       });
-      await expectDialogShown(dialog);
+      await expect(dialog.getByRole("heading").first()).toBeVisible();
       await expect(
         dialog.getByRole("link", { name: "Sign in with Login.gov" }),
       ).toBeFocused();
@@ -88,7 +70,7 @@ test.describe("Modal focus management", () => {
       await expectFocusTrappedInDialog(page, dialog, "Shift+Tab");
 
       await page.keyboard.press("Escape");
-      await expectNoOpenDialog(page);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(saveButton).toBeFocused();
     },
   );
@@ -106,13 +88,13 @@ test.describe("Modal focus management", () => {
       await page.keyboard.press("Enter");
 
       const dialog = page.getByRole("dialog");
-      await expectDialogShown(dialog);
+      await expect(dialog.getByRole("heading").first()).toBeVisible();
       await expect(
         dialog.getByRole("textbox", { name: /^Name/ }),
       ).toBeFocused();
 
       await page.keyboard.press("Escape");
-      await expectNoOpenDialog(page);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(openSaveSearch).toBeFocused();
     },
   );
@@ -141,28 +123,25 @@ test.describe("Modal focus management", () => {
         );
         await expectOpenerReady(openDelete);
 
-        // opens on the least destructive action
         await openDelete.focus();
         await page.keyboard.press("Enter");
         const dialog = page.getByRole("dialog", {
           name: "Delete saved query?",
         });
-        await expectDialogShown(dialog);
+        await expect(dialog.getByRole("heading").first()).toBeVisible();
         const cancelButton = dialog.getByRole("button", { name: "Cancel" });
         await expect(cancelButton).toBeFocused();
         await expectFocusTrappedInDialog(page, dialog, "Tab");
         await expectFocusTrappedInDialog(page, dialog, "Shift+Tab");
 
-        // Enter on Cancel only cancels
         await cancelButton.focus();
         await page.keyboard.press("Enter");
-        await expectNoOpenDialog(page);
+        await expect(page.getByRole("dialog")).toHaveCount(0);
         await expect(openDelete).toBeFocused();
         await expect(
           page.getByRole("link", { name: savedSearchName }),
         ).toBeVisible();
 
-        // hold the delete request open so the pending state can be checked
         const deleteRequests: string[] = [];
         let releaseDelete: () => void = () => undefined;
         const deleteHeld = new Promise<void>((resolve) => {
@@ -179,8 +158,7 @@ test.describe("Modal focus management", () => {
         });
 
         await page.keyboard.press("Enter");
-        await expectDialogShown(dialog);
-        // initial focus is applied after the dialog renders, so wait for it
+        await expect(dialog.getByRole("heading").first()).toBeVisible();
         await expect(cancelButton).toBeFocused();
         await page.keyboard.press("Shift+Tab");
         const deleteButton = dialog.getByRole("button", {
@@ -189,29 +167,18 @@ test.describe("Modal focus management", () => {
         await expect(deleteButton).toBeFocused();
         await page.keyboard.press("Enter");
 
-        // the same button keeps focus and is marked busy
         const pendingButton = dialog.getByRole("button", { name: "Deleting" });
         await expect(pendingButton).toBeFocused();
         await expect(pendingButton).toHaveAttribute("aria-disabled", "true");
         await expect(dialog.getByRole("status")).toHaveText("Deleting");
 
-        // the request cannot be cancelled, so the dialog cannot be dismissed
-        // and pressing again does not send a second request
-        await expect(
-          dialog.getByRole("button", { name: "Close this window" }),
-        ).toHaveCount(0);
         await expect(cancelButton).toBeDisabled();
-        await page.keyboard.press("Escape");
         await page.keyboard.press("Enter");
-        await expectDialogShown(dialog);
 
         releaseDelete();
-        // the delete dialog currently reuses the edit dialog's success text
         await expect(
           page.getByRole("heading", { name: "Query successfully updated" }),
         ).toBeVisible({ timeout: TIMEOUT });
-        // checked once the delete has finished, so a duplicate request would
-        // already have reached the route handler
         expect(deleteRequests).toHaveLength(1);
       } finally {
         await page.unrouteAll({ behavior: "ignoreErrors" });

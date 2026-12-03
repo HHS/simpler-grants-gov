@@ -46,13 +46,6 @@ import "react-dom";
     to react to. Truss toggles an `is-visible` class on the dialog element
     (id `modalId`) when it opens, so a MutationObserver on that element is
     used to detect the transition and fire `onOpen` once per open.
-
-  - Optionally block dismissal with `dismissible={false}`:
-    While a modal's action is pending (for example, a removal request in
-    flight), closing the modal would not stop the request. Passing
-    `dismissible={false}` removes the "X" close button and ignores Escape and
-    overlay clicks, so every close path behaves the same as a disabled Cancel
-    button.
 */
 
 export function SimplerModal({
@@ -65,7 +58,6 @@ export function SimplerModal({
   onKeyDown,
   onClose,
   onOpen,
-  dismissible = true,
 }: {
   modalRef: RefObject<ModalRef | null>;
   titleText?: string;
@@ -81,8 +73,6 @@ export function SimplerModal({
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   onClose?: () => void;
   onOpen?: () => void;
-  // Set to false while an action that cannot be cancelled is pending
-  dismissible?: boolean;
 }) {
   // Detect SSR so we can control whether the modal renders into a portal.
   const isSSR = useIsSSR();
@@ -98,7 +88,7 @@ export function SimplerModal({
   */
   const handleWindowClick = useCallback(
     (event: MouseEvent) => {
-      if (!onClose || !dismissible) return;
+      if (!onClose) return;
 
       const target = event.target;
       if (!(target instanceof Element)) {
@@ -111,7 +101,7 @@ export function SimplerModal({
         onClose();
       }
     },
-    [onClose, dismissible],
+    [onClose],
   );
 
   /*
@@ -132,33 +122,6 @@ export function SimplerModal({
       window.removeEventListener("click", handleWindowClick);
     };
   }, [handleWindowClick, onClose]);
-
-  /*
-    Block Escape while the modal is not dismissible.
-
-    `forceAction` removes the close button and ignores overlay clicks, but the
-    Truss Modal applies it to Escape through `focusTrapOptions`, which
-    focus-trap-react reads only on its first render
-    (https://github.com/focus-trap/focus-trap-react/issues/947). Changing
-    `forceAction` later, such as when an action starts, doesn't stop Escape
-    from closing the modal. So stop the key at the window capture phase, before
-    the focus trap's document listener sees it.
-  */
-  useEffect(() => {
-    if (dismissible) return;
-    if (typeof window === "undefined") return;
-
-    const blockEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-      }
-    };
-    window.addEventListener("keydown", blockEscape, { capture: true });
-
-    return () => {
-      window.removeEventListener("keydown", blockEscape, { capture: true });
-    };
-  }, [dismissible]);
 
   /*
     Detect when the modal transitions to visible.
@@ -200,11 +163,10 @@ export function SimplerModal({
   return (
     <Modal
       ref={modalRef}
-      // While dismissible, the modal can be closed via overlay, close button,
-      // or Escape, and all of these paths are funneled through `onClose` by
-      // this wrapper. `forceAction` removes the close button and ignores Escape
-      // and overlay clicks.
-      forceAction={!dismissible}
+      // Leave `forceAction` false so the modal can still be dismissed via
+      // overlay, close button, or Escape. All of these paths are funneled
+      // through `onClose` by this wrapper.
+      forceAction={false}
       className={className}
       // Every consumer supplies a `${modalId}-heading` element, either through
       // `titleText` below or by rendering its own heading within `children`.
@@ -221,7 +183,7 @@ export function SimplerModal({
       // focus management.
       renderToPortal={!isSSR}
       onClick={(clickEvent) => {
-        if (!onClose || !dismissible) {
+        if (!onClose) {
           return;
         }
 
@@ -238,7 +200,7 @@ export function SimplerModal({
       onKeyDown={(keyEvent) => {
         // Pressing Escape should also trigger the unified `onClose`
         // callback so consumers can handle cleanup in a single place.
-        if (onClose && dismissible && keyEvent.key === "Escape") {
+        if (onClose && keyEvent.key === "Escape") {
           onClose();
         }
 

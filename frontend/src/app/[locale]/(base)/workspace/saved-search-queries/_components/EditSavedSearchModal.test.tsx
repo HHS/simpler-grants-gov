@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { EditSavedSearchModal } from "./EditSavedSearchModal";
 
@@ -46,7 +45,9 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expectDialogClosed();
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
 
     const toggle = await screen.findByTestId(
       "open-edit-saved-search-modal-button-1",
@@ -61,7 +62,7 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
   });
   it("modal can be closed as expected", async () => {
     const { rerender } = render(
@@ -96,7 +97,9 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expectDialogClosed();
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
   });
   it("displays validation error if submitted without a name", async () => {
     const { rerender } = render(

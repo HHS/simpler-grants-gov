@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { DrawerUnit } from "src/components/core/drawer/DrawerUnit";
 
@@ -17,10 +16,10 @@ describe("DrawerUnit", () => {
       </DrawerUnit>,
     );
     const content = screen.getByText("drawer content");
+    const modal = screen.getByRole("dialog", { hidden: true });
 
     expect(content).toBeInTheDocument();
-    // closed: hidden from assistive technology
-    expectDialogClosed();
+    expect(modal).toHaveClass("is-hidden");
 
     const openButton = screen.getByText("open me");
     await userEvent.click(openButton);
@@ -36,7 +35,7 @@ describe("DrawerUnit", () => {
       </DrawerUnit>,
     );
 
-    expect(screen.getByRole("dialog", { name: "heading" })).toBeInTheDocument();
+    expect(modal).not.toHaveClass("is-hidden");
 
     const closeButton = screen.getByText("close me");
     await userEvent.click(closeButton);
@@ -51,6 +50,6 @@ describe("DrawerUnit", () => {
       </DrawerUnit>,
     );
 
-    expectDialogClosed();
+    expect(modal).toHaveClass("is-hidden");
   });
 });

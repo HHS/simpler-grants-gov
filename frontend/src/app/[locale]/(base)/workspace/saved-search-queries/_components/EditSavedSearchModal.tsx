@@ -4,7 +4,6 @@ import clsx from "clsx";
 import { useClientFetch } from "src/hooks/useClientFetch";
 import { usePrevious } from "src/hooks/usePrevious";
 import { useUser } from "src/services/auth/useUser";
-import { shouldSubmitOnEnter } from "src/utils/keyboardUtils";
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -57,8 +56,6 @@ function SaveSearchInput({
           })}
           id={`edit-saved-search-input-${id}`}
           name={`edit-saved-search-${id}`}
-          // first field takes initial focus (provisional decision pending
-          // design review)
           data-focus
           defaultValue={defaultValue}
           onChange={(e) => updateSavedSearchName(e.target?.value)}
@@ -136,7 +133,6 @@ export function EditSavedSearchModal({
   const [updated, setUpdated] = useState<boolean>();
 
   const handleSubmit = useCallback(() => {
-    // a request is already in flight
     if (loading) return;
     if (validationError) {
       setValidationError(undefined);
@@ -202,7 +198,8 @@ export function EditSavedSearchModal({
         modalId={modalId}
         titleText={updated ? undefined : `${t("title")} ${queryName}`}
         onKeyDown={(e) => {
-          if (shouldSubmitOnEnter(e)) handleSubmit();
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+            handleSubmit();
         }}
         onClose={onClose}
       >

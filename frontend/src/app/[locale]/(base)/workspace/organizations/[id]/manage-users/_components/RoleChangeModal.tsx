@@ -41,8 +41,6 @@ export function RoleChangeModal({
       modalRef={modalRef}
       titleText={modalTitle}
       className="text-wrap"
-      // closing would not cancel a request already in flight
-      dismissible={!isSubmitting}
       onClose={onCancel}
     >
       <p className="font-sans-2xs margin-y-4">{modalDescription}</p>
@@ -78,8 +76,6 @@ export function RoleChangeModal({
             onClick={onCancel}
             disabled={isSubmitting}
             aria-busy={isSubmitting}
-            // least destructive action takes initial focus (provisional
-            // decision pending design review)
             data-focus
           >
             {t("cancel")}

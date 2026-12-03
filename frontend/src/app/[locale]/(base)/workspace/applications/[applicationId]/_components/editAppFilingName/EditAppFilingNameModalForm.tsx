@@ -54,8 +54,6 @@ export const EditAppFilingNameModalForm = ({
           ref={inputRef}
           id="edit-application-filing-name"
           name="application_name"
-          // first field takes initial focus (provisional decision pending
-          // design review)
           data-focus
           defaultValue={applicaitonName}
           type="text"

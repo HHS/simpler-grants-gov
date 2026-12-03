@@ -129,7 +129,6 @@ describe("ShareOpportunityToOrganizationsModal", () => {
       />,
     );
 
-    // react-uswds 13 hides closed dialogs from assistive technology
     act(() => {
       modalRef.current?.toggleModal(undefined, true);
     });

@@ -88,8 +88,6 @@ function ApiKeyNameInput({
       <TextInput
         id={inputId}
         name="api-key-name"
-        // first field takes initial focus (provisional decision pending design
-        // review)
         data-focus
         value={apiKeyName}
         onChange={(e) => updateApiKeyName(e.target?.value)}
@@ -133,8 +131,6 @@ function DeleteConfirmationInput({
       <TextInput
         id={inputId}
         name="delete-confirmation"
-        // the typed confirmation guards the delete, so it takes initial focus
-        // (provisional decision pending design review)
         data-focus
         value={deleteConfirmation}
         onChange={(e) => updateDeleteConfirmation(e.target?.value)}

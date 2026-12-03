@@ -28,6 +28,6 @@ Feature: Modal focus management
     When I reopen the dialog and confirm the delete
     Then while the delete is pending the delete button keeps focus and is marked busy
     And the pending status is announced
-    And the dialog cannot be dismissed and the delete is not sent twice
+    And pressing it again does not send a second delete
     When the delete finishes
     Then the dialog shows that the query was deleted

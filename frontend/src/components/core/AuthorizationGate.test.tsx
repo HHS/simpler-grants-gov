@@ -122,8 +122,6 @@ describe("AuthorizationGate", () => {
     expect(screen.getByText("HELLO")).toBeInTheDocument();
   });
   describe("default error handling", () => {
-    // onUnauthorized runs inside the resource check, so throwing from it reaches
-    // the default onError the way an unexpected error would
     const renderWithUnexpectedError = async (message: string) => {
       const component = await AuthorizationGate({
         children: <div>HELLO</div>,

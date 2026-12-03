@@ -3,16 +3,8 @@ import { Button } from "@trussworks/react-uswds";
 
 import Spinner from "src/components/core/Spinner";
 
-/**
- * A button for an action that takes a moment to finish, such as confirming a
- * removal in a modal.
- *
- * Unlike swapping in a separate loading button, the same button stays mounted
- * while the action is pending, so it keeps keyboard focus. While pending it is
- * `aria-disabled` rather than `disabled` (a disabled element drops focus),
- * ignores further activation so the action cannot run twice, and announces
- * `pendingText` through a polite status message.
- */
+// Stays mounted and uses aria-disabled rather than disabled while pending, so
+// keyboard focus isn't lost when the action starts
 export function PendingActionButton({
   isPending,
   pendingText,

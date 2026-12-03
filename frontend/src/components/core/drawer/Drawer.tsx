@@ -36,9 +36,6 @@ export function Drawer({
     >
       <div className="width-full display-flex flex-column height-full">
         <div className="flex-auto border-bottom-05 border-base-lightest padding-bottom-1">
-          {/* the heading takes initial focus, so the drawer opens at its top
-              rather than on the close button at the bottom (provisional
-              decision pending design review) */}
           <ModalHeading id={`${drawerId}-heading`} tabIndex={-1} data-focus>
             {headingText}
           </ModalHeading>

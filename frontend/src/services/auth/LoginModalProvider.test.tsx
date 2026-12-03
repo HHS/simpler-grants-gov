@@ -5,11 +5,9 @@ import {
   LoginModalProvider,
   useLoginModal,
 } from "src/services/auth/LoginModalProvider";
-import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { ModalToggleButton } from "@trussworks/react-uswds";
 
-// opens the shared login modal the way consumers do, through its ref
 const Opener = () => {
   const { loginModalRef } = useLoginModal();
   return (
@@ -35,7 +33,6 @@ describe("LoginModalProvider", () => {
         <Opener />
       </LoginModalProvider>,
     );
-    // a dialog only has an accessible name and description while it is open
     await userEvent.click(screen.getByTestId("modal-toggle"));
 
     const dialog = screen.getByRole("dialog");
@@ -100,10 +97,12 @@ describe("LoginModalProvider", () => {
     );
 
     // expect(screen.getByText("help")).toBeInTheDocument();
-    expectDialogClosed();
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
     const modalToggle = screen.getByTestId("modal-toggle");
     await userEvent.click(modalToggle);
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
   });
 });

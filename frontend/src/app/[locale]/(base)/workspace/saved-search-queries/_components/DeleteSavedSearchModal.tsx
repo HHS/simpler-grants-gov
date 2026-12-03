@@ -73,12 +73,10 @@ export function DeleteSavedSearchModal({
   const [updated, setUpdated] = useState<boolean>();
 
   const handleSubmit = useCallback(() => {
-    // no request is sent when signed out, so don't enter the pending state:
-    // it blocks closing the dialog and would never be cleared
+    setLoading(true);
     if (!user?.isLoggedIn) {
       return;
     }
-    setLoading(true);
     clientFetch("/api/user/saved-searches", {
       method: "DELETE",
       body: JSON.stringify({ searchId: savedSearchId }),
@@ -123,8 +121,6 @@ export function DeleteSavedSearchModal({
         // The success state is a heading and a close button with nothing to
         // describe, so it intentionally goes without a description.
         descriptionId={updated ? undefined : `${modalId}-description`}
-        // closing would not cancel a request already in flight
-        dismissible={!loading}
         onClose={onClose}
       >
         {updated ? (
@@ -165,8 +161,6 @@ export function DeleteSavedSearchModal({
                 unstyled
                 onClick={onClose}
                 disabled={!!loading}
-                // least destructive action first (provisional decision pending
-                // design review)
                 data-focus
               >
                 {t("cancelText")}

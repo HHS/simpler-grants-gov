@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { noop } from "lodash";
 import { LoginModalProvider } from "src/services/auth/LoginModalProvider";
-import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { createRef, RefObject } from "react";
 import { ModalRef } from "@trussworks/react-uswds";
@@ -31,8 +30,6 @@ jest.mock("react-dom", () => {
   };
 });
 
-// react-uswds 13 sets aria-hidden on closed dialogs, so a closed dialog has no
-// accessible name or role. Open it before asserting what a user meets.
 const openModal = (modalRef: RefObject<ModalRef | null>) =>
   act(() => {
     modalRef.current?.toggleModal(undefined, true);
@@ -168,7 +165,9 @@ describe("SimplerModal", () => {
     // transitions land as separate mutation records rather than
     // coalescing into a single "still visible" observation.
     await waitFor(() => {
-      expectDialogClosed();
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+        "is-hidden",
+      );
     });
 
     act(() => {
@@ -219,100 +218,6 @@ describe("SimplerModal", () => {
     screen.getByRole("button", { name: "Close this window" }).focus();
     await user.keyboard("!");
     expect(keyHandlerMock).toHaveBeenCalled();
-  });
-
-  describe("dismissible", () => {
-    const openModalWithCloseHandler = (dismissible?: boolean) => {
-      const onCloseMock = jest.fn();
-      const modalRef = createRef<ModalRef>();
-      render(
-        <SimplerModal
-          modalRef={modalRef}
-          titleText="title text"
-          modalId="modal-id"
-          onClose={onCloseMock}
-          dismissible={dismissible}
-        >
-          <button type="button">Remove</button>
-        </SimplerModal>,
-      );
-      openModal(modalRef);
-      return onCloseMock;
-    };
-
-    it("can be closed by clicking the overlay by default", async () => {
-      const onCloseMock = openModalWithCloseHandler();
-
-      expect(
-        screen.getByRole("button", { name: "Close this window" }),
-      ).toBeInTheDocument();
-      await userEvent.click(screen.getByTestId("modalOverlay"));
-
-      expect(onCloseMock).toHaveBeenCalledTimes(1);
-    });
-
-    it("can be closed by Escape by default", async () => {
-      const onCloseMock = openModalWithCloseHandler();
-
-      screen.getByRole("button", { name: "Remove" }).focus();
-      await userEvent.keyboard("{Escape}");
-
-      expect(onCloseMock).toHaveBeenCalledTimes(1);
-    });
-
-    it("offers no way to close while not dismissible", async () => {
-      const onCloseMock = openModalWithCloseHandler(false);
-
-      expect(
-        screen.queryByRole("button", { name: "Close this window" }),
-      ).not.toBeInTheDocument();
-
-      await userEvent.click(screen.getByTestId("modalOverlay"));
-      screen.getByRole("button", { name: "Remove" }).focus();
-      await userEvent.keyboard("{Escape}");
-
-      expect(onCloseMock).not.toHaveBeenCalled();
-      expect(screen.getByRole("dialog", { name: "title text" })).toHaveClass(
-        "is-visible",
-      );
-    });
-
-    // The realistic sequence: the modal opens dismissible, an action starts
-    // while it is open, then the action finishes. react-uswds only applies
-    // `forceAction` to Escape from its first render, so this is the case the
-    // Escape blocking in SimplerModal exists for.
-    it("blocks Escape only while an action that starts after opening is pending", async () => {
-      const onCloseMock = jest.fn();
-      const modalRef = createRef<ModalRef>();
-      const renderModal = (dismissible: boolean) => (
-        <SimplerModal
-          modalRef={modalRef}
-          titleText="title text"
-          modalId="modal-id"
-          onClose={onCloseMock}
-          dismissible={dismissible}
-        >
-          <button type="button">Remove</button>
-        </SimplerModal>
-      );
-      const { rerender } = render(renderModal(true));
-      openModal(modalRef);
-      screen.getByRole("button", { name: "Remove" }).focus();
-
-      rerender(renderModal(false));
-      await userEvent.keyboard("{Escape}");
-
-      expect(onCloseMock).not.toHaveBeenCalled();
-      expect(screen.getByRole("dialog", { name: "title text" })).toHaveClass(
-        "is-visible",
-      );
-
-      rerender(renderModal(true));
-      await userEvent.keyboard("{Escape}");
-
-      expect(onCloseMock).toHaveBeenCalledTimes(1);
-      expectDialogClosed();
-    });
   });
 
   // The accessible name and description are computed from aria-labelledby and
@@ -414,8 +319,7 @@ describe("SimplerModal", () => {
       expect(new Set(ids).size).toBe(ids.length);
 
       // Each dialog must resolve to its own copy, not the other modal's. Both
-      // dialogs are closed (aria-hidden), so check the references directly rather
-      // than computing accessible names, which hidden elements do not have.
+      // dialogs are closed (aria-hidden), so check the references directly.
       // Sorted by id: "piv-required-modal" then "simpler-login-modal".
       const [pivDialog, loginDialog] = screen
         .getAllByRole("dialog", { hidden: true })
@@ -423,8 +327,6 @@ describe("SimplerModal", () => {
       expect(pivDialog.id).toBe("piv-required-modal");
       expect(loginDialog.id).toBe("simpler-login-modal");
       for (const dialog of [loginDialog, pivDialog]) {
-        // Testing Library has no query for "the element an ARIA attribute
-        // references", which is exactly what this guards against.
         // eslint-disable-next-line testing-library/no-node-access
         const label = document.getElementById(
           dialog.getAttribute("aria-labelledby") ?? "",

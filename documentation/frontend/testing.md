@@ -241,7 +241,7 @@ it("should not have any accessibility violations", async () => {
 
 For components that render into portals, scan `document.body`; see [SimplerModal.test.tsx](../../frontend/src/components/core/SimplerModal.test.tsx). Automated axe checks complement keyboard and screen-reader testing; they do not establish complete accessibility coverage.
 
-For modal tests (closed modals are `aria-hidden`, and focus behavior belongs in Playwright), see [React USWDS](./react-uswds.md#testing).
+Closed modals are `aria-hidden`, so open a modal before querying its contents by role. Test modal focus behavior in Playwright, not Jest.
 
 ### Debugging
 

@@ -4,7 +4,6 @@ import {
   fakeCompetition,
   fakeUserOrganization,
 } from "src/utils/testing/fixtures";
-import { expectDialogClosed } from "src/utils/testing/modalTestUtils";
 
 import { StartApplicationModalControl } from "./StartApplicationModalControl";
 
@@ -105,7 +104,9 @@ describe("StartApplicationModalControl", () => {
     );
 
     await waitFor(() => {
-      expectDialogClosed();
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+        "is-hidden",
+      );
     });
 
     const toggle = await screen.findByTestId(
@@ -123,7 +124,7 @@ describe("StartApplicationModalControl", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toHaveClass("is-hidden");
     });
 
     const closeButton = await screen.findByText("cancelButtonText");
@@ -138,7 +139,9 @@ describe("StartApplicationModalControl", () => {
       />,
     );
     await waitFor(() => {
-      expectDialogClosed();
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+        "is-hidden",
+      );
     });
   });
   it("displays login modal on click if user is not logged in", async () => {
@@ -165,7 +168,7 @@ describe("StartApplicationModalControl", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
     });
     expect(screen.getByText("help")).toBeInTheDocument();
   });
@@ -195,7 +198,7 @@ describe("StartApplicationModalControl", () => {
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).not.toHaveClass("is-hidden");
   });
   // as currently written this causes the useEffect to loops to run infinitely,
   // as the fetch function in the dependency gets constantly overwritten as part of the

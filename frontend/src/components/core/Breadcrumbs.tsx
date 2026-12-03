@@ -61,8 +61,7 @@ const Breadcrumbs = ({
     <BreadcrumbBar
       listProps={{ ...microdata.ol }}
       data-testid="breadcrumb"
-      // USWDS 3.14 wraps breadcrumbs by default. Keep the single truncated line, as
-      // before (provisional decision pending design review)
+      // USWDS 3.14 wraps breadcrumbs by default
       variant="truncate"
       className={className}
     >

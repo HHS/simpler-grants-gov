@@ -769,8 +769,7 @@ dl {
     display: none !important;
   }
 
-  // USWDS 3.14 (uswds/uswds#6661) adds a top border to row headers in borderless
-  // tables. The budget tables draw their own borders, so keep them as they were
+  // USWDS 3.14 adds a top border to row headers in borderless tables
   &.usa-table--borderless tbody th[scope="row"] {
     border-top: 0;
   }

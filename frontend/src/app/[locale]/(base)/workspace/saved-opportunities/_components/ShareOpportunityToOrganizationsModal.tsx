@@ -168,8 +168,6 @@ export function ShareOpportunityToOrganizationsModal({
                     label={organization.sam_gov_entity.legal_business_name}
                     checked={isChecked}
                     disabled={isDisabled}
-                    // the first choice takes initial focus (provisional
-                    // decision pending design review)
                     data-focus={index === 0 || undefined}
                     onChange={() =>
                       handleOrganizationCheckboxChange(

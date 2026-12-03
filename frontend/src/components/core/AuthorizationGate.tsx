@@ -132,8 +132,6 @@ export async function AuthorizationGate({
   onUnauthenticated = () => <UnauthenticatedMessage />,
   onError = (e: Error) => (
     <Alert type="error">
-      {/* react-uswds 12 removed Alert's `heading` prop, which skipped empty
-          headings; keep not rendering an empty one */}
       {e.message && <AlertHeading level="h2">{e.message}</AlertHeading>}
     </Alert>
   ),

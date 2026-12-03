@@ -12,7 +12,6 @@ export function LoginLink({
 }: {
   className?: string;
   queryParameters?: Record<string, string>;
-  // marks the link as the initial focus when it sits in a react-uswds modal
   "data-focus"?: boolean;
 } & PropsWithChildren) {
   let linkUrl = LOGIN_URL;

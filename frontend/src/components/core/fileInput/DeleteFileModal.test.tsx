@@ -14,8 +14,6 @@ const defaultProps = {
   pendingDeleteName: undefined,
 };
 
-// react-uswds 13 hides closed dialogs from assistive technology, so open the
-// modal before querying its buttons by role
 const openModal = (modalRef: { current: ModalRef | null }) =>
   act(() => {
     modalRef.current?.toggleModal(undefined, true);

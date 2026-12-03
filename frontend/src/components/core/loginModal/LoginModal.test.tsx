@@ -71,8 +71,6 @@ describe("LoginModal", () => {
       />,
     );
 
-    // react-uswds replaces the ref with its modal handle on mount; open it, since
-    // a closed dialog is hidden from assistive technology
     act(() => {
       modalRef.current.toggleModal(undefined, true);
     });

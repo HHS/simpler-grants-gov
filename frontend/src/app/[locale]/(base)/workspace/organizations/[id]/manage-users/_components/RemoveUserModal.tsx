@@ -41,8 +41,6 @@ export function RemoveUserModal({
       modalRef={modalRef}
       titleText={modalTitle}
       className="text-wrap"
-      // closing would not cancel a request already in flight
-      dismissible={!isSubmitting}
     >
       <p className="font-sans-2xs margin-y-4">{modalDescription}</p>
 
@@ -77,8 +75,6 @@ export function RemoveUserModal({
             onClick={onCancel}
             disabled={isSubmitting}
             aria-busy={isSubmitting}
-            // least destructive action takes initial focus (provisional
-            // decision pending design review)
             data-focus
           >
             {t("cancel")}

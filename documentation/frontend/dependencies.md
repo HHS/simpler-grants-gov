@@ -52,7 +52,7 @@ Whenever this version is updated, make sure to run a fresh `npm i` on the projec
 
 ### React USWDS
 
-`frontend` and `forms/site` must use the same `@trussworks/react-uswds` version, so upgrade both together. See [React USWDS](./react-uswds.md).
+`forms/site` renders components from `frontend/src` with its own copy of `@trussworks/react-uswds`, so always upgrade it in both packages together.
 
 ## Testing
 
