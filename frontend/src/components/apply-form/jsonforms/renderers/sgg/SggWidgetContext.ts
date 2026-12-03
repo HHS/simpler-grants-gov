@@ -4,15 +4,13 @@ import type { RJSFSchema } from "@rjsf/utils";
 import type {
   AttachmentsUploadingCounter,
   FieldListWidgetProps,
-  FormattedFormValidationWarning,
 } from "src/types/applyForm/types";
 
 import { createContext, useContext } from "react";
 
 /*
-  What SGG widgets expect beyond their own props: RJSF's formContext, which budget widgets
-  and the field list read, and the page's whole warnings list, which the field list matches
-  to its entries itself.
+  What SGG widgets expect beyond their own props: RJSF's formContext, which the budget and
+  attachment widgets read.
 */
 
 /** The formContext the page builds for SGG widgets. */
@@ -28,7 +26,6 @@ export type SggFormContext = {
 
 export type SggWidgetContextValue = {
   formContext: SggFormContext;
-  warnings: FormattedFormValidationWarning[];
   isFormLocked: boolean;
 };
 

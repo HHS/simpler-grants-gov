@@ -12,6 +12,7 @@ import {
 } from "@jsonforms/core";
 import { withJsonFormsControlProps } from "@jsonforms/react";
 
+import { useFieldHeadingId } from "src/components/apply-form/jsonforms/renderers/layouts/HeadingLevel";
 import { RANK } from "src/components/apply-form/jsonforms/renderers/rank";
 import { renderWidget } from "src/components/apply-form/widgets/WidgetRenderers";
 import { widgetComponents } from "src/components/apply-form/widgets/Widgets";
@@ -26,6 +27,7 @@ import { useSelectChange } from "./useSelectChange";
  */
 export const SggWidgetControl = (props: ControlProps) => {
   const sgg = useSggWidgetContext();
+  const fieldHeadingId = useFieldHeadingId();
   const print = Boolean(
     (props.config as { print?: boolean } | undefined)?.print,
   );
@@ -35,7 +37,7 @@ export const SggWidgetControl = (props: ControlProps) => {
     print,
   });
   const widget = type
-    ? buildSggWidgetProps({ type, control: props, sgg, print })
+    ? buildSggWidgetProps({ type, control: props, sgg, fieldHeadingId })
     : undefined;
   // The select runs uncontrolled (see buildSggWidgetProps), so report its changes here.
   useSelectChange(
@@ -46,22 +48,17 @@ export const SggWidgetControl = (props: ControlProps) => {
   return renderWidget(widget);
 };
 
-/**
- * Match a control an SGG widget can render. The SGG field list only works at the top of
- * the form, so match a list of objects only when it's dispatched from the root.
- */
+/** Match a control an SGG widget can render. */
 const isSggWidgetControl: Tester = (uischema, schema, context) => {
-  const { scope } = uischema as ControlElement;
-  const fieldSchema = resolve(schema, scope, context.rootSchema);
   const type = chooseSggWidgetType({
     uischema: uischema as ControlElement,
-    fieldSchema,
+    fieldSchema: resolve(
+      schema,
+      (uischema as ControlElement).scope,
+      context.rootSchema,
+    ),
   });
-  if (!type || !(type in widgetComponents)) return false;
-  return (
-    type !== "FieldList" ||
-    (schema === context.rootSchema && /^#\/properties\/[^/]+$/.test(scope))
-  );
+  return !!type && type in widgetComponents;
 };
 
 const resolve = (

@@ -7,14 +7,10 @@ import type {
   UswdsWidgetProps,
   WidgetTypes,
 } from "src/types/applyForm/types";
-import { addPrintWidgetToFields } from "src/utils/applyForm/applyFormUtils";
 import { getFieldConfig } from "src/utils/applyForm/getFieldConfig";
 
 import { dataPathToHtmlName } from "src/components/apply-form/jsonforms/answers";
-import {
-  controlToNodes,
-  dataPathToDefinition,
-} from "src/components/apply-form/jsonforms/load";
+import { dataPathToDefinition } from "src/components/apply-form/jsonforms/load";
 import { controlDescription } from "src/components/apply-form/jsonforms/renderers/controlDescription";
 import { isFieldRequired } from "src/components/apply-form/jsonforms/renderers/isFieldRequired";
 import type { SggWidgetContextValue } from "./SggWidgetContext";
@@ -53,27 +49,16 @@ export const buildSggWidgetProps = ({
   type,
   control,
   sgg,
-  print = false,
   fieldHeadingId,
 }: {
   type: WidgetTypes;
   control: ControlState;
   sgg: SggWidgetContextValue;
-  /** Render the print view, where a list's fields use the print widgets. */
-  print?: boolean;
   /** The id of the heading that describes the field, like a list entry's. */
   fieldHeadingId?: string;
 }): SggWidget => {
   const { uischema, path, errors, enabled, handleChange } = control;
   const rootSchema = control.rootSchema as RJSFSchema;
-  const shared = {
-    formContext: sgg.formContext,
-    isFormLocked: sgg.isFormLocked,
-  };
-
-  if (type === "FieldList") {
-    return buildFieldList(control, sgg, shared, print);
-  }
 
   const definition = dataPathToDefinition(path) as DefinitionPath;
   const description = controlDescription(control);
@@ -105,7 +90,8 @@ export const buildSggWidgetProps = ({
     definition,
     props: {
       ...(config.props as UswdsWidgetProps),
-      ...shared,
+      formContext: sgg.formContext,
+      isFormLocked: sgg.isFormLocked,
       id,
       // Leave list indexes out of the key, so deleting an entry doesn't remount later entries' fields.
       key: id.replace(/\[\d+\]/g, ""),
@@ -142,39 +128,4 @@ export const toSchemaValue = (schema: RJSFSchema, value: unknown): unknown => {
     return value === "true";
   }
   return value;
-};
-
-/**
- * Return the SGG field list for a top-level list of objects. The field list keeps its own
- * entries and names their inputs for the save action, so JSON Forms only places it.
- */
-const buildFieldList = (
-  { uischema, path, enabled, rootSchema }: ControlState,
-  sgg: SggWidgetContextValue,
-  shared: Pick<UswdsWidgetProps, "formContext" | "isFormLocked">,
-  print: boolean,
-): SggWidget => {
-  const nodes = controlToNodes(
-    { ...uischema, scope: `#${dataPathToDefinition(path)}` },
-    rootSchema as RJSFSchema,
-  );
-  const [node] = (print ? addPrintWidgetToFields(nodes) : nodes).filter(
-    (listNode) => listNode.type === "fieldList",
-  );
-  if (!node) throw new Error(`Can't render the list at ${path}`);
-  const config = getFieldConfig({
-    uiFieldObject: node,
-    formSchema: rootSchema as RJSFSchema,
-    formData: sgg.formContext.rootFormData ?? {},
-    errors: sgg.warnings,
-    requiredField: false,
-  });
-  return {
-    type: config.type,
-    props: {
-      ...(config.props as UswdsWidgetProps),
-      ...shared,
-      ...(enabled ? {} : { disabled: true }),
-    },
-  };
 };

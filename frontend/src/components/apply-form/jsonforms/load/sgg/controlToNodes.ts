@@ -148,7 +148,7 @@ const labelOverride = (
  * list's `items` and read it like any other control. Leave out a list nested inside the
  * entry, which has no field-list equivalent.
  */
-export const entryFields = (
+const entryFields = (
   element: UISchemaElement,
   schema: RJSFSchema,
   itemsBase: Definition,
@@ -170,9 +170,7 @@ export const entryFields = (
 };
 
 /** Return a list control's layout for one entry, when the UI schema gives one. */
-export const entryLayout = (
-  control: ControlElement,
-): UISchemaElement | undefined => {
+const entryLayout = (control: ControlElement): UISchemaElement | undefined => {
   const detail = (control.options as { detail?: unknown } | undefined)?.detail;
   return detail && typeof detail === "object" && "type" in detail
     ? (detail as UISchemaElement)

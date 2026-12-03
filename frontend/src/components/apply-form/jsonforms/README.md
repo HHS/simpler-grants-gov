@@ -60,6 +60,14 @@ Testers rank with the bands in `RANK`; the highest rank wins.
 - **Heading levels:** A section's heading is one level below the nearest heading (`useHeadingLevel`), so a section inside a section is one level deeper. The form's sections are h4, one below `FORM_HEADING_LEVEL`. `Heading` renders an ARIA heading below h6.
 - **Descriptions:** A group's `options.description` is markdown, rendered with `MarkdownDescription` ([`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx)). Raw HTML shows as text, headings become bold paragraphs so the description stays out of the page outline, and links open in a new tab.
 
+### Lists
+
+`UswdsArrayLayout` renders a list of objects or plain values anywhere in the form: at the root, inside an object, or inside another list's entry. It uses the same markup, classes and strings as the SGG field-list widget, and respects the schema's `minItems` and `maxItems`. A list of enum values or attachments still uses its SGG multi-select or attachment widget.
+
+- **Entries:** JSON Forms holds the entries. Each entry is dispatched at its data path (`people.0`) with the control's `options.detail`, or a control per item property, so rules, sections and lists inside an entry work as they do at the root. A section inside an entry is a smaller sub-section without an id. A plain value's entry is a control on the entry itself (`#`), labeled with the item's title or the list's.
+- **Headings:** The list's title is one level below the nearest heading, and each entry's heading one level below that. Each entry's heading also describes the fields in that entry (`useFieldHeadingId`, `aria-describedby`).
+- **Warnings:** A field shows the warnings at its path (`$.people[0].phones[1].number`); the list shows the warnings on the list itself (`$.people`). Deleting an entry calls `FormPage.removeListEntry`, which the page receives as `onListEntryRemove("$.people", index)` and uses to move later entries' warnings up.
+
 ### Adding a native control
 
 One PR per stage, so each stage can be reverted on its own.
@@ -80,7 +88,7 @@ A native control renders its inputs with `dataPathToHtmlName(path)` as their `na
 
 `import/no-restricted-paths` in `frontend/eslint.config.mjs` enforces three rules (test files are exempt):
 
-1. Only `sgg/` folders, `JsonFormsFields.tsx` and `server.ts` import from the rest of the SGG app.
+1. Only `sgg/` folders, `JsonFormsFields.tsx` and `server.ts` import from the rest of the SGG app. Any file may import the shared components in `src/components/core/` (labels, errors, icons).
 2. Only a stage's `index.ts` imports its `sgg/` folder.
 3. The rest of the app imports only `index.ts` and `server.ts`.
 
@@ -101,8 +109,9 @@ Import across folders with absolute `src/components/apply-form/jsonforms/...` pa
 - The SGG app reads inputs by HTML name: `actions.ts` shapes FormData named `people[0]--name` into `people[0].name`.
 - Section ids (`form-section-<name>`) must match the navigation links that `getFieldsForNav` builds from the SGG tree; both come from `sectionName`.
 - Warnings reach a control only when the warning's `field` is the control's path (`$.people[0].name` on `people.0.name`). The page's `buildWarningTree` still formats them and drops warnings that match no field in the SGG tree.
+- `UswdsArrayLayout` shares the SGG field list's CSS classes (`.field-list-widget` in `src/styles/_uswds-theme-custom-styles.scss`, which hides the add and delete buttons in print) and its strings (`Application.applyForm.fieldListWidget`).
 
 ## Known limitations
 
-- **Lists** still render with the SGG field-list widget, only at the top of the form. It doesn't apply rules on fields inside an entry; the server logs each one.
+- **The SGG section/field tree** (`load/sgg/`) still has a field list only for a list at the top of the form, so navigation and the warnings summary don't know about a list inside an object or an entry. No installed form has one.
 - **The SGG list options** (`minItemsHeading`, `maxItemsHelperText`, and so on) have no JSON Forms equivalent yet.

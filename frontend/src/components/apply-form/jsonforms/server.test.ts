@@ -75,17 +75,4 @@ describe("prepareJsonFormsUiSchema", () => {
       expect.stringContaining("won't be shown"),
     );
   });
-
-  it("warns about each rule inside a list, since it won't be applied", () => {
-    prepare();
-
-    expect(mockLoggerWarn).toHaveBeenCalledWith(
-      {
-        formId: "form1",
-        formName: "Test",
-        control: "#/properties/contacts -> #/properties/role",
-      },
-      expect.stringContaining("won't be applied"),
-    );
-  });
 });

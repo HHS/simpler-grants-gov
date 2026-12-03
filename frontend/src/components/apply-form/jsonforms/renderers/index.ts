@@ -8,6 +8,9 @@ import UswdsUnknownRenderer, {
 import UswdsObjectRenderer, {
   uswdsObjectRendererTester,
 } from "./complex/UswdsObjectRenderer";
+import UswdsArrayLayout, {
+  uswdsArrayLayoutTester,
+} from "./layouts/UswdsArrayLayout";
 import UswdsGroupLayout, {
   uswdsGroupLayoutTester,
 } from "./layouts/UswdsGroupLayout";
@@ -31,6 +34,7 @@ export {
   FORM_HEADING_LEVEL,
   Heading,
   HeadingLevel,
+  useFieldHeadingId,
   useHeadingLevel,
 } from "./layouts/HeadingLevel";
 export { MarkdownDescription } from "./layouts/MarkdownDescription";
@@ -40,6 +44,7 @@ export const uswdsRenderers: JsonFormsRendererRegistryEntry[] = [
   { tester: uswdsVerticalLayoutTester, renderer: UswdsVerticalLayout },
   { tester: uswdsHorizontalLayoutTester, renderer: UswdsHorizontalLayout },
   { tester: uswdsGroupLayoutTester, renderer: UswdsGroupLayout },
+  { tester: uswdsArrayLayoutTester, renderer: UswdsArrayLayout },
   { tester: uswdsObjectRendererTester, renderer: UswdsObjectRenderer },
   { tester: uswdsUnknownRendererTester, renderer: UswdsUnknownRenderer },
 ];
