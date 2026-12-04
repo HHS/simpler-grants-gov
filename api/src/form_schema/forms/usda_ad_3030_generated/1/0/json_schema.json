@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "organization_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "description": "Enter the Applicant's Name. This field is required.",
+      "title": "1. Applicant's Name"
+    },
+    "applicant_address": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Enter the Applicant's Address including Zip Code. This field is required.",
+      "title": "2. Applicant's Address (Including Zip Code)"
+    },
+    "tax_id_number": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 4,
+      "pattern": "^[0-9]{4}$",
+      "description": "Enter the last four digits of the Tax ID Number. This field is required.",
+      "title": "3. Tax ID No. (Last 4 Digits)"
+    },
+    "applicant_felony": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "One selection is required.",
+      "title": "4A. Has the Applicant been convicted of a felony criminal violation under any Federal law in the 24 months preceding the date of application?"
+    },
+    "unpaid_federal_tax": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "One selection is required.",
+      "title": "4B. Does the Applicant have any unpaid Federal tax liability that has been assessed, for which all judicial and administrative remedies have been exhausted or have lapsed, and that is not being paid in a timely manner pursuant to an agreement with the authority responsible for collecting the tax liability?"
+    },
+    "signer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AD3030Signer"
+        }
+      ],
+      "properties": {
+        "signature": {
+          "readOnly": true
+        },
+        "date_signed": {
+          "readOnly": true
+        }
+      }
+    }
+  },
+  "required": [
+    "organization_name",
+    "applicant_address",
+    "tax_id_number",
+    "applicant_felony",
+    "unpaid_federal_tax",
+    "signer"
+  ],
+  "examples": [
+    {
+      "organization_name": "Riverbend Foods Corporation",
+      "applicant_address": "42 River Road, Suite 300, Omaha, NE 68102",
+      "tax_id_number": "9876",
+      "applicant_felony": true,
+      "unpaid_federal_tax": true,
+      "signer": {
+        "title": "Chief Financial Officer"
+      }
+    },
+    {
+      "organization_name": "Prairie Grain Cooperative, Inc.",
+      "applicant_address": "100 Market Street, Ames, IA 50010",
+      "tax_id_number": "0123",
+      "applicant_felony": false,
+      "unpaid_federal_tax": false,
+      "signer": {
+        "title": "President"
+      }
+    }
+  ],
+  "description": "USDA AD-3030, Grants.gov version 2.0.",
+  "$defs": {
+    "AD3030Signer": {
+      "type": "object",
+      "properties": {
+        "signature": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.signature"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "5A. Applicant's Signature (By)",
+          "readOnly": true
+        },
+        "title": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.title"
+            }
+          ],
+          "title": "5B. Title/Relationship of the Individual if Signing in a Representative Capacity"
+        },
+        "date_signed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.date-signed"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "5C. Date Signed (MM-DD-YYYY)",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    },
+    "certification.signature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 144,
+      "description": "The signer's name, completed upon submission.",
+      "title": "Signature"
+    },
+    "person.title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 45,
+      "description": "Enter the position title.",
+      "title": "Title"
+    },
+    "certification.date-signed": {
+      "type": "string",
+      "format": "date",
+      "description": "The date signed, completed upon submission.",
+      "title": "Date Signed"
+    }
+  }
+}

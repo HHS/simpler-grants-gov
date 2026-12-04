@@ -16,6 +16,10 @@ namespace Forms.AD3030;
 
 // The data only: how an applicant is shown it is `AD3030Layout`, in layout.tsp.
 /** USDA AD-3030, Grants.gov version 2.0. */
+@Sgg.sync(#{
+  instructions: "770947a9-0bea-417d-b13f-4fef46ee1ef1",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "usda-ad-3030", formName: "USDA AD-3030" })
 @GrantsGov.form(#{
   legacyFormId: 582,

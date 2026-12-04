@@ -29,6 +29,7 @@ from src.db.models.opportunity_models import (
     OpportunitySummary,
 )
 from src.form_schema.forms import (
+    AD3030Generated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
@@ -835,6 +836,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "Assurances as to Labor Standards (Generated)",
                 LaborStandardsGenerated_v1_0.form_id,
                 "aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79",
+            ),
+            (
+                "E2E-AD3030G",
+                "USDA AD-3030 (Generated)",
+                AD3030Generated_v2_0.form_id,
+                "d0013674-d923-4dba-ba54-bb6187b52fa5",
             ),
             (
                 "E2E-SF424",
