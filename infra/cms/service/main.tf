@@ -126,8 +126,16 @@ module "service" {
 
   aws_services_security_group_id = data.aws_security_groups.aws_services.ids[0]
 
+  db_vars = local.db_vars
+  extra_policies = {
+    db_migrator_access = module.database.migrator_access_policy_arn
+  }
+
   extra_environment_variables = {
     ENVIRONMENT = var.environment_name
+    # Drupal logs in with an IAM auth token, which requires TLS. libpq reads
+    # these, and the image includes the RDS certificate bundle.
+    PGSSLMODE = "verify-full"
   }
 
   secrets = [{
