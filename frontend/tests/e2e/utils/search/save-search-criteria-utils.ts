@@ -36,6 +36,10 @@ export type SaveSearchCriteriaCase = {
 // Open) written into it, so the workspace lists them. Only the Status case sets its own.
 const DEFAULT_STATUS_DEFINITION = { Status: "Forecasted, Open" };
 
+// A search with a keyword is also saved with the default operator (AND) when none was picked,
+// so the workspace lists it. The operator cases pick their own.
+const DEFAULT_OPERATOR_DEFINITION = { "Query and/or operator": "AND" };
+
 /**
  * Makes a saved search definition comparable: the values of a multi-value row (for example
  * "Forecasted, Open") are sorted so the order the app lists them in does not matter.
@@ -81,7 +85,7 @@ async function applyKeyword(
 /**
  * Selects the "Must include all words" (AND) or "May include any words" (OR) radio. AND is
  * the default and a default is not written to the URL, so AND is chosen by switching to OR
- * first; that way the URL (and so the saved search) carries the operator that was picked.
+ * first; that way the URL carries the operator that was picked.
  */
 async function applyAndOrOperator(
   page: Page,
@@ -141,6 +145,7 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
       applyKeyword(page, "health equity", projectName),
     expectedDefinition: {
       "Search terms": "health equity",
+      ...DEFAULT_OPERATOR_DEFINITION,
       ...DEFAULT_STATUS_DEFINITION,
     },
   },
@@ -171,6 +176,7 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
     apply: (page, { projectName }) => applyKeyword(page, "93.847", projectName),
     expectedDefinition: {
       "Search terms": "93.847",
+      ...DEFAULT_OPERATOR_DEFINITION,
       ...DEFAULT_STATUS_DEFINITION,
     },
   },
