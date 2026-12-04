@@ -67,6 +67,7 @@ Feature: Apply - Application Form Happy Path
       | Attachments                        |
       | SF-424 Individual (Generated)      |
       | Assurances as to Labor Standards (Generated) |
+      | USDA AD-3030 (Generated)           |
       | SF-424 Short                       |
       | SF424 Mandatory (Generated)        |
       | SF-424 (R&R) (Generated)           |
