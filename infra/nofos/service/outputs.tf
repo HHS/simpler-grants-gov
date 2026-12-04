@@ -34,3 +34,8 @@ output "monitoring_notification_topic_arn" {
 output "pdf_readability_alarm_actions_enabled" {
   value = local.service_config.pdf_readability_alarm_actions_enabled
 }
+
+output "announcement_services_role_arn" {
+  description = "Machine role for automated Announcement Services Word retrieval. Null when the environment has none."
+  value       = try(aws_iam_role.announcement_services_retrieval[0].arn, null)
+}
