@@ -34,6 +34,7 @@ from src.db.models.opportunity_models import (
     OpportunitySummary,
 )
 from src.form_schema.forms import (
+    AFRIProjectTypeGenerated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
@@ -936,6 +937,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "CD511 Form (Generated)",
                 CD511Generated_v1_1.form_id,
                 "0d3a155f-9fc4-41d5-85a9-c930377e9f57",
+            ),
+            (
+                "E2E-AFRIG",
+                "AFRI Project Type (Generated)",
+                AFRIProjectTypeGenerated_v2_0.form_id,
+                "87a35aac-ee64-4019-aca1-fdc598e7c1c4",
             ),
             (
                 "E2E-SF424",
