@@ -1,6 +1,7 @@
 {
   "https://apply07.grants.gov/apply/forms/sample/AD_1047-V1.0_F545.xls": "0c8abfb1eeaf2279da04ab53687551b19f64c0ad012a8b8c95086b46b03c6947",
   "https://apply07.grants.gov/apply/forms/sample/AD_3030_2_0-V2.0_F582.xls": "61f85d81a84f6e192ba3ae239707b16d42558afb60b3c2e7262ed45eb7c0fa28",
+  "https://apply07.grants.gov/apply/forms/sample/AFRI_Project_Type_2_0-V2.0_F796.xls": "10565a96b009aaf6e2eacc5f1df3656c372d592535a7ceaf3b4ac891a7fc2414",
   "https://apply07.grants.gov/apply/forms/sample/AttachmentForm_1_2-V1.2_F540.xls": "e5d664667c014948b9cc6f35d3b0b61e26b3b9c247d42fbace3067588d013586",
   "https://apply07.grants.gov/apply/forms/sample/BudgetNarrativeAttachments_1_2-V1.2_F543.xls": "3432858a55f5b60f82b29072332a849ae7b6aaa096bcb90bd2ac8566ab3dd1c1",
   "https://apply07.grants.gov/apply/forms/sample/CD511-V1.1_F276.xls": "0910535d9bf55262ae383482e8e18753b142b828fb580b68cf452a5fc6e2ed8e",
@@ -42,6 +43,7 @@
   "https://apply07.grants.gov/apply/forms/sample/SF424D-V1.1_F238.xls": "1a2f94459b9a98591c7413062bdbede3d5bd12b5063f5ac64694b287ee1065ac",
   "https://apply07.grants.gov/apply/forms/schemas/AD_1047-V1.0.xsd": "6008b9675dfe1ac2b6fdade2e0a64aacdaedc2b7df1a67f3607f5245a345f16b",
   "https://apply07.grants.gov/apply/forms/schemas/AD_3030_2_0-V2.0.xsd": "4c4fc1a64dcac88ed8aa23737ad592102863374240aba10a2a3391874994ac09",
+  "https://apply07.grants.gov/apply/forms/schemas/AFRI_Project_Type_2_0-V2.0.xsd": "44a4e8d9a9bfb0be275a9f4b72c4da5c0ab8c5d9fcd1d20b0b262563d1854577",
   "https://apply07.grants.gov/apply/forms/schemas/AttachmentForm_1_2-V1.2.xsd": "c6b7f40614a2077818f5f3b5df72959f867611b887c5b888005df8adeaa5e8e9",
   "https://apply07.grants.gov/apply/forms/schemas/BudgetNarrativeAttachments_1_2-V1.2.xsd": "33c8bc63905589adae9508ddf08e69c7d8f900b394960f12fdd9b77cbfeb4feb",
   "https://apply07.grants.gov/apply/forms/schemas/CD511-V1.1.xsd": "f13c05b8e62fe1e7cf0198053f79fdd34efe4b7d10b56974d27a7dd45d013fde",
