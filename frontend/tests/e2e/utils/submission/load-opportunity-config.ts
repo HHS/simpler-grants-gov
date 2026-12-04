@@ -18,6 +18,8 @@ import {
   EPA_KEY_CONTACTS_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/epa-key-contacts-data";
 import { EPA_KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/epa-key-contacts-field-definitions";
+import { FRA_F_30_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/fra-f-30-data";
+import { FRA_F_30_FORM_CONFIG } from "tests/e2e/apply/fixtures/fra-f-30-field-definitions";
 import { GRANTSGOV_LOBBYING_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
 import { GRANTSGOV_LOBBYING_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-field-definitions";
 import {
@@ -164,6 +166,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA,
   USDA_AD_3030_GENERATED_OPPORTUNITY_DATA,
   USDA_AD_1047_GENERATED_OPPORTUNITY_DATA,
+  FRA_F_30_GENERATED_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -215,6 +218,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   laborStandardsGenerated: LABOR_STANDARDS_FORM_CONFIG,
   usdaAd3030Generated: USDA_AD_3030_FORM_CONFIG,
   usdaAd1047Generated: USDA_AD_1047_FORM_CONFIG,
+  fraF30Generated: FRA_F_30_FORM_CONFIG,
 };
 
 /**

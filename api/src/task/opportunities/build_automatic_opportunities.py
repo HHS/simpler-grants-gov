@@ -40,6 +40,7 @@ from src.form_schema.forms import (
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
+    FRAF30Generated_v1_0,
     GG_LobbyingForm_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
@@ -849,6 +850,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "USDA AD-1047 (Generated)",
                 AD1047Generated_v1_0.form_id,
                 "3531aba5-87d9-46be-951c-166ff157d353",
+            ),
+            (
+                "E2E-FRAF30G",
+                "FRA F 30 (Generated)",
+                FRAF30Generated_v1_0.form_id,
+                "a7951eec-d268-4bb1-a34d-2caea9af2a44",
             ),
             (
                 "E2E-SF424",
