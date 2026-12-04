@@ -38,6 +38,7 @@ from src.form_schema.forms import (
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
+    FRAF30Generated_v1_0,
     GG_LobbyingForm_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
@@ -835,6 +836,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "Assurances as to Labor Standards (Generated)",
                 LaborStandardsGenerated_v1_0.form_id,
                 "aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79",
+            ),
+            (
+                "E2E-FRAF30G",
+                "FRA F 30 (Generated)",
+                FRAF30Generated_v1_0.form_id,
+                "a7951eec-d268-4bb1-a34d-2caea9af2a44",
             ),
             (
                 "E2E-SF424",

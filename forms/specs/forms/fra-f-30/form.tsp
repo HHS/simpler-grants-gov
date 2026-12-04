@@ -15,6 +15,10 @@ namespace Forms.FRAF30;
 
 // The data only: how an applicant is shown it is `FRAF30Layout`, in layout.tsp.
 /** FRA F 30, Grants.gov version 1.0. */
+@Sgg.sync(#{
+  instructions: "c825c9d0-e40e-4a10-bdc7-4413b744f053",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "fra-f-30", formName: "FRA F 30" })
 @GrantsGov.form(#{
   legacyFormId: 648,

@@ -12,6 +12,7 @@ from .ed_abstract_form_generated import FORM as EDAbstractGenerated_v1_1
 from .epa_form_4700_4 import EPA_FORM_4700_4_v5_0
 from .epa_key_contacts import EPA_KEY_CONTACT_v2_0
 from .epa_key_contacts_generated import FORM as EPAKeyContactsGenerated_v2_0
+from .fra_f_30_generated import FORM as FRAF30Generated_v1_0
 from .gg_lobbying_form import GG_LobbyingForm_v1_1
 from .key_contacts import KeyContacts_v2_0
 from .key_contacts_generated import FORM as KeyContactsGenerated_v2_0
@@ -103,6 +104,7 @@ _ALL_FORMS: list[Form] = [
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
     LaborStandardsGenerated_v1_0,
+    FRAF30Generated_v1_0,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -137,6 +139,7 @@ GENERATED_FORMS: list[Form] = [
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
     LaborStandardsGenerated_v1_0,
+    FRAF30Generated_v1_0,
 ]
 
 
