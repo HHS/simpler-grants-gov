@@ -151,6 +151,11 @@ EXPECTED_FORM_DATA = {
         "omb_number": "4040-0001",
         "expiration_date": "01/31/2029",
     },
+    796: {
+        "form_name": "AFRI Project Type",
+        "omb_number": "0524-0039",
+        "expiration_date": "08/31/2025",
+    },
     308: {
         "form_name": "NSF Suggested Reviewers",
         "omb_number": "3145-0058",
@@ -494,6 +499,19 @@ def test_sf424_r_r_multi_project_cover_generated_v4_0(
     sf424_r_r_multi_project_cover_generated_v4_0,
 ):
     form = sf424_r_r_multi_project_cover_generated_v4_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_afri_project_type_generated_v2_0(afri_project_type_generated_v2_0):
+    form = afri_project_type_generated_v2_0
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]

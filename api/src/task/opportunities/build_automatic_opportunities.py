@@ -29,6 +29,7 @@ from src.db.models.opportunity_models import (
     OpportunitySummary,
 )
 from src.form_schema.forms import (
+    AFRIProjectTypeGenerated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
@@ -828,6 +829,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "SF-424 R&R Multi-Project Cover (Generated)",
                 SF424RRMultiProjectCoverGenerated_v4_0.form_id,
                 "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            ),
+            (
+                "E2E-AFRIG",
+                "AFRI Project Type (Generated)",
+                AFRIProjectTypeGenerated_v2_0.form_id,
+                "87a35aac-ee64-4019-aca1-fdc598e7c1c4",
             ),
             (
                 "E2E-SF424",

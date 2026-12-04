@@ -4,6 +4,7 @@ import pytest
 
 from src.db.models.competition_models import Form
 from src.form_schema.forms import (
+    AFRIProjectTypeGenerated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
@@ -316,6 +317,11 @@ def sf424_r_r_generated_v5_0():
 @pytest.fixture(scope="session")
 def sf424_r_r_multi_project_cover_generated_v4_0():
     return setup_resolved_form(SF424RRMultiProjectCoverGenerated_v4_0)
+
+
+@pytest.fixture(scope="session")
+def afri_project_type_generated_v2_0():
+    return setup_resolved_form(AFRIProjectTypeGenerated_v2_0)
 
 
 @pytest.fixture(scope="session")

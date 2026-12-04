@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "project_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AFRIProjectTypeCode"
+        }
+      ],
+      "description": "One selection is required.",
+      "title": "Project Type"
+    },
+    "grant": {
+      "$ref": "#/$defs/AFRIGrant"
+    }
+  },
+  "required": [
+    "project_type",
+    "grant"
+  ],
+  "examples": [
+    {
+      "project_type": "Extension",
+      "grant": {
+        "type": "Other",
+        "other_description": "Food Safety Outreach"
+      }
+    },
+    {
+      "project_type": "Research",
+      "grant": {
+        "type": "Food and Agriculture Science Enhancement (FASE)",
+        "fase_type": "Strengthening",
+        "strengthening_type": "Strengthening Seed"
+      }
+    },
+    {
+      "project_type": "Integrated",
+      "grant": {
+        "type": "Standard"
+      }
+    }
+  ],
+  "description": "AFRI Project Type, Grants.gov version 2.0.",
+  "$defs": {
+    "AFRIProjectTypeCode": {
+      "type": "string",
+      "enum": [
+        "Research",
+        "Education",
+        "Extension",
+        "Integrated"
+      ]
+    },
+    "AFRIGrantType": {
+      "type": "string",
+      "enum": [
+        "Standard",
+        "Coordinated Agricultural Project (CAP)",
+        "Planning / Coordination",
+        "Conference",
+        "Food and Agriculture Science Enhancement (FASE)",
+        "Other"
+      ]
+    },
+    "AFRIFASEType": {
+      "type": "string",
+      "enum": [
+        "Predoctoral Fellowship",
+        "Postdoctoral Fellowship",
+        "New Investigator Seed",
+        "New Investigator Standard",
+        "Strengthening"
+      ]
+    },
+    "AFRIStrengtheningType": {
+      "type": "string",
+      "enum": [
+        "Sabbatical",
+        "Equipment",
+        "New Investigator Strengthening Seed",
+        "New Investigator Strengthening Standard",
+        "Strengthening Seed",
+        "Strengthening Standard",
+        "Strengthening CAP",
+        "Strengthening Conference"
+      ]
+    },
+    "AFRIGrant": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AFRIGrantType"
+            }
+          ],
+          "description": "One selection is required.",
+          "title": "Grant Type"
+        },
+        "fase_type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AFRIFASEType"
+            }
+          ],
+          "description": "Select one option.",
+          "title": "FASE Grant Type"
+        },
+        "strengthening_type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AFRIStrengtheningType"
+            }
+          ],
+          "description": "Select one option.",
+          "title": "Strengthening Grant Type"
+        },
+        "other_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Insert the name of the \"Other\" Grant Type. (Refer to the funding opportunity for available options to this field.)",
+          "title": "Other Grant Type"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Other"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "other_description"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
