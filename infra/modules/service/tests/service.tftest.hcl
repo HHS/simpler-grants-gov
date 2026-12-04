@@ -200,6 +200,30 @@ run "job_failed_cause_passes_the_error_as_arguments" {
   }
 }
 
+run "scheduled_job_state_machine_arns_cover_every_job" {
+  command = plan
+
+  variables {
+    scheduled_jobs = {
+      "sprint-reports" = {
+        task_command        = ["make", "gh-extract-transform-and-load"]
+        schedule_expression = "rate(8 hours)"
+        state               = "ENABLED"
+      }
+      "opportunity-load-csvs" = {
+        task_command        = ["analytics", "etl", "opportunity-load"]
+        schedule_expression = "cron(0 11 * * ? *)"
+        state               = "DISABLED"
+      }
+    }
+  }
+
+  assert {
+    condition     = toset(keys(output.scheduled_job_state_machine_arns)) == toset(["sprint-reports", "opportunity-load-csvs"])
+    error_message = "Every scheduled job, enabled or not, must export its state machine ARN for alarms."
+  }
+}
+
 run "default_waf_metric_identity_is_unchanged" {
   command = plan
   assert {
@@ -300,5 +324,36 @@ run "secure_alb_keeps_restricted_public_alb_and_vpc_ingress" {
   assert {
     condition     = length(aws_security_group_rule.internal_alb_ingress_from_security_groups) == 0
     error_message = "Named ingress applies only in private mode"
+  }
+}
+
+run "usage_plan_id_env_var_set_when_api_gateway_enabled" {
+  command = plan
+
+  variables {
+    load_balancer_mode = "secure"
+    enable_api_gateway = true
+    domain_name        = "api.staging.example.gov"
+  }
+
+  override_data {
+    target = data.aws_vpc.internal_alb[0]
+    values = {
+      cidr_block = "10.0.0.0/20"
+    }
+  }
+
+  assert {
+    condition     = contains([for env_var in output.environment_variables : env_var.name], "API_GATEWAY_DEFAULT_USAGE_PLAN_ID")
+    error_message = "API_GATEWAY_DEFAULT_USAGE_PLAN_ID must be set from the public usage plan when API Gateway is enabled"
+  }
+}
+
+run "no_usage_plan_id_env_var_when_api_gateway_disabled" {
+  command = plan
+
+  assert {
+    condition     = !contains([for env_var in output.environment_variables : env_var.name], "API_GATEWAY_DEFAULT_USAGE_PLAN_ID")
+    error_message = "API_GATEWAY_DEFAULT_USAGE_PLAN_ID must not be set when API Gateway is disabled"
   }
 }

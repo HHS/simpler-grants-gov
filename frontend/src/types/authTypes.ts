@@ -72,6 +72,7 @@ export type UserProviderState = {
   user?: UserProfile;
   error?: Error;
   isLoading: boolean;
+  // asks the server for the current session, never reusing a recent result
   refreshUser: () => Promise<void>;
   hasBeenLoggedOut: boolean;
   logoutLocalUser: () => void;
