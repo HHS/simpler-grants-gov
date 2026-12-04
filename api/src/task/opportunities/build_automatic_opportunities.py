@@ -41,6 +41,7 @@ from src.form_schema.forms import (
     GG_LobbyingForm_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
+    LaborStandardsGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
@@ -828,6 +829,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "SF-424 R&R Multi-Project Cover (Generated)",
                 SF424RRMultiProjectCoverGenerated_v4_0.form_id,
                 "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            ),
+            (
+                "E2E-LABSTDG",
+                "Assurances as to Labor Standards (Generated)",
+                LaborStandardsGenerated_v1_0.form_id,
+                "aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79",
             ),
             (
                 "E2E-SF424",

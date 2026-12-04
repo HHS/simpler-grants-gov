@@ -14,6 +14,10 @@ namespace Forms.LaborStandards;
 
 // The data only: how an applicant is shown it is `LaborStandardsLayout`, in layout.tsp.
 /** ASSURANCES AS TO LABOR STANDARDS, Grants.gov version 1.0. */
+@Sgg.sync(#{
+  instructions: "993922cc-2b42-4238-8232-562a4d90d5ae",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "labor-standards",
   formName: "ASSURANCES AS TO LABOR STANDARDS",

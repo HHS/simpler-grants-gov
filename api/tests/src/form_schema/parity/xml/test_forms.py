@@ -23,6 +23,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     epa_key_contacts_generated,
     key_contacts,
     key_contacts_generated,
+    labor_standards_generated,
     nasa_pi_and_aor_generated,
     nsf_deviation_authorization_generated,
     nsf_key_person_expanded_generated,
@@ -90,6 +91,7 @@ DIFFS = [
     sf424_generated.DIFF,
     sf424_r_r_generated.DIFF,
     sf424_r_r_multi_project_cover_generated.DIFF,
+    labor_standards_generated.DIFF,
 ]
 
 

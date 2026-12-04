@@ -66,6 +66,7 @@ Feature: Apply - Application Form Happy Path
       | PHS 398 Career Development Award Supplemental Form |
       | Attachments                        |
       | SF-424 Individual (Generated)      |
+      | Assurances as to Labor Standards (Generated) |
       | SF-424 Short                       |
       | SF424 Mandatory (Generated)        |
       | SF-424 (R&R) (Generated)           |
