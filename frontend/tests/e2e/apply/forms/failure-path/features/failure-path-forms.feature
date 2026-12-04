@@ -58,6 +58,7 @@ Feature: Apply - Application Form Failure Path
 			| sf424                                | Application for Federal Assistance (SF-424) | required fields left empty                        |
 			| sf424-individual                     | SF-424 Individual                           | required fields left empty                        |
 			| labor-standards                      | Assurances as to Labor Standards            | required fields left empty                        |
+			| fra-f-30                             | FRA F 30                                    | required fields left empty                        |
 			| sf424-mandatory                      | SF424 Mandatory Form                        | required fields left empty                        |
 			| sf424b-r-r                           | SF-424B (R&R) (Generated)                   | required fields left empty                        |
 			| sf424b-mandatory                     | SF-424B Mandatory (Generated)               | required fields left empty                        |

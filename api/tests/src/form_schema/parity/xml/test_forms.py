@@ -21,6 +21,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     ed_abstract_form_generated,
     epa_key_contacts,
     epa_key_contacts_generated,
+    fra_f_30_generated,
     key_contacts,
     key_contacts_generated,
     labor_standards_generated,
@@ -104,6 +105,7 @@ DIFFS = [
     sf424d_mandatory_generated.DIFF,
     sf424d_generated.DIFF,
     labor_standards_generated.DIFF,
+    fra_f_30_generated.DIFF,
 ]
 
 
