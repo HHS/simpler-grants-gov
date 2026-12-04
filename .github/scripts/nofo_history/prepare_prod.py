@@ -17,6 +17,11 @@ shared.SUCCESS = (
     "0 events missing. This does not verify full-history readiness; run --check "
     "without --since before enabling indexed history reads."
 )
+shared.COMPLETION_MESSAGE = (
+    "Production scoped backfill and completeness check passed. Constance is unchanged; "
+    "keep DOCUMENT_HISTORY_INDEX_ENABLED disabled until an unscoped completeness check "
+    "passes."
+)
 shared.COMMAND = [
     "sh",
     "-c",

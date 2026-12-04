@@ -19,6 +19,10 @@ MODULE = "infra/nofos/service"
 ENVIRONMENT = "infra-dev"
 LABEL = "dev"
 SUCCESS = "Document audit index complete: 0 events missing."
+COMPLETION_MESSAGE = (
+    "{label} backfill and completeness check passed. Constance is unchanged; you may "
+    "now enable DOCUMENT_HISTORY_INDEX_ENABLED in {environment} and test history."
+)
 TIMEOUT = 30 * 60
 VERIFICATION_FIELDS = {
     "first_page_ms",
@@ -360,7 +364,9 @@ def prepare():
         message = (
             f"Read-only {LABEL} diagnosis complete. Constance is unchanged; this does not authorize enabling indexed history."
             if diagnose or verify
-            else f"{LABEL.capitalize()} backfill and completeness check passed. Constance is unchanged; you may now enable DOCUMENT_HISTORY_INDEX_ENABLED in {LABEL} and test history."
+            else COMPLETION_MESSAGE.format(
+                label=LABEL.capitalize(), environment=LABEL
+            )
         )
         print(message, flush=True)
         if os.environ.get("GITHUB_STEP_SUMMARY"):

@@ -6,6 +6,7 @@ import io
 import json
 import os
 import subprocess
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -93,7 +94,7 @@ class PreparationTests(unittest.TestCase):
             return {}
         raise AssertionError(operation)
 
-    def run_prepare(self, diagnose=False, verify=False):
+    def run_prepare(self, diagnose=False, verify=False, summary_path=""):
         with (
             patch.object(history, "aws", side_effect=self.aws),
             patch.object(history, "output", side_effect=["dev-cluster", "dev-nofo"]),
@@ -107,6 +108,7 @@ class PreparationTests(unittest.TestCase):
             ),
             patch.dict(
                 os.environ, {"GITHUB_REF": "refs/heads/main", "GITHUB_STEP_SUMMARY": ""}
+                | {"GITHUB_STEP_SUMMARY": summary_path}
             ),
         ):
             history.prepare()
@@ -221,7 +223,10 @@ class PreparationTests(unittest.TestCase):
         self.assertFalse(any(op == "stop-task" for _, op, _ in self.calls))
 
     def test_scoped_preparation_accepts_only_the_scoped_completion_message(self):
-        original_success = history.SUCCESS
+        original_success, original_completion_message = (
+            history.SUCCESS,
+            history.COMPLETION_MESSAGE,
+        )
         try:
             history.SUCCESS = (
                 "Document audit index scoped check complete since 2026-09-01: "
@@ -233,9 +238,27 @@ class PreparationTests(unittest.TestCase):
                 "0 unresolved ownership.",
                 history.SUCCESS,
             ]
-            self.run_prepare()
+            history.COMPLETION_MESSAGE = (
+                "Production scoped backfill and completeness check passed. Constance is "
+                "unchanged; keep DOCUMENT_HISTORY_INDEX_ENABLED disabled until an "
+                "unscoped completeness check passes."
+            )
+            with tempfile.TemporaryDirectory() as temporary_directory:
+                summary_path = Path(temporary_directory) / "summary.md"
+                capture = io.StringIO()
+                with redirect_stdout(capture):
+                    self.run_prepare(summary_path=str(summary_path))
+                self.assertIn("keep DOCUMENT_HISTORY_INDEX_ENABLED disabled", capture.getvalue())
+                self.assertNotIn("you may now enable", capture.getvalue())
+                self.assertIn(
+                    "keep DOCUMENT_HISTORY_INDEX_ENABLED disabled",
+                    summary_path.read_text(),
+                )
         finally:
-            history.SUCCESS = original_success
+            history.SUCCESS, history.COMPLETION_MESSAGE = (
+                original_success,
+                original_completion_message,
+            )
 
     def test_rejects_incomplete_rollout(self):
         self.service["deployments"][0]["rolloutState"] = "IN_PROGRESS"
