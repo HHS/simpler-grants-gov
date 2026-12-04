@@ -4,6 +4,7 @@ import pytest
 
 from src.db.models.competition_models import Form
 from src.form_schema.forms import (
+    AFRIProjectTypeGenerated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
@@ -386,6 +387,11 @@ def grants_gov_lobbying_generated_v1_1():
 @pytest.fixture(scope="session")
 def cd511_generated_v1_1():
     return setup_resolved_form(CD511Generated_v1_1)
+
+
+@pytest.fixture(scope="session")
+def afri_project_type_generated_v2_0():
+    return setup_resolved_form(AFRIProjectTypeGenerated_v2_0)
 
 
 @pytest.fixture(scope="session")
