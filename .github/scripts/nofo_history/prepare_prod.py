@@ -11,6 +11,25 @@ import prepare_dev as shared
 shared.ENVIRONMENT = "prod"
 shared.LABEL = "production"
 shared.STARTED_BY = "nofo-history-prod"
+METRICS_SINCE = "2026-09-01"
+shared.SUCCESS = (
+    f"Document audit index scoped check complete since {METRICS_SINCE}: "
+    "0 events missing. This does not verify full-history readiness; run --check "
+    "without --since before enabling indexed history reads."
+)
+shared.COMMAND = [
+    "sh",
+    "-c",
+    "cd /app/nofos && "
+    "poetry run python manage.py shell -c "
+    "'from constance import config; import sys; "
+    'sys.exit("Keep DOCUMENT_HISTORY_INDEX_ENABLED disabled") '
+    "if config.DOCUMENT_HISTORY_INDEX_ENABLED else None' && "
+    "poetry run python manage.py backfill_document_audit_index --chunk-size 100 "
+    f"--since {METRICS_SINCE} && "
+    "poetry run python manage.py backfill_document_audit_index --check "
+    f"--since {METRICS_SINCE}",
+]
 
 
 def main():

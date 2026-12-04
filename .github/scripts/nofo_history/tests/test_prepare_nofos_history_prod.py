@@ -18,6 +18,10 @@ with patch.object(
 
 
 class ProductionEntryPointTests(unittest.TestCase):
+    def test_uses_the_metrics_window_for_production_preparation(self):
+        self.assertIn("--since 2026-09-01", production.shared.COMMAND[2])
+        self.assertIn("scoped check complete since 2026-09-01", production.shared.SUCCESS)
+
     def test_registers_handlers_before_running_preparation(self):
         order = []
         with (

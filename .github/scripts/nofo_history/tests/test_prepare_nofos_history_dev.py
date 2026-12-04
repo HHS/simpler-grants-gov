@@ -220,6 +220,23 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn("private document", capture.getvalue())
         self.assertFalse(any(op == "stop-task" for _, op, _ in self.calls))
 
+    def test_scoped_preparation_accepts_only_the_scoped_completion_message(self):
+        original_success = history.SUCCESS
+        try:
+            history.SUCCESS = (
+                "Document audit index scoped check complete since 2026-09-01: "
+                "0 events missing. This does not verify full-history readiness; "
+                "run --check without --since before enabling indexed history reads."
+            )
+            self.logs = [
+                "Document audit index since 2026-09-01: 12 resolved, "
+                "0 unresolved ownership.",
+                history.SUCCESS,
+            ]
+            self.run_prepare()
+        finally:
+            history.SUCCESS = original_success
+
     def test_rejects_incomplete_rollout(self):
         self.service["deployments"][0]["rolloutState"] = "IN_PROGRESS"
         with self.assertRaisesRegex(RuntimeError, "rollout is not complete"):

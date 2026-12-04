@@ -228,13 +228,15 @@ def read_counts(log_options, container_name, task_arn, diagnose=False, verify=Fa
                 complete = True
                 print(message, flush=True)
             elif re.fullmatch(
-                r"Document audit index: \d+ resolved, \d+ unresolved ownership\.",
+                r"Document audit index(?: since \d{4}-\d{2}-\d{2})?: "
+                r"\d+ resolved, \d+ unresolved ownership\.",
                 message,
             ):
                 ownership_resolved = message.endswith(", 0 unresolved ownership.")
                 print(message, flush=True)
             elif re.fullmatch(
-                r"Document audit index incomplete: \d+ events missing\. Keep indexed reads disabled\.",
+                r"Document audit index incomplete(?: since \d{4}-\d{2}-\d{2})?: "
+                r"\d+ events missing\. Keep indexed reads disabled\.",
                 message.removeprefix("CommandError: "),
             ):
                 print(message.removeprefix("CommandError: "), flush=True)
