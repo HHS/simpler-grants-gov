@@ -156,6 +156,11 @@ EXPECTED_FORM_DATA = {
         "omb_number": "3145-0058",
         "expiration_date": "11/30/2026",
     },
+    700: {
+        "form_name": "ASSURANCES AS TO LABOR STANDARDS",
+        "omb_number": "3136-0134",
+        "expiration_date": "10/31/2027",
+    },
     308: {
         "form_name": "NSF Suggested Reviewers",
         "omb_number": "3145-0058",
@@ -522,6 +527,19 @@ def test_nsf_deviation_authorization_v1_1(nsf_deviation_authorization_v1_1):
     )
     assert form.sgg_version == "1.0"
     assert form.form_renderer == "jsonforms"
+
+
+def test_labor_standards_generated_v1_0(labor_standards_generated_v1_0):
+    form = labor_standards_generated_v1_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
 
 
 def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):

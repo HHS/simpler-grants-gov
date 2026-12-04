@@ -1,0 +1,25 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/NEH_Labor_Standards-V1.0",
+    "NEH_Labor_Standards": "http://apply.grants.gov/forms/NEH_Labor_Standards-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NEH_Labor_Standards-V1.0.xsd",
+  "root": {
+    "NEH_Labor_Standards": {
+      "@NEH_Labor_Standards:FormVersion": {
+        "$const": "1.0"
+      },
+      "ApplicantOrganizationName": {
+        "$field": "organization_name"
+      },
+      "RepresentativeName": {
+        "$field": "signature"
+      },
+      "SubmittedDate": {
+        "$field": "date_signed"
+      }
+    }
+  }
+}

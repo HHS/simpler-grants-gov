@@ -25,6 +25,8 @@ import {
   KEY_CONTACTS_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/key-contacts-data";
 import { KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/key-contacts-field-definitions";
+import { LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/labor-standards-data";
+import { LABOR_STANDARDS_FORM_CONFIG } from "tests/e2e/apply/fixtures/labor-standards-field-definitions";
 import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
@@ -155,6 +157,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SF424C_OPPORTUNITY_DATA,
   SFLLL_OPPORTUNITY_DATA,
   SUPP_COVER_SHEET_NEH_OPPORTUNITY_DATA,
+  LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -203,6 +206,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   sf424c: SF424C_FORM_CONFIG,
   sfLLL: SFLLL_FORM_CONFIG,
   suppCoverSheetNEH: SUPP_COVER_SHEET_NEH_FORM_CONFIG,
+  laborStandardsGenerated: LABOR_STANDARDS_FORM_CONFIG,
 };
 
 /**
