@@ -41,3 +41,4 @@ import "./forms/research-and-related-other-project-information/index.tsp";
 import "./forms/sbir-sttr-information/index.tsp";
 import "./forms/nasa-other-project-information/index.tsp";
 import "./forms/afri-project-type/index.tsp";
+import "./forms/phs-assignment-request/index.tsp";
