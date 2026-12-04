@@ -43,3 +43,4 @@ import "./forms/nasa-other-project-information/index.tsp";
 import "./forms/afri-project-type/index.tsp";
 import "./forms/phs-assignment-request/index.tsp";
 import "./forms/neh-institutional-profile/index.tsp";
+import "./forms/nifa-supplemental-information/index.tsp";
