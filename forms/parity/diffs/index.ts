@@ -45,6 +45,7 @@ import { DIFF as researchCover } from "./sf424-r-r.ts";
 import { DIFF as regular } from "./sf424.ts";
 import { DIFF as ad1047 } from "./usda-ad-1047.ts";
 import { DIFF as ad3030 } from "./usda-ad-3030.ts";
+import { DIFF as nehStateCouncils } from "./supplementary-cover-sheet-for-neh-state-councils.ts";
 
 /** Every form the suite checks. A plan with a `spec_id` must be listed here. */
 export const DIFFS: FormDiff[] = [
@@ -94,4 +95,5 @@ export const DIFFS: FormDiff[] = [
   nehInstitutionalProfile,
   nifaSupplementalInformation,
   nsfCoverPage,
+  nehStateCouncils,
 ];
