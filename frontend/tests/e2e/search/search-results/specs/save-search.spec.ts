@@ -6,6 +6,11 @@
  *
  * @scenario Empty state when no saved searches exist
  *    Test 3: saved search - empty state
+ *
+ * @scenario Save a search and verify applied criteria appear in the workspace
+ *    One test per example: Keyword, Agency, Status, ALN, Sort, and Query with operator
+ *    (AND / OR).
+ *
  */
 
 import { expect, test } from "@playwright/test";
@@ -19,9 +24,13 @@ import {
 import { VALID_TAGS } from "tests/e2e/tags";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { gotoWithRetry } from "tests/e2e/utils/common/lifecycle-utils";
+import { SAVE_SEARCH_CRITERIA_CASES } from "tests/e2e/utils/search/save-search-criteria-utils";
 import {
+  createSavedSearchViaApi,
   deleteAllSavedSearches,
+  deleteSavedSearchesByName,
   navigateToSavedSearches,
+  readSavedSearchDefinition,
   runSavedSearch,
   saveCurrentSearch,
 } from "tests/e2e/utils/search/save-search-utils";
@@ -316,6 +325,104 @@ test.describe("Saved search - restores state on reopen", () => {
       expect(resultCountAfterReopen).toEqual(expectedResultCount);
     },
   );
+});
+
+test.describe("Saved search - applied criteria appear in the workspace", () => {
+  for (const criteriaCase of SAVE_SEARCH_CRITERIA_CASES) {
+    const { criteriaType, value1, operator, value2 } = criteriaCase;
+    const description = [criteriaType, value1, operator, value2]
+      .filter(Boolean)
+      .join(" ");
+
+    test(
+      `saved search reflects the applied criteria: ${description}`,
+      { tag: [DISCOVERY, FULL_REGRESSION] },
+      async ({ page, context }, testInfo) => {
+        test.setTimeout(300_000);
+        const projectName = testInfo.project.name;
+        const isMobile = !!projectName.match(/[Mm]obile/);
+
+        // Unique per run so parallel projects/workers using the same user never collide,
+        // and so cleanup removes only what this test created.
+        const runId = `${Date.now()}-${testInfo.parallelIndex}`;
+        const savedSearchName = `E2E Save Search - Unique ${runId}`;
+        const existingSearchName = `E2E Save Search - Existing ${runId}`;
+
+        /**
+         * @given I am logged in
+         */
+        await authenticateE2eUser(page, context, isMobile);
+
+        try {
+          // A saved search that already exists, to check it is left unchanged
+          await createSavedSearchViaApi(page, existingSearchName, {
+            query: "E2E existing saved search",
+          });
+          await gotoWithRetry(
+            page,
+            `${baseUrl}/workspace/saved-search-queries`,
+            {
+              timeout: GOTO_TIMEOUT,
+            },
+          );
+          const existingBefore = await readSavedSearchDefinition(
+            page,
+            existingSearchName,
+          );
+
+          /**
+           * @and I apply the criteria on the Search page
+           */
+          await gotoWithRetry(page, `${baseUrl}/search`, {
+            timeout: GOTO_TIMEOUT,
+          });
+          await waitForSearchResultsInitialLoad(page);
+          await criteriaCase.apply(page, { isMobile, projectName });
+
+          /**
+           * @when I click "Save", name the search, and click "Save" in the modal
+           * @then the "Name this search query" modal is displayed, a confirmation modal
+           * shows "Query successfully saved" with a link to "Workspace"
+           */
+          const workspaceLink = await saveCurrentSearch(page, savedSearchName);
+
+          /**
+           * @when I click the "Workspace" link in the confirmation modal
+           * @then I am on the Saved Search Queries page and see the new search listed
+           */
+          await navigateToSavedSearches(page, workspaceLink);
+          await expect(
+            page.getByRole("link", { name: savedSearchName, exact: true }),
+          ).toBeVisible({ timeout: 30000 });
+
+          /**
+           * @and the saved search reflects the applied criteria
+           */
+          const savedDefinition = await readSavedSearchDefinition(
+            page,
+            savedSearchName,
+          );
+          expect(savedDefinition).toEqual(criteriaCase.expectedDefinition);
+
+          /**
+           * @and other existing saved searches remain unchanged
+           */
+          const existingAfter = await readSavedSearchDefinition(
+            page,
+            existingSearchName,
+          );
+          expect(existingAfter).toEqual(existingBefore);
+        } finally {
+          // Remove only the searches this test created
+          for (const name of [savedSearchName, existingSearchName]) {
+            await deleteSavedSearchesByName(page, name).catch((error) => {
+              console.warn(`Could not clean up saved search "${name}":`, error);
+            });
+          }
+        }
+      },
+    );
+  }
 });
 
 test.describe("Saved search - empty state", () => {
