@@ -8,6 +8,7 @@ import { DIFF as edAbstract } from "./ed-abstract-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
+import { DIFF as nehInstitutionalProfile } from "./neh-institutional-profile.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
 import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-expanded.ts";
 import { DIFF as nsfReviewers } from "./nsf-suggested-reviewers.ts";
@@ -56,4 +57,5 @@ export const DIFFS: FormDiff[] = [
   researchMultiProjectCover,
   afriProjectType,
   phsAssignmentRequest,
+  nehInstitutionalProfile,
 ];

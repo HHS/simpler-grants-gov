@@ -26,3 +26,4 @@ import "./forms/sf424-r-r/index.tsp";
 import "./forms/sf424-r-r-multi-project-cover/index.tsp";
 import "./forms/afri-project-type/index.tsp";
 import "./forms/phs-assignment-request/index.tsp";
+import "./forms/neh-institutional-profile/index.tsp";
