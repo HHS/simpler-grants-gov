@@ -29,6 +29,7 @@ import { DIFF as researchMultiProjectCover } from "./sf-424-r-r-multi-project-co
 import { DIFF as mandatory } from "./sf424-mandatory-form.ts";
 import { DIFF as researchCover } from "./sf424-r-r.ts";
 import { DIFF as regular } from "./sf424.ts";
+import { DIFF as nehStateCouncils } from "./supplementary-cover-sheet-for-neh-state-councils.ts";
 
 /** Every form the suite checks. A plan with a `spec_id` must be listed here. */
 export const DIFFS: FormDiff[] = [
@@ -62,4 +63,5 @@ export const DIFFS: FormDiff[] = [
   nehInstitutionalProfile,
   nifaSupplementalInformation,
   nsfCoverPage,
+  nehStateCouncils,
 ];
