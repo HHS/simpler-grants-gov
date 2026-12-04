@@ -53,6 +53,7 @@ from .sf424c import SF424c_v2_0
 from .sf424d import SF424d_v1_1
 from .sflll import SFLLL_v2_0
 from .supplementary_neh_cover_sheet import SupplementaryNEHCoverSheet_v3_0
+from .usda_ad_1047_generated import FORM as AD1047Generated_v1_0
 from .usda_ad_3030_generated import FORM as AD3030Generated_v2_0
 
 logger = logging.getLogger(__name__)
@@ -105,6 +106,7 @@ _ALL_FORMS: list[Form] = [
     SF424RRMultiProjectCoverGenerated_v4_0,
     LaborStandardsGenerated_v1_0,
     AD3030Generated_v2_0,
+    AD1047Generated_v1_0,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -140,6 +142,7 @@ GENERATED_FORMS: list[Form] = [
     SF424RRMultiProjectCoverGenerated_v4_0,
     LaborStandardsGenerated_v1_0,
     AD3030Generated_v2_0,
+    AD1047Generated_v1_0,
 ]
 
 

@@ -29,6 +29,7 @@ from src.db.models.opportunity_models import (
     OpportunitySummary,
 )
 from src.form_schema.forms import (
+    AD1047Generated_v1_0,
     AD3030Generated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
@@ -842,6 +843,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "USDA AD-3030 (Generated)",
                 AD3030Generated_v2_0.form_id,
                 "d0013674-d923-4dba-ba54-bb6187b52fa5",
+            ),
+            (
+                "E2E-AD1047G",
+                "USDA AD-1047 (Generated)",
+                AD1047Generated_v1_0.form_id,
+                "3531aba5-87d9-46be-951c-166ff157d353",
             ),
             (
                 "E2E-SF424",

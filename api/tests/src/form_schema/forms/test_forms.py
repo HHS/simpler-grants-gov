@@ -166,6 +166,11 @@ EXPECTED_FORM_DATA = {
         "omb_number": "0505-0025",
         "expiration_date": "09/30/2025",
     },
+    545: {
+        "form_name": "USDA AD-1047",
+        "omb_number": "0505-0027",
+        "expiration_date": "09/30/2025",
+    },
     308: {
         "form_name": "NSF Suggested Reviewers",
         "omb_number": "3145-0058",
@@ -549,6 +554,19 @@ def test_labor_standards_generated_v1_0(labor_standards_generated_v1_0):
 
 def test_usda_ad_3030_generated_v2_0(usda_ad_3030_generated_v2_0):
     form = usda_ad_3030_generated_v2_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_usda_ad_1047_generated_v1_0(usda_ad_1047_generated_v1_0):
+    form = usda_ad_1047_generated_v1_0
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]
