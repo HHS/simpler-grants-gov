@@ -58,7 +58,7 @@ examples = {
         "value": {
             "query": "research",
             "filters": {
-                "agency": {"one_of": ["USAID", "DOC"]},
+                "agency_code": {"one_of": ["USAID", "DOC"]},
                 "applicant_type": {
                     "one_of": ["state_governments", "county_governments", "individuals"]
                 },
@@ -185,7 +185,7 @@ csv_examples = {
             "query": "research",
             "query_operator": "OR",
             "filters": {
-                "agency": {"one_of": ["USAID", "DOC"]},
+                "agency_code": {"one_of": ["USAID", "DOC"]},
                 "opportunity_status": {"one_of": ["forecasted", "posted"]},
             },
         },
