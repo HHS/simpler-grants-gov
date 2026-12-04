@@ -77,23 +77,32 @@ class DailyApplicationSubmissionCountsTask(Task):
         Counts Workspace and Workspace (Mobile) in a single FDW query, emitting a
         separate NR event per channel.
 
-        De-dup: group by (workspace_id, submission_method) to find the earliest ever
-        DATERECEIVED where status = 'Validated' per workspace per channel. The outer
-        query then filters to workspaces whose first-ever validation falls within the
-        target window — ensuring a resubmission on a later day is never double-counted.
+        De-dup: rank all validated rows per workspace_id by datereceived across both
+        channels. Only the first-ever validation (rn=1) is kept, regardless of channel.
+        The outer query then filters to workspaces whose first-ever validation falls
+        within the target window, grouped by submission_method for per-channel counts.
+
+        This prevents double-counting workspaces that validated via both channels at
+        different times — such a workspace counts only once, under the channel of its
+        first validation.
         """
         first_validated = (
             select(
                 VAllApplications.workspace_id,
                 VAllApplications.submission_method,
-                func.min(VAllApplications.datereceived).label("first_validated_at"),
+                VAllApplications.datereceived,
+                func.row_number()
+                .over(
+                    partition_by=VAllApplications.workspace_id,
+                    order_by=VAllApplications.datereceived,
+                )
+                .label("rn"),
             )
             .where(
                 VAllApplications.submission_method.in_(WORKSPACE_CHANNELS),
                 VAllApplications.status == "Validated",
                 VAllApplications.workspace_id.is_not(None),
             )
-            .group_by(VAllApplications.workspace_id, VAllApplications.submission_method)
             .subquery()
         )
 
@@ -103,8 +112,9 @@ class DailyApplicationSubmissionCountsTask(Task):
                 func.count().label("submission_count"),
             )
             .where(
-                first_validated.c.first_validated_at >= window_start,
-                first_validated.c.first_validated_at < window_end,
+                first_validated.c.rn == 1,
+                first_validated.c.datereceived >= window_start,
+                first_validated.c.datereceived < window_end,
             )
             .group_by(first_validated.c.submission_method)
         )

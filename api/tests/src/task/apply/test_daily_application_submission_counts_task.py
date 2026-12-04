@@ -279,6 +279,38 @@ class TestDailyApplicationSubmissionCountsTask(BaseTestClass):
             },
         )
 
+    def test_workspace_does_not_recount_resubmission_via_different_channel(
+        self, db_session, enable_factory_create
+    ):
+        """
+        Workspace first validated via Workspace on Nov 29, then validated via
+        Workspace (Mobile) on Nov 30. Should NOT count on Nov 30 — its first-ever
+        validation was Nov 29 regardless of channel.
+        """
+        ForeignVAllApplicationsFactory.create(
+            submission_method="Workspace",
+            status="Validated",
+            workspace_id="WS-CROSS",
+            datereceived="20261129100000",  # first ever — Nov 29 via Workspace
+        )
+        ForeignVAllApplicationsFactory.create(
+            submission_method="Workspace (Mobile)",
+            status="Validated",
+            workspace_id="WS-CROSS",
+            datereceived=f"{TARGET_DATE_EASTERN}110000",  # Nov 30 via Mobile
+        )
+        with patch(PATCH_NR) as mock_emit:
+            task(db_session).run()
+
+        validated_nr_event(
+            mock_emit,
+            {"source": "legacy", "channel": "Workspace", "count": 0},
+        )
+        validated_nr_event(
+            mock_emit,
+            {"source": "legacy", "channel": "Workspace (Mobile)", "count": 0},
+        )
+
     def test_workspace_emits_zero_when_no_submissions(self, db_session, enable_factory_create):
         """Zero-count events should still be emitted to keep NR time series continuous."""
         with patch(PATCH_NR) as mock_emit:
