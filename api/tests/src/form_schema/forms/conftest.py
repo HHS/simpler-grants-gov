@@ -15,6 +15,7 @@ from src.form_schema.forms import (
     GG_LobbyingForm_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
+    LaborStandardsGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
@@ -316,6 +317,11 @@ def sf424_r_r_generated_v5_0():
 @pytest.fixture(scope="session")
 def sf424_r_r_multi_project_cover_generated_v4_0():
     return setup_resolved_form(SF424RRMultiProjectCoverGenerated_v4_0)
+
+
+@pytest.fixture(scope="session")
+def labor_standards_generated_v1_0():
+    return setup_resolved_form(LaborStandardsGenerated_v1_0)
 
 
 @pytest.fixture(scope="session")
