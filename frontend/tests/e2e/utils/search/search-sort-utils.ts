@@ -18,6 +18,7 @@ import {
   expectFilterDrawerClosed,
   getFilterDrawer,
   toggleFilterDrawer,
+  uncheckCheckbox,
   type LoginState,
 } from "tests/e2e/utils/search/search-filter-utils";
 import {
@@ -694,30 +695,6 @@ export async function verifySortedAcrossPages(
 // ---------------------------------------------------------------------------
 // Filters
 // ---------------------------------------------------------------------------
-
-/**
- * Unchecks a checkbox that is currently checked. toggleCheckbox in search-filter-utils
- * only ever checks (it returns early when the box is already checked), so it can't
- * be used for default filters such as Forecasted.
- */
-async function uncheckCheckbox(page: Page, idWithoutHash: string) {
-  const checkBox = page.locator(`input[id="${idWithoutHash}"]`).first();
-  const checkBoxLabel = page
-    .locator(`label[for="${idWithoutHash}"]:visible`)
-    .first();
-  const timeout = targetEnv !== "local" ? 120000 : 30000;
-  await checkBox.waitFor({ state: "attached", timeout });
-  await checkBoxLabel.waitFor({ state: "visible", timeout });
-  await checkBoxLabel.scrollIntoViewIfNeeded();
-  await expect(checkBox).toBeEnabled();
-  await expect(
-    checkBox,
-    `Expected ${idWithoutHash} to be checked by default`,
-  ).toBeChecked();
-
-  await checkBoxLabel.click({ force: true });
-  await expect(checkBox).not.toBeChecked({ timeout: 10000 });
-}
 
 async function closeFilterDrawerIfOpen(page: Page): Promise<void> {
   if (await getFilterDrawer(page).isVisible()) {

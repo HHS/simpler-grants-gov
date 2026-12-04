@@ -29,6 +29,7 @@ import {
   openFilterDrawerWithKeyboard,
   selectAdditionalFilters,
   toggleCheckboxGroup,
+  uncheckCheckboxGroup,
 } from "tests/e2e/utils/search/search-filter-utils";
 import { waitForSearchResultsInitialLoad } from "tests/e2e/utils/search/search-utils";
 
@@ -276,6 +277,29 @@ for (const loginState of LOGIN_STATES) {
       );
     }
 
+    // Scenario: Drawer closes when pressing Escape
+    test(
+      "drawer closes using the Escape key",
+      { tag: [DISCOVERY, FULL_REGRESSION] },
+      async ({ page, context }, testInfo) => {
+        test.setTimeout(TEST_TIMEOUT);
+
+        await gotoSearchPage(page, context, testInfo, loginState);
+
+        // When I open the drawer (via keyboard so the button holds focus)
+        await openFilterDrawerWithKeyboard(page, "Enter");
+
+        // And I press Escape
+        await page.keyboard.press("Escape");
+
+        // Then the drawer should close
+        await expectFilterDrawerClosed(page);
+
+        // And focus should return to the Filters button
+        await expectFocusReturnedToFilterDrawerToggle(page);
+      },
+    );
+
     // Scenario: Focus moves correctly when drawer opens/closes
     // (checked for every way of closing the drawer)
     for (const closeMethod of [
@@ -358,6 +382,53 @@ for (const loginState of LOGIN_STATES) {
 
         // Then the drawer should close
         await expectFilterDrawerClosed(page);
+      },
+    );
+
+    // Scenario: User can deselect a previously selected filter
+    test(
+      "user can deselect a previously selected filter",
+      { tag: [DISCOVERY, FULL_REGRESSION] },
+      async ({ page, context }, testInfo) => {
+        test.setTimeout(TEST_TIMEOUT);
+
+        await gotoSearchPage(page, context, testInfo, loginState);
+
+        // When I open the drawer
+        await openFilterDrawer(page);
+
+        // Select a filter
+        await ensureAccordionExpanded(page, "Funding instrument");
+        await toggleCheckboxGroup(page, FUNDING_INSTRUMENT_GRANT);
+
+        await waitForURLContainsQueryParamValues(page, "fundingInstrument", [
+          "grant",
+        ]);
+
+        // Verify the filter is selected
+        for (const id of Object.keys(FUNDING_INSTRUMENT_GRANT)) {
+          await expectCheckboxIDIsChecked(page, id);
+        }
+
+        await expectSelectedFilterCount(page, "fundingInstrument", 1);
+
+        // Deselect the filter (toggleCheckboxGroup only checks, so it can't do this)
+        await uncheckCheckboxGroup(page, FUNDING_INSTRUMENT_GRANT);
+
+        // Verify the filter is no longer selected
+        for (const id of Object.keys(FUNDING_INSTRUMENT_GRANT)) {
+          await expect(page.locator(`#${id}`)).not.toBeChecked();
+        }
+
+        await expectSelectedFilterCount(page, "fundingInstrument", 0);
+
+        // Verify the filter is removed from the search state
+        await expect
+          .poll(() => {
+            const url = new URL(page.url());
+            return url.searchParams.get("fundingInstrument");
+          })
+          .toBeNull();
       },
     );
   });
