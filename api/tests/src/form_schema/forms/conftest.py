@@ -4,6 +4,7 @@ import pytest
 
 from src.db.models.competition_models import Form
 from src.form_schema.forms import (
+    AD1047Generated_v1_0,
     AD3030Generated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
@@ -328,6 +329,11 @@ def labor_standards_generated_v1_0():
 @pytest.fixture(scope="session")
 def usda_ad_3030_generated_v2_0():
     return setup_resolved_form(AD3030Generated_v2_0)
+
+
+@pytest.fixture(scope="session")
+def usda_ad_1047_generated_v1_0():
+    return setup_resolved_form(AD1047Generated_v1_0)
 
 
 @pytest.fixture(scope="session")

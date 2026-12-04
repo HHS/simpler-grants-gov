@@ -1,0 +1,49 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/AD_1047-V1.0",
+    "AD_1047": "http://apply.grants.gov/forms/AD_1047-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "codes": "http://apply.grants.gov/system/UniversalCodes-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/AD_1047-V1.0.xsd",
+  "root": {
+    "AD_1047": {
+      "@AD_1047:FormVersion": {
+        "$const": "1.0"
+      },
+      "OrganizationName": {
+        "$field": "organization_name"
+      },
+      "ProjectName": {
+        "$field": "project_name"
+      },
+      "AuthorizedRepresentative": {
+        "globLib:PrefixName": {
+          "$field": "signer.name.prefix"
+        },
+        "globLib:FirstName": {
+          "$field": "signer.name.first_name"
+        },
+        "globLib:MiddleName": {
+          "$field": "signer.name.middle_name"
+        },
+        "globLib:LastName": {
+          "$field": "signer.name.last_name"
+        },
+        "globLib:SuffixName": {
+          "$field": "signer.name.suffix"
+        }
+      },
+      "Title": {
+        "$field": "signer.title"
+      },
+      "AORSignature": {
+        "$field": "signer.signature"
+      },
+      "DateSigned": {
+        "$field": "signer.date_signed"
+      }
+    }
+  }
+}

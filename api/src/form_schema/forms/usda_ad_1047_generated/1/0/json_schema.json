@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "organization_name": {
+      "$ref": "#/$defs/organization.name"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the PR/Award Number or Project Name. This field is required.",
+      "title": "PR/Award Number or Project Name"
+    },
+    "signer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/certification.signer"
+        }
+      ],
+      "properties": {
+        "signature": {
+          "readOnly": true
+        },
+        "date_signed": {
+          "readOnly": true
+        }
+      }
+    }
+  },
+  "required": [
+    "organization_name",
+    "project_name",
+    "signer"
+  ],
+  "examples": [
+    {
+      "organization_name": "Lakeside State University",
+      "project_name": "Rural Broadband Feasibility Study",
+      "signer": {
+        "name": {
+          "prefix": "Dr.",
+          "first_name": "Renee",
+          "last_name": "Alvarez"
+        },
+        "title": "Director, Sponsored Programs"
+      }
+    }
+  ],
+  "description": "USDA AD-1047, Grants.gov version 1.0.",
+  "$defs": {
+    "organization.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the legal name of the organization.",
+      "title": "Organization Name"
+    },
+    "certification.signer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/person.name"
+        },
+        "title": {
+          "$ref": "#/$defs/person.title"
+        },
+        "signature": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.signature"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Signature",
+          "readOnly": true
+        },
+        "date_signed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.date-signed"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Date Signed",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "name",
+        "title"
+      ],
+      "description": "The authorized representative who signs the form.",
+      "title": "Signer"
+    },
+    "person.name": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.prefix"
+            }
+          ],
+          "title": "Prefix"
+        },
+        "first_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.first-name"
+            }
+          ],
+          "title": "First Name"
+        },
+        "middle_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.middle-name"
+            }
+          ],
+          "title": "Middle Name"
+        },
+        "last_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.last-name"
+            }
+          ],
+          "title": "Last Name"
+        },
+        "suffix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.suffix"
+            }
+          ],
+          "title": "Suffix"
+        }
+      },
+      "required": [
+        "first_name",
+        "last_name"
+      ],
+      "description": "A person's name, in five parts. First and last name are required.",
+      "title": "Name"
+    },
+    "person.name.prefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the prefix."
+    },
+    "person.name.first-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 35,
+      "description": "Enter the first name."
+    },
+    "person.name.middle-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the middle name."
+    },
+    "person.name.last-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the last name."
+    },
+    "person.name.suffix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the suffix."
+    },
+    "person.title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 45,
+      "description": "Enter the position title.",
+      "title": "Title"
+    },
+    "certification.signature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 144,
+      "description": "The signer's name, completed upon submission.",
+      "title": "Signature"
+    },
+    "certification.date-signed": {
+      "type": "string",
+      "format": "date",
+      "description": "The date signed, completed upon submission.",
+      "title": "Date Signed"
+    }
+  }
+}
