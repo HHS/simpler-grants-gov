@@ -57,11 +57,21 @@ export const UpdatePermissionsForm = ({
   // SimplerModal is opened through a ref object. Created once with useState so
   // it stays the same across renders.
   const [confirmModalRef] = useState(() => createRef<ModalRef>());
+  const [showSelectionError, setShowSelectionError] = useState(false);
 
   const hasUnsavedChanges = !isEqual(
     normalizeValues(values),
     normalizeValues(savedValues),
   );
+
+  // Limiting access needs at least one application, unless the organization
+  // has none to choose from. Only IDs that are still in the list count.
+  const isSelectionMissing =
+    values.accessScope === "selected" &&
+    applications.length > 0 &&
+    !applications.some(({ applicationId }) =>
+      values.selectedApplicationIds.includes(applicationId),
+    );
 
   useNavigationGuard({
     enabled: hasUnsavedChanges,
@@ -81,6 +91,13 @@ export const UpdatePermissionsForm = ({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSelectionMissing) {
+      setShowSelectionError(true);
+      document
+        .getElementById(`application-${applications[0].applicationId}`)
+        ?.focus();
+      return;
+    }
     confirmModalRef.current?.toggleModal(undefined, true);
   };
 
@@ -135,6 +152,12 @@ export const UpdatePermissionsForm = ({
           selectedApplicationIds={values.selectedApplicationIds}
           disabled={values.accessScope !== "selected"}
           onToggle={toggleApplication}
+          // Hidden again as soon as an application is selected or access is set to all
+          errorMessage={
+            showSelectionError && isSelectionMissing
+              ? t("applicationSelectionRequired")
+              : undefined
+          }
         />
 
         <h3 className="margin-top-5 margin-bottom-1">{t("externalHeading")}</h3>
