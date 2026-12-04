@@ -1,0 +1,50 @@
+{
+  "_xml_config": {
+    "form_name": "Form",
+    "namespaces": {
+      "default": "http://example.gov/form",
+      "Form": "http://example.gov/form",
+      "Glob": "http://example.gov/global"
+    },
+    "xml_structure": {
+      "root_element": "FormRoot",
+      "root_namespace_prefix": "Form"
+    }
+  },
+  "form_version_identifier": {
+    "xml_transform": {
+      "target": "FormVersionIdentifier",
+      "namespace": "Glob",
+      "static_value": "1.0"
+    }
+  },
+  "fixed": {
+    "xml_transform": {
+      "target": "Fixed",
+      "static_value": "bar"
+    }
+  },
+  "fixed_group": {
+    "xml_transform": {
+      "target": "FixedGroup",
+      "type": "nested_object"
+    },
+    "foo": {
+      "xml_transform": {
+        "target": "Foo",
+        "static_value": "bar"
+      }
+    },
+    "baz": {
+      "xml_transform": {
+        "target": "Baz",
+        "static_value": "0"
+      }
+    }
+  },
+  "name": {
+    "xml_transform": {
+      "target": "Name"
+    }
+  }
+}

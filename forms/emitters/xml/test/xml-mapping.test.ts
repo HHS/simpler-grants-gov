@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { generateXml } from "../src/runtime/index.js";
 import { xmlMapping } from "../src/xml-mapping.js";
+import { xmlTransform } from "../src/xml-transform.js";
 
 const FORMS_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -496,5 +497,58 @@ describe("@Mapping.when()", () => {
       message:
         "A @Mapping.when or @Mapping.match on Name names hasSites, which isn't in Race: the model that Name reads its fields from. Name a field of Race, or of an object property of it. Inside a list, that's the list item.",
     });
+  });
+});
+
+/**
+ * The fixed-elements fixture: the issue's example, with a fixed element in another namespace
+ * as `glob:FormVersionIdentifier` is. The API reads the transform rules and the form library
+ * runtime the mapping; both write `fixtures/fixed-elements.xml`.
+ */
+describe("Literal-typed elements", () => {
+  it("writes a literal-typed element, and a wrapper of them, as fixed values", async () => {
+    const [{ program }] = await Tester.compileAndDiagnose(
+      spec(
+        "name?: string;",
+        `@ns(Ns.Glob)
+         @name("FormVersionIdentifier")
+         formVersionIdentifier: "1.0";
+
+         @name("Fixed")
+         fixed: "bar";
+
+         @name("FixedGroup")
+         fixedGroup: FixedGroup;
+
+         @Mapping.from(xml, Forms.Example.name)
+         @name("Name")
+         name?: string;`,
+        `@ns(Ns.Form)
+         model FixedGroup {
+           @name("Foo") foo: "bar";
+           @name("Baz") baz: 0;
+         }`,
+      ).replace(
+        'enum Ns { Form: "http://example.gov/form" }',
+        'enum Ns { Form: "http://example.gov/form", Glob: "http://example.gov/global" }',
+      ),
+    );
+    expect(program.diagnostics.filter((d) => d.severity === "error")).toEqual(
+      [],
+    );
+    const form = lookup<Model>(program, "Forms.Example");
+    const target = lookup<EnumMember>(program, "Mappings.Target.xml");
+    const mapping = xmlMapping(program, form, target, "snake")!;
+    const rules = xmlTransform(program, form, target, "snake");
+
+    await expect(JSON.stringify(mapping, null, 2) + "\n").toMatchFileSnapshot(
+      "fixtures/fixed-elements.xml-mapping.json",
+    );
+    await expect(JSON.stringify(rules, null, 2) + "\n").toMatchFileSnapshot(
+      "fixtures/fixed-elements.xml-transform.json",
+    );
+    await expect(generateXml(mapping, { name: "Example" })).toMatchFileSnapshot(
+      "fixtures/fixed-elements.xml",
+    );
   });
 });

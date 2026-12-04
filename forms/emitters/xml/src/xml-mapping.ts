@@ -57,7 +57,8 @@ import { declaredNamespaces } from "./xml-transform.js";
  *     with its elements under it, reading from the same field as its parent;
  *   - an element whose type is a `@GrantsGov.attachment` scalar is an `$attachment`;
  *   - `@Mapping.transform` wraps the value in a `$transform`, with its `params`;
- *   - a literal-typed `@Xml.attribute` is a `$const`.
+ *   - a literal-typed `@Xml.attribute` or element is a `$const`, and an element whose own
+ *     elements are all fixed is a wrapper of them.
  *
  * Unlike `xmlTransform`'s rules, nothing is left out: every element the form fills is in the
  * mapping, wherever it sits.
@@ -163,6 +164,11 @@ function mapElements(
         scope,
       );
     };
+    const fixed = literalValue(prop.type);
+    if (fixed !== undefined) {
+      put({ $const: fixed });
+      continue;
+    }
     if (!found) {
       if (propMappedFrom(program, prop, mapping).length) continue; // reported by simpler-forms
       if (!to.object || to.array || stack.includes(to.object)) continue;

@@ -20,6 +20,7 @@ import {
   type MappingNode,
   type PropertyCasing,
 } from "./simpler-forms.js";
+import { typeShape } from "./xml-mapping/types.js";
 
 /** One form's rules, in the shape `FORM_XML_TRANSFORM_RULES` takes. */
 export type XmlTransformRules = Record<string, unknown>;
@@ -117,6 +118,7 @@ export function xmlTransform(
     },
     ...rules.of(
       resolved.children.filter((node) => !attachments.includes(node)),
+      root,
     ),
   };
 }
@@ -179,18 +181,67 @@ class Rules {
     private readonly defaultNamespace: string,
   ) {}
 
-  /** Rules for one level, in the target's order. */
-  of(nodes: MappingNode[]): XmlTransformRules {
-    return Object.fromEntries(
-      [...nodes]
-        .sort((a, b) => position(a) - position(b))
-        .flatMap((node) => {
-          const rule = this.rule(node);
-          return rule
-            ? [[jsonPropertyName(this.program, node.source, this.casing), rule]]
-            : [];
-        }),
+  /**
+   * Rules for one level, in the target's order: one per node, and one per fixed element of
+   * `model`, the level's target model, which no field fills.
+   */
+  of(nodes: MappingNode[], model?: Model): XmlTransformRules {
+    const entries: [number, string, XmlTransformRules][] = nodes.flatMap(
+      (node) => {
+        const rule = this.rule(node);
+        return rule
+          ? [
+              [
+                position(node),
+                jsonPropertyName(this.program, node.source, this.casing),
+                rule,
+              ],
+            ]
+          : [];
+      },
     );
+    const props = model ? modelProperties(model) : [];
+    for (const [index, prop] of props.entries()) {
+      const rule = this.fixed(prop);
+      if (!rule) continue;
+      // Key the rule by the element, unless a field already has that key.
+      let key = jsonPropertyName(this.program, prop, this.casing);
+      while (entries.some(([, used]) => used === key)) key = `_${key}`;
+      entries.push([index, key, rule]);
+    }
+    return Object.fromEntries(
+      entries.sort(([a], [b]) => a - b).map(([, key, rule]) => [key, rule]),
+    );
+  }
+
+  /**
+   * The rule for an element no field fills: a literal-typed element writes its value, and an
+   * element whose own elements all do is a wrapper of them. Anything else has no rule.
+   */
+  private fixed(prop: ModelProperty): XmlTransformRules | undefined {
+    if (isAttribute(this.program, prop)) return undefined;
+    const value = literalValue(prop.type);
+    const namespace = elementNamespace(this.program, prop);
+    const transform = {
+      target: xmlName(this.program, prop),
+      ...(namespace && namespace.namespace !== this.defaultNamespace
+        ? { namespace: namespace.prefix }
+        : {}),
+    };
+    if (value !== undefined)
+      return { xml_transform: { ...transform, static_value: String(value) } };
+    const type = prop.type;
+    if (type.kind !== "Model" || type.indexer) return undefined;
+    const elements = modelProperties(type).filter(
+      (p) => !isAttribute(this.program, p),
+    );
+    if (!elements.length) return undefined;
+    const children = elements.map((p) => this.fixed(p));
+    if (children.some((child) => !child)) return undefined;
+    return {
+      xml_transform: { ...transform, type: "nested_object" },
+      ...this.of([], type),
+    };
   }
 
   private rule(node: MappingNode): XmlTransformRules | undefined {
@@ -233,10 +284,11 @@ class Rules {
           }
         : {}),
     };
+    const model = typeShape(target.type).object;
     if (node.kind === "object")
-      return { xml_transform: transform, ...this.of(node.children) };
+      return { xml_transform: transform, ...this.of(node.children, model) };
     if (node.kind === "array" && node.children.length)
-      return { xml_transform: transform, items: this.of(node.children) };
+      return { xml_transform: transform, items: this.of(node.children, model) };
     return { xml_transform: transform };
   }
 }

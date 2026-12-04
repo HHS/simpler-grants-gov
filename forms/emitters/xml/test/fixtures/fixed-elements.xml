@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Form:FormRoot xmlns:Form="http://example.gov/form" xmlns:Glob="http://example.gov/global">
+  <Glob:FormVersionIdentifier>1.0</Glob:FormVersionIdentifier>
+  <Form:Fixed>bar</Form:Fixed>
+  <Form:FixedGroup>
+    <Form:Foo>bar</Form:Foo>
+    <Form:Baz>0</Form:Baz>
+  </Form:FixedGroup>
+  <Form:Name>Example</Form:Name>
+</Form:FormRoot>
