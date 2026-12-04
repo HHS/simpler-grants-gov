@@ -1,11 +1,11 @@
 'use strict';
 
-var https = require('https');
 var os = require('os');
 require('crypto');
 var fs = require('fs');
 require('path');
 var http = require('http');
+var https = require('https');
 require('net');
 var require$$1 = require('tls');
 var events$1 = require('events');
@@ -28754,22 +28754,6 @@ function info(message) {
     process.stdout.write(message + os__namespace.EOL);
 }
 
-//  # Sample index.js (vanilla JS, no build required):
-process.env.INPUT_NAME || "World";
-// from https://github.com/surmon-china/action-ssl-cert-expiry-checker/blob/main/index.js
-// https://docs.github.com/en/actions/creating-actions/creating-a-javascript-action
-// https://github.com/actions/toolkit/tree/main/packages/core
-// domains for test:
-// - normal: google.com
-// - expired: httpforever.com
-// - error: anydomaintest.io
-// - no certificate: It should never happen
-/**
- * Get SSL certificate
- * @param {string} domain
- * @returns {Promise<any>}
- */
-new https.Agent({ timeout: 3000, keepAlive: false });
 const mainACM = async () => {
     const data = fs.readFileSync("certificates.json");
     const certs = JSON.parse(data);
@@ -28778,50 +28762,68 @@ const mainACM = async () => {
     const domainResults = {};
     for (const cert of certs.CertificateSummaryList) {
         try {
-            const expDate = new Date(cert.NotAfter);
-            const expireDate = expDate.toString();
-            const remainingDays = Math.floor((expDate - new Date()) / (24 * 60 * 60 * 1000));
-            const stDate = new Date(cert.NotBefore);
-            const startDate = stDate.toString();
-            const daysOld = Math.floor((new Date() - stDate) / (24 * 60 * 60 * 1000));
-            if (!Object.keys(domainResults).includes(cert.DomainName)) {
-                const domainResult = {
+            if (["ISSUED", "EXPIRED"].indexOf(cert.Status) > -1 || cert.InUse) {
+                const expDate = new Date(cert.NotAfter);
+                const expireDate = expDate.toString();
+                const remainingDays = Math.floor((expDate - new Date()) / (24 * 60 * 60 * 1000));
+                const stDate = new Date(cert.NotBefore);
+                const startDate = stDate.toString();
+                const daysOld = Math.floor((new Date() - stDate) / (24 * 60 * 60 * 1000));
+                if (!Object.keys(domainResults).includes(cert.DomainName)) {
+                    const domainResult = {
+                        domainName: cert.DomainName,
+                        allResults: [],
+                        latestResult: undefined,
+                        inUse: undefined,
+                    };
+                    domainResults[cert.DomainName] = domainResult;
+                }
+                const result = {
                     domainName: cert.DomainName,
-                    allResults: [],
-                    latestResult: null,
+                    startDate: cert.NotBefore,
+                    startDaysAgo: daysOld,
+                    expireDate: cert.NotAfter,
+                    expireDaysLeft: remainingDays,
+                    inUse: cert.InUse,
+                    status: cert.Status,
                 };
-                domainResults[cert.DomainName] = domainResult;
+                const domainResult = domainResults[cert.DomainName];
+                domainResult.allResults.push(result);
+                if (result.startDaysAgo < 0) {
+                    warning(`Future start date, skipping, ${result.domainName}, ${result.startDate}`);
+                }
+                if ((domainResult.latestResult == null ||
+                    result.startDaysAgo < domainResult.latestResult.startDaysAgo) &&
+                    result.startDaysAgo > 0) {
+                    domainResult.latestResult = result;
+                }
+                domainResult.inUse = result.inUse ? result : domainResult.inUse;
             }
-            const result = {
-                domainName: cert.DomainName,
-                startDate: cert.NotBefore,
-                startDaysAgo: daysOld,
-                expireDate: cert.NotAfter,
-                expireDaysLeft: remainingDays,
-            };
-            const domainResult = domainResults[cert.DomainName];
-            domainResult.allResults.push(result);
-            if (result.startDate < 0) {
-                warning(`Future start date, skipping, ${result.domainName}, ${result.startDate}`);
-            }
-            if ((domainResult.latestResult == null ||
-                result.startDaysAgo < domainResult.latestResult.startDaysAgo) &&
-                result.startDaysAgo > 0) {
-                domainResult.latestResult = result;
+            else {
+                info(`Skipping cert for ${cert.DomainName} due to status, ${cert.Status}, in use: ${cert.InUse}`);
             }
         }
         catch (e) {
             errors.push({ error: e, cert });
             console.error(e);
+            setFailed(`Error encountered: ${e}`);
         }
     }
     Object.keys(domainResults).forEach((domain) => {
         const domainResult = domainResults[domain];
         const latest = domainResult.latestResult;
+        const inUse = domainResult.inUse;
         //console.log("domain", domain);
         info(JSON.stringify({ domain, latest, count: domainResult.allResults.length }));
-        if (latest?.expireDaysLeft < 10) {
+        if (!latest?.inUse && latest?.expireDaysLeft > 0) {
             domainResult.warning = true;
+            if (inUse?.expireDaysLeft < 5) {
+                warning(`${domain}, not in use, must be switched in before expiration of original cert, days left: ${inUse?.expireDaysLeft}, expiration date: ${inUse?.expireDate}`);
+            }
+        }
+        if (latest?.inUse && latest?.expireDaysLeft < 10) {
+            domainResult.warning = true;
+            setFailed(`${domain}, ${latest?.expireDaysLeft < 0 ? "EXPIRED" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
         }
     });
     if (errors.length > 0) {
@@ -28830,20 +28832,5 @@ const mainACM = async () => {
             console.dir(error);
         }
     }
-    Object.keys(domainResults).forEach((domain) => {
-        const domainResult = domainResults[domain];
-        domainResult.latestResult;
-        if (domain === "api.simpler.grants.gov") {
-            console.dir({ domainResult });
-            domainResult.allResults.forEach((result) => {
-                console.dir({ result });
-            });
-        }
-        if (domainResult.warning) {
-            setFailed(`${domain}, ${domainResult.warning}`);
-        }
-    });
 };
 mainACM();
-//mainHTTPS();
-//fs.appendFileSync(process.env.GITHUB_OUTPUT, `greeting=${greeting}\n`);

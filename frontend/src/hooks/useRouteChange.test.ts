@@ -35,4 +35,31 @@ describe("useRouteChange", () => {
 
     expect(mockHandler).toHaveBeenCalledTimes(2);
   });
+  it("does not call the handler again when only the handler changes", () => {
+    const firstHandler = jest.fn();
+    const nextHandler = jest.fn();
+    const { rerender } = renderHook(
+      ({ handler }: { handler: () => void }) => useRouteChange(handler),
+      { initialProps: { handler: firstHandler } },
+    );
+
+    rerender({ handler: nextHandler });
+
+    expect(firstHandler).toHaveBeenCalledTimes(1);
+    expect(nextHandler).not.toHaveBeenCalled();
+  });
+  it("calls the latest handler when the route changes", () => {
+    const firstHandler = jest.fn();
+    const nextHandler = jest.fn();
+    const { rerender } = renderHook(
+      ({ handler }: { handler: () => void }) => useRouteChange(handler),
+      { initialProps: { handler: firstHandler } },
+    );
+
+    pathname += "hello";
+    rerender({ handler: nextHandler });
+
+    expect(firstHandler).toHaveBeenCalledTimes(1);
+    expect(nextHandler).toHaveBeenCalledTimes(1);
+  });
 });

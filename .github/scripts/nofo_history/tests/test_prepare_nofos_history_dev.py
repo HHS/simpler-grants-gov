@@ -237,6 +237,33 @@ class PreparationTests(unittest.TestCase):
             self.run_prepare()
         self.assertFalse(any(op == "run-task" for _, op, _ in self.calls))
 
+    def test_production_task_marker_blocks_an_overlapping_retry(self):
+        old_environment, old_label, old_started_by = (
+            history.ENVIRONMENT,
+            history.LABEL,
+            history.STARTED_BY,
+        )
+        try:
+            history.ENVIRONMENT = "prod"
+            history.LABEL = "production"
+            history.STARTED_BY = "nofo-history-prod"
+            self.active = ["existing-production-task"]
+            with self.assertRaisesRegex(RuntimeError, "already active"):
+                self.run_prepare()
+        finally:
+            history.ENVIRONMENT, history.LABEL, history.STARTED_BY = (
+                old_environment,
+                old_label,
+                old_started_by,
+            )
+        active_check = next(
+            params
+            for _, operation, params in self.calls
+            if operation == "list-tasks" and "started_by" in params
+        )
+        self.assertEqual(active_check["started_by"], "nofo-history-prod")
+        self.assertFalse(any(op == "run-task" for _, op, _ in self.calls))
+
     def test_launch_failure_does_not_claim_success(self):
         self.launch = {"tasks": [], "failures": [{"reason": "capacity"}]}
         with self.assertRaisesRegex(RuntimeError, "did not start"):
@@ -277,6 +304,31 @@ class PreparationTests(unittest.TestCase):
         with patch.object(history, "wait_for_task", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_prepare()
+        self.assertTrue(any(op == "stop-task" for _, op, _ in self.calls))
+
+    def test_production_interruption_after_launch_requests_stop(self):
+        old_environment, old_label, old_started_by = (
+            history.ENVIRONMENT,
+            history.LABEL,
+            history.STARTED_BY,
+        )
+        try:
+            history.ENVIRONMENT = "prod"
+            history.LABEL = "production"
+            history.STARTED_BY = "nofo-history-prod"
+            with patch.object(history, "wait_for_task", side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    self.run_prepare()
+        finally:
+            history.ENVIRONMENT, history.LABEL, history.STARTED_BY = (
+                old_environment,
+                old_label,
+                old_started_by,
+            )
+        launch = next(
+            params for _, operation, params in self.calls if operation == "run-task"
+        )
+        self.assertEqual(launch["started_by"], "nofo-history-prod")
         self.assertTrue(any(op == "stop-task" for _, op, _ in self.calls))
 
     def test_diagnostic_failure_blocks_success(self):

@@ -16,6 +16,8 @@ from pathlib import Path
 
 STARTED_BY = "nofo-history-dev"
 MODULE = "infra/nofos/service"
+ENVIRONMENT = "infra-dev"
+LABEL = "dev"
 SUCCESS = "Document audit index complete: 0 events missing."
 TIMEOUT = 30 * 60
 VERIFICATION_FIELDS = {
@@ -252,12 +254,17 @@ def prepare():
         or os.environ.get("GITHUB_REF") != "refs/heads/main"
     ):
         raise RuntimeError(
-            "Run the fixed dev workflow from main; arguments are not accepted."
+            f"Run the fixed {LABEL} workflow from main; arguments are not accepted."
         )
-    subprocess.run(["./bin/terraform-init", MODULE, "infra-dev"], check=True)
+    subprocess.run(["./bin/terraform-init", MODULE, ENVIRONMENT], check=True)
     cluster, service_name = output("service_cluster_name"), output("service_name")
-    service = require_stable_service(cluster, service_name)
-    require_no_preparation(cluster, service["taskDefinition"])
+    service = require_stable_service(cluster, service_name, label=LABEL.capitalize())
+    require_no_preparation(
+        cluster,
+        service["taskDefinition"],
+        started_by=STARTED_BY,
+        label=LABEL,
+    )
     # Pin the revision used by the service, not the latest task-definition family.
     definition = aws(
         "ecs", "describe-task-definition", task_definition=service["taskDefinition"]
@@ -315,7 +322,7 @@ def prepare():
     if not tasks:
         raise RuntimeError("Preparation task did not start.")
     task_arn = tasks[0]["taskArn"]
-    print(f"Dev preparation task: {task_arn}", flush=True)
+    print(f"{LABEL.capitalize()} preparation task: {task_arn}", flush=True)
     stopped = False
     try:
         if result.get("failures"):
@@ -349,9 +356,9 @@ def prepare():
                 else "Could not confirm completeness and zero unresolved ownership from logs. Keep Constance disabled and inspect the task."
             )
         message = (
-            "Read-only dev diagnosis complete. Constance is unchanged; this does not authorize enabling indexed history."
+            f"Read-only {LABEL} diagnosis complete. Constance is unchanged; this does not authorize enabling indexed history."
             if diagnose or verify
-            else "Dev backfill and completeness check passed. Constance is unchanged; you may now enable DOCUMENT_HISTORY_INDEX_ENABLED in dev and test history."
+            else f"{LABEL.capitalize()} backfill and completeness check passed. Constance is unchanged; you may now enable DOCUMENT_HISTORY_INDEX_ENABLED in {LABEL} and test history."
         )
         print(message, flush=True)
         if os.environ.get("GITHUB_STEP_SUMMARY"):
@@ -381,9 +388,13 @@ def interrupted(signum, frame):
     raise RuntimeError("Preparation interrupted; requesting task cleanup.")
 
 
-if __name__ == "__main__":
+def install_interruption_handlers():
     signal.signal(signal.SIGTERM, interrupted)
     signal.signal(signal.SIGINT, interrupted)
+
+
+if __name__ == "__main__":
+    install_interruption_handlers()
     try:
         prepare()
     except Exception as error:

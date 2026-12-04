@@ -8,6 +8,9 @@ import {
   type SummaryItem,
 } from "@/lib/collapsible";
 import type { ControlProps, UISchemaElement } from "@jsonforms/core";
+import { useJsonForms } from "@jsonforms/react";
+import type { RJSFSchema } from "@rjsf/utils";
+import { controlToNodes } from "@sgg/frontend/components/apply-form/jsonforms";
 import { renderWidget } from "@sgg/frontend/components/apply-form/widgets/WidgetRenderers";
 import type { FormattedFormValidationWarning } from "@sgg/frontend/types/applyForm/types";
 import { isFieldRequired } from "@sgg/frontend/utils/applyForm/applyFormUtils";
@@ -15,8 +18,7 @@ import { getFieldListChildErrors } from "@sgg/frontend/utils/applyForm/fieldList
 import { getFieldConfig } from "@sgg/frontend/utils/applyForm/getFieldConfig";
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 
-import { controlToNodes } from "../../../../vendor/sgg/jsonFormsUiSchema";
-import { AdapterContext } from "../../../../vendor/sgg/renderers";
+import { PreviewWarnings } from "../PreviewWarnings";
 import { SectionDepth } from "../sections/SectionDepth";
 import CollapsibleHeader from "./CollapsibleHeader";
 import SummaryList from "./SummaryList";
@@ -372,16 +374,18 @@ export function CollapsibleListControl({
   visible,
   enabled,
 }: ControlProps) {
-  const context = useContext(AdapterContext);
+  const core = useJsonForms().core;
+  const warnings = useContext(PreviewWarnings);
   const depth = useContext(SectionDepth);
-  if (!visible || !context) return null;
-  const [node] = controlToNodes(uischema, context.schema);
+  if (!visible || !core) return null;
+  const formSchema = core.schema as RJSFSchema;
+  const [node] = controlToNodes(uischema, formSchema);
   if (node?.type !== "fieldList") return null;
   const config = getFieldConfig({
     uiFieldObject: node,
-    formSchema: context.schema,
-    errors: context.errors ?? null,
-    formData: context.formData,
+    formSchema,
+    errors: warnings,
+    formData: (core.data ?? {}) as object,
     requiredField: false,
   });
   // `key` is React's, not a prop: spread it and React warns.
@@ -394,7 +398,7 @@ export function CollapsibleListControl({
       detail={
         (uischema.options as { detail?: UISchemaElement } | undefined)?.detail
       }
-      disabled={!enabled || !!context.isFormLocked}
+      disabled={!enabled}
       depth={depth}
     />
   );
