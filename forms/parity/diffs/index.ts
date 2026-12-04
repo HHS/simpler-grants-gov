@@ -19,6 +19,7 @@ import { DIFF as grantsGovLobbying } from "./grants-gov-lobbying-form.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
 import { DIFF as nasaOtherProjectInformation } from "./nasa-other-project-information.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
+import { DIFF as nehInstitutionalProfile } from "./neh-institutional-profile.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
 import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-expanded.ts";
 import { DIFF as nsfReviewers } from "./nsf-suggested-reviewers.ts";
@@ -88,4 +89,5 @@ export const DIFFS: FormDiff[] = [
   nasaOtherProjectInformation,
   afriProjectType,
   phsAssignmentRequest,
+  nehInstitutionalProfile,
 ];
