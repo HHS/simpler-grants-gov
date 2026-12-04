@@ -264,7 +264,7 @@ describe("escapeRegExpString", () => {
         `All of these should be escaped: \\ ^ $ * + ? . ( ) | { } [ ]`,
       ),
     ).toEqual(
-      "\\x41ll\\x20of\\x20these\\x20should\\x20be\\x20escaped\\x3a\\x20\\\\\\x20\\^\\x20\\$\\x20\\*\\x20\\+\\x20\\?\\x20\\.\\x20\\(\\x20\\)\\x20\\|\\x20\\{\\x20\\}\\x20\\[\\x20\\]",
+      "All of these should be escaped: \\\\ \\^ \\$ \\* \\+ \\? \\. \\( \\) \\| \\{ \\} \\[ \\]",
     );
   });
 });

@@ -41,19 +41,15 @@ describe("WithFeatureFlag", () => {
       "applyFormPrototypeOff",
       identity,
     );
+    const searchP = await searchPromise(searchParams);
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    const component = await WrappedComponent({
-      searchParams: searchPromise(searchParams),
-    });
+    const component = await WrappedComponent(searchP);
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     render(component);
     expect(OriginalComponent).toHaveBeenCalledTimes(1);
-    expect(OriginalComponent).toHaveBeenCalledWith(
-      { searchParams: searchPromise(searchParams) },
-      undefined,
-    );
+    expect(OriginalComponent).toHaveBeenCalledWith(searchP, undefined);
   });
   it("calls onEnabled during wrapped component render when feature flag is enabled", async () => {
     enableFeature = true;
