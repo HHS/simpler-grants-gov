@@ -8,9 +8,9 @@ locals {
   environments = ["staging", "prod"]
   project_name = module.project_config.project_name
 
-  # Drupal's database is not part of this app yet. See
-  # https://github.com/HHS/simpler-grants-gov/issues/12863
-  has_database = false
+  # Drupal's database lives in infra/cms/database. Drupal connects as the
+  # migrator user; see https://github.com/HHS/simpler-grants-gov/issues/12863
+  has_database = true
 
   # Drupal has no outbound internet access. Modules and updates are installed when the
   # container image is built (see the CMS sign-in and network access ADR).
