@@ -11,6 +11,7 @@
     }
   ],
   "require": {
+    "aws/aws-sdk-php": "^3.336",
     "composer/installers": "^2.3",
     "drupal/core-composer-scaffold": "^11.4",
     "drupal/core-recommended": "^11.4",
