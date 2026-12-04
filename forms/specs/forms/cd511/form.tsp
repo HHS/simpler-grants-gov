@@ -15,6 +15,10 @@ namespace Forms.CD511;
 
 // The data only: how an applicant is shown it is `CD511Layout`, in layout.tsp.
 /** CD511 Form, Grants.gov version 1.1. */
+@Sgg.sync(#{
+  instructions: "19378c21-5bc4-4253-aa23-25027daf3f06",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "cd511", formName: "CD511 Form" })
 @GrantsGov.form(#{
   legacyFormId: 276,

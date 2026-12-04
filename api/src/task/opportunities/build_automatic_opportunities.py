@@ -36,6 +36,7 @@ from src.form_schema.forms import (
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
+    CD511Generated_v1_1,
     EDAbstractGenerated_v1_1,
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
@@ -863,6 +864,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "Grants.gov Lobbying Form (Generated)",
                 GGLobbyingGenerated_v1_1.form_id,
                 "0813469f-c681-4071-b20c-841c75ab6d66",
+            ),
+            (
+                "E2E-CD511G",
+                "CD511 Form (Generated)",
+                CD511Generated_v1_1.form_id,
+                "0d3a155f-9fc4-41d5-85a9-c930377e9f57",
             ),
             (
                 "E2E-SF424",
