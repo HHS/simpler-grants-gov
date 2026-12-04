@@ -28,6 +28,9 @@ function dateOnly(program: Program, property: ModelProperty): boolean {
   return false;
 }
 
+/** Providers that fill a date, so they can populate a date answer as well as a text one. */
+const DATE_RULES = new Set(["current_date", "competition_closing_date"]);
+
 /**
  * `@Sgg.sync` installs a form, so it belongs on a model with `@Meta.form`, and that form
  * needs the Grants.gov identity the API registers it under. A form installed with XML
@@ -40,7 +43,7 @@ export function $onValidate(program: Program): void {
       const property = target as ModelProperty;
       if (
         !isStringType(program, property.type) &&
-        !(rule === "current_date" && dateOnly(program, property))
+        !(DATE_RULES.has(String(rule)) && dateOnly(program, property))
       )
         reportDiagnostic(program, {
           code: "invalid-population-target",

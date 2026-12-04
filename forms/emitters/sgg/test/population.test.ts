@@ -59,6 +59,16 @@ describe("API rule declarations", () => {
     });
   });
 
+  it.each([
+    ["prePopulate(Sgg.PrePopulationRule.competitionClosingDate)"],
+    ["postPopulate(Sgg.PostPopulationRule.currentDate)"],
+  ])("fills a date answer from a date provider: %s", async (decorator) => {
+    const p = await programWith(
+      `model DateAnswer { @Sgg.${decorator} answer: plainDate; }`,
+    );
+    expect(p.diagnostics).toEqual([]);
+  });
+
   it("rejects an answer with contradictory population phases", async () => {
     const p = await programWith(`
       model Conflicting {

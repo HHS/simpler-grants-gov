@@ -26,7 +26,7 @@ export const $lib = createTypeSpecLibrary({
     "invalid-population-target": {
       severity: "error",
       messages: {
-        default: paramMessage`The ${"rule"} provider cannot populate ${"name"}'s type. Use a text answer, or a date answer for current_date.`,
+        default: paramMessage`The ${"rule"} provider cannot populate ${"name"}'s type. Use a text answer, or a date answer for current_date or competition_closing_date.`,
       },
     },
     "conflicting-population": {

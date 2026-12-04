@@ -155,6 +155,12 @@ def get_competition_title(context: JsonRuleContext, json_rule: JsonRule) -> str 
     return competition.competition_title
 
 
+def get_competition_closing_date(context: JsonRuleContext, json_rule: JsonRule) -> str | None:
+    """Get the competition's closing date, as an ISO date string"""
+    closing_date = context.application_form.application.competition.closing_date
+    return closing_date.isoformat() if closing_date else None
+
+
 def get_signature(context: JsonRuleContext, json_rule: JsonRule) -> str | None:
     """Get the signature of the user submitting the application
 
@@ -317,6 +323,7 @@ PRE_POPULATION_MAPPER: dict[str, population_func] = {
     "assistance_listing_program_title": get_assistance_listing_program_title,
     "public_competition_id": get_public_competition_id,
     "competition_title": get_competition_title,
+    "competition_closing_date": get_competition_closing_date,
     "sum_monetary": sum_monetary_values,
     "multiply_by_percentage": multiply_by_percentage,
     "subtract_monetary": subtract_monetary_values,
