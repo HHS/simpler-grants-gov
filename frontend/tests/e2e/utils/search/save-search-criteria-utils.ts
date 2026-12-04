@@ -32,6 +32,29 @@ export type SaveSearchCriteriaCase = {
   expectedDefinition: Record<string, string>;
 };
 
+// A search with no status in the URL is saved with the default statuses (Forecasted and
+// Open) written into it, so the workspace lists them. Only the Status case sets its own.
+const DEFAULT_STATUS_DEFINITION = { Status: "Forecasted, Open" };
+
+/**
+ * Makes a saved search definition comparable: the values of a multi-value row (for example
+ * "Forecasted, Open") are sorted so the order the app lists them in does not matter.
+ */
+export function normalizeSavedSearchDefinition(
+  definition: Record<string, string>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(definition).map(([label, value]) => [
+      label,
+      value
+        .split(",")
+        .map((part) => part.trim())
+        .sort()
+        .join(", "),
+    ]),
+  );
+}
+
 async function waitForQueryParam(
   page: Page,
   name: string,
@@ -116,7 +139,10 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
     value1: "health equity",
     apply: (page, { projectName }) =>
       applyKeyword(page, "health equity", projectName),
-    expectedDefinition: { "Search terms": "health equity" },
+    expectedDefinition: {
+      "Search terms": "health equity",
+      ...DEFAULT_STATUS_DEFINITION,
+    },
   },
   {
     criteriaType: "Agency",
@@ -125,6 +151,7 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
       applyTopLevelAgency(page, "Department of Health and Human Services"),
     expectedDefinition: {
       "Top level agency": "Department of Health and Human Services",
+      ...DEFAULT_STATUS_DEFINITION,
     },
   },
   {
@@ -142,7 +169,10 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
     criteriaType: "ALN",
     value1: "93.847",
     apply: (page, { projectName }) => applyKeyword(page, "93.847", projectName),
-    expectedDefinition: { "Search terms": "93.847" },
+    expectedDefinition: {
+      "Search terms": "93.847",
+      ...DEFAULT_STATUS_DEFINITION,
+    },
   },
   {
     // The feature calls this "Closing date: soonest first"; the option is labelled
@@ -151,7 +181,10 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
     value1: "Closing date: soonest first",
     apply: (page, { isMobile, projectName }) =>
       applySortOption(page, "closeDateAsc", isMobile, projectName),
-    expectedDefinition: { "Sort by": "Close date (Soonest)" },
+    expectedDefinition: {
+      "Sort by": "Close date (Soonest)",
+      ...DEFAULT_STATUS_DEFINITION,
+    },
   },
   {
     criteriaType: "Query with operator",
@@ -165,6 +198,7 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
     expectedDefinition: {
       "Search terms": "health equity",
       "Query and/or operator": "AND",
+      ...DEFAULT_STATUS_DEFINITION,
     },
   },
   {
@@ -179,6 +213,7 @@ export const SAVE_SEARCH_CRITERIA_CASES: SaveSearchCriteriaCase[] = [
     expectedDefinition: {
       "Search terms": "mental substance use",
       "Query and/or operator": "OR",
+      ...DEFAULT_STATUS_DEFINITION,
     },
   },
 ];
