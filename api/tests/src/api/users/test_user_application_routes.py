@@ -892,3 +892,29 @@ def test_user_application_list_multi_filter(
 
     applications = response.json["data"]
     assert len(applications) == expected_count
+
+
+def test_user_application_list_returns_pagination_info(
+    client, enable_factory_create, db_session, app_a, app_b
+):
+    """Test that the response includes pagination_info so PaginatedTable can page results."""
+    user, _, token = create_user_in_app(
+        db_session, application=app_a, privileges=[Privilege.VIEW_APPLICATION]
+    )
+    for extra_app in [app_b, ApplicationFactory.create()]:
+        ApplicationUserRoleFactory(
+            application_user=ApplicationUserFactory.create(user=user, application=extra_app),
+            role=RoleFactory.create(privileges=[Privilege.VIEW_APPLICATION]),
+        )
+
+    response = client.post(
+        f"/v1/users/{user.user_id}/applications",
+        json={"pagination": {"page_offset": 1, "page_size": 2}},
+        headers={"X-SGG-Token": token},
+    )
+
+    assert response.status_code == 200
+    assert len(response.json["data"]) == 2
+    pagination_info = response.json["pagination_info"]
+    assert pagination_info["total_records"] == 3
+    assert pagination_info["total_pages"] == 2
