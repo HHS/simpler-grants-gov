@@ -22,6 +22,8 @@ import { FRA_F_30_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/fr
 import { FRA_F_30_FORM_CONFIG } from "tests/e2e/apply/fixtures/fra-f-30-field-definitions";
 import { GRANTSGOV_LOBBYING_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
 import { GRANTSGOV_LOBBYING_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-field-definitions";
+import { GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/grantsgov-lobbying-generated-data";
+import { GRANTSGOV_LOBBYING_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-generated-field-definitions";
 import {
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   KEY_CONTACTS_OPPORTUNITY_DATA,
@@ -186,6 +188,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SUPP_COVER_SHEET_NEH_OPPORTUNITY_DATA,
   LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA,
   FRA_F_30_GENERATED_OPPORTUNITY_DATA,
+  GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -243,6 +246,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   suppCoverSheetNEH: SUPP_COVER_SHEET_NEH_FORM_CONFIG,
   laborStandardsGenerated: LABOR_STANDARDS_FORM_CONFIG,
   fraF30Generated: FRA_F_30_FORM_CONFIG,
+  grantsGovLobbyingGenerated: GRANTSGOV_LOBBYING_GENERATED_FORM_CONFIG,
 };
 
 /**
