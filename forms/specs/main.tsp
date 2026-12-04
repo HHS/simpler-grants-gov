@@ -28,5 +28,6 @@ import "./forms/afri-project-type/index.tsp";
 import "./forms/phs-assignment-request/index.tsp";
 import "./forms/neh-institutional-profile/index.tsp";
 import "./forms/neh-state-councils-cover-sheet/index.tsp";
+import "./forms/ed-sf424-supplement/index.tsp";
 import "./forms/nifa-supplemental-information/index.tsp";
 import "./forms/nsf-cover-page/index.tsp";
