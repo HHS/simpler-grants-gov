@@ -120,6 +120,9 @@ RUN composer install --no-dev --no-interaction --no-progress --optimize-autoload
 RUN find web/core -type d -name tests -prune -exec rm -rf {} +
 
 COPY config ./config
+# Classes autoloaded by Composer (PSR-4), such as the IAM database password used
+# by settings.php
+COPY src ./src
 COPY web/modules/custom ./web/modules/custom
 COPY web/sites/default/settings.php ./web/sites/default/settings.php
 

@@ -133,8 +133,10 @@ module "service" {
 
   extra_environment_variables = {
     ENVIRONMENT = var.environment_name
-    # Drupal logs in with an IAM auth token, which requires TLS. libpq reads
-    # these, and the image includes the RDS certificate bundle.
+    # Drupal logs in with an IAM auth token (DB_AUTH, read by settings.php),
+    # which requires TLS. libpq reads PGSSLMODE, and the image includes the RDS
+    # certificate bundle.
+    DB_AUTH   = "iam"
     PGSSLMODE = "verify-full"
   }
 

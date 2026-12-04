@@ -9,8 +9,7 @@
  * live in cms/.env.development. See default.settings.php for every available setting.
  */
 
-use Aws\Credentials\CredentialProvider;
-use Aws\Rds\AuthTokenGenerator;
+use SimplerGrants\Cms\Database\RdsIamPassword;
 
 $databases['default']['default'] = [
   'driver' => 'pgsql',
@@ -28,27 +27,14 @@ $databases['default']['default'] = [
 ];
 
 // In AWS, Drupal logs in to Aurora with a short-lived IAM auth token instead of
-// a password. ECS provides the task role's credentials through the container
-// credentials endpoint. Tokens are valid for 15 minutes and are only checked
-// when a connection opens, so each one is cached in APCu for 10 minutes.
-if ($databases['default']['default']['password'] === '' && getenv('AWS_CONTAINER_CREDENTIALS_RELATIVE_URI')) {
-  $database = $databases['default']['default'];
-  $cache_key = "rds-auth-token:{$database['host']}:{$database['port']}:{$database['username']}";
-  $use_apcu = function_exists('apcu_enabled') && apcu_enabled();
-  $token = $use_apcu ? apcu_fetch($cache_key) : FALSE;
-  if (!is_string($token)) {
-    $generator = new AuthTokenGenerator(CredentialProvider::defaultProvider());
-    $token = $generator->createToken(
-      "{$database['host']}:{$database['port']}",
-      getenv('AWS_REGION') ?: getenv('AWS_DEFAULT_REGION') ?: 'us-east-1',
-      $database['username'],
-    );
-    if ($use_apcu) {
-      apcu_store($cache_key, $token, 600);
-    }
-  }
-  $databases['default']['default']['password'] = $token;
-  unset($database, $cache_key, $use_apcu, $token, $generator);
+// a password. The service sets DB_AUTH=iam along with PGSSLMODE=verify-full,
+// since IAM auth requires TLS.
+if (getenv('DB_AUTH') === 'iam') {
+  $databases['default']['default']['password'] = RdsIamPassword::fromEnvironment()->get(
+    $databases['default']['default']['host'],
+    $databases['default']['default']['port'],
+    $databases['default']['default']['username'],
+  );
 }
 
 $settings['hash_salt'] = getenv('DRUPAL_HASH_SALT') ?: '';

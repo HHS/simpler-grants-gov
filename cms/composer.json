@@ -23,6 +23,16 @@
   "conflict": {
     "drupal/drupal": "*"
   },
+  "autoload": {
+    "psr-4": {
+      "SimplerGrants\\Cms\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "SimplerGrants\\Cms\\Tests\\": "tests/"
+    }
+  },
   "minimum-stability": "stable",
   "prefer-stable": true,
   "config": {

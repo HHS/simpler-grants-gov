@@ -10,7 +10,8 @@ locals {
   # migrator's login policy through extra_policies in main.tf. See
   # https://github.com/HHS/simpler-grants-gov/issues/12863
   db_vars = {
-    security_group_ids         = module.database.security_group_ids
+    security_group_ids = module.database.security_group_ids
+    # Required by db_vars. Drupal doesn't use the app user's login.
     app_access_policy_arn      = module.database.app_access_policy_arn
     migrator_access_policy_arn = module.database.migrator_access_policy_arn
     connection_info = {
