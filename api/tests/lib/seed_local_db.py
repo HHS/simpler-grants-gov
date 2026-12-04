@@ -820,6 +820,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "cf2ef4de-b800-420b-8a13-e881e2dc64b3",
         ),
         (
+            "PHS_AssignmentRequestForm_4_0_Generated",
+            "E2E-PHSARG",
+            "PHS Assignment Request Form (Generated)",
+            "c11b34b3-91c4-42a0-baa7-69ac6853a36d",
+            "497011c5-f3ac-4313-8bef-8fe518c94b62",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",

@@ -9,6 +9,11 @@ from src.form_schema.forms import (
 )
 
 EXPECTED_FORM_DATA = {
+    833: {
+        "form_name": "PHS Assignment Request Form",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
+    },
     713: {
         "form_name": "Application for Federal Assistance (SF-424)",
         "omb_number": "4040-0004",
@@ -512,6 +517,19 @@ def test_sf424_r_r_multi_project_cover_generated_v4_0(
 
 def test_afri_project_type_generated_v2_0(afri_project_type_generated_v2_0):
     form = afri_project_type_generated_v2_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_phs_assignment_request_generated_v4_0(phs_assignment_request_generated_v4_0):
+    form = phs_assignment_request_generated_v4_0
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]

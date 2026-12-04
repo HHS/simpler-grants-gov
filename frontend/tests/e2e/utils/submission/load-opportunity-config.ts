@@ -40,6 +40,8 @@ import {
   OTHER_NARRATIVE_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/other-narrative-attachment-data";
 import { OTHER_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/other-narrative-attachment-field-definitions";
+import { PHS_ASSIGNMENT_REQUEST_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-assignment-request-data";
+import { PHS_ASSIGNMENT_REQUEST_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-assignment-request-field-definitions";
 import { PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-career-development-data";
 import { PHS_CAREER_DEVELOPMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-career-development-field-definitions";
 import { PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-plan-form-data";
@@ -150,6 +152,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SF424_R_R_GENERATED_OPPORTUNITY_DATA,
   SF424_R_R_MULTI_PROJECT_COVER_GENERATED_OPPORTUNITY_DATA,
   AFRI_PROJECT_TYPE_GENERATED_OPPORTUNITY_DATA,
+  PHS_ASSIGNMENT_REQUEST_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
@@ -174,6 +177,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   nsfSuggestedReviewers: NSF_SUGGESTED_REVIEWERS_FORM_CONFIG,
   nasaPIAndAORGenerated: NASA_PI_AND_AOR_FORM_CONFIG,
   afriProjectTypeGenerated: AFRI_PROJECT_TYPE_FORM_CONFIG,
+  phsAssignmentRequestGenerated: PHS_ASSIGNMENT_REQUEST_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,
