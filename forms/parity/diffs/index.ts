@@ -15,6 +15,7 @@ import { DIFF as otherNarrative } from "./other-attachments-form.ts";
 import { DIFF as phsCareerDevelopment } from "./phs-398-career-development-award-supplemental-form.ts";
 import { DIFF as phsResearchPlan } from "./phs-398-research-plan.ts";
 import { DIFF as phsResearchTraining } from "./phs-398-research-training-program-plan.ts";
+import { DIFF as phsAssignmentRequest } from "./phs-assignment-request-form.ts";
 import { DIFF as projectAbstractSummary } from "./project-abstract-summary.ts";
 import { DIFF as projectAbstract } from "./project-abstract.ts";
 import { DIFF as projectNarrative } from "./project-narrative-attachment-form.ts";
@@ -54,4 +55,5 @@ export const DIFFS: FormDiff[] = [
   researchCover,
   researchMultiProjectCover,
   afriProjectType,
+  phsAssignmentRequest,
 ];
