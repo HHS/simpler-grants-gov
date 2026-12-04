@@ -1,12 +1,363 @@
 {
   "title": "NIFA Supplemental Information",
   "slug": "nifa-supplemental-information",
-  "status": "backlog",
+  "status": "in_progress",
   "family": [],
   "category": "Agency-Specific Supplement Forms",
   "apps_count": 18405,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/483",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/NIFA_Supplemental_Info_1_2-V1.2_F483.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NIFA_Supplemental_Info_1_2-V1.2.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NIFA_Supplemental_Info_1_2-V1.2_F483.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NIFA_Supplemental_Info_1_2-V1.2_F483.xls",
+  "spec_id": "nifa-supplemental-information",
+  "omb_number": "0524-0039",
+  "expiration_date": "08/31/2025",
+  "widgets": [
+    "TextWidget",
+    "SelectWidget",
+    "CheckboxWidget",
+    "RadioWidget",
+    "AttachmentWidget"
+  ],
+  "description": "NIFA asks for the program code, the applicant's type and NIFA-specific institution designations, its ASAP recipient ID, key words, and an optional conflict of interest list.",
+  "notes": [
+    "Funding Opportunity Name and Number are filled before the applicant opens the form (`gg_pre_population` rules `opportunity_title` and `opportunity_number`), so the form shows them read-only.",
+    "The DAT copies Type of Applicant from the SF-424. Until forms can read each other's answers (#13669), the applicant selects it from the question bank's applicant type list, whose values are the ones the SF-424 writes.",
+    "Additional Applicant Types is enabled and required when the type of applicant is H or X. The DAT offers only the land-grant choices and Other when the type is H; the form offers every choice, so an H applicant could pick USDA Agency or Other Federal Agency. Both pass the XSD.",
+    "Each supplemental applicant type is a checkbox written as its own Yes/No element.",
+    "The ASAP Recipient ID shows, and is required, only when the applicant answers Yes.",
+    "The program code name and code join the funding opportunity under `opportunity`, as the common model keeps a program code on the opportunity."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "1. Funding Opportunity",
+      "children": [
+        {
+          "kind": "field",
+          "id": "opportunity-title",
+          "label": "Funding Opportunity Name",
+          "dat_field": "1-2",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Pre-populated from the Application cover sheet. This field is required.",
+          "constraints": "minLength 1, maxLength 255",
+          "json_path": "opportunity.title",
+          "xml_path": "NIFA_Supplemental_Info_1_2:FundingOpportunity/NIFA_Supplemental_Info_1_2:FundingOpportunityTitle"
+        },
+        {
+          "kind": "field",
+          "id": "opportunity-number",
+          "label": "Funding Opportunity Number",
+          "dat_field": "1-3",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Pre-populated from the Application cover sheet. This field is required.",
+          "constraints": "minLength 1, maxLength 40",
+          "json_path": "opportunity.number",
+          "xml_path": "NIFA_Supplemental_Info_1_2:FundingOpportunity/NIFA_Supplemental_Info_1_2:FundingOpportunityNumber"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "2. Program to which you are applying",
+      "children": [
+        {
+          "kind": "field",
+          "id": "program-name",
+          "label": "Program Code Name",
+          "dat_field": "2-2",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the name of the program to which you are applying exactly as instructed in the full announcement. This field is required.",
+          "constraints": "minLength 1, maxLength 80",
+          "json_path": "opportunity.program_name",
+          "xml_path": "NIFA_Supplemental_Info_1_2:ProgramGroup/NIFA_Supplemental_Info_1_2:ProgramCodeName"
+        },
+        {
+          "kind": "field",
+          "id": "program-code",
+          "label": "Program Code",
+          "dat_field": "2-3",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency. This field is required.",
+          "constraints": "minLength 1, maxLength 5",
+          "json_path": "opportunity.program_code",
+          "xml_path": "NIFA_Supplemental_Info_1_2:ProgramGroup/NIFA_Supplemental_Info_1_2:ProgramCode"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "3-5. Type of Applicant",
+      "children": [
+        {
+          "kind": "field",
+          "id": "applicant-type",
+          "label": "3. Type of Applicant",
+          "dat_field": "3-1",
+          "required": true,
+          "type": "Dropdown",
+          "widget": "SelectWidget",
+          "help_text": "Select the type of applicant.",
+          "constraints": "enum [\"A: State Government\", \"B: County Government\", \"C: City or Township Government\", \"D: Special District Government\", \"E: Regional Organization\", \"F: U.S. Territory or Possession\", \"G: Independent School District\", \"H: Public/State Controlled Institution of Higher Education\", \"I: Indian/Native American Tribal Government (Federally Recognized)\", \"J: Indian/Native American Tribal Government (Other than Federally Recognized)\", \"K: Indian/Native American Tribally Designated Organization\", \"L: Public/Indian Housing Authority\", \"M: Nonprofit with 501C3 IRS Status (Other than Institution of Higher Education)\", \"N: Nonprofit without 501C3 IRS Status (Other than Institution of Higher Education)\", \"O: Private Institution of Higher Education\", \"P: Individual\", \"Q: For-Profit Organization (Other than Small Business)\", \"R: Small Business\", \"S: Hispanic-serving Institution\", \"T: Historically Black Colleges and Universities (HBCUs)\", \"U: Tribally Controlled Colleges and Universities (TCCUs)\", \"V: Alaska Native and Native Hawaiian Serving Institutions\", \"W: Non-domestic (non-US) Entity\", \"X: Other (specify)\"]",
+          "json_path": "applicant.type",
+          "xml_path": "NIFA_Supplemental_Info_1_2:ApplicantTypeCode"
+        },
+        {
+          "kind": "field",
+          "id": "additional-applicant-type",
+          "label": "4. Additional Applicant Types",
+          "dat_field": "4-1",
+          "required": "Conditional (when Type of Applicant = 'H' or 'X')",
+          "type": "Dropdown",
+          "widget": "SelectWidget",
+          "help_text": "Select one of the following options if the type of applicant is H: Public/State Controlled Institution of Higher Education or X: Other (specify).",
+          "constraints": "enum [\"USDA Agency\", \"Other Federal Agency\", \"1862 Land-Grant University\", \"1890 Land-Grant University (including Tuskegee University & West Virginia State University)\", \"1994 Land-Grant University\", \"Other\"]",
+          "json_path": "applicant.additional_type",
+          "xml_path": "NIFA_Supplemental_Info_1_2:AdditionalApplicantTypes"
+        },
+        {
+          "kind": "section",
+          "label": "5. Supplemental Applicant Types (Check all that apply)",
+          "json_path": "applicant.supplemental_types",
+          "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType",
+          "children": [
+            {
+              "kind": "field",
+              "id": "alaska-native-serving",
+              "label": "Alaska Native-Serving Institution",
+              "dat_field": "5-02",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.alaska_native_serving",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:AlaskaNativeServingInstitution"
+            },
+            {
+              "kind": "field",
+              "id": "cooperative-extension-service",
+              "label": "Cooperative Extension Service",
+              "dat_field": "5-03",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.cooperative_extension_service",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:CooperativeExtensionService"
+            },
+            {
+              "kind": "field",
+              "id": "hispanic-serving",
+              "label": "Hispanic-Serving Institution",
+              "dat_field": "5-04",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.hispanic_serving",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:HispanicServingInstitution"
+            },
+            {
+              "kind": "field",
+              "id": "historically-black",
+              "label": "Historically Black College or University (other than 1890)",
+              "dat_field": "5-05",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.historically_black",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:HistoricallyBlackCollegeorUniversity"
+            },
+            {
+              "kind": "field",
+              "id": "minority-serving",
+              "label": "Minority-Serving Institution",
+              "dat_field": "5-06",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.minority_serving",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:MinorityServingInstitution"
+            },
+            {
+              "kind": "field",
+              "id": "native-hawaiian-serving",
+              "label": "Native Hawaiian-Serving Institution",
+              "dat_field": "5-07",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.native_hawaiian_serving",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:NativeHawaiianServingInstitution"
+            },
+            {
+              "kind": "field",
+              "id": "community-college",
+              "label": "Public Nonprofit Junior or Community College",
+              "dat_field": "5-08",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.community_college",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:PublicNonprofitJuniororCommunityCollege"
+            },
+            {
+              "kind": "field",
+              "id": "public-secondary-school",
+              "label": "Public Secondary School",
+              "dat_field": "5-09",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.public_secondary_school",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:PublicSecondarySchool"
+            },
+            {
+              "kind": "field",
+              "id": "school-of-forestry",
+              "label": "School of Forestry",
+              "dat_field": "5-10",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.school_of_forestry",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:SchoolofForestry"
+            },
+            {
+              "kind": "field",
+              "id": "agricultural-experiment-station",
+              "label": "State Agricultural Experiment Station",
+              "dat_field": "5-11",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.agricultural_experiment_station",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:StateAgriculturalExperimentStation"
+            },
+            {
+              "kind": "field",
+              "id": "tribal-college",
+              "label": "Tribal College (other than 1994)",
+              "dat_field": "5-12",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.tribal_college",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:TribalCollege"
+            },
+            {
+              "kind": "field",
+              "id": "veterinary-school",
+              "label": "Veterinary School or College",
+              "dat_field": "5-13",
+              "required": false,
+              "type": "Checkbox (boolean; XML YesNoDataType)",
+              "widget": "CheckboxWidget",
+              "help_text": "Check to select.",
+              "constraints": "YesNoDataType enumeration",
+              "json_path": "applicant.supplemental_types.veterinary_school",
+              "xml_path": "NIFA_Supplemental_Info_1_2:SupplementalApplicantType/NIFA_Supplemental_Info_1_2:VeterinarySchoolorCollege"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "6. ASAP Recipient Information",
+      "children": [
+        {
+          "kind": "field",
+          "id": "has-asap-id",
+          "label": "Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards?",
+          "dat_field": "6-1",
+          "required": true,
+          "type": "Radio group (boolean; XML YesNoDataType)",
+          "widget": "RadioWidget",
+          "help_text": "If the legal applicant has an ASAP ID select yes. If it does not select no. This field is required.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "applicant.has_asap_id",
+          "xml_path": "NIFA_Supplemental_Info_1_2:ASAP_Recipient_Info/NIFA_Supplemental_Info_1_2:ASAPID"
+        },
+        {
+          "kind": "field",
+          "id": "asap-recipient-id",
+          "label": "What is the ASAP Recipient ID (which corresponds with this applications's DUNS and EIN) to be used in the event of an award?",
+          "dat_field": "6-1a1",
+          "required": "Conditional (when ASAP ID = 'Yes')",
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the ASAP ID to be used in the event of an award.",
+          "constraints": "minLength 1, maxLength 8",
+          "json_path": "applicant.asap_recipient_id",
+          "xml_path": "NIFA_Supplemental_Info_1_2:ASAP_Recipient_Info/NIFA_Supplemental_Info_1_2:RecipientID"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "7. Key Words",
+      "children": [
+        {
+          "kind": "field",
+          "id": "keywords",
+          "label": "7. Key Words",
+          "dat_field": "7-1",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the most relevant key words which describe the proposed project. This field is required.",
+          "constraints": "minLength 1, maxLength 100",
+          "json_path": "keywords",
+          "xml_path": "NIFA_Supplemental_Info_1_2:KeyWords"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "8. Conflict of Interest List",
+      "children": [
+        {
+          "kind": "field",
+          "id": "conflict-of-interest-list",
+          "label": "8. Conflict of Interest List",
+          "dat_field": "8-1",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach a file with the conflict of interest list for each key person in this application.",
+          "json_path": "conflict_of_interest_list",
+          "xml_path": "NIFA_Supplemental_Info_1_2:ConflictofInterestList/NIFA_Supplemental_Info_1_2:AttachedFile",
+          "constraints": "format uuid"
+        }
+      ]
+    }
+  ]
 }
