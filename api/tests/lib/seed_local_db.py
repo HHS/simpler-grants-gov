@@ -841,6 +841,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "6ad90e61-a010-4a0a-a5e2-8f341b50179e",
         ),
         (
+            "GG_LobbyingForm_Generated",
+            "E2E-GGLOBG",
+            "Grants.gov Lobbying Form (Generated)",
+            "0813469f-c681-4071-b20c-841c75ab6d66",
+            "846ad1d5-e1d0-4134-af49-59b6ccaac611",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",

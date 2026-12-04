@@ -14,6 +14,10 @@ namespace Forms.GrantsGovLobbying;
 
 // The data only: how an applicant is shown it is `GrantsGovLobbyingLayout`, in layout.tsp.
 /** Grants.gov Lobbying Form, Grants.gov version 1.1. */
+@Sgg.sync(#{
+  instructions: "b67845f0-47e4-4d5d-a70e-a0a717f98165",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "grants-gov-lobbying", formName: "Grants.gov Lobbying Form" })
 @GrantsGov.form(#{
   legacyFormId: 255,

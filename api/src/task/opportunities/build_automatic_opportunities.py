@@ -42,6 +42,7 @@ from src.form_schema.forms import (
     EPAKeyContactsGenerated_v2_0,
     FRAF30Generated_v1_0,
     GG_LobbyingForm_v1_1,
+    GGLobbyingGenerated_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     LaborStandardsGenerated_v1_0,
@@ -856,6 +857,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "FRA F 30 (Generated)",
                 FRAF30Generated_v1_0.form_id,
                 "a7951eec-d268-4bb1-a34d-2caea9af2a44",
+            ),
+            (
+                "E2E-GGLOBG",
+                "Grants.gov Lobbying Form (Generated)",
+                GGLobbyingGenerated_v1_1.form_id,
+                "0813469f-c681-4071-b20c-841c75ab6d66",
             ),
             (
                 "E2E-SF424",
