@@ -1967,6 +1967,13 @@ export const messages = {
       type: "Type",
       opportunity: "Opportunity",
     },
+    pagination: {
+      label: "Applications table",
+      paginationLabel: "Applications pages",
+      loading: "Loading applications...",
+      lastPageMessage:
+        "The results have changed since this link was created. You’re now viewing the last available page.",
+    },
   },
   Organizations: {
     errorMessage:
