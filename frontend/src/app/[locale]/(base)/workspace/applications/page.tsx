@@ -1,11 +1,8 @@
 import { UnauthorizedError } from "src/errors";
-import { fetchApplications } from "src/services/fetch/fetchers/userApplicationsFetcher";
-import {
-  ApplicationDetail,
-  ApplicationStatus,
-} from "src/types/applicationResponseTypes";
-import { LocalizedPageProps, TFn } from "src/types/intl";
-import { formatDate } from "src/utils/dateUtil";
+import { fetchApplicationsPaginated } from "src/services/fetch/fetchers/userApplicationsFetcher";
+import { ApplicationDetail } from "src/types/applicationResponseTypes";
+import { OptionalStringDict } from "src/types/generalTypes";
+import { LocalizedPageProps } from "src/types/intl";
 
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -13,10 +10,8 @@ import { PropsWithChildren } from "react";
 import { Alert, GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
-import {
-  TableCellData,
-  TableWithResponsiveHeader,
-} from "src/components/core/TableWithResponsiveHeader";
+import type { PaginatedTableResponse } from "src/components/core/PaginatedTable";
+import { ApplicationsPaginatedTable } from "./_components/ApplicationsPaginatedTable";
 
 const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   const t = useTranslations("Applications");
@@ -66,88 +61,39 @@ const ApplicationsErrorPage = () => {
   );
 };
 
-const transformTableRowData = (
-  userApplications: ApplicationDetail[],
-  t: TFn,
-) => {
-  return userApplications.map((application: ApplicationDetail) => {
-    return [
-      { cellData: formatDate(application.competition.closing_date) },
-      {
-        cellData:
-          application.application_status === ApplicationStatus.IN_PROGRESS
-            ? t("Applications.tableContents.draft")
-            : t("Applications.tableContents.submitted"),
-      },
-      {
-        cellData: (
-          <a href={`/workspace/applications/${application.application_id}`}>
-            {application.application_name}
-          </a>
-        ),
-      },
-      {
-        cellData: application.organization
-          ? application.organization.sam_gov_entity.legal_business_name
-          : t("Applications.tableContents.individual"),
-      },
-      {
-        cellData: (
-          <div>
-            <a
-              href={`/opportunity/${application.competition.opportunity.opportunity_id}`}
-            >
-              {application.competition.opportunity.opportunity_title}
-            </a>
-            <div className="font-sans-3xs">
-              <span className="text-bold">
-                {t("Applications.tableContents.agency")}{" "}
-              </span>
-              {application.competition.opportunity.agency_name}
-            </div>
-          </div>
-        ),
-      },
-    ];
-  });
-};
-
-const ApplicationsTable = ({
-  userApplications,
-}: {
-  userApplications: ApplicationDetail[];
-}) => {
+const ApplicationsCount = ({ totalRecords }: { totalRecords: number }) => {
   const t = useTranslations();
 
-  const headerTitles: TableCellData[] = [
-    { cellData: t("Applications.tableHeadings.closeDate") },
-    { cellData: t("Applications.tableHeadings.status") },
-    { cellData: t("Applications.tableHeadings.applicationName") },
-    { cellData: t("Applications.tableHeadings.type") },
-    { cellData: t("Applications.tableHeadings.opportunity") },
-  ];
-
   return (
-    <div>
-      <span className="font-sans-lg text-bold">
-        {t("Applications.numApplications", { num: userApplications.length })}
-      </span>
-
-      <TableWithResponsiveHeader
-        headerContent={headerTitles}
-        tableRowData={transformTableRowData(userApplications, t)}
-      />
-    </div>
+    <span className="font-sans-lg text-bold">
+      {t("Applications.numApplications", { num: totalRecords })}
+    </span>
   );
 };
 
-export default async function Applications({ params }: LocalizedPageProps) {
+/** Parse the 1-indexed `page` query param, falling back to the first page. */
+const parsePageParam = (value: string | undefined): number => {
+  const parsed = value ? Number(value) : Number.NaN;
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+};
+
+type ApplicationsPageProps = LocalizedPageProps & {
+  searchParams: Promise<OptionalStringDict>;
+};
+
+export default async function Applications({
+  params,
+  searchParams,
+}: ApplicationsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  let userApplications: ApplicationDetail[];
+  const resolvedSearchParams = await searchParams;
+  const page = parsePageParam(resolvedSearchParams.page);
+
+  let initialData: PaginatedTableResponse<ApplicationDetail> | undefined;
   try {
-    userApplications = await fetchApplications();
+    initialData = await fetchApplicationsPaginated(page);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       throw error;
@@ -155,12 +101,24 @@ export default async function Applications({ params }: LocalizedPageProps) {
     return <ApplicationsErrorPage />;
   }
 
+  if (!initialData) {
+    return <ApplicationsErrorPage />;
+  }
+
+  const totalRecords = initialData.paginationInfo.total_records;
+
   return (
     <ApplicationsPageWrapper>
-      {userApplications?.length ? (
-        <ApplicationsTable userApplications={userApplications} />
-      ) : (
+      {totalRecords === 0 ? (
         <NoStartedApplications />
+      ) : (
+        <div>
+          <ApplicationsCount totalRecords={totalRecords} />
+          <ApplicationsPaginatedTable
+            initialPage={page}
+            initialData={initialData}
+          />
+        </div>
       )}
     </ApplicationsPageWrapper>
   );
