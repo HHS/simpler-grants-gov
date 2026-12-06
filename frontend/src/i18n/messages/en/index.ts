@@ -2111,4 +2111,9 @@ export const messages = {
     yes: "Yes",
     no: "No",
   },
+  PaginatedTable: {
+    noResults: "No results found.",
+    loading: "Loading…",
+    lastPageNotice: "This is the last page of results.",
+  },
 };
