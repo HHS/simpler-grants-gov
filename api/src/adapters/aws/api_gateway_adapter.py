@@ -136,6 +136,57 @@ def import_api_key(
     return api_key_response
 
 
+class ApiGatewayKey(BaseModel):
+    id: str = Field(alias="id")
+    name: str | None = Field(alias="name", default=None)
+    description: str | None = Field(alias="description", default=None)
+    enabled: bool = Field(alias="enabled", default=False)
+
+
+def list_api_keys(api_gateway_client: botocore.client.BaseClient) -> list[ApiGatewayKey]:
+    """List every API key in the account and region, without key values."""
+    paginator = api_gateway_client.get_paginator("get_api_keys")
+
+    return [
+        ApiGatewayKey.model_validate(item)
+        for page in paginator.paginate(includeValues=False)
+        for item in page.get("items", [])
+    ]
+
+
+def list_usage_plan_key_ids(
+    api_gateway_client: botocore.client.BaseClient, usage_plan_id: str
+) -> set[str]:
+    """Get the IDs of the API keys attached to a usage plan."""
+    # Fails with a NotFoundException if the usage plan doesn't exist
+    api_gateway_client.get_usage_plan(usagePlanId=usage_plan_id)
+
+    paginator = api_gateway_client.get_paginator("get_usage_plan_keys")
+
+    return {
+        item["id"]
+        for page in paginator.paginate(usagePlanId=usage_plan_id)
+        for item in page.get("items", [])
+    }
+
+
+def enable_api_key(api_gateway_client: botocore.client.BaseClient, api_key_id: str) -> None:
+    """Set an existing API key to enabled."""
+    api_gateway_client.update_api_key(
+        apiKey=api_key_id,
+        patchOperations=[{"op": "replace", "path": "/enabled", "value": "true"}],
+    )
+
+
+def add_api_key_to_usage_plan(
+    api_gateway_client: botocore.client.BaseClient, api_key_id: str, usage_plan_id: str
+) -> None:
+    """Attach an existing API key to a usage plan."""
+    api_gateway_client.create_usage_plan_key(
+        usagePlanId=usage_plan_id, keyId=api_key_id, keyType="API_KEY"
+    )
+
+
 def _build_import_csv(
     api_key: str, name: str, description: str | None, enabled: bool, usage_plan_id: str | None
 ) -> str:

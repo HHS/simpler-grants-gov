@@ -174,6 +174,36 @@ data "aws_iam_policy_document" "api_gateway_access" {
       "arn:aws:apigateway:${data.aws_region.current.name}::/apikeys", # ImportApiKeys
     ]
   }
+
+  # The statements below are used by the backfill-api-gateway-keys task to find keys that
+  # were imported disabled and without a usage plan, then enable them and attach them to
+  # this environment's public usage plan.
+  statement {
+    sid     = "AllowListApiKeys"
+    actions = ["apigateway:GET"]
+    resources = [
+      "arn:aws:apigateway:${data.aws_region.current.name}::/apikeys", # GetApiKeys
+    ]
+  }
+
+  statement {
+    sid     = "AllowUpdateApiKeys"
+    actions = ["apigateway:PATCH"]
+    resources = [
+      "arn:aws:apigateway:${data.aws_region.current.name}::/apikeys/*", # UpdateApiKey
+    ]
+  }
+
+  statement {
+    sid     = "AllowManagePublicUsagePlanKeys"
+    actions = ["apigateway:GET", "apigateway:POST"]
+    resources = [
+      # GetUsagePlan
+      "arn:aws:apigateway:${data.aws_region.current.name}::/usageplans/${aws_api_gateway_usage_plan.api_public_usage_plan[0].id}",
+      # GetUsagePlanKeys, CreateUsagePlanKey
+      "arn:aws:apigateway:${data.aws_region.current.name}::/usageplans/${aws_api_gateway_usage_plan.api_public_usage_plan[0].id}/keys",
+    ]
+  }
 }
 
 resource "aws_iam_role_policy" "task_executor" {

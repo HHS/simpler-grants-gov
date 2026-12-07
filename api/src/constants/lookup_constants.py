@@ -353,6 +353,7 @@ class JobType(StrEnum):
     NEW_OPPORTUNITY_NOTIFICATION = "new-opportunity-notification"
     COUNT_SUBMITTED_APPLICATIONS = "count-submitted-applications"
     DAILY_APPLICATION_SUBMISSION_COUNTS = "daily-application-submission-counts"
+    BACKFILL_API_GATEWAY_KEYS = "backfill-api-gateway-keys"
 
 
 class NotificationType(StrEnum):

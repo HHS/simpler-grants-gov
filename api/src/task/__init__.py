@@ -18,5 +18,6 @@ import src.task.opportunities.build_automatic_opportunities  # ruff: ignore[unus
 import src.cli.xml_generation_cli  # ruff: ignore[unused-import] isort:skip
 import src.task.xsd_drift.check_xsd_drift_task  # ruff: ignore[unused-import] isort:skip
 import src.task.apply.daily_application_submission_counts_task  # ruff: ignore[unused-import] isort:skip
+import src.task.api_keys.backfill_api_gateway_keys_task  # ruff: ignore[unused-import] isort:skip
 
 __all__ = ["task_blueprint"]
