@@ -43,6 +43,7 @@ from src.form_schema.forms import (
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     NasaPIAndAORGenerated_v1_0,
+    NEHStateCouncilsGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
@@ -842,6 +843,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "PHS Assignment Request Form (Generated)",
                 PHSAssignmentRequestGenerated_v4_0.form_id,
                 "c11b34b3-91c4-42a0-baa7-69ac6853a36d",
+            ),
+            (
+                "E2E-NEHSCG",
+                "Supplementary Cover Sheet for NEH State Councils (Generated)",
+                NEHStateCouncilsGenerated_v1_0.form_id,
+                "739b71d0-fa82-428d-a449-b9f183482e3a",
             ),
             (
                 "E2E-SF424",

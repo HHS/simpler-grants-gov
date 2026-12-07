@@ -9,6 +9,11 @@ from src.form_schema.forms import (
 )
 
 EXPECTED_FORM_DATA = {
+    518: {
+        "form_name": "Supplementary Cover Sheet for NEH State Councils",
+        "omb_number": "3136-0134",
+        "expiration_date": "10/31/2027",
+    },
     833: {
         "form_name": "PHS Assignment Request Form",
         "omb_number": "0925-0001",
@@ -530,6 +535,21 @@ def test_afri_project_type_generated_v2_0(afri_project_type_generated_v2_0):
 
 def test_phs_assignment_request_generated_v4_0(phs_assignment_request_generated_v4_0):
     form = phs_assignment_request_generated_v4_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_neh_state_councils_cover_sheet_generated_v1_0(
+    neh_state_councils_cover_sheet_generated_v1_0,
+):
+    form = neh_state_councils_cover_sheet_generated_v1_0
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]

@@ -1,0 +1,565 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "contacts": {
+      "$ref": "#/$defs/NEHContacts"
+    },
+    "applicant": {
+      "$ref": "#/$defs/NEHApplicant"
+    },
+    "application": {
+      "$ref": "#/$defs/NEHApplication"
+    },
+    "classification": {
+      "$ref": "#/$defs/NEHClassification"
+    }
+  },
+  "required": [
+    "contacts",
+    "applicant",
+    "application",
+    "classification"
+  ],
+  "examples": [
+    {
+      "contacts": {
+        "project_director": {
+          "field_of_study": "Literature: American Literature"
+        }
+      },
+      "applicant": {
+        "type": "Cal Humanities"
+      },
+      "application": {
+        "type": "Supplement",
+        "prior_award_number": "SO-123456-26"
+      },
+      "classification": {
+        "disciplines": [
+          "Literature: American Literature",
+          "History: U.S. History",
+          "Arts: General"
+        ]
+      }
+    },
+    {
+      "contacts": {
+        "project_director": {
+          "field_of_study": "Other: Museum Studies or Historical Preservation"
+        }
+      },
+      "applicant": {
+        "type": "Alabama Humanities Foundation"
+      },
+      "application": {
+        "type": "New"
+      },
+      "classification": {
+        "disciplines": [
+          "History: U.S. History"
+        ]
+      }
+    }
+  ],
+  "description": "Supplementary Cover Sheet for NEH State Councils, Grants.gov version 1.0.",
+  "$defs": {
+    "NEHProjectDirector": {
+      "type": "object",
+      "properties": {
+        "field_of_study": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/humanities.field-of-study"
+            }
+          ],
+          "description": "Enter the humanities fields of study that most closely matches the Project Director's major field of study. This field is required.",
+          "title": "Major Field of Study"
+        }
+      },
+      "required": [
+        "field_of_study"
+      ]
+    },
+    "NEHContacts": {
+      "type": "object",
+      "properties": {
+        "project_director": {
+          "$ref": "#/$defs/NEHProjectDirector"
+        }
+      },
+      "required": [
+        "project_director"
+      ]
+    },
+    "NEHStateCouncil": {
+      "type": "string",
+      "enum": [
+        "Alabama Humanities Foundation",
+        "Alaska Humanities Forum",
+        "Amerika Samoa Humanities Council",
+        "Arizona Humanities",
+        "Arkansas Humanities Council",
+        "Cal Humanities",
+        "Colorado Humanities",
+        "Connecticut Humanities Council",
+        "Delaware Humanities Forum",
+        "Florida Humanities Council",
+        "Fundacion Puertorriquena de las Humanidades",
+        "Georgia Humanities Council",
+        "Guam Humanities Council",
+        "Hawai'i Council for the Humanities",
+        "Humanities Council of Washington, DC",
+        "Humanities Council SC",
+        "Humanities Iowa",
+        "Humanities Montana",
+        "Humanities Nebraska",
+        "Humanities Tennessee",
+        "Humanities Texas",
+        "Humanities Washington",
+        "Idaho Humanities Council",
+        "Illinois Humanities Council",
+        "Indiana Humanities",
+        "Kansas Humanities Council",
+        "Kentucky Humanities Council, Inc",
+        "Louisiana Endowment for the Humanities",
+        "Maine Humanities Council",
+        "Maryland Humanities Council, Inc.",
+        "Mass Humanities",
+        "Michigan Humanities Council",
+        "Minnesota Humanities Center",
+        "Mississippi Humanities Council",
+        "Missouri Humanities Council",
+        "Nevada Humanities",
+        "New Hampshire Humanities Council",
+        "New Jersey Council for the Humanities",
+        "New Mexico Humanities Council",
+        "New York Council for the Humanities",
+        "North Carolina Humanities Council",
+        "North Dakota Humanities Council",
+        "Northern Marianas Humanities Council",
+        "Ohio Humanities Council",
+        "Oklahoma Humanities Council",
+        "Oregon Humanities",
+        "Pennsylvania Humanities Council",
+        "Rhode Island Council for the Humanities",
+        "South Dakota Humanities Council",
+        "Utah Humanities Council",
+        "Vermont Humanities Council",
+        "Virgin Islands Humanities Council",
+        "Virginia Foundation for the Humanities",
+        "West Virginia Humanities Council",
+        "Wisconsin Humanities Council",
+        "Wyoming Humanities Council"
+      ]
+    },
+    "NEHApplicant": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHStateCouncil"
+            }
+          ],
+          "description": "Select the type that best describes your institution. This field is required.",
+          "title": "Organization Type"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "NEHApplicationType": {
+      "type": "string",
+      "enum": [
+        "New",
+        "Supplement"
+      ]
+    },
+    "NEHApplication": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHApplicationType"
+            }
+          ],
+          "description": "Select either New or Supplement to identify the application type. One selection is required.",
+          "title": "Type of Application"
+        },
+        "prior_award_number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "If this application is a supplement, enter the current grant number(s). This field is required if application is a supplement.",
+          "title": "If supplement, list current grant number(s)."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Supplement"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "prior_award_number"
+            ]
+          }
+        }
+      ]
+    },
+    "NEHClassification": {
+      "type": "object",
+      "properties": {
+        "disciplines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/humanities.discipline"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "description": "Select up to three humanities fields that most closely match the project. The first field you select is the primary field.",
+          "title": "Project Fields"
+        }
+      },
+      "required": [
+        "disciplines"
+      ]
+    },
+    "humanities.field-of-study": {
+      "type": "string",
+      "enum": [
+        "Arts: General",
+        "Arts: Art History and Criticism",
+        "Arts: Theater History and Criticism",
+        "Arts: Dance History and Criticism",
+        "Arts: Film History and Criticism",
+        "Arts: Music History and Criticism",
+        "Arts: History, Criticism, and Theory of the Arts",
+        "Arts: Architecture",
+        "Arts: Other",
+        "Communications: Composition and Rhetoric",
+        "Communications: Communications",
+        "Communications: Journalism",
+        "History: General",
+        "History: African History",
+        "History: U.S. History",
+        "History: British History",
+        "History: Classical History",
+        "History: European History",
+        "History: East Asian History",
+        "History: Latin American History",
+        "History: Near and Middle Eastern History",
+        "History: Russian History",
+        "History: South Asian History",
+        "History: Ancient History",
+        "History: Medieval History",
+        "History: Renaissance History",
+        "History: History of Science",
+        "History: African American History",
+        "History: Cultural History",
+        "History: Diplomatic History",
+        "History: Economic History",
+        "History: Immigration History",
+        "History: Intellectual History",
+        "History: Labor History",
+        "History: Latino History",
+        "History: Military History",
+        "History: Political History",
+        "History: Public History",
+        "History: Urban History",
+        "History: Women's History",
+        "History: Other",
+        "Interdisciplinary: General",
+        "Interdisciplinary: Gender Studies",
+        "Interdisciplinary: Urban Studies",
+        "Interdisciplinary: American Studies",
+        "Interdisciplinary: East Asian Studies",
+        "Interdisciplinary: South Asian Studies",
+        "Interdisciplinary: Labor Relations",
+        "Interdisciplinary: Turkish Studies",
+        "Interdisciplinary: Classics",
+        "Interdisciplinary: Medieval Studies",
+        "Interdisciplinary: Renaissance Studies",
+        "Interdisciplinary: History and Philosophy of Science, Technology, and Medicine",
+        "Interdisciplinary: Western Civilization",
+        "Interdisciplinary: Rural Studies",
+        "Interdisciplinary: U.S. Regional Studies",
+        "Interdisciplinary: International Studies",
+        "Interdisciplinary: Area Studies",
+        "Interdisciplinary: African Studies",
+        "Interdisciplinary: Latin American Studies",
+        "Interdisciplinary: Folklore and Folklife",
+        "Interdisciplinary: Media Studies",
+        "Interdisciplinary: Ethnic Studies",
+        "Interdisciplinary: Native American Studies",
+        "Interdisciplinary: Hispanic American Studies",
+        "Interdisciplinary: African American Studies",
+        "Interdisciplinary: Asian American Studies",
+        "Interdisciplinary: Jewish Studies",
+        "Interdisciplinary: Other",
+        "Languages: General",
+        "Languages: Classical Languages",
+        "Languages: French Language",
+        "Languages: German Language",
+        "Languages: Italian Language",
+        "Languages: Latin American Languages",
+        "Languages: Slavic Languages",
+        "Languages: Spanish Language",
+        "Languages: Comparative Languages",
+        "Languages: Asian Languages",
+        "Languages: Near and Middle Eastern Languages",
+        "Languages: Ancient Languages",
+        "Languages: Romance Languages",
+        "Languages: English",
+        "Languages: Arabic Language",
+        "Languages: Linguistics",
+        "Languages: Computational Linguistics",
+        "Languages: Other",
+        "Law: Law and Jurisprudence",
+        "Law: Legal History",
+        "Literature: General",
+        "Literature: Classical Literature",
+        "Literature: French Literature",
+        "Literature: German Literature",
+        "Literature: Italian Literature",
+        "Literature: Latin American Literature",
+        "Literature: Slavic Literature",
+        "Literature: Spanish Literature",
+        "Literature: Comparative Literature",
+        "Literature: Near and Middle Eastern Literature",
+        "Literature: Ancient Literature",
+        "Literature: British Literature",
+        "Literature: American Literature",
+        "Literature: Russian Literature",
+        "Literature: Arabic Literature",
+        "Literature: Literary Criticism",
+        "Literature: African Literature",
+        "Literature: East Asian Literature",
+        "Literature: South Asian Literature",
+        "Literature: Other",
+        "Philosophy: General",
+        "Philosophy: Aesthetics",
+        "Philosophy: Epistemology",
+        "Philosophy: Ethics",
+        "Philosophy: History of Philosophy",
+        "Philosophy: Logic",
+        "Philosophy: Metaphysics",
+        "Philosophy: Non-Western Philosophy",
+        "Philosophy: Philosophy of Language",
+        "Philosophy: Phenomenology – Existentialism",
+        "Philosophy: Philosophy of Science",
+        "Philosophy: Philosophy of Religion",
+        "Philosophy: Other",
+        "Politics: General",
+        "Politics: American Government",
+        "Politics: International Relations",
+        "Politics: Comparative Politics",
+        "Politics: Political Theory",
+        "Politics: Other",
+        "Religion: General",
+        "Religion: History of Religion",
+        "Religion: Nonwestern Religion",
+        "Religion: Comparative Religion",
+        "Religion: Other",
+        "Social Science: General",
+        "Social Science: Anthropology",
+        "Social Science: Cultural Anthropology",
+        "Social Science: Biological Anthropology",
+        "Social Science: Linguistic Anthropology",
+        "Social Science: Ethnomusicology",
+        "Social Science: Economics",
+        "Social Science: Sociology",
+        "Social Science: Psychology",
+        "Social Science: Archaeology",
+        "Social Science: Geography",
+        "Social Science: Other",
+        "Other: Archival Management and Conservation",
+        "Other: Business",
+        "Other: Computer Science",
+        "Other: Conservation Science",
+        "Other: Digital Humanities",
+        "Other: Digital Preservation",
+        "Other: Education",
+        "Other: Engineering",
+        "Other: Filmmaking",
+        "Other: Health Science",
+        "Other: Information Science",
+        "Other: Library Science",
+        "Other: Mathematics",
+        "Other: Museum Studies or Historical Preservation",
+        "Other: Natural Sciences",
+        "Other: Public Administration",
+        "Other: Radio Production",
+        "Other: Statistics"
+      ],
+      "description": "Select the field of study that most closely matches the person's major field.",
+      "title": "Major Field of Study"
+    },
+    "humanities.discipline": {
+      "type": "string",
+      "enum": [
+        "Arts: General",
+        "Arts: Art History and Criticism",
+        "Arts: Theater History and Criticism",
+        "Arts: Dance History and Criticism",
+        "Arts: Film History and Criticism",
+        "Arts: Music History and Criticism",
+        "Arts: History, Criticism, and Theory of the Arts",
+        "Arts: Architecture",
+        "Arts: Other",
+        "Communications: Composition and Rhetoric",
+        "Communications: Communications",
+        "Communications: Journalism",
+        "History: General",
+        "History: African History",
+        "History: U.S. History",
+        "History: British History",
+        "History: Classical History",
+        "History: European History",
+        "History: East Asian History",
+        "History: Latin American History",
+        "History: Near and Middle Eastern History",
+        "History: Russian History",
+        "History: South Asian History",
+        "History: Ancient History",
+        "History: Medieval History",
+        "History: Renaissance History",
+        "History: History of Science",
+        "History: African American History",
+        "History: Cultural History",
+        "History: Diplomatic History",
+        "History: Economic History",
+        "History: Immigration History",
+        "History: Intellectual History",
+        "History: Labor History",
+        "History: Latino History",
+        "History: Military History",
+        "History: Political History",
+        "History: Public History",
+        "History: Urban History",
+        "History: Women's History",
+        "History: Other",
+        "Interdisciplinary: General",
+        "Interdisciplinary: Gender Studies",
+        "Interdisciplinary: Urban Studies",
+        "Interdisciplinary: American Studies",
+        "Interdisciplinary: East Asian Studies",
+        "Interdisciplinary: South Asian Studies",
+        "Interdisciplinary: Labor Relations",
+        "Interdisciplinary: Turkish Studies",
+        "Interdisciplinary: Classics",
+        "Interdisciplinary: Medieval Studies",
+        "Interdisciplinary: Renaissance Studies",
+        "Interdisciplinary: History and Philosophy of Science, Technology, and Medicine",
+        "Interdisciplinary: Western Civilization",
+        "Interdisciplinary: Rural Studies",
+        "Interdisciplinary: U.S. Regional Studies",
+        "Interdisciplinary: International Studies",
+        "Interdisciplinary: Area Studies",
+        "Interdisciplinary: African Studies",
+        "Interdisciplinary: Latin American Studies",
+        "Interdisciplinary: Folklore and Folklife",
+        "Interdisciplinary: Media Studies",
+        "Interdisciplinary: Ethnic Studies",
+        "Interdisciplinary: Native American Studies",
+        "Interdisciplinary: Hispanic American Studies",
+        "Interdisciplinary: African American Studies",
+        "Interdisciplinary: Asian American Studies",
+        "Interdisciplinary: Jewish Studies",
+        "Interdisciplinary: Other",
+        "Languages: General",
+        "Languages: Classical Languages",
+        "Languages: French Language",
+        "Languages: German Language",
+        "Languages: Italian Language",
+        "Languages: Latin American Languages",
+        "Languages: Slavic Languages",
+        "Languages: Spanish Language",
+        "Languages: Comparative Languages",
+        "Languages: Asian Languages",
+        "Languages: Near and Middle Eastern Languages",
+        "Languages: Ancient Languages",
+        "Languages: Romance Languages",
+        "Languages: English",
+        "Languages: Arabic Language",
+        "Languages: Linguistics",
+        "Languages: Computational Linguistics",
+        "Languages: Other",
+        "Law: Law and Jurisprudence",
+        "Law: Legal History",
+        "Literature: General",
+        "Literature: Classical Literature",
+        "Literature: French Literature",
+        "Literature: German Literature",
+        "Literature: Italian Literature",
+        "Literature: Latin American Literature",
+        "Literature: Slavic Literature",
+        "Literature: Spanish Literature",
+        "Literature: Comparative Literature",
+        "Literature: Near and Middle Eastern Literature",
+        "Literature: Ancient Literature",
+        "Literature: British Literature",
+        "Literature: American Literature",
+        "Literature: Russian Literature",
+        "Literature: Arabic Literature",
+        "Literature: Literary Criticism",
+        "Literature: African Literature",
+        "Literature: East Asian Literature",
+        "Literature: South Asian Literature",
+        "Literature: Other",
+        "Philosophy: General",
+        "Philosophy: Aesthetics",
+        "Philosophy: Epistemology",
+        "Philosophy: Ethics",
+        "Philosophy: History of Philosophy",
+        "Philosophy: Logic",
+        "Philosophy: Metaphysics",
+        "Philosophy: Non-Western Philosophy",
+        "Philosophy: Philosophy of Language",
+        "Philosophy: Phenomenology – Existentialism",
+        "Philosophy: Philosophy of Science",
+        "Philosophy: Philosophy of Religion",
+        "Philosophy: Other",
+        "Politics: General",
+        "Politics: American Government",
+        "Politics: International Relations",
+        "Politics: Comparative Politics",
+        "Politics: Political Theory",
+        "Politics: Other",
+        "Religion: General",
+        "Religion: History of Religion",
+        "Religion: Nonwestern Religion",
+        "Religion: Comparative Religion",
+        "Religion: Other",
+        "Social Science: General",
+        "Social Science: Anthropology",
+        "Social Science: Cultural Anthropology",
+        "Social Science: Biological Anthropology",
+        "Social Science: Linguistic Anthropology",
+        "Social Science: Ethnomusicology",
+        "Social Science: Economics",
+        "Social Science: Sociology",
+        "Social Science: Psychology",
+        "Social Science: Archaeology",
+        "Social Science: Geography",
+        "Social Science: Other"
+      ],
+      "description": "Select the humanities field of study that most closely matches the project.",
+      "title": "Discipline"
+    }
+  }
+}
