@@ -71,6 +71,22 @@ To add seed content:
 | `make test`                   | PHPUnit unit tests in `web/modules/custom/*/tests/src/Unit`  |
 | `make composer-audit`         | Composer security advisories                                 |
 
+`make check` runs all four. `composer audit` reads advisories published to Packagist, so it can start failing on a branch that hasn't changed when a new advisory lands. Fix it with `make composer args="update <package> --with-dependencies"` and commit `composer.lock`.
+
+### Checks on pull requests
+
+Pull requests that change `cms/` run these GitHub Actions workflows:
+
+| Workflow                                                                                    | What it checks                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`ci-cms.yml`](../../.github/workflows/ci-cms.yml) (`lint-test`)                            | `make lint`, `make analyze`, `make test` and `make composer-audit`                                                                                              |
+| [`ci-cms.yml`](../../.github/workflows/ci-cms.yml) (`config-check`)                         | Installs Drupal from `config/sync` (`make site-install`), then fails if the installed site differs from `config/sync` (`make config-check`). Also applies seed content. |
+| [`ci-cms-vulnerability-scans.yml`](../../.github/workflows/ci-cms-vulnerability-scans.yml) | Builds the release image and scans it with Hadolint, Trivy, Anchore (Grype) and Dockle through the shared [`vulnerability-scans.yml`](../../.github/workflows/vulnerability-scans.yml) |
+
+If `config-check` fails, the change was made without exporting it. Run `make config-export` locally and commit the changed files in `config/sync`.
+
+The vulnerability scans run only when the image inputs change (`cms/Dockerfile`, `composer.json`, `composer.lock`, or the shared scan ignore files). They don't run on a schedule yet, and nothing deploys the CMS.
+
 ## Release image
 
 The `release` stage of `cms/Dockerfile` is the image deployed to ECS. It:
