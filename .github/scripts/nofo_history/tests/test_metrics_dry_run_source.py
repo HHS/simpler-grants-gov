@@ -64,7 +64,9 @@ class MetricsDryRunSourceTests(unittest.TestCase):
         report = source.report(
             FIRST_DOWNLOAD,
             ACTIVE_TIME.replace(
-                "  none\n", "  team time exceeds elapsed time: 7\n"
+                "  none\n",
+                "  team time exceeds elapsed time: 7\n"
+                "  team time exceeds staff time: 3\n",
             ),
         )
-        self.assertEqual(report["active_time"]["invariant_failures"], 7)
+        self.assertEqual(report["active_time"]["invariant_failures"], 10)

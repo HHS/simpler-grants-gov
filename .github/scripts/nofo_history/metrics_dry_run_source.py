@@ -58,7 +58,9 @@ def report(first_download_output, active_time_output):
             if invariant_output == "  none\n"
             else sum(
                 int(value)
-                for value in re.findall(r"^  [^\n]+: (\d+)\n", invariant_output)
+                for value in re.findall(
+                    r"^  [^\n]+: (\d+)\n", invariant_output, re.MULTILINE
+                )
             ),
         },
     }
