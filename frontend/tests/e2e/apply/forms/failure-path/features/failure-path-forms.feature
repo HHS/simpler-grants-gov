@@ -42,6 +42,7 @@ Feature: Apply - Application Form Failure Path
 			| afri-project-type                    | AFRI Project Type                           | required fields left empty                        |
 			| budget-narrative-attachment          | Budget Narrative Attachment                 | no file uploaded for required attachment fields   |
 			| cd511                                | CD511                                       | required fields left empty                        |
+			| ed-sf424-supplement                  | ED SF424 Supplement (Generated)             | required fields left empty                        |
 			| epa-keycontacts                      | EPA Key Contacts                            | partial data entered with required fields missing |
 			| epa4700-4                            | EPA Form 4700-4                             | required fields left empty                        |
 			| grantsgov-lobbying                   | Grants.gov Lobbying                         | required fields left empty                        |

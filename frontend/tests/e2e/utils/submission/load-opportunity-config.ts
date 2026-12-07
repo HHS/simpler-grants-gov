@@ -15,6 +15,8 @@ import {
 import { BUDGET_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/budget-narrative-attachment-field-definitions";
 import { ED_ABSTRACT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/ed-abstract-form-data";
 import { ED_ABSTRACT_FORM_CONFIG } from "tests/e2e/apply/fixtures/ed-abstract-form-field-definitions";
+import { ED_SF424_SUPPLEMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/ed-sf424-supplement-data";
+import { ED_SF424_SUPPLEMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/ed-sf424-supplement-field-definitions";
 import {
   EPA_KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   EPA_KEY_CONTACTS_OPPORTUNITY_DATA,
@@ -165,6 +167,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA,
   NSF_COVER_PAGE_GENERATED_OPPORTUNITY_DATA,
   NEH_INSTITUTIONAL_PROFILE_GENERATED_OPPORTUNITY_DATA,
+  ED_SF424_SUPPLEMENT_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
@@ -194,6 +197,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   nifaSupplementalInfoGenerated: NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG,
   nsfCoverPageGenerated: NSF_COVER_PAGE_FORM_CONFIG,
   nehInstitutionalProfileGenerated: NEH_INSTITUTIONAL_PROFILE_FORM_CONFIG,
+  edSf424SupplementGenerated: ED_SF424_SUPPLEMENT_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,

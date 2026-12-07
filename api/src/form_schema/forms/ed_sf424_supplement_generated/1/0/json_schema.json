@@ -1,0 +1,1066 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "contacts": {
+      "$ref": "#/$defs/EDContacts"
+    },
+    "identifiers": {
+      "$ref": "#/$defs/EDIdentifiers"
+    },
+    "novice_applicant": {
+      "$ref": "#/$defs/EDNoviceApplicant"
+    },
+    "compliance": {
+      "$ref": "#/$defs/EDCompliance"
+    },
+    "babaa": {
+      "$ref": "#/$defs/EDBabaa"
+    }
+  },
+  "required": [
+    "contacts",
+    "novice_applicant",
+    "compliance"
+  ],
+  "examples": [
+    {
+      "contacts": {
+        "project_director": {
+          "name": {
+            "prefix": "Dr.",
+            "first_name": "Maria",
+            "last_name": "Chen"
+          },
+          "level_of_effort": 25,
+          "address": {
+            "street1": "400 Maryland Ave SW",
+            "city": "Washington",
+            "state": "DC: District of Columbia",
+            "zip_code": "202020001",
+            "country": "USA: UNITED STATES"
+          },
+          "phone": "202-555-0101",
+          "email": "maria.chen@example.edu"
+        }
+      },
+      "novice_applicant": {
+        "answer": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”"
+      },
+      "compliance": {
+        "human_subjects": {
+          "involved": false
+        }
+      }
+    },
+    {
+      "contacts": {
+        "project_director": {
+          "name": {
+            "prefix": "Dr.",
+            "first_name": "Maria",
+            "last_name": "Chen"
+          },
+          "level_of_effort": 25,
+          "address": {
+            "street1": "400 Maryland Ave SW",
+            "city": "Washington",
+            "state": "DC: District of Columbia",
+            "zip_code": "202020001",
+            "country": "USA: UNITED STATES"
+          },
+          "phone": "202-555-0101",
+          "email": "maria.chen@example.edu",
+          "alternate_email": "mchen@example.org"
+        }
+      },
+      "identifiers": {
+        "ope_id": "00123400"
+      },
+      "novice_applicant": {
+        "answer": "Yes",
+        "preference_points": 5
+      },
+      "compliance": {
+        "human_subjects": {
+          "involved": true,
+          "exempt": true,
+          "exemptions": {
+            "exemption1": true,
+            "exemption4": true
+          }
+        }
+      },
+      "babaa": {
+        "applicability": "This application IS subject to the BABAA domestic sourcing requirements, because the proposed grant project described in this application includes the following infrastructure projects or activities:",
+        "construction": true,
+        "page_numbers": "12-14"
+      }
+    }
+  ],
+  "description": "U.S. Department of Education Supplemental Information for the SF-424, Grants.gov version 4.0.",
+  "$defs": {
+    "EDProjectDirector": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name"
+            }
+          ],
+          "description": "Enter the Project Director's name. First and last name are required."
+        },
+        "level_of_effort": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Enter Project Director Level of Effort (percentage of time devoted to grant). This field is required.",
+          "title": "Project Director Level of Effort (percentage of time devoted to grant)"
+        },
+        "address": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.zip-plus-four"
+            }
+          ],
+          "description": "Enter the Project Director's office address. A US ZIP code needs all nine digits."
+        },
+        "phone": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.phone-number"
+            }
+          ],
+          "description": "Project Director phone number, including area code. This field is required.",
+          "title": "Phone Number (give area code)"
+        },
+        "fax": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.fax-number"
+            }
+          ],
+          "description": "Project Director fax number, including area code.",
+          "title": "Fax Number (give area code)"
+        },
+        "email": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.email"
+            }
+          ],
+          "description": "Project Director email address. This field is required.",
+          "title": "Email Address"
+        },
+        "alternate_email": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.email"
+            }
+          ],
+          "description": "Project Director alternate email address.",
+          "title": "Alternate Email Address"
+        }
+      },
+      "required": [
+        "name",
+        "level_of_effort",
+        "address",
+        "phone",
+        "email"
+      ]
+    },
+    "EDContacts": {
+      "type": "object",
+      "properties": {
+        "project_director": {
+          "$ref": "#/$defs/EDProjectDirector"
+        }
+      },
+      "required": [
+        "project_director"
+      ]
+    },
+    "EDIdentifiers": {
+      "type": "object",
+      "properties": {
+        "ope_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Enter OPE ID information as appropriate.",
+          "title": "OPE ID(s) (if applicable)"
+        },
+        "school_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Enter NCES School ID information as appropriate.",
+          "title": "NCES School ID(s) (if applicable)"
+        },
+        "district_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "NCES LEA/School District ID information as appropriate.",
+          "title": "NCES LEA/School District ID(s) (if applicable)"
+        }
+      }
+    },
+    "EDNoviceApplicantAnswer": {
+      "type": "string",
+      "enum": [
+        "Yes",
+        "No",
+        "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”"
+      ]
+    },
+    "EDNoviceApplicant": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EDNoviceApplicantAnswer"
+            }
+          ],
+          "description": "Check \"Yes\" if you meet the definition for new potential grantees or novice applicants specified in the program competition’s NIA. Check \"No\" if you do not. Check \"N/A\" if the program competition’s NIA does not include either definition. One selection is required.",
+          "title": "a. Are you either a new potential grantee or novice applicant as defined in the program competition's NIA?"
+        },
+        "preference_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99,
+          "description": "Enter the number of points you are claiming for your application. This field is required.",
+          "title": "b. If the program competition NIA is giving competitive preference points for a new potential grantee or novice applicant, how many points are you claiming for your application? (the NIA will indicate how many are available)"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "answer": {
+                "const": "Yes"
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          },
+          "then": {
+            "required": [
+              "preference_points"
+            ]
+          }
+        }
+      ]
+    },
+    "EDExemptions": {
+      "type": "object",
+      "properties": {
+        "exemption1": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "1"
+        },
+        "exemption2": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "2"
+        },
+        "exemption3": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "3"
+        },
+        "exemption4": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "4"
+        },
+        "exemption5": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "5"
+        },
+        "exemption6": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "6"
+        },
+        "exemption7": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "7"
+        },
+        "exemption8": {
+          "type": "boolean",
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\" In addition, follow the instructions in II.A. \"Exempt Research Narrative\" in the attached page entitled \"Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.\" Attach this narrative below.",
+          "title": "8"
+        }
+      }
+    },
+    "EDHumanSubjects": {
+      "type": "object",
+      "properties": {
+        "involved": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "Check \"Yes\" if research activities involving human subjects are planned at any time during the proposed project period, either at the applicant organization or at any other performance site or collaborating institution. Check \"Yes\" even if the research is exempt from the regulations for the protection of human subjects.",
+          "title": "a. Are any research activities involving human subjects planned at any time during the proposed Project Period?"
+        },
+        "exempt": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "Check \"Yes\" if all the research activities proposed are designated to be exempt from the regulations, and check the exemption numbers that apply. Check \"No\" if some or all of the planned research activities are covered (not exempt).",
+          "title": "b. Are ALL the research activities proposed designated to be exempt from the regulations?"
+        },
+        "exemptions": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EDExemptions"
+            }
+          ],
+          "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\"",
+          "title": "Provide Exemption(s) #(s)"
+        },
+        "assurance_number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "If the applicant has an approved Federal Wide (FWA) on file with the Office for Human Research Protections (OHRP), U.S. Department of Health and Human Services, that covers the specific activity, insert the number in the space provided. (A list of current FWAs is available at: http://ohrp.cit.nih.gov/search/search.aspx?styp=bsc.) If the applicant does not have an approved assurance on file with OHRP, enter \"None.\" In this case, the applicant, by signature on the SF-424, is declaring that it will comply with 34 CFR part 97 and proceed to obtain the human subjects assurance upon request by the designated ED official. If the application is recommended/selected for funding, the designated ED official will request that the applicant obtain the assurance within 30 days after the specific formal request.",
+          "title": "Provide Federal Wide Assurance #(s), if available"
+        },
+        "narrative": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "If applicable, please attach your \"Exempt Research\" or \"Nonexempt Research\" narrative to your submission of the U.S. Department of Education Supplemental Information for the SF-424 form as instructed in item II, “Instructions for Exempt and Nonexempt Human Subjects Research Narratives” in the attached page entitled “Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.”",
+          "title": "c. If applicable, please attach your \"Exempt Research\" or \"Nonexempt Research\" narrative to this form as indicated in the definitions page in the attached instructions."
+        }
+      },
+      "required": [
+        "involved"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "involved": {
+                "const": true
+              }
+            },
+            "required": [
+              "involved"
+            ]
+          },
+          "then": {
+            "required": [
+              "exempt"
+            ]
+          }
+        }
+      ]
+    },
+    "EDCompliance": {
+      "type": "object",
+      "properties": {
+        "human_subjects": {
+          "$ref": "#/$defs/EDHumanSubjects"
+        }
+      },
+      "required": [
+        "human_subjects"
+      ]
+    },
+    "EDBabaaApplicability": {
+      "type": "string",
+      "enum": [
+        "This application does not include any infrastructure projects or activities and therefore IS NOT subject the BABAA domestic sourcing requirements.",
+        "This application IS subject to the BABAA domestic sourcing requirements, because the proposed grant project described in this application includes the following infrastructure projects or activities:"
+      ]
+    },
+    "EDBabaa": {
+      "type": "object",
+      "properties": {
+        "applicability": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EDBabaaApplicability"
+            }
+          ],
+          "description": "One selection is required.",
+          "title": "If the competition Notice Inviting Applications (NIA) in section III. 4. “Other” states that the program under which this application is submitted is subject to the Build America, Buy America Act (Pub. L. 117-58) (BABAA) domestic sourcing requirements, complete the following"
+        },
+        "construction": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Construction"
+        },
+        "remodeling": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Remodeling"
+        },
+        "broadband_infrastructure": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Broadband Infrastructure"
+        },
+        "page_numbers": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "If this application IS subject to the BABAA domestic sourcing requirements, please list the page numbers from within the application narrative where the proposed infrastructure project or activities are described.",
+          "title": "If this application IS subject to the BABAA domestic sourcing requirements, please list the page numbers from within the application narrative where the proposed infrastructure project or activities are described"
+        }
+      }
+    },
+    "person.name": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.prefix"
+            }
+          ],
+          "title": "Prefix"
+        },
+        "first_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.first-name"
+            }
+          ],
+          "title": "First Name"
+        },
+        "middle_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.middle-name"
+            }
+          ],
+          "title": "Middle Name"
+        },
+        "last_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.last-name"
+            }
+          ],
+          "title": "Last Name"
+        },
+        "suffix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.suffix"
+            }
+          ],
+          "title": "Suffix"
+        }
+      },
+      "required": [
+        "first_name",
+        "last_name"
+      ],
+      "description": "A person's name, in five parts. First and last name are required.",
+      "title": "Name"
+    },
+    "person.name.prefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the prefix."
+    },
+    "person.name.first-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 35,
+      "description": "Enter the first name."
+    },
+    "person.name.middle-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the middle name."
+    },
+    "person.name.last-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the last name."
+    },
+    "person.name.suffix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the suffix."
+    },
+    "types.address.zip-plus-four": {
+      "type": "object",
+      "properties": {
+        "street1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.street-1"
+            }
+          ],
+          "description": "Enter the first line of the street address.",
+          "title": "Street 1"
+        },
+        "street2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.street-2"
+            }
+          ],
+          "description": "Enter the second line of the street address.",
+          "title": "Street 2"
+        },
+        "city": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.city"
+            }
+          ],
+          "description": "Enter the city.",
+          "title": "City"
+        },
+        "county": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.county"
+            }
+          ],
+          "description": "Enter the county or parish.",
+          "title": "County/Parish"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/StateCode"
+            }
+          ],
+          "description": "Select the state. This field is required if the country is the United States.",
+          "title": "State"
+        },
+        "province": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.province"
+            }
+          ],
+          "description": "Enter the province.",
+          "title": "Province"
+        },
+        "country": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CountryCode"
+            }
+          ],
+          "description": "Select the country.",
+          "title": "Country"
+        },
+        "zip_code": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.address.zip-code"
+            }
+          ],
+          "description": "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
+          "title": "Zip / Postal Code"
+        }
+      },
+      "required": [
+        "street1",
+        "city",
+        "country"
+      ],
+      "description": "Enter an address. A US ZIP needs all nine digits.",
+      "title": "Address",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "country": {
+                "const": "USA: UNITED STATES"
+              }
+            },
+            "required": [
+              "country"
+            ]
+          },
+          "then": {
+            "properties": {
+              "zip_code": {
+                "minLength": 9
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "country": {
+                "const": "USA: UNITED STATES"
+              }
+            },
+            "required": [
+              "country"
+            ]
+          },
+          "then": {
+            "required": [
+              "zip_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "country": {
+                "const": "USA: UNITED STATES"
+              }
+            },
+            "required": [
+              "country"
+            ]
+          },
+          "then": {
+            "required": [
+              "state"
+            ]
+          }
+        }
+      ]
+    },
+    "StateCode": {
+      "type": "string",
+      "enum": [
+        "AL: Alabama",
+        "AK: Alaska",
+        "AZ: Arizona",
+        "AR: Arkansas",
+        "CA: California",
+        "CO: Colorado",
+        "CT: Connecticut",
+        "DE: Delaware",
+        "DC: District of Columbia",
+        "FL: Florida",
+        "GA: Georgia",
+        "HI: Hawaii",
+        "ID: Idaho",
+        "IL: Illinois",
+        "IN: Indiana",
+        "IA: Iowa",
+        "KS: Kansas",
+        "KY: Kentucky",
+        "LA: Louisiana",
+        "ME: Maine",
+        "MD: Maryland",
+        "MA: Massachusetts",
+        "MI: Michigan",
+        "MN: Minnesota",
+        "MS: Mississippi",
+        "MO: Missouri",
+        "MT: Montana",
+        "NE: Nebraska",
+        "NV: Nevada",
+        "NH: New Hampshire",
+        "NJ: New Jersey",
+        "NM: New Mexico",
+        "NY: New York",
+        "NC: North Carolina",
+        "ND: North Dakota",
+        "OH: Ohio",
+        "OK: Oklahoma",
+        "OR: Oregon",
+        "PA: Pennsylvania",
+        "RI: Rhode Island",
+        "SC: South Carolina",
+        "SD: South Dakota",
+        "TN: Tennessee",
+        "TX: Texas",
+        "UT: Utah",
+        "VT: Vermont",
+        "VA: Virginia",
+        "WA: Washington",
+        "WV: West Virginia",
+        "WI: Wisconsin",
+        "WY: Wyoming",
+        "AS: American Samoa",
+        "FM: Federated States of Micronesia",
+        "GU: Guam",
+        "MH: Marshall Islands",
+        "MP: Northern Mariana Islands",
+        "PW: Palau",
+        "PR: Puerto Rico",
+        "VI: Virgin Islands",
+        "FQ: Baker Island",
+        "HQ: Howland Island",
+        "DQ: Jarvis Island",
+        "JQ: Johnston Atoll",
+        "KQ: Kingman Reef",
+        "MQ: Midway Islands",
+        "BQ: Navassa Island",
+        "LQ: Palmyra Atoll",
+        "WQ: Wake Island",
+        "AA: Armed Forces Americas (except Canada)",
+        "AE: Armed Forces Europe, the Middle East, and Canada",
+        "AP: Armed Forces Pacific"
+      ],
+      "description": "US State or Territory Code",
+      "title": "State"
+    },
+    "CountryCode": {
+      "type": "string",
+      "enum": [
+        "AFG: AFGHANISTAN",
+        "XQZ: AKROTIRI",
+        "ALB: ALBANIA",
+        "DZA: ALGERIA",
+        "AND: ANDORRA",
+        "AGO: ANGOLA",
+        "AIA: ANGUILLA",
+        "ATA: ANTARCTICA",
+        "ATG: ANTIGUA AND BARBUDA",
+        "ARG: ARGENTINA",
+        "ARM: ARMENIA",
+        "ABW: ARUBA",
+        "XAC: ASHMORE AND CARTIER ISLANDS",
+        "AUS: AUSTRALIA",
+        "AUT: AUSTRIA",
+        "AZE: AZERBAIJAN",
+        "BHS: BAHAMAS, THE",
+        "BHR: BAHRAIN",
+        "BGD: BANGLADESH",
+        "BRB: BARBADOS",
+        "XBI: BASSAS DA INDIA",
+        "BLR: BELARUS",
+        "BEL: BELGIUM",
+        "BLZ: BELIZE",
+        "BEN: BENIN",
+        "BMU: BERMUDA",
+        "BTN: BHUTAN",
+        "BOL: BOLIVIA",
+        "BES: BONAIRE, SINT EUSTATIUS, AND SABA",
+        "BIH: BOSNIA AND HERZEGOVINA",
+        "BWA: BOTSWANA",
+        "BVT: BOUVET ISLAND",
+        "BRA: BRAZIL",
+        "IOT: BRITISH INDIAN OCEAN TERRITORY",
+        "BRN: BRUNEI",
+        "BGR: BULGARIA",
+        "BFA: BURKINA FASO",
+        "MMR: BURMA",
+        "BDI: BURUNDI",
+        "CPV: CABO VERDE",
+        "KHM: CAMBODIA",
+        "CMR: CAMEROON",
+        "CAN: CANADA",
+        "CYM: CAYMAN ISLANDS",
+        "CAF: CENTRAL AFRICAN REPUBLIC",
+        "TCD: CHAD",
+        "CHL: CHILE",
+        "CHN: CHINA",
+        "CXR: CHRISTMAS ISLAND",
+        "CPT: CLIPPERTON ISLAND",
+        "CCK: COCOS (KEELING) ISLANDS",
+        "COL: COLOMBIA",
+        "COM: COMOROS",
+        "COG: CONGO (BRAZZAVILLE)",
+        "COD: CONGO (KINSHASA)",
+        "COK: COOK ISLANDS",
+        "XCS: CORAL SEA ISLANDS",
+        "CRI: COSTA RICA",
+        "CIV: CÔTE D’IVOIRE",
+        "HRV: CROATIA",
+        "CUB: CUBA",
+        "CUW: CURAÇAO",
+        "CYP: CYPRUS",
+        "CZE: CZECHIA",
+        "DNK: DENMARK",
+        "XXD: DHEKELIA",
+        "DGA: DIEGO GARCIA",
+        "DJI: DJIBOUTI",
+        "DMA: DOMINICA",
+        "DOM: DOMINICAN REPUBLIC",
+        "ECU: ECUADOR",
+        "EGY: EGYPT",
+        "SLV: EL SALVADOR",
+        "XAZ: ENTITY 1",
+        "XCR: ENTITY 2",
+        "XCY: ENTITY 3",
+        "XKM: ENTITY 4",
+        "XKN: ENTITY 5",
+        "AX3: ENTITY 6",
+        "GNQ: EQUATORIAL GUINEA",
+        "ERI: ERITREA",
+        "EST: ESTONIA",
+        "SWZ: ESWATINI",
+        "ETH: ETHIOPIA",
+        "XEU: EUROPA ISLAND",
+        "FLK: FALKLAND ISLANDS (ISLAS MALVINAS)",
+        "FRO: FAROE ISLANDS",
+        "FJI: FIJI",
+        "FIN: FINLAND",
+        "FRA: FRANCE",
+        "GUF: FRENCH GUIANA",
+        "PYF: FRENCH POLYNESIA",
+        "ATF: FRENCH SOUTHERN AND ANTARCTIC LANDS",
+        "GAB: GABON",
+        "GMB: GAMBIA, THE",
+        "XGZ: GAZA STRIP",
+        "GEO: GEORGIA",
+        "DEU: GERMANY",
+        "GHA: GHANA",
+        "GIB: GIBRALTAR",
+        "XGL: GLORIOSO ISLANDS",
+        "GRC: GREECE",
+        "GRL: GREENLAND",
+        "GRD: GRENADA",
+        "GLP: GUADELOUPE",
+        "GTM: GUATEMALA",
+        "GGY: GUERNSEY",
+        "GIN: GUINEA",
+        "GNB: GUINEA-BISSAU",
+        "GUY: GUYANA",
+        "HTI: HAITI",
+        "HMD: HEARD ISLAND AND MCDONALD ISLANDS",
+        "HND: HONDURAS",
+        "HKG: HONG KONG",
+        "HUN: HUNGARY",
+        "ISL: ICELAND",
+        "IND: INDIA",
+        "IDN: INDONESIA",
+        "IRN: IRAN",
+        "IRQ: IRAQ",
+        "IRL: IRELAND",
+        "IMN: ISLE OF MAN",
+        "ISR: ISRAEL",
+        "ITA: ITALY",
+        "JAM: JAMAICA",
+        "XJM: JAN MAYEN",
+        "JPN: JAPAN",
+        "JEY: JERSEY",
+        "JOR: JORDAN",
+        "XJN: JUAN DE NOVA ISLAND",
+        "KAZ: KAZAKHSTAN",
+        "KEN: KENYA",
+        "KIR: KIRIBATI",
+        "PRK: KOREA, NORTH",
+        "KOR: KOREA, SOUTH",
+        "XKS: KOSOVO",
+        "KWT: KUWAIT",
+        "KGZ: KYRGYZSTAN",
+        "LAO: LAOS",
+        "LVA: LATVIA",
+        "LBN: LEBANON",
+        "LSO: LESOTHO",
+        "LBR: LIBERIA",
+        "LBY: LIBYA",
+        "LIE: LIECHTENSTEIN",
+        "LTU: LITHUANIA",
+        "LUX: LUXEMBOURG",
+        "MAC: MACAU",
+        "MDG: MADAGASCAR",
+        "MWI: MALAWI",
+        "MYS: MALAYSIA",
+        "MDV: MALDIVES",
+        "MLI: MALI",
+        "MLT: MALTA",
+        "MTQ: MARTINIQUE",
+        "MRT: MAURITANIA",
+        "MUS: MAURITIUS",
+        "MYT: MAYOTTE",
+        "MEX: MEXICO",
+        "MDA: MOLDOVA",
+        "MCO: MONACO",
+        "MNG: MONGOLIA",
+        "MNE: MONTENEGRO",
+        "MSR: MONTSERRAT",
+        "MAR: MOROCCO",
+        "MOZ: MOZAMBIQUE",
+        "NAM: NAMIBIA",
+        "NRU: NAURU",
+        "NPL: NEPAL",
+        "NLD: NETHERLANDS",
+        "NCL: NEW CALEDONIA",
+        "NZL: NEW ZEALAND",
+        "NIC: NICARAGUA",
+        "NER: NIGER",
+        "NGA: NIGERIA",
+        "NIU: NIUE",
+        "NFK: NORFOLK ISLAND",
+        "MKD: NORTH MACEDONIA",
+        "NOR: NORWAY",
+        "OMN: OMAN",
+        "PAK: PAKISTAN",
+        "PAN: PANAMA",
+        "PNG: PAPUA NEW GUINEA",
+        "XPR: PARACEL ISLANDS",
+        "PRY: PARAGUAY",
+        "PER: PERU",
+        "PHL: PHILIPPINES",
+        "PCN: PITCAIRN ISLANDS",
+        "POL: POLAND",
+        "PRT: PORTUGAL",
+        "QAT: QATAR",
+        "REU: REUNION",
+        "ROU: ROMANIA",
+        "RUS: RUSSIA",
+        "RWA: RWANDA",
+        "BLM: SAINT BARTHELEMY",
+        "SHN: SAINT HELENA, ASCENSION, AND TRISTAN DA CUNHA",
+        "KNA: SAINT KITTS AND NEVIS",
+        "LCA: SAINT LUCIA",
+        "MAF: SAINT MARTIN",
+        "SPM: SAINT PIERRE AND MIQUELON",
+        "VCT: SAINT VINCENT AND THE GRENADINES",
+        "WSM: SAMOA",
+        "SMR: SAN MARINO",
+        "STP: SAO TOME AND PRINCIPE",
+        "SAU: SAUDI ARABIA",
+        "SEN: SENEGAL",
+        "SRB: SERBIA",
+        "SYC: SEYCHELLES",
+        "SLE: SIERRA LEONE",
+        "SGP: SINGAPORE",
+        "SXM: SINT MAARTEN",
+        "SVK: SLOVAKIA",
+        "SVN: SLOVENIA",
+        "SLB: SOLOMON ISLANDS",
+        "SOM: SOMALIA",
+        "ZAF: SOUTH AFRICA",
+        "SGS: SOUTH GEORGIA AND SOUTH SANDWICH ISLANDS",
+        "SSD: SOUTH SUDAN",
+        "ESP: SPAIN",
+        "XSP: SPRATLY ISLANDS",
+        "LKA: SRI LANKA",
+        "SDN: SUDAN",
+        "SUR: SURINAME",
+        "XSV: SVALBARD",
+        "SWE: SWEDEN",
+        "CHE: SWITZERLAND",
+        "SYR: SYRIA",
+        "TWN: TAIWAN",
+        "TJK: TAJIKISTAN",
+        "TZA: TANZANIA",
+        "THA: THAILAND",
+        "TLS: TIMOR-LESTE",
+        "TGO: TOGO",
+        "TKL: TOKELAU",
+        "TON: TONGA",
+        "TTO: TRINIDAD AND TOBAGO",
+        "XTR: TROMELIN ISLAND",
+        "TUN: TUNISIA",
+        "TUR: TURKEY",
+        "TKM: TURKMENISTAN",
+        "TCA: TURKS AND CAICOS ISLANDS",
+        "TUV: TUVALU",
+        "UGA: UGANDA",
+        "UKR: UKRAINE",
+        "ARE: UNITED ARAB EMIRATES",
+        "GBR: UNITED KINGDOM",
+        "USA: UNITED STATES",
+        "URY: URUGUAY",
+        "UZB: UZBEKISTAN",
+        "VUT: VANUATU",
+        "VAT: VATICAN CITY",
+        "VEN: VENEZUELA",
+        "VNM: VIETNAM",
+        "VGB: VIRGIN ISLANDS, BRITISH",
+        "WLF: WALLIS AND FUTUNA",
+        "XWB: WEST BANK",
+        "ESH: WESTERN SAHARA",
+        "YEM: YEMEN",
+        "ZMB: ZAMBIA",
+        "ZWE: ZIMBABWE"
+      ],
+      "description": "Country Code",
+      "title": "Country"
+    },
+    "types.address.street-1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 55,
+      "description": "Enter the first line of the street address."
+    },
+    "types.address.street-2": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 55,
+      "description": "Enter the second line of the street address."
+    },
+    "types.address.city": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 35,
+      "description": "Enter the city."
+    },
+    "types.address.county": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "Enter the county or parish."
+    },
+    "types.address.province": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "Enter the province."
+    },
+    "types.address.zip-code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "Enter the zip / postal code."
+    },
+    "person.phone-number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the daytime telephone number.",
+      "title": "Phone Number"
+    },
+    "person.fax-number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the fax number.",
+      "title": "Fax Number"
+    },
+    "person.email": {
+      "type": "string",
+      "maxLength": 60,
+      "format": "email",
+      "description": "Enter a valid email address.",
+      "title": "Email"
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    }
+  }
+}

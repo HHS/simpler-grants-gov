@@ -1,0 +1,271 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/ED_SF424_Supplement_4_0-V4.0",
+    "ED_SF424_Supplement_4_0": "http://apply.grants.gov/forms/ED_SF424_Supplement_4_0-V4.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/ED_SF424_Supplement_4_0-V4.0.xsd",
+  "root": {
+    "ED_SF424_Supplement_4_0": {
+      "@ED_SF424_Supplement_4_0:FormVersion": {
+        "$const": "4.0"
+      },
+      "ProjectDirector": {
+        "Name": {
+          "globLib:PrefixName": {
+            "$field": "contacts.project_director.name.prefix"
+          },
+          "globLib:FirstName": {
+            "$field": "contacts.project_director.name.first_name"
+          },
+          "globLib:MiddleName": {
+            "$field": "contacts.project_director.name.middle_name"
+          },
+          "globLib:LastName": {
+            "$field": "contacts.project_director.name.last_name"
+          },
+          "globLib:SuffixName": {
+            "$field": "contacts.project_director.name.suffix"
+          }
+        },
+        "ProjectDirectorLevelOfEffort": {
+          "$field": "contacts.project_director.level_of_effort"
+        },
+        "Address": {
+          "globLib:Street1": {
+            "$field": "contacts.project_director.address.street1"
+          },
+          "globLib:Street2": {
+            "$field": "contacts.project_director.address.street2"
+          },
+          "globLib:City": {
+            "$field": "contacts.project_director.address.city"
+          },
+          "globLib:County": {
+            "$field": "contacts.project_director.address.county"
+          },
+          "globLib:State": {
+            "$field": "contacts.project_director.address.state"
+          },
+          "globLib:Province": {
+            "$field": "contacts.project_director.address.province"
+          },
+          "globLib:ZipPostalCode": {
+            "$field": "contacts.project_director.address.zip_code"
+          },
+          "globLib:Country": {
+            "$field": "contacts.project_director.address.country"
+          }
+        },
+        "Phone": {
+          "$field": "contacts.project_director.phone"
+        },
+        "Fax": {
+          "$field": "contacts.project_director.fax"
+        },
+        "Email": {
+          "$field": "contacts.project_director.email"
+        },
+        "AlternateEmail": {
+          "$field": "contacts.project_director.alternate_email"
+        }
+      },
+      "OPEID": {
+        "$field": "identifiers.ope_id"
+      },
+      "SchoolID": {
+        "$field": "identifiers.school_id"
+      },
+      "DistrictID": {
+        "$field": "identifiers.district_id"
+      },
+      "NotApplicable": {
+        "$when": {
+          "condition": {
+            "field": "novice_applicant.answer",
+            "operator": "equals",
+            "value": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”"
+          },
+          "then": {
+            "$match": {
+              "value": {
+                "$field": "novice_applicant.answer"
+              },
+              "case": {
+                "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”": "Y: Yes"
+              }
+            }
+          }
+        }
+      },
+      "IsNoviceApplicant": {
+        "$when": {
+          "condition": {
+            "field": "novice_applicant.answer",
+            "operator": "not_equals",
+            "value": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”"
+          },
+          "then": {
+            "$match": {
+              "value": {
+                "$field": "novice_applicant.answer"
+              },
+              "case": {
+                "Yes": "Y: Yes",
+                "No": "N: No"
+              }
+            }
+          }
+        }
+      },
+      "NIAPreferencePoints": {
+        "$when": {
+          "condition": {
+            "field": "novice_applicant.answer",
+            "operator": "equals",
+            "value": "Yes"
+          },
+          "then": {
+            "$field": "novice_applicant.preference_points"
+          }
+        }
+      },
+      "IsHumanResearch": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.involved"
+          }
+        }
+      },
+      "IsHumanResearchExempt": {
+        "$when": {
+          "condition": {
+            "field": "compliance.human_subjects.involved",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "compliance.human_subjects.exempt"
+              }
+            }
+          }
+        }
+      },
+      "ExemptionNumber1": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption1"
+          }
+        }
+      },
+      "ExemptionNumber2": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption2"
+          }
+        }
+      },
+      "ExemptionNumber3": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption3"
+          }
+        }
+      },
+      "ExemptionNumber4": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption4"
+          }
+        }
+      },
+      "ExemptionNumber5": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption5"
+          }
+        }
+      },
+      "ExemptionNumber6": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption6"
+          }
+        }
+      },
+      "ExemptionNumber7": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption7"
+          }
+        }
+      },
+      "ExemptionNumber8": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "compliance.human_subjects.exemptions.exemption8"
+          }
+        }
+      },
+      "AssuranceNumber": {
+        "$field": "compliance.human_subjects.assurance_number"
+      },
+      "Attachment": {
+        "$attachment": "compliance.human_subjects.narrative"
+      },
+      "SubjecttoBABAA": {
+        "$match": {
+          "value": {
+            "$field": "babaa.applicability"
+          },
+          "case": {
+            "This application does not include any infrastructure projects or activities and therefore IS NOT subject the BABAA domestic sourcing requirements.": "N: No",
+            "This application IS subject to the BABAA domestic sourcing requirements, because the proposed grant project described in this application includes the following infrastructure projects or activities:": "Y: Yes"
+          }
+        }
+      },
+      "Construction": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "babaa.construction"
+          }
+        }
+      },
+      "Remodeling": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "babaa.remodeling"
+          }
+        }
+      },
+      "BroadbandInfrastructure": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "babaa.broadband_infrastructure"
+          }
+        }
+      },
+      "PageNumbers": {
+        "$field": "babaa.page_numbers"
+      }
+    }
+  }
+}

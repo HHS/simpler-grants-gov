@@ -36,6 +36,7 @@ from src.form_schema.forms import (
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
     EDAbstractGenerated_v1_1,
+    EDSF424SupplementGenerated_v4_0,
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
@@ -870,6 +871,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "NEH Institutional Profile (Generated)",
                 NEHInstitutionalProfileGenerated_v1_0.form_id,
                 "e5a857cf-6514-40f6-919d-14a30be155db",
+            ),
+            (
+                "E2E-EDSUPG",
+                "ED SF424 Supplement (Generated)",
+                EDSF424SupplementGenerated_v4_0.form_id,
+                "f60a0521-5df2-43b8-b1d9-d2e80d922c90",
             ),
             (
                 "E2E-SF424",

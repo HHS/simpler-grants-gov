@@ -9,6 +9,11 @@ from src.form_schema.forms import (
 )
 
 EXPECTED_FORM_DATA = {
+    813: {
+        "form_name": "ED SF424 Supplement",
+        "omb_number": "1894-0007",
+        "expiration_date": "04/30/2026",
+    },
     417: {
         "form_name": "NEH Institutional Profile",
         "omb_number": "3136-0134",
@@ -604,6 +609,19 @@ def test_nsf_cover_page_generated_v2_3(nsf_cover_page_generated_v2_3):
 
 def test_neh_institutional_profile_generated_v1_0(neh_institutional_profile_generated_v1_0):
     form = neh_institutional_profile_generated_v1_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_ed_sf424_supplement_generated_v4_0(ed_sf424_supplement_generated_v4_0):
+    form = ed_sf424_supplement_generated_v4_0
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]
