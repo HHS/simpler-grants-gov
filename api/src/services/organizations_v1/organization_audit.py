@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from src.adapters import db
@@ -9,6 +9,8 @@ from src.db.models.entity_models import Organization, OrganizationAudit
 from src.db.models.user_models import User
 
 logger = logging.getLogger(__name__)
+
+AuditMetadataScope = Literal["organization", "application"]
 
 
 def format_role_list(role_ids: Iterable[UUID], role_names: dict[UUID, str]) -> list[dict]:
@@ -20,7 +22,7 @@ def format_role_list(role_ids: Iterable[UUID], role_names: dict[UUID, str]) -> l
 
 def build_role_change_metadata(
     *,
-    scope: str,
+    scope: AuditMetadataScope,
     application_id: UUID | None,
     field: str,
     added_role_ids: Iterable[UUID],
@@ -56,7 +58,7 @@ def build_role_change_metadata(
 
 def build_scalar_change_metadata(
     *,
-    scope: str,
+    scope: AuditMetadataScope,
     application_id: UUID | None,
     field: str,
     previous_value: Any,
