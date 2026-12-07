@@ -51,7 +51,7 @@ Expected flag states by environment:
 
 * Each notification can be validated, cut over and rolled back on its own schedule.
 * Lower environments can run both paths at once to compare recipients and content before prod changes.
-* Rollback in prod is a config change, with no code revert.
+* Rollback in prod is a config change + redeployment of the backend ECS cluster, with no code revert.
 * Several notifications can migrate in parallel, which is faster than going one at a time.
 * We extend the existing `ENABLE_*_NOTIFICATIONS` pattern instead of introducing a new mechanism.
 
