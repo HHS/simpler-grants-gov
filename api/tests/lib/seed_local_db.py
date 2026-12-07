@@ -848,6 +848,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "1a94d224-8d30-4886-b7be-9d2826f08615",
         ),
         (
+            "NEHInstitutionalProfile_Generated",
+            "E2E-NEHIPG",
+            "NEH Institutional Profile (Generated)",
+            "e5a857cf-6514-40f6-919d-14a30be155db",
+            "09fb6cb4-3006-41cc-b183-23dde0c5e6eb",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",

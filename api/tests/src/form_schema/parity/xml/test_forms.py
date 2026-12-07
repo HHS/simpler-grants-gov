@@ -25,6 +25,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     key_contacts,
     key_contacts_generated,
     nasa_pi_and_aor_generated,
+    neh_institutional_profile_generated,
     neh_state_councils_cover_sheet_generated,
     nifa_supplemental_information_generated,
     nsf_cover_page_generated,
@@ -100,6 +101,7 @@ DIFFS = [
     neh_state_councils_cover_sheet_generated.DIFF,
     nifa_supplemental_information_generated.DIFF,
     nsf_cover_page_generated.DIFF,
+    neh_institutional_profile_generated.DIFF,
 ]
 
 

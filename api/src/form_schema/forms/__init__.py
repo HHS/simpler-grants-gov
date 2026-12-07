@@ -17,6 +17,7 @@ from .gg_lobbying_form import GG_LobbyingForm_v1_1
 from .key_contacts import KeyContacts_v2_0
 from .key_contacts_generated import FORM as KeyContactsGenerated_v2_0
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
+from .neh_institutional_profile_generated import FORM as NEHInstitutionalProfileGenerated_v1_0
 from .neh_state_councils_cover_sheet_generated import FORM as NEHStateCouncilsGenerated_v1_0
 from .nifa_supplemental_information_generated import FORM as NIFASupplementalInfoGenerated_v1_2
 from .nsf_cover_page_generated import FORM as NSFCoverPageGenerated_v2_3
@@ -111,6 +112,7 @@ _ALL_FORMS: list[Form] = [
     NEHStateCouncilsGenerated_v1_0,
     NIFASupplementalInfoGenerated_v1_2,
     NSFCoverPageGenerated_v2_3,
+    NEHInstitutionalProfileGenerated_v1_0,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -149,6 +151,7 @@ GENERATED_FORMS: list[Form] = [
     NEHStateCouncilsGenerated_v1_0,
     NIFASupplementalInfoGenerated_v1_2,
     NSFCoverPageGenerated_v2_3,
+    NEHInstitutionalProfileGenerated_v1_0,
 ]
 
 

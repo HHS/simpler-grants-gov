@@ -75,6 +75,7 @@ Feature: Apply - Application Form Happy Path
       | Supplementary Cover Sheet for NEH State Councils (Generated)|
       | NIFA Supplemental Information (Generated)|
       | NSF Cover Page (Generated)         |
+      | NEH Institutional Profile (Generated)|
  
   # Expected happy path form status on the application landing page:
   # "complete"   -> displays "No issues detected"
