@@ -3,7 +3,7 @@ import { compile, NodeHost, resolveEncodedName } from "@typespec/compiler";
 import { xsdRoots } from "form-library-xml";
 import { describe, expect, it } from "vitest";
 
-import { xsdFields } from "./harness/flatten/xsd.ts";
+import { readXsd } from "./harness/flatten/xsd.ts";
 import { xsdModelFields } from "./harness/flatten/xsdModels.ts";
 import { comparePair, report, type Discrepancy } from "./harness/index.ts";
 import { FORMS_ROOT, readSource } from "./harness/load.ts";
@@ -56,15 +56,16 @@ describe("XSD TypeSpec models", () => {
 });
 
 describe.each(ROOTS)("$name vs $url", ({ model, url }) => {
+  const xsd = readXsd(
+    url,
+    (source) => readSource(source).toString("utf8"),
+    resolveEncodedName(program, model, "application/xml"),
+  );
   const result = comparePair(
     {
       registers: {},
-      plan: xsdModelFields(program, model),
-      source: xsdFields(
-        url,
-        (source) => readSource(source).toString("utf8"),
-        resolveEncodedName(program, model, "application/xml"),
-      ),
+      plan: xsdModelFields(program, model, xsd.fixed),
+      source: xsd.fields,
     },
     SPEC,
   );

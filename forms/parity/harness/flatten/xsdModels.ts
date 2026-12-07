@@ -24,10 +24,15 @@ import type { Fields, Path } from "../model.ts";
  *   - it is required if it is not optional, nor a list with `@minItems(0)`, and neither is
  *     anything above it;
  *   - a list repeats `@maxItems` times, or without bound, and repeats multiply down the tree;
- *   - a property with a literal type is a fixed value, not an answer, and is left out, as
- *     `xsdFields` leaves out `fixed` elements and attributes.
+ *   - a property with a literal type is left out where the XSD fixes its value (`fixed`
+ *     lists those paths, as `readXsd` returns them), since `xsdFields` leaves those out too.
+ *     Elsewhere it's an answer the form always writes the same way, and is compared.
  */
-export function xsdModelFields(program: Program, root: Model): Fields {
+export function xsdModelFields(
+  program: Program,
+  root: Model,
+  fixed: ReadonlySet<Path> = new Set(),
+): Fields {
   const fields: Fields = new Map();
 
   const walk = (
@@ -37,8 +42,13 @@ export function xsdModelFields(program: Program, root: Model): Fields {
     repeats: number | "unbounded",
   ): void => {
     for (const prop of properties(model)) {
-      if (isLiteral(prop.type)) continue;
       const name = resolveEncodedName(program, prop, "application/xml");
+      const at = isAttribute(program, prop)
+        ? `${parent}/@${name}`
+        : parent
+          ? `${parent}/${name}`
+          : name;
+      if (isLiteral(prop.type) && fixed.has(at)) continue;
       const list = prop.type.kind === "Model" && isArrayModelType(prop.type);
       const own =
         required &&
@@ -46,7 +56,7 @@ export function xsdModelFields(program: Program, root: Model): Fields {
         (!list || (getMinItems(program, prop) ?? 1) > 0);
 
       if (isAttribute(program, prop)) {
-        fields.set(`${parent}/@${name}`, {
+        fields.set(at, {
           order: fields.size,
           required: own ? "yes" : "no",
           rules: { maxOccurs: repeats },
@@ -54,16 +64,15 @@ export function xsdModelFields(program: Program, root: Model): Fields {
         continue;
       }
 
-      const path = parent ? `${parent}/${name}` : name;
       const times = list
         ? multiply(repeats, getMaxItems(program, prop) ?? "unbounded")
         : repeats;
       const type = list ? (prop.type as Model).indexer!.value : prop.type;
       if (type.kind === "Model" && !isArrayModelType(type)) {
-        walk(type, path, own, times);
+        walk(type, at, own, times);
         continue;
       }
-      fields.set(path, {
+      fields.set(at, {
         order: fields.size,
         required: own ? "yes" : "no",
         rules: { maxOccurs: times, namespace: namespaceOf(program, prop) },

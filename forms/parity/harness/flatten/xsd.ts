@@ -179,6 +179,8 @@ const times = (outer: MaxOccurs, own: string | undefined): MaxOccurs =>
 
 class Walker {
   readonly fields: Fields = new Map();
+  /** Paths of the elements and attributes left out because the XSD fixes their value. */
+  readonly fixed = new Set<Path>();
   private readonly schemas: Schemas;
   /** How many times the element being walked can appear in one form. */
   private repeats: MaxOccurs = 1;
@@ -271,8 +273,11 @@ class Walker {
       };
       return this.element(merged, global.schema, parent, required, true);
     }
-    if (declared.fixed !== undefined) return;
     const path = parent ? `${parent}/${declared.name}` : declared.name;
+    if (declared.fixed !== undefined) {
+      this.fixed.add(path);
+      return;
+    }
     const own = required && Number(declared.minOccurs ?? 1) > 0;
     const qualified =
       global ||
@@ -423,7 +428,10 @@ class Walker {
     const fixed = attrs(node).fixed ?? attrs(declared.node).fixed;
     const name = ref ? localOf(ref) : declared.name;
     const schema = declared.schema;
-    if (fixed !== undefined) return;
+    if (fixed !== undefined) {
+      this.fixed.add(`${path}/@${name}`);
+      return;
+    }
     const inline = childNamed(declared.node, "simpleType");
     const named =
       type && !this.schemas.isBuiltin(type, schema)
@@ -452,6 +460,15 @@ export function xsdFields(
   read: (url: string) => string,
   root?: string,
 ): Fields {
+  return readXsd(url, read, root).fields;
+}
+
+/** `xsdFields`, with the paths of the `fixed` elements and attributes it leaves out. */
+export function readXsd(
+  url: string,
+  read: (url: string) => string,
+  root?: string,
+): { fields: Fields; fixed: ReadonlySet<Path> } {
   const schemas = new Schemas(read);
   const schema = schemas.load(url);
   // XSD doesn't say which global element is a document's root, so a caller that knows names
@@ -472,5 +489,5 @@ export function xsdFields(
   const complex = childNamed(element, "complexType") ?? named?.node;
   if (!complex) throw new Error(`root element of ${url} has no complex type`);
   walker.complex(complex, named?.schema ?? schema, "", true);
-  return walker.fields;
+  return { fields: walker.fields, fixed: walker.fixed };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { xsdFields } from "./xsd.ts";
+import { readXsd, xsdFields } from "./xsd.ts";
 
 describe("xsdFields", () => {
   const FORM = "https://example.test/Form.xsd";
@@ -54,6 +54,26 @@ describe("xsdFields", () => {
       required: "yes",
       rules: { minLength: 1, maxLength: 60, maxOccurs: 1, namespace: "" },
     });
+  });
+
+  it("lists the fixed elements and attributes it leaves out", () => {
+    const XSD = "https://example.test/Fixed.xsd";
+    const { fields, fixed } = readXsd(
+      XSD,
+      () => `<?xml version="1.0"?>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:x">
+          <xs:element name="Form"><xs:complexType>
+            <xs:sequence>
+              <xs:element name="Agree" type="xs:string"/>
+              <xs:element name="Kind" type="xs:string" fixed="Budget"/>
+            </xs:sequence>
+            <xs:attribute name="FormVersion" type="xs:string" fixed="1.0"/>
+          </xs:complexType></xs:element>
+        </xs:schema>`,
+    );
+
+    expect([...fields.keys()]).toEqual(["Agree"]);
+    expect([...fixed]).toEqual(["Kind", "/@FormVersion"]);
   });
 
   it("reads a pattern as matching the whole value", () => {
