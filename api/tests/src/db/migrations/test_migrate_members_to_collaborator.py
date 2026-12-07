@@ -218,7 +218,7 @@ def schema_no_lookup(monkeypatch):
 
 
 def test_ensure_user_type_lookup_provisions_missing_row(schema_no_lookup):
-    """Reproduces the exact CI failure: on a fresh database, lk_user_type is
+    """On a fresh database, lk_user_type is
     empty when this migration tries to create its system user, causing a
     ForeignKeyViolation. Confirms _ensure_user_type_lookup provisions the
     missing row instead.
