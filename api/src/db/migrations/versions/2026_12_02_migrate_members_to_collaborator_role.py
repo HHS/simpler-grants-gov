@@ -1,7 +1,7 @@
 """migrate members to collaborator role
 
 Revision ID: 5ec60bfb1265
-Revises: 998d458b98ee
+Revises: 3f6a1c9e2b7d
 Create Date: 2026-12-02 16:00:02.968554
 
 """
@@ -14,7 +14,7 @@ from src.db.migrations.utils import migrate_members_to_collaborator
 
 # revision identifiers, used by Alembic.
 revision = "5ec60bfb1265"
-down_revision = "998d458b98ee"
+down_revision = "3f6a1c9e2b7d"
 branch_labels = None
 depends_on = None
 
