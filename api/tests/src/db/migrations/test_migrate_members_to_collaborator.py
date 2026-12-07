@@ -65,11 +65,29 @@ def _role_ids(db_session, organization_user_id) -> set[uuid.UUID]:
     )
 
 
+def _existing_member_org_user_count(db_session) -> int:
+    """The db_session fixture's schema is shared for the whole test session, so
+    other tests may have already committed their own Member-role org_users by
+    the time this runs - count them so users_migrated assertions reflect what
+    the migration actually did, not an assumed-empty schema.
+    """
+    return len(
+        db_session.execute(
+            select(OrganizationUserRole.organization_user_id).where(
+                OrganizationUserRole.role_id == ORG_MEMBER_ID
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+
 def test_migrate_members_to_collaborator(db_session, enable_factory_create):
     member = create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_MEMBER_ID])
     # Not a Member - should be untouched
     admin = create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_ADMIN_ID])
     db_session.commit()
+    existing_member_count = _existing_member_org_user_count(db_session)
 
     mock_record_custom_event = _run_migration(db_session)
 
@@ -106,7 +124,7 @@ def test_migrate_members_to_collaborator(db_session, enable_factory_create):
     }
 
     mock_record_custom_event.assert_called_once_with(
-        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 1}
+        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": existing_member_count}
     )
 
 
@@ -145,22 +163,24 @@ def test_migrate_members_to_collaborator_skips_already_granted_roles(
 
 
 def test_migrate_members_to_collaborator_nothing_to_migrate(db_session, enable_factory_create):
+    existing_member_count = _existing_member_org_user_count(db_session)
     create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_ADMIN_ID])
     db_session.commit()
 
     mock_record_custom_event = _run_migration(db_session)
 
     mock_record_custom_event.assert_called_once_with(
-        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 0}
+        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": existing_member_count}
     )
 
 
 def test_migrate_members_to_collaborator_migrates_pending_invitations(
     db_session, enable_factory_create
 ):
+    existing_member_count = _existing_member_org_user_count(db_session)
     member_role = db_session.get(Role, ORG_MEMBER_ID)
 
-    # No Member org_users exist, so this only exercises the early-return branch
+    # This test creates no Member org_users, only a pending invitation
     pending_invitation = OrganizationInvitationFactory.create()
     LinkOrganizationInvitationToRoleFactory.create(
         organization_invitation=pending_invitation, role=member_role
@@ -176,7 +196,7 @@ def test_migrate_members_to_collaborator_migrates_pending_invitations(
     mock_record_custom_event = _run_migration(db_session)
 
     mock_record_custom_event.assert_called_once_with(
-        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 0}
+        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": existing_member_count}
     )
     assert {link.role_id for link in pending_invitation.linked_roles} == {ORG_COLLABORATOR_ID}
     assert {link.role_id for link in accepted_invitation.linked_roles} == {ORG_MEMBER_ID}

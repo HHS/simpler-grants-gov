@@ -8,7 +8,7 @@ Create Date: 2026-12-02 16:00:02.968554
 
 import uuid
 
-from alembic import op
+from alembic import context, op
 
 from src.db.migrations.utils import migrate_members_to_collaborator
 
@@ -24,11 +24,14 @@ MEMBER_TO_COLLABORATOR_MIGRATION_SYSTEM_USER_ID = uuid.UUID("8f1b6a3e-2c4d-4e7a-
 
 
 def upgrade():
-    migrate_members_to_collaborator(
-        op.get_bind(),
-        system_user_id=MEMBER_TO_COLLABORATOR_MIGRATION_SYSTEM_USER_ID,
-        revision_id=revision,
-    )
+    # Queries existing role assignments to decide what to backfill, which can't
+    # run when only generating SQL (offline mode).
+    if not context.is_offline_mode():
+        migrate_members_to_collaborator(
+            op.get_bind(),
+            system_user_id=MEMBER_TO_COLLABORATOR_MIGRATION_SYSTEM_USER_ID,
+            revision_id=revision,
+        )
 
 
 def downgrade():
