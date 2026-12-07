@@ -98,14 +98,14 @@ function whenConditions(
 
 /**
  * Write an optional element only when its source `field` is answered. Without this, the
- * `@Mapping.required` elements inside it would write it, empty, for an unanswered field.
+ * `@Mapping.required` and fixed elements inside it would write it for an unanswered field.
  */
 export function skipWhenUnanswered(
   prop: ModelProperty,
   elements: Elements,
   field: string,
 ): Value {
-  return prop.optional && JSON.stringify(elements).includes('"$required"')
+  return prop.optional && /"\$(required|const)"/.test(JSON.stringify(elements))
     ? { $when: { condition: { field, operator: "exists" }, then: elements } }
     : elements;
 }

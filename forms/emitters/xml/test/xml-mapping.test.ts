@@ -551,4 +551,30 @@ describe("Literal-typed elements", () => {
       "fixtures/fixed-elements.xml",
     );
   });
+
+  it("leaves out an optional element with a fixed value when its field isn't answered", async () => {
+    const { mapping, diagnostics } = await mappingOf(
+      "contact?: Race;",
+      `@Mapping.from(xml, Forms.Example.contact)
+       @name("Contact") contact?: Contact;`,
+      `@ns(Ns.Form)
+       model Contact {
+         @name("Kind") kind: "A";
+         @Mapping.from(xml, Forms.Race.name) @name("Name") name: string;
+       }`,
+    );
+    expect(errors(diagnostics)).toEqual([]);
+    expect(mapping?.root.FormRoot).toEqual({
+      Contact: {
+        $when: {
+          condition: { field: "contact", operator: "exists" },
+          then: { Kind: { $const: "A" }, Name: { $field: "contact.name" } },
+        },
+      },
+    });
+    expect(generateXml(mapping!, {})).not.toContain("Contact");
+    expect(generateXml(mapping!, { contact: { name: "Ada" } })).toContain(
+      "<Form:Kind>A</Form:Kind>",
+    );
+  });
 });
