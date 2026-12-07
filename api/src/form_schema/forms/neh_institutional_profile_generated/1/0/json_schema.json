@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/NEHProfile"
+    },
+    "previous_applications": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NEHPreviousApplications"
+        }
+      ],
+      "description": "Indicate whether this application is the organization's first to NEH, or to this NEH program.",
+      "title": "6. Previous Applications: Indicate whether you have applied for NEH grants in the past."
+    }
+  },
+  "required": [
+    "profile"
+  ],
+  "examples": [
+    {
+      "profile": {
+        "operating_budget": "above $2,000,000",
+        "full_time_staff": "above 20",
+        "part_time_staff": "above 20",
+        "volunteers": "2 or less",
+        "days_open": "120 or more"
+      },
+      "previous_applications": "The organization has applied to this NEH program before."
+    },
+    {
+      "profile": {
+        "operating_budget": "below $250,000",
+        "full_time_staff": "2 or less",
+        "part_time_staff": "3 - 10",
+        "volunteers": "11 - 20",
+        "days_open": "120 or more"
+      },
+      "previous_applications": "This application is the first submitted by the organization to NEH."
+    }
+  ],
+  "description": "NEH Institutional Profile, Grants.gov version 1.0.",
+  "$defs": {
+    "NEHOperatingBudget": {
+      "type": "string",
+      "enum": [
+        "below $250,000",
+        "$250,000 - $749,999",
+        "$750,000 - $2,000,000",
+        "above $2,000,000"
+      ]
+    },
+    "NEHStaffCount": {
+      "type": "string",
+      "enum": [
+        "2 or less",
+        "3 - 10",
+        "11 - 20",
+        "above 20"
+      ]
+    },
+    "NEHDaysOpen": {
+      "type": "string",
+      "enum": [
+        "Less than 119",
+        "120 or more"
+      ]
+    },
+    "NEHProfile": {
+      "type": "object",
+      "properties": {
+        "operating_budget": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHOperatingBudget"
+            }
+          ],
+          "description": "Select one option for your organization's operating budget. One selection is required.",
+          "title": "1. Operating Budget: Indicate the size of the operating budget in the most recently completed fiscal year."
+        },
+        "full_time_staff": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHStaffCount"
+            }
+          ],
+          "description": "Select one option for your organization's number of full time staff members. One selection is required.",
+          "title": "2. Full-Time Staff: Indicate the number of full-time paid staff members."
+        },
+        "part_time_staff": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHStaffCount"
+            }
+          ],
+          "description": "Select one option for your organization's number of part time staff members. One selection is required.",
+          "title": "3. Part-Time Staff: Indicate the number of part-time paid staff members."
+        },
+        "volunteers": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHStaffCount"
+            }
+          ],
+          "description": "Select one option for your organization's number of volunteers. One selection is required.",
+          "title": "4. Volunteers: Indicate the number of volunteers."
+        },
+        "days_open": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NEHDaysOpen"
+            }
+          ],
+          "description": "Select one option for the number of days your organization is open each year. One selection is required.",
+          "title": "5. Days Open per Year"
+        }
+      },
+      "required": [
+        "operating_budget",
+        "full_time_staff",
+        "part_time_staff",
+        "volunteers",
+        "days_open"
+      ]
+    },
+    "NEHPreviousApplications": {
+      "type": "string",
+      "enum": [
+        "This application is the first submitted by the organization to NEH.",
+        "This application is the first submitted by the organization to this NEH program.",
+        "The organization has applied to this NEH program before."
+      ]
+    }
+  }
+}
