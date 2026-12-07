@@ -1,0 +1,46 @@
+name: Backfill NOFO metrics - production
+run-name: Backfill NOFO metrics in production
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Choose apply only after reviewing the production dry-run report"
+        required: true
+        type: choice
+        default: review
+        options: [review, apply]
+
+# Never overlap a production deployment or another NOFO maintenance task.
+concurrency:
+  group: cd-nofos-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    name: Apply production metrics backfill
+    # Only reviewed main-branch code may write production metrics.
+    if: github.repository == 'HHS/simpler-grants-gov' && github.ref == 'refs/heads/main' && inputs.action == 'apply'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: ./.github/actions/setup-terraform
+      - name: Configure production AWS credentials
+        uses: ./.github/actions/configure-aws-credentials
+        with:
+          app_name: nofos
+          environment: prod
+      - name: Backfill metrics after reviewed inspection
+        env:
+          NOFO_METRICS_WRITE_APPROVED: ${{ inputs.action }}
+        run: python3 .github/scripts/nofo_history/metrics_write_prod.py

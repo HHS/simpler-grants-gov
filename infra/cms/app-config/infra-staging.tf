@@ -1,12 +1,14 @@
-module "staging_config" {
+# CMS for the infra-staging environment (AWS account 317380566348, network
+# "infra-staging"), which replaced the original staging environment.
+module "infra_staging_config" {
   source         = "./env-config"
   project_name   = local.project_name
   app_name       = local.app_name
   default_region = module.project_config.default_region
-  environment    = "staging"
-  network_name   = "staging"
+  environment    = "infra-staging"
+  network_name   = "infra-staging"
 
-  # Resolves only inside the staging VPC, including for VPN users.
+  # Resolves only inside the infra-staging VPC, including for VPN users.
   domain_name  = "cms.staging.simpler.grants.gov"
   enable_https = true
 

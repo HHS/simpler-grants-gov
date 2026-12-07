@@ -31,6 +31,8 @@
 
 * [Prepare NOFO document history in dev](./prepare-nofo-document-history-dev.md)
 * [Check NOFO production history readiness](./check-nofo-production-history.md)
+* [Inspect NOFO metrics backfill in production](./inspect-nofo-metrics-production.md)
+* [Backfill NOFO metrics in production](./backfill-nofo-metrics-production.md)
 * [NOFO PDF readability WAF controls and dev verification](./nofo-pdf-readability-waf.md)
 * [Readability Calculator runtime verification in a separate dev task](./nofo-readability-runtime-verification.md)
 

@@ -224,3 +224,15 @@ ignore:
     package:
       name: rustls
       type: rust-crate
+
+  # rsa 0.9.10 (Marvin timing side channel) statically linked in the uv binary (/usr/bin/uv) from the python base image
+  # Pulled in via uv-auth -> reqsign -> reqsign-google (GCS service-account signing), which our images never configure
+  # Fixed in rsa 0.10.0; uv main and latest release (0.13.13) still lock reqsign-google 3.2.0 -> rsa 0.9.10
+  # Remove once a uv release ships rsa >= 0.10.0 and UV_VERSION in api/docker-python-base is bumped
+  # Last checked: 12/07/2026
+  - vulnerability: GHSA-c38w-74pg-36hr
+    package:
+      name: rsa
+      version: "0.9.10"
+      type: rust-crate
+      location: "/usr/bin/uv"

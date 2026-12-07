@@ -377,10 +377,17 @@ class OpportunitySearchFilterV1Schema(Schema):
         .with_one_of(allowed_values=OpportunityStatus)
         .build()
     )
+    agency_code = fields.Nested(
+        StrSearchSchemaBuilder("AgencyCodeOppSearchFilterV1Schema")
+        .with_one_of(example="USAID", minimum_length=2)
+        .build()
+    )
+    # TODO - remove once clients (including the frontend) have moved to agency_code
     agency = fields.Nested(
         StrSearchSchemaBuilder("AgencyOppSearchFilterV1Schema")
         .with_one_of(example="USAID", minimum_length=2)
-        .build()
+        .build(),
+        metadata={"description": "DEPRECATED - use: agency_code", "deprecated": True},
     )
     assistance_listing_number = fields.Nested(
         StrSearchSchemaBuilder("AssistanceListingNumberFilterV1Schema")
