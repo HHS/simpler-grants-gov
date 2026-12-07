@@ -55,6 +55,7 @@ from src.form_schema.forms import (
     NasaPIAndAORGenerated_v1_0,
     NEHStateCouncilsGenerated_v1_0,
     NIFASupplementalInfoGenerated_v1_3,
+    NSFCoverPageGenerated_v2_3,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
@@ -964,6 +965,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "NIFA Supplemental Information (Generated)",
                 NIFASupplementalInfoGenerated_v1_3.form_id,
                 "9a155709-fb5b-4993-b46c-df800b4c4af8",
+            ),
+            (
+                "E2E-NSFCPG",
+                "NSF Cover Page (Generated)",
+                NSFCoverPageGenerated_v2_3.form_id,
+                "5fd93971-e380-4eff-a833-037c8c1986e8",
             ),
             (
                 "E2E-SF424",
