@@ -59,6 +59,8 @@ const fieldNode = nodeBase.extend({
       xml: z.array(sourceBinding).optional(),
     })
     .optional(),
+  /** XSD elements besides `xml_path` that the field's answer fills. */
+  also_writes: z.array(z.string()).optional(),
 });
 
 /** A group of nodes, laid out the way the form groups them. */

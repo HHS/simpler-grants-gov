@@ -270,6 +270,11 @@ function planLinks(plan: Plan): Fields {
         order,
         rules: {},
       });
+    for (const element of field.also_writes ?? [])
+      links.set(link(field.json_path, fromXmlPath(element)), {
+        presenceOnly: true,
+        rules: {},
+      });
   });
   return links;
 }
