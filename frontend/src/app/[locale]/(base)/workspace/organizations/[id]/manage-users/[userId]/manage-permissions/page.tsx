@@ -1,7 +1,10 @@
 import { Metadata } from "next";
 import { ManagePermissionsPageContent } from "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/[userId]/manage-permissions/_components/ManagePermissionsPageContent";
 import withFeatureFlag from "src/services/featureFlags/withFeatureFlag";
-import { getOrganizationApplications } from "src/services/fetch/fetchers/organizationsFetcher";
+import {
+  getOrganizationApplications,
+  getOrganizationUserRoles,
+} from "src/services/fetch/fetchers/organizationsFetcher";
 import { WithFeatureFlagProps } from "src/types/uiTypes";
 
 import { getTranslations } from "next-intl/server";
@@ -29,16 +32,17 @@ export async function generateMetadata({
 }
 
 async function ManagePermissionsPage({ params }: ManagePermissionsPageProps) {
-  const { id: organizationId } = await params;
+  const { id: organizationId, userId } = await params;
 
-  // The gate renders onUnauthorized if the applications-list fetch returns a
-  // 403; other fetch errors and the privilege check result are handled by
+  // The gate renders onUnauthorized if either fetch returns a 403; other
+  // fetch errors and the privilege check result are handled by
   // ManagePermissionsPageContent itself.
   return (
     <AuthorizationGate
       resourcePromises={{
         organizationApplicationsList:
           getOrganizationApplications(organizationId),
+        organizationUserRoles: getOrganizationUserRoles(organizationId, userId),
       }}
       requiredPrivileges={[
         {
@@ -49,7 +53,10 @@ async function ManagePermissionsPage({ params }: ManagePermissionsPageProps) {
       ]}
       onUnauthorized={() => <UnauthorizedMessage />}
     >
-      <ManagePermissionsPageContent organizationId={organizationId} />
+      <ManagePermissionsPageContent
+        organizationId={organizationId}
+        userId={userId}
+      />
     </AuthorizationGate>
   );
 }

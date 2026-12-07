@@ -2,6 +2,7 @@ import { Organization } from "src/types/applicationResponseTypes";
 import {
   OrganizationApplicationListItem,
   OrganizationInviteRecord,
+  OrganizationUserRoles,
 } from "src/types/organizationTypes";
 import {
   OrganizationInvitationStatus,
@@ -78,6 +79,17 @@ export const getOrganizationApplications = async (
   const json = (await resp.json()) as {
     data: OrganizationApplicationListItem[];
   };
+  return json.data;
+};
+
+export const getOrganizationUserRoles = async (
+  organizationId: string,
+  userId: string,
+): Promise<OrganizationUserRoles> => {
+  const resp = await fetchOrganizationWithMethod("GET")({
+    subPath: `${organizationId}/users/${userId}`,
+  });
+  const json = (await resp.json()) as { data: OrganizationUserRoles };
   return json.data;
 };
 

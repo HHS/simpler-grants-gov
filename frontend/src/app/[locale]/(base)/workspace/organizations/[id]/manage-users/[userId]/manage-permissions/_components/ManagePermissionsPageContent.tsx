@@ -1,7 +1,10 @@
 import TopLevelError from "src/app/[locale]/(base)/error/page";
 import { logger } from "src/services/logger/simplerLogger";
 import { AuthorizedData, FetchedResource } from "src/types/authTypes";
-import { OrganizationApplicationListItem } from "src/types/organizationTypes";
+import {
+  OrganizationApplicationListItem,
+  OrganizationUserRoles,
+} from "src/types/organizationTypes";
 import { hasConfirmedPrivilege } from "src/utils/hasConfirmedPrivilege";
 
 import { getTranslations } from "next-intl/server";
@@ -11,15 +14,48 @@ import { GridContainer } from "@trussworks/react-uswds";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 import { CurrentPermissions } from "./CurrentPermissions";
-import { mockManagedUserPermissions } from "./mockPermissionsData";
+import { mockManagedUserDisplay } from "./mockPermissionsData";
 import { PermissionsPageNav } from "./PermissionsPageNav";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
+import { toManagedUserPermissions } from "./userPermissions";
+
+// Returns the resource's data, calls notFound() on a 404, or returns
+// undefined after logging any other failure so the caller can show an error.
+const getResourceData = <T,>(
+  resource: FetchedResource | undefined,
+  resourceLabel: string,
+  logContext: Record<string, string>,
+): T | undefined => {
+  if (resource?.statusCode === 404) {
+    logger.error(
+      { ...logContext, statusCode: resource.statusCode, error: resource.error },
+      `Not found while retrieving ${resourceLabel}`,
+    );
+    notFound();
+  }
+
+  if (!resource?.data || resource.error || resource.statusCode !== 200) {
+    logger.error(
+      {
+        ...logContext,
+        statusCode: resource?.statusCode,
+        error: resource?.error,
+      },
+      `Error retrieving ${resourceLabel}`,
+    );
+    return undefined;
+  }
+
+  return resource.data as T;
+};
 
 export async function ManagePermissionsPageContent({
   organizationId,
+  userId,
   authorizedData,
 }: {
   organizationId: string;
+  userId: string;
   authorizedData?: AuthorizedData;
 }) {
   if (!authorizedData) {
@@ -40,49 +76,42 @@ export async function ManagePermissionsPageContent({
   }
 
   // 403s are already handled by AuthorizationGate's onUnauthorized, so only
-  // other failure statuses need to be checked here.
-  const { organizationApplicationsList } = authorizedData.fetchedResources as {
-    organizationApplicationsList?: FetchedResource;
-  };
+  // other failure statuses need to be checked here. Both resources must load
+  // so the form is never shown with partial data.
+  const { organizationApplicationsList, organizationUserRoles } =
+    authorizedData.fetchedResources as {
+      organizationApplicationsList?: FetchedResource;
+      organizationUserRoles?: FetchedResource;
+    };
 
-  if (organizationApplicationsList?.statusCode === 404) {
-    logger.error(
-      {
-        organizationId,
-        statusCode: organizationApplicationsList.statusCode,
-        error: organizationApplicationsList.error,
-      },
-      "Organization not found while retrieving organization applications list",
-    );
-    notFound();
-  }
+  const applicationsData = getResourceData<OrganizationApplicationListItem[]>(
+    organizationApplicationsList,
+    "organization applications list",
+    { organizationId },
+  );
+  const userRolesData = getResourceData<OrganizationUserRoles>(
+    organizationUserRoles,
+    "organization user roles",
+    { organizationId, userId },
+  );
 
-  if (
-    !organizationApplicationsList?.data ||
-    organizationApplicationsList.error ||
-    organizationApplicationsList.statusCode !== 200
-  ) {
-    logger.error(
-      {
-        organizationId,
-        statusCode: organizationApplicationsList?.statusCode,
-        error: organizationApplicationsList?.error,
-      },
-      "Error retrieving organization applications list",
-    );
+  if (!applicationsData || !userRolesData) {
     return <TopLevelError />;
   }
 
-  const applications = (
-    organizationApplicationsList.data as OrganizationApplicationListItem[]
-  ).map(({ application_id, application_name }) => ({
-    applicationId: application_id,
-    applicationName: application_name,
-  }));
+  const applications = applicationsData.map(
+    ({ application_id, application_name }) => ({
+      applicationId: application_id,
+      applicationName: application_name,
+    }),
+  );
 
   const t = await getTranslations("ManagePermissions");
   const tManageUsers = await getTranslations("ManageUsers");
-  const user = mockManagedUserPermissions;
+  const user = {
+    ...mockManagedUserDisplay,
+    ...toManagedUserPermissions(userRolesData),
+  };
 
   return (
     <GridContainer className="padding-bottom-6">

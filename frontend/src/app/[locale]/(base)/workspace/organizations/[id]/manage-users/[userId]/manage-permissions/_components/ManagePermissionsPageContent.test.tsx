@@ -1,4 +1,10 @@
 import { render, screen } from "@testing-library/react";
+import {
+  MODIFY_APPLICATIONS_ROLE_ID,
+  ORG_COLLABORATOR_ROLE_ID,
+  SUBMIT_APPLICATIONS_ROLE_ID,
+  VIEW_APPLICATIONS_ROLE_ID,
+} from "src/constants/roles";
 import { AuthorizedData, FetchedResource } from "src/types/authTypes";
 
 import { ManagePermissionsPageContent } from "./ManagePermissionsPageContent";
@@ -33,20 +39,6 @@ jest.mock("src/components/core/Breadcrumbs", () => ({
   default: () => <nav data-testid="breadcrumbs" />,
 }));
 
-// the user is External, so the heading test can check it isn't added to the name
-jest.mock("./mockPermissionsData", () => {
-  const actual = jest.requireActual<typeof import("./mockPermissionsData")>(
-    "./mockPermissionsData",
-  );
-  return {
-    ...actual,
-    mockManagedUserPermissions: {
-      ...actual.mockManagedUserPermissions,
-      isExternal: true,
-    },
-  };
-});
-
 const updatePermissionsFormMock = jest.fn<void, [unknown]>();
 
 jest.mock("./UpdatePermissionsForm", () => ({
@@ -57,6 +49,34 @@ jest.mock("./UpdatePermissionsForm", () => ({
 }));
 
 const organizationId = "org-1";
+const userId = "user-1";
+
+const collaboratorRole = {
+  role_id: ORG_COLLABORATOR_ROLE_ID,
+  role_name: "Collaborator",
+  privileges: [],
+};
+
+const granularRole = (role_id: string, role_name: string) => ({
+  role_id,
+  role_name,
+  privileges: [],
+});
+
+// the user is External, so the heading test can check it isn't added to the name
+const userRolesResource: FetchedResource = {
+  statusCode: 200,
+  data: {
+    roles: [collaboratorRole],
+    individual_application_roles: [
+      {
+        application_id: "app-2",
+        roles: [granularRole(VIEW_APPLICATIONS_ROLE_ID, "View Applications")],
+      },
+    ],
+    is_external: true,
+  },
+};
 
 const applicationsListResource: FetchedResource = {
   statusCode: 200,
@@ -71,10 +91,12 @@ const authorizedDataWith = (
   // null omits the resource entirely; undefined falls back to the happy path
   organizationApplicationsList:
     FetchedResource | null | undefined = applicationsListResource,
+  organizationUserRoles: FetchedResource | null | undefined = userRolesResource,
 ): AuthorizedData => ({
-  fetchedResources: organizationApplicationsList
-    ? { organizationApplicationsList }
-    : {},
+  fetchedResources: {
+    ...(organizationApplicationsList && { organizationApplicationsList }),
+    ...(organizationUserRoles && { organizationUserRoles }),
+  },
   confirmedPrivileges: [
     {
       resourceId: organizationId,
@@ -88,7 +110,11 @@ const authorizedDataWith = (
 
 const renderContent = async (authorizedData?: AuthorizedData) =>
   render(
-    await ManagePermissionsPageContent({ organizationId, authorizedData }),
+    await ManagePermissionsPageContent({
+      organizationId,
+      userId,
+      authorizedData,
+    }),
   );
 
 describe("ManagePermissionsPageContent", () => {
@@ -163,7 +189,7 @@ describe("ManagePermissionsPageContent", () => {
         statusCode: 404,
         error: "not found",
       },
-      "Organization not found while retrieving organization applications list",
+      "Not found while retrieving organization applications list",
     );
   });
 
@@ -194,6 +220,100 @@ describe("ManagePermissionsPageContent", () => {
       screen.queryByTestId("update-permissions-form"),
     ).not.toBeInTheDocument();
     expect(loggerErrorMock).toHaveBeenCalled();
+  });
+
+  it("loads limited application access from the user's individual application roles", async () => {
+    await renderContent(authorizedDataWith({}));
+
+    expect(updatePermissionsFormMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        initialValues: {
+          accessScope: "selected",
+          selectedApplicationIds: ["app-2"],
+          isExternal: true,
+        },
+      }),
+    );
+    expect(screen.getByTestId("current-permissions")).toBeInTheDocument();
+  });
+
+  it("loads access to all applications when granular roles are granted organization-wide", async () => {
+    await renderContent(
+      authorizedDataWith({}, undefined, {
+        statusCode: 200,
+        data: {
+          roles: [
+            collaboratorRole,
+            granularRole(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
+            granularRole(MODIFY_APPLICATIONS_ROLE_ID, "Modify Applications"),
+            granularRole(SUBMIT_APPLICATIONS_ROLE_ID, "Submit Applications"),
+          ],
+          individual_application_roles: [],
+          is_external: false,
+        },
+      }),
+    );
+
+    expect(updatePermissionsFormMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        initialValues: {
+          accessScope: "all",
+          selectedApplicationIds: [],
+          isExternal: false,
+        },
+      }),
+    );
+  });
+
+  it("calls notFound and logs when the user roles return a 404", async () => {
+    await expect(
+      renderContent(
+        authorizedDataWith({}, undefined, {
+          statusCode: 404,
+          error: "user not found",
+        }),
+      ),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
+
+    expect(loggerErrorMock).toHaveBeenCalledWith(
+      {
+        organizationId,
+        userId,
+        statusCode: 404,
+        error: "user not found",
+      },
+      "Not found while retrieving organization user roles",
+    );
+  });
+
+  it.each([422, 500])(
+    "renders the top level error and logs when the user roles return a %i",
+    async (statusCode) => {
+      await renderContent(
+        authorizedDataWith({}, undefined, { statusCode, error: "failed" }),
+      );
+
+      expect(screen.getByTestId("top-level-error")).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("update-permissions-form"),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("current-permissions"),
+      ).not.toBeInTheDocument();
+      expect(loggerErrorMock).toHaveBeenCalledWith(
+        { organizationId, userId, statusCode, error: "failed" },
+        "Error retrieving organization user roles",
+      );
+    },
+  );
+
+  it("renders the top level error when the user roles resource is missing", async () => {
+    await renderContent(authorizedDataWith({}, undefined, null));
+
+    expect(screen.getByTestId("top-level-error")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("update-permissions-form"),
+    ).not.toBeInTheDocument();
   });
 
   it("throws if it isn't wrapped in AuthorizationGate", async () => {
