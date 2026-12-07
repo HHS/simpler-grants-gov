@@ -14,6 +14,9 @@ from src.constants.static_role_values import (
     ORG_MEMBER_ID,
 )
 from src.db.migrations.constants import opportunity_search_index_queue_trigger_function
+from src.db.models.entity_models import LinkOrganizationInvitationToRole, OrganizationInvitation
+from src.db.models.lookup.lookup_registry import LookupRegistry
+from src.db.models.lookup_models import LkUserType
 from src.db.models.user_models import OrganizationUser, OrganizationUserRole, Role, User
 from src.services.organizations_v1.organization_audit import (
     add_audit_event,
@@ -154,6 +157,7 @@ def migrate_members_to_collaborator(
     connection: sa.Connection,
     *,
     system_user_id: uuid.UUID,
+    revision_id: str,
 ) -> None:
     """One-time backfill: swap every org user holding the legacy Member role to
     Collaborator plus the granular application-role bundle, organization-wide.
@@ -163,10 +167,18 @@ def migrate_members_to_collaborator(
     automated backfill, reusing the app's own add_audit_event so these rows look
     like any other role-change audit event. Safe to re-run: every step only acts
     on rows not already migrated.
+
+    revision_id is the Alembic revision running this migration, stamped onto the
+    audit_metadata of every row it writes so they can be queried/reconciled
+    separately from ordinary API-driven role changes.
     """
     member_role_id = ORG_MEMBER_ID
     with Session(bind=connection) as session:
         system_user = _ensure_system_user(session, system_user_id)
+
+        # Independent of org_users below - a pending invitation has no org_users
+        # row yet, so it'd otherwise be skipped by the early return.
+        _migrate_pending_invitation_roles(session, member_role_id)
 
         org_users = (
             session.execute(
@@ -188,7 +200,7 @@ def migrate_members_to_collaborator(
 
         if not org_users:
             logger.info("No existing Member role assignments to migrate")
-            record_custom_event(MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"migrated_count": 0})
+            record_custom_event(MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 0})
             return
 
         new_role_ids = {ORG_COLLABORATOR_ID, *GRANULAR_APPLICATION_ROLE_IDS}
@@ -203,7 +215,8 @@ def migrate_members_to_collaborator(
 
         for org_user in org_users:
             existing_role_ids = {link.role_id for link in org_user.organization_user_roles}
-            for role_id in new_role_ids - existing_role_ids:
+            added_role_ids = new_role_ids - existing_role_ids
+            for role_id in added_role_ids:
                 org_user.organization_user_roles.append(OrganizationUserRole(role_id=role_id))
 
             for link in [
@@ -221,20 +234,77 @@ def migrate_members_to_collaborator(
                     scope="organization",
                     application_id=None,
                     field="role_ids",
-                    added_role_ids=new_role_ids,
+                    added_role_ids=added_role_ids,
                     removed_role_ids={member_role_id},
                     role_names=role_names,
+                    source="migration",
+                    revision_id=revision_id,
                 ),
+            )
+
+            logger.info(
+                "Migrated user's Member role to Collaborator",
+                extra={
+                    "user_id": org_user.user_id,
+                    "organization_id": org_user.organization_id,
+                    "added_role_ids": [str(role_id) for role_id in added_role_ids],
+                    "removed_role_ids": [str(member_role_id)],
+                },
             )
 
         session.flush()
 
-    migrated_count = len(org_users)
+    users_migrated = len(org_users)
     logger.info(
         "Migrated existing Member role assignments to Collaborator",
-        extra={"migrated_count": migrated_count},
+        extra={"users_migrated": users_migrated},
     )
-    record_custom_event(MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"migrated_count": migrated_count})
+    record_custom_event(MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": users_migrated})
+
+
+def _migrate_pending_invitation_roles(session: Session, member_role_id: uuid.UUID) -> None:
+    """Swap the legacy Member role on still-pending invitations to Collaborator,
+    so an invitee who accepts later gets the new role set instead of the
+    retired Member role. Just the base role swap is needed here -
+    org_invitation_response() already grants the granular application-role
+    bundle at accept time whenever Collaborator is among the linked roles.
+    """
+    invitations = (
+        session.execute(
+            sa.select(OrganizationInvitation)
+            .join(
+                LinkOrganizationInvitationToRole,
+                LinkOrganizationInvitationToRole.organization_invitation_id
+                == OrganizationInvitation.organization_invitation_id,
+            )
+            .options(selectinload(OrganizationInvitation.linked_roles))
+            .where(
+                LinkOrganizationInvitationToRole.role_id == member_role_id,
+                OrganizationInvitation.accepted_at.is_(None),
+                OrganizationInvitation.rejected_at.is_(None),
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    for invitation in invitations:
+        existing_role_ids = {link.role_id for link in invitation.linked_roles}
+        if ORG_COLLABORATOR_ID not in existing_role_ids:
+            invitation.linked_roles.append(
+                LinkOrganizationInvitationToRole(role_id=ORG_COLLABORATOR_ID)
+            )
+
+        for link in [link for link in invitation.linked_roles if link.role_id == member_role_id]:
+            invitation.linked_roles.remove(link)
+
+    if invitations:
+        logger.info(
+            "Migrated pending invitation role assignments from Member to Collaborator",
+            extra={"invitation_count": len(invitations)},
+        )
+
+    session.flush()
 
 
 def _ensure_system_user(session: Session, system_user_id: uuid.UUID) -> User:
@@ -242,6 +312,7 @@ def _ensure_system_user(session: Session, system_user_id: uuid.UUID) -> User:
     if system_user is not None:
         return system_user
 
+    _ensure_user_type_lookup(session)
     system_user = User(user_id=system_user_id, user_type=UserType.INTERNAL_SYSTEM_USER)
     session.add(system_user)
     logger.info(
@@ -250,3 +321,17 @@ def _ensure_system_user(session: Session, system_user_id: uuid.UUID) -> User:
     )
     return system_user
 
+
+def _ensure_user_type_lookup(session: Session) -> None:
+    """Provision the lk_user_type row for INTERNAL_SYSTEM_USER if it's missing.
+
+    On a fresh database, sync_lookup_values() (which normally populates this
+    table) only runs after all Alembic migrations finish, so this migration's
+    system user can't rely on that row already existing.
+    """
+    user_type_id = LookupRegistry.get_lookup_int_for_enum(LkUserType, UserType.INTERNAL_SYSTEM_USER)
+    if session.get(LkUserType, user_type_id) is not None:
+        return
+
+    session.add(LkUserType(user_type_id=user_type_id, description=UserType.INTERNAL_SYSTEM_USER))
+    session.flush()

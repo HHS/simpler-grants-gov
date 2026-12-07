@@ -14,8 +14,7 @@ logger = logging.getLogger(__name__)
 def format_role_list(role_ids: Iterable[UUID], role_names: dict[UUID, str]) -> list[dict]:
     """JSON-safe {id, name} pairs for a set of role ids, for an audit_metadata 'changes' entry."""
     return [
-        {"id": str(role_id), "name": role_names.get(role_id, str(role_id))}
-        for role_id in role_ids
+        {"id": str(role_id), "name": role_names.get(role_id, str(role_id))} for role_id in role_ids
     ]
 
 
@@ -27,16 +26,24 @@ def build_role_change_metadata(
     added_role_ids: Iterable[UUID],
     removed_role_ids: Iterable[UUID],
     role_names: dict[UUID, str],
+    source: str | None = None,
+    revision_id: str | None = None,
 ) -> dict:
     """Uniform audit_metadata shape for a role-id change (organization-wide or per-application).
 
     Every audit row this epic writes should build its metadata through this (or
     build_scalar_change_metadata) rather than assembling the dict by hand, so the
     shape can't drift between call sites.
+
+    source/revision_id identify audit rows written by a one-time migration
+    (e.g. source="migration", revision_id=<alembic revision>) so they can be
+    queried/reconciled separately from ordinary API-driven changes.
     """
     return {
         "scope": scope,
         "application_id": str(application_id) if application_id is not None else None,
+        "source": source,
+        "revision_id": revision_id,
         "changes": [
             {
                 "field": field,
@@ -54,11 +61,15 @@ def build_scalar_change_metadata(
     field: str,
     previous_value: Any,
     new_value: Any,
+    source: str | None = None,
+    revision_id: str | None = None,
 ) -> dict:
     """Uniform audit_metadata shape for a scalar field change (e.g. is_external)."""
     return {
         "scope": scope,
         "application_id": str(application_id) if application_id is not None else None,
+        "source": source,
+        "revision_id": revision_id,
         "changes": [
             {
                 "field": field,

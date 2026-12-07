@@ -27,6 +27,7 @@ def upgrade():
     migrate_members_to_collaborator(
         op.get_bind(),
         system_user_id=MEMBER_TO_COLLABORATOR_MIGRATION_SYSTEM_USER_ID,
+        revision_id=revision,
     )
 
 

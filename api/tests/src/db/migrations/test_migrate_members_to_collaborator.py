@@ -5,8 +5,11 @@ migrate_members_to_collaborator_role migration.
 import uuid
 from unittest.mock import patch
 
+import pytest
 from sqlalchemy import select
 
+import src.db.models as db_models
+from src.constants.lookup_constants import UserType
 from src.constants.static_role_values import (
     MODIFY_APPLICATIONS_ID,
     ORG_ADMIN_ID,
@@ -17,15 +20,25 @@ from src.constants.static_role_values import (
 )
 from src.db.migrations.utils import (
     MEMBER_TO_COLLABORATOR_MIGRATION_EVENT,
+    _ensure_user_type_lookup,
     migrate_members_to_collaborator,
 )
 from src.db.models.entity_models import OrganizationAudit
+from src.db.models.lookup.lookup_registry import LookupRegistry
+from src.db.models.lookup_models import LkUserType
 from src.db.models.user_models import OrganizationUserRole, Role, User
+from tests.lib import db_testing
 from tests.lib.organization_test_utils import create_org_user_with_roles
-from tests.src.db.models.factories import OrganizationFactory, OrganizationUserRoleFactory
+from tests.src.db.models.factories import (
+    LinkOrganizationInvitationToRoleFactory,
+    OrganizationFactory,
+    OrganizationInvitationFactory,
+    OrganizationUserRoleFactory,
+)
 
 GRANULAR_ROLE_IDS = [VIEW_APPLICATIONS_ID, MODIFY_APPLICATIONS_ID, SUBMIT_APPLICATIONS_ID]
 SYSTEM_USER_ID = uuid.uuid4()
+REVISION_ID = "5ec60bfb1265"
 
 
 def _run_migration(db_session):
@@ -33,6 +46,7 @@ def _run_migration(db_session):
         migrate_members_to_collaborator(
             db_session.connection(),
             system_user_id=SYSTEM_USER_ID,
+            revision_id=REVISION_ID,
         )
     db_session.commit()
     db_session.expire_all()
@@ -81,6 +95,8 @@ def test_migrate_members_to_collaborator(db_session, enable_factory_create):
     metadata = audit_events[0].audit_metadata
     assert metadata["scope"] == "organization"
     assert metadata["application_id"] is None
+    assert metadata["source"] == "migration"
+    assert metadata["revision_id"] == REVISION_ID
     change = metadata["changes"][0]
     assert change["field"] == "role_ids"
     assert change["removed"] == [{"id": str(ORG_MEMBER_ID), "name": "Organization Member"}]
@@ -90,7 +106,7 @@ def test_migrate_members_to_collaborator(db_session, enable_factory_create):
     }
 
     mock_record_custom_event.assert_called_once_with(
-        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"migrated_count": 1}
+        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 1}
     )
 
 
@@ -111,6 +127,22 @@ def test_migrate_members_to_collaborator_skips_already_granted_roles(
         *GRANULAR_ROLE_IDS,
     }
 
+    # Audit metadata should reflect only what was actually added, not the
+    # already-granted role the migration skipped re-inserting
+    audit_event = (
+        db_session.execute(
+            select(OrganizationAudit).where(OrganizationAudit.target_user_id == member.user_id)
+        )
+        .scalars()
+        .one()
+    )
+    added_role_ids = {role["id"] for role in audit_event.audit_metadata["changes"][0]["added"]}
+    assert added_role_ids == {
+        str(ORG_COLLABORATOR_ID),
+        str(MODIFY_APPLICATIONS_ID),
+        str(SUBMIT_APPLICATIONS_ID),
+    }
+
 
 def test_migrate_members_to_collaborator_nothing_to_migrate(db_session, enable_factory_create):
     create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_ADMIN_ID])
@@ -119,8 +151,72 @@ def test_migrate_members_to_collaborator_nothing_to_migrate(db_session, enable_f
     mock_record_custom_event = _run_migration(db_session)
 
     mock_record_custom_event.assert_called_once_with(
-        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"migrated_count": 0}
+        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 0}
     )
+
+
+def test_migrate_members_to_collaborator_migrates_pending_invitations(
+    db_session, enable_factory_create
+):
+    member_role = db_session.get(Role, ORG_MEMBER_ID)
+
+    # No Member org_users exist, so this only exercises the early-return branch
+    pending_invitation = OrganizationInvitationFactory.create()
+    LinkOrganizationInvitationToRoleFactory.create(
+        organization_invitation=pending_invitation, role=member_role
+    )
+
+    # Already responded to - should be left untouched
+    accepted_invitation = OrganizationInvitationFactory.create(is_accepted=True)
+    LinkOrganizationInvitationToRoleFactory.create(
+        organization_invitation=accepted_invitation, role=member_role
+    )
+    db_session.commit()
+
+    mock_record_custom_event = _run_migration(db_session)
+
+    mock_record_custom_event.assert_called_once_with(
+        MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": 0}
+    )
+    assert {link.role_id for link in pending_invitation.linked_roles} == {ORG_COLLABORATOR_ID}
+    assert {link.role_id for link in accepted_invitation.linked_roles} == {ORG_MEMBER_ID}
+
+
+@pytest.fixture
+def schema_no_lookup(monkeypatch):
+    """An isolated schema with tables but no lookup values synced - mirrors a
+    genuinely fresh database, where sync_lookup_values() hasn't run yet because
+    it only runs after all Alembic migrations finish. The shared db_session
+    fixture already has lk_user_type synced (and other Users referencing it),
+    so that FK can't be exercised there.
+    """
+    with db_testing.create_isolated_db(
+        monkeypatch, f"test_migration_{uuid.uuid4().int}_"
+    ) as db_client:
+        db_models.metadata.create_all(bind=db_client._engine)
+        yield db_client
+
+
+def test_ensure_user_type_lookup_provisions_missing_row(schema_no_lookup):
+    """Reproduces the exact CI failure: on a fresh database, lk_user_type is
+    empty when this migration tries to create its system user, causing a
+    ForeignKeyViolation. Confirms _ensure_user_type_lookup provisions the
+    missing row instead.
+    """
+    internal_system_user_type_id = LookupRegistry.get_lookup_int_for_enum(
+        LkUserType, UserType.INTERNAL_SYSTEM_USER
+    )
+
+    with schema_no_lookup.get_session() as db_session:
+        assert db_session.query(LkUserType).count() == 0
+
+        _ensure_user_type_lookup(db_session)
+        db_session.commit()
+
+    with schema_no_lookup.get_session() as db_session:
+        row = db_session.get(LkUserType, internal_system_user_type_id)
+        assert row is not None
+        assert row.description == UserType.INTERNAL_SYSTEM_USER
 
 
 def test_migrate_members_to_collaborator_is_idempotent(db_session, enable_factory_create):
