@@ -78,6 +78,10 @@ To release a tag:
 - [`check-nofos-history-production`](./check-nofos-history-production.yml): runs a
   bounded read-only production index/coverage preflight without backfill or switch
   changes. See [instructions](../../documentation/infra/check-nofo-production-history.md).
+- [`inspect-nofos-metrics-production`](./inspect-nofos-metrics-production.yml):
+  manually runs the aggregate-only, dry-run NOFO metrics backfill in production.
+  It cannot write metrics records or change feature switches. See the
+  [operator steps](../../documentation/infra/inspect-nofo-metrics-production.md).
 
 - [`diagnose-nofo-dev-errors`](./diagnose-nofo-dev-errors.yml), displayed as
   **Diagnose NOFO dev overnight errors**: reads the two fixed October 27–28, 2026
