@@ -24,8 +24,10 @@ def count(pattern, output):
 
 
 def report(first_download_output, active_time_output):
-    invariant_output = active_time_output.partition("Invariant failures:\n")[2]
-    if not invariant_output:
+    invariant_output = active_time_output.partition("Invariant failures:\n")[2].partition(
+        "Median staff hours by OpDiv (NOFOs counted):\n"
+    )[0]
+    if not re.fullmatch(r"(?:  none\n|(?:  [^\n]+: \d+\n)+)", invariant_output):
         raise RuntimeError("Metrics command did not produce its expected aggregate output.")
     return {
         "first_download": {
@@ -38,6 +40,7 @@ def report(first_download_output, active_time_output):
             ),
         },
         "active_time": {
+            "preview_scope": "persisted_timestamps_only",
             "outcomes": {
                 outcome: count(
                     rf"^  {re.escape(outcome)}: (\d+)$", active_time_output
@@ -52,9 +55,10 @@ def report(first_download_output, active_time_output):
                 r"^NOFOs with no eligible saves: (\d+)$", active_time_output
             ),
             "invariant_failures": 0
-            if re.search(r"^  none$", invariant_output, re.MULTILINE)
-            else len(
-                re.findall(r"^  .+: \d+$", invariant_output, re.MULTILINE)
+            if invariant_output == "  none\n"
+            else sum(
+                int(value)
+                for value in re.findall(r"^  [^\n]+: (\d+)\n", invariant_output)
             ),
         },
     }

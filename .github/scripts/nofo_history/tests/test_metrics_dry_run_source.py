@@ -39,6 +39,7 @@ class MetricsDryRunSourceTests(unittest.TestCase):
             {
                 "first_download": {"imported_at": 3, "first_download_at": 4},
                 "active_time": {
+                    "preview_scope": "persisted_timestamps_only",
                     "outcomes": dict(zip(source.OUTCOMES, range(1, 7))),
                     "missed_triggers": 2,
                     "no_eligible_saves": 7,
@@ -54,3 +55,16 @@ class MetricsDryRunSourceTests(unittest.TestCase):
     def test_report_rejects_missing_invariant_output(self):
         with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
             source.report(FIRST_DOWNLOAD, ACTIVE_TIME.split("Invariant failures:")[0])
+
+    def test_report_rejects_malformed_invariant_output(self):
+        with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
+            source.report(FIRST_DOWNLOAD, ACTIVE_TIME.replace("  none\n", "  malformed\n"))
+
+    def test_report_sums_invariant_failure_counts(self):
+        report = source.report(
+            FIRST_DOWNLOAD,
+            ACTIVE_TIME.replace(
+                "  none\n", "  team time exceeds elapsed time: 7\n"
+            ),
+        )
+        self.assertEqual(report["active_time"]["invariant_failures"], 7)

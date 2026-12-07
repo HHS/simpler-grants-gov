@@ -20,6 +20,9 @@ definition and does not change production records or Constance switches.
 2. Wait for the aggregate `NOFO_METRICS_DRY_RUN` report. It includes only
    aggregate counts for potential first-download updates, editing-time outcomes,
    missed triggers, NOFOs with no eligible saves, and invariant failures.
+   Editing-time outcomes cover only NOFOs with already-persisted import and
+   first-download timestamps; use the separate first-download update counts to
+   identify records that the later write workflow must timestamp first.
 3. Stop if the run fails, the History index is incomplete, or the report needs
    investigation. Do not use `--allow-incomplete-index`.
 

@@ -34,6 +34,6 @@ class ProductionMetricsDryRunTests(unittest.TestCase):
         self.assertFalse(production.shared.REQUIRE_ZERO_UNRESOLVED_OWNERSHIP)
 
     def test_validated_report_requires_the_full_aggregate_schema(self):
-        message = source.MARKER + '{"active_time":{"invariant_failures":0,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0}},"first_download":{"first_download_at":0,"imported_at":0}}'
+        message = source.MARKER + '{"active_time":{"invariant_failures":0,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0},"preview_scope":"persisted_timestamps_only"},"first_download":{"first_download_at":0,"imported_at":0}}'
         self.assertTrue(production.validated_report(message))
         self.assertFalse(production.validated_report(source.MARKER + "{}"))

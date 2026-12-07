@@ -15,7 +15,9 @@ shared.SUCCESS = "NOFO_METRICS_DRY_RUN_COMPLETE"
 shared.REQUIRE_ZERO_UNRESOLVED_OWNERSHIP = False
 shared.COMPLETION_MESSAGE = (
     "Production metrics dry run passed. No metrics records or Constance switches were "
-    "changed; review the aggregate report before authorizing a separate write run."
+    "changed; active-time outcomes cover only persisted timestamps, while pending "
+    "timestamp updates are reported separately. Review the aggregate report before "
+    "authorizing a separate write run."
 )
 
 
@@ -30,7 +32,14 @@ def validated_report(message):
             set(report) == {"first_download", "active_time"}
             and set(first_download) == {"imported_at", "first_download_at"}
             and set(active_time)
-            == {"outcomes", "missed_triggers", "no_eligible_saves", "invariant_failures"}
+            == {
+                "preview_scope",
+                "outcomes",
+                "missed_triggers",
+                "no_eligible_saves",
+                "invariant_failures",
+            }
+            and active_time["preview_scope"] == "persisted_timestamps_only"
             and set(active_time["outcomes"]) == set(source.OUTCOMES)
             and all(
                 type(value) is int and value >= 0
