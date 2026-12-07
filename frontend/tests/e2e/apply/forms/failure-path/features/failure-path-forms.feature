@@ -47,6 +47,7 @@ Feature: Apply - Application Form Failure Path
 			| grantsgov-lobbying                   | Grants.gov Lobbying                         | required fields left empty                        |
 			| key-contacts                         | Key Contacts                                | required fields left empty                        |
 			| nasa-pi-and-aor                      | NASA PI and AOR                             | required fields left empty                        |
+			| neh-institutional-profile            | NEH Institutional Profile (Generated)       | required fields left empty                        |
 			| neh-state-councils-cover-sheet       | Supplementary Cover Sheet for NEH State Councils (Generated) | required fields left empty                        |
 			| nifa-supplemental-information        | NIFA Supplemental Information (Generated)   | required fields left empty                        |
 			| nsf-cover-page                       | NSF Cover Page (Generated)                  | required fields left empty                        |

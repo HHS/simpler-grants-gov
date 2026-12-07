@@ -1,0 +1,111 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/NEHInstitutionalProfile-V1.0",
+    "NEHInstitutionalProfile": "http://apply.grants.gov/forms/NEHInstitutionalProfile-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "codes": "http://apply.grants.gov/system/UniversalCodes-V2.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NEHInstitutionalProfile-V1.0.xsd",
+  "root": {
+    "NEHInstitutionalProfile": {
+      "@NEHInstitutionalProfile:FormVersion": {
+        "$const": "1.0"
+      },
+      "OperatingBudget": {
+        "$match": {
+          "value": {
+            "$field": "profile.operating_budget"
+          },
+          "case": {
+            "Below $250,000": "below $250,000",
+            "Above $2,000,000": "above $2,000,000"
+          },
+          "default": {
+            "$field": "profile.operating_budget"
+          }
+        }
+      },
+      "FullTimeStaff": {
+        "$match": {
+          "value": {
+            "$field": "profile.full_time_staff"
+          },
+          "case": {
+            "2 or Less": "2 or less",
+            "Above 20": "above 20"
+          },
+          "default": {
+            "$field": "profile.full_time_staff"
+          }
+        }
+      },
+      "PartTimeStaff": {
+        "$match": {
+          "value": {
+            "$field": "profile.part_time_staff"
+          },
+          "case": {
+            "2 or Less": "2 or less",
+            "Above 20": "above 20"
+          },
+          "default": {
+            "$field": "profile.part_time_staff"
+          }
+        }
+      },
+      "Volunteers": {
+        "$match": {
+          "value": {
+            "$field": "profile.volunteers"
+          },
+          "case": {
+            "2 or Less": "2 or less",
+            "Above 20": "above 20"
+          },
+          "default": {
+            "$field": "profile.volunteers"
+          }
+        }
+      },
+      "DaysOpen": {
+        "$match": {
+          "value": {
+            "$field": "profile.days_open"
+          },
+          "case": {
+            "120 or More": "120 or more"
+          },
+          "default": {
+            "$field": "profile.days_open"
+          }
+        }
+      },
+      "NewToAgency": {
+        "$match": {
+          "value": {
+            "$field": "previous_applications"
+          },
+          "case": {
+            "This application is the first submitted by the organization to NEH.": "Y: Yes",
+            "This application is the first submitted by the organization to this NEH program.": "N: No",
+            "The organization has applied to this NEH program before.": "N: No"
+          }
+        }
+      },
+      "NewToProgram": {
+        "$match": {
+          "value": {
+            "$field": "previous_applications"
+          },
+          "case": {
+            "This application is the first submitted by the organization to NEH.": "Y: Yes",
+            "This application is the first submitted by the organization to this NEH program.": "Y: Yes",
+            "The organization has applied to this NEH program before.": "N: No"
+          }
+        }
+      }
+    }
+  }
+}
