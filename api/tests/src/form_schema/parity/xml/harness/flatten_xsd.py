@@ -17,6 +17,7 @@ from pathlib import Path as FilePath
 from typing import Any
 
 import xmlschema
+from xmlschema.names import XSD_NAMESPACE
 from xmlschema.validators import XsdGroup
 
 from ...paths import Path
@@ -52,6 +53,9 @@ PRIMITIVES = {
     "integer": "integer",
     "long": "integer",
 }
+
+#: PRIMITIVES' types by qualified name, so a schema's own type of the same name doesn't match.
+_PRIMITIVE_NAMES = frozenset(f"{{{XSD_NAMESPACE}}}{name}" for name in PRIMITIVES)
 
 #: A money pattern: up to N digits and an optional two-digit decimal, e.g.
 #: `^\d{1,14}([.]\d{2})?$`. Forms store money as strings, so their range is in the pattern.
@@ -142,10 +146,23 @@ def implied_range(pattern: str) -> tuple[Decimal, Decimal] | None:
 # =============================================================================
 
 
+def _base_type_name(xsd_type: Any) -> str | None:
+    """Return the nearest built-in type `PRIMITIVES` knows, walking up the base types.
+
+    `primitive_type` skips derived built-ins: an xs:integer restriction reports xs:decimal.
+    """
+    current = xsd_type
+    while current is not None:
+        if current.name in _PRIMITIVE_NAMES:
+            return str(current.local_name)
+        current = getattr(current, "base_type", None)
+    return getattr(getattr(xsd_type, "primitive_type", None), "local_name", None)
+
+
 def _constraints(declaration: Any) -> tuple[str | None, dict[str, object]]:
     """Return an element's primitive type and its constraints, keyed by JSON Schema keyword."""
     xsd_type = declaration.type
-    primitive = getattr(getattr(xsd_type, "primitive_type", None), "local_name", None)
+    primitive = _base_type_name(xsd_type)
 
     rules: dict[str, object] = {}
     for key, facet in (getattr(xsd_type, "facets", None) or {}).items():
