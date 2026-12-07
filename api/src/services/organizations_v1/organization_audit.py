@@ -30,6 +30,7 @@ def build_role_change_metadata(
     role_names: dict[UUID, str],
     source: str | None = None,
     revision_id: str | None = None,
+    request_id: str | None = None,
 ) -> dict:
     """Uniform audit_metadata shape for a role-id change (organization-wide or per-application).
 
@@ -37,15 +38,17 @@ def build_role_change_metadata(
     build_scalar_change_metadata) rather than assembling the dict by hand, so the
     shape can't drift between call sites.
 
-    source/revision_id identify audit rows written by a one-time migration
-    (e.g. source="migration", revision_id=<alembic revision>) so they can be
-    queried/reconciled separately from ordinary API-driven changes.
+    source identifies what wrote the row - e.g. source="migration" with
+    revision_id=<alembic revision> for a one-time migration, or source="api"
+    with request_id=<flask.g.internal_request_id> for an ordinary API-driven
+    change - so rows can be queried/reconciled by where they came from.
     """
     return {
         "scope": scope,
         "application_id": str(application_id) if application_id is not None else None,
         "source": source,
         "revision_id": revision_id,
+        "request_id": request_id,
         "changes": [
             {
                 "field": field,
@@ -65,13 +68,21 @@ def build_scalar_change_metadata(
     new_value: Any,
     source: str | None = None,
     revision_id: str | None = None,
+    request_id: str | None = None,
 ) -> dict:
-    """Uniform audit_metadata shape for a scalar field change (e.g. is_external)."""
+    """Uniform audit_metadata shape for a scalar field change (e.g. is_external).
+
+    source identifies what wrote the row - e.g. source="migration" with
+    revision_id=<alembic revision> for a one-time migration, or source="api"
+    with request_id=<flask.g.internal_request_id> for an ordinary API-driven
+    change - so rows can be queried/reconciled by where they came from.
+    """
     return {
         "scope": scope,
         "application_id": str(application_id) if application_id is not None else None,
         "source": source,
         "revision_id": revision_id,
+        "request_id": request_id,
         "changes": [
             {
                 "field": field,
