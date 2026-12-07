@@ -1,4 +1,5 @@
 import { FormContextType, RJSFSchema, StrictRJSFSchema } from "@rjsf/utils";
+import clsx from "clsx";
 import { UswdsWidgetProps } from "src/types/applyForm/types";
 
 import { FormGroup } from "@trussworks/react-uswds";
@@ -49,7 +50,12 @@ function PrintWidget<
         description && (
           <p className="text-base-dark margin-top-0">{description}</p>
         )}
-      <div data-testid={id} className={inputClassName} id={id} key={id}>
+      <div
+        data-testid={id}
+        className={clsx("text-pre-wrap", inputClassName)}
+        id={id}
+        key={id}
+      >
         {toDisplay(value)}
       </div>
     </FormGroup>
