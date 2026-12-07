@@ -106,6 +106,30 @@ describe("UpdatePermissionsForm", () => {
     expect(screen.getByTestId("no-applications-selected")).toBeInTheDocument();
   });
 
+  it("loads limited access with the user's applications checked and listed", () => {
+    render(
+      <UpdatePermissionsForm
+        initialValues={{
+          accessScope: "selected",
+          selectedApplicationIds: ["app-2"],
+          isExternal: true,
+        }}
+        applications={applications}
+      />,
+    );
+
+    expect(screen.getByLabelText(/^accessSelected/)).toBeChecked();
+    expect(screen.getByLabelText("Application Name 1")).not.toBeChecked();
+    expect(screen.getByLabelText("Application Name 2")).toBeChecked();
+    expect(screen.getByTestId("selected-applications")).toHaveTextContent(
+      "Application Name 2",
+    );
+    expect(screen.getByTestId("selected-applications")).not.toHaveTextContent(
+      "Application Name 1",
+    );
+    expect(screen.getByLabelText("externalCheckbox")).toBeChecked();
+  });
+
   it("ignores hidden application selections once access is set back to all", () => {
     renderForm();
 
