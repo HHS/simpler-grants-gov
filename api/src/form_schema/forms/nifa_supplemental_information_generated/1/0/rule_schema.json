@@ -1,0 +1,19 @@
+{
+  "opportunity": {
+    "title": {
+      "gg_pre_population": {
+        "rule": "opportunity_title"
+      }
+    },
+    "number": {
+      "gg_pre_population": {
+        "rule": "opportunity_number"
+      }
+    }
+  },
+  "conflict_of_interest_list": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  }
+}

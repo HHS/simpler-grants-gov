@@ -14,6 +14,10 @@ namespace Forms.NIFASupplementalInfo;
 
 // The data only: how an applicant is shown it is `NIFASupplementalInfoLayout`, in layout.tsp.
 /** NIFA Supplemental Information, Grants.gov version 1.2. */
+@Sgg.sync(#{
+  instructions: "5fb88534-99d4-4e11-8e0f-bc7b0f2f4486",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "nifa-supplemental-information",
   formName: "NIFA Supplemental Information",
