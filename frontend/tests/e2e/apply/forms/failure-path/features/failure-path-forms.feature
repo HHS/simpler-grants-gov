@@ -47,6 +47,7 @@ Feature: Apply - Application Form Failure Path
 			| grantsgov-lobbying                   | Grants.gov Lobbying                         | required fields left empty                        |
 			| key-contacts                         | Key Contacts                                | required fields left empty                        |
 			| nasa-pi-and-aor                      | NASA PI and AOR                             | required fields left empty                        |
+			| neh-state-councils-cover-sheet       | Supplementary Cover Sheet for NEH State Councils (Generated) | required fields left empty                        |
 			| other-narrative-attachment           | Other Narrative Attachments                 | no file uploaded for required attachment fields   |
 			| phs-assignment-request               | PHS Assignment Request Form                 | required fields left empty                        |
 			| phs-research-plan                    | PHS 398 Research Plan                       | Research Strategy attachment missing              |
