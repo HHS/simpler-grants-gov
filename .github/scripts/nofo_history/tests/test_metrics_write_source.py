@@ -60,3 +60,27 @@ class MetricsWriteSourceTests(unittest.TestCase):
                 },
             },
         )
+
+    def test_failed_precheck_prevents_both_write_commands(self):
+        calls = []
+
+        def call_command(*command, stdout):
+            calls.append(command)
+            stdout.write(ACTIVE_TIME.replace("  none\n", "  failure: 1\n"))
+
+        with self.assertRaisesRegex(RuntimeError, "invariants failed"):
+            source.run_backfill(call_command)
+
+        self.assertEqual(calls, [source.COMMANDS[0]])
+
+    def test_malformed_precheck_prevents_both_write_commands(self):
+        calls = []
+
+        def call_command(*command, stdout):
+            calls.append(command)
+            stdout.write("Malformed output\n")
+
+        with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
+            source.run_backfill(call_command)
+
+        self.assertEqual(calls, [source.COMMANDS[0]])

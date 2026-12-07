@@ -73,6 +73,22 @@ def report(first_download_output, active_time_output):
     }
 
 
+def run_backfill(call_command):
+    """Validate the precheck before applying either production write."""
+    pre_write_output = StringIO()
+    call_command(*COMMANDS[0], stdout=pre_write_output)
+    # Validate the pre-write check's aggregate format and fail closed if its
+    # invariants changed after the separately reviewed dry run.
+    if active_time_report(pre_write_output.getvalue())["invariant_failures"]:
+        raise RuntimeError("Active-time invariants failed before metrics writes.")
+
+    first_download_output = StringIO()
+    call_command(*COMMANDS[1], stdout=first_download_output)
+    active_time_output = StringIO()
+    call_command(*COMMANDS[2], stdout=active_time_output)
+    return report(first_download_output.getvalue(), active_time_output.getvalue())
+
+
 def main():
     from constance import config
     from django.core.management import call_command
@@ -83,15 +99,4 @@ def main():
     ):
         raise RuntimeError("Keep production history and metrics switches disabled.")
 
-    outputs = []
-    for command in COMMANDS:
-        output = StringIO()
-        call_command(*command, stdout=output)
-        outputs.append(output.getvalue())
-
-    # Validate the pre-write check's aggregate format and fail closed if its
-    # invariants changed after the separately reviewed dry run.
-    if active_time_report(outputs[0])["invariant_failures"]:
-        raise RuntimeError("Active-time invariants failed before metrics writes.")
-
-    print(MARKER + json.dumps(report(outputs[1], outputs[2]), sort_keys=True))
+    print(MARKER + json.dumps(run_backfill(call_command), sort_keys=True))

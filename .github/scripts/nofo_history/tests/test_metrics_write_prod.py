@@ -37,6 +37,10 @@ class ProductionMetricsWriteTests(unittest.TestCase):
         self.assertTrue(production.validated_report(message))
         self.assertFalse(production.validated_report(source.MARKER + "{}"))
 
+    def test_validated_report_rejects_final_invariant_failures(self):
+        message = source.MARKER + '{"active_time":{"invariant_failures":1,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0},"write_scope":"first_download_then_active_time"},"first_download":{"first_download_at":0,"imported_at":0}}'
+        self.assertFalse(production.validated_report(message))
+
     def test_main_rejects_a_non_apply_confirmation_before_aws_access(self):
         with patch.dict(os.environ, {"NOFO_METRICS_WRITE_APPROVED": "review"}):
             with self.assertRaisesRegex(RuntimeError, "Choose apply"):

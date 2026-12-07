@@ -39,6 +39,7 @@ def validated_report(message):
                 "invariant_failures",
             }
             and active_time["write_scope"] == "first_download_then_active_time"
+            and active_time["invariant_failures"] == 0
             and set(active_time["outcomes"]) == set(source.OUTCOMES)
             and all(
                 type(value) is int and value >= 0
