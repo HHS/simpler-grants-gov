@@ -44,6 +44,9 @@ FIELDS_NOT_IN_XML: dict[str, dict[str, str]] = {
     "cd511_generated": COVER_SHEET_FLAG,
     "grants_gov_lobbying_generated": COVER_SHEET_FLAG,
     "labor_standards_generated": COVER_SHEET_FLAG,
+    "nifa_supplemental_information_generated": {
+        "cover_sheet_has_applicant_type": "Hidden prefill flag, the XSD has no element for it"
+    },
 }
 
 

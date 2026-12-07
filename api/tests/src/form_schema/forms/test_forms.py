@@ -35,6 +35,11 @@ EXPECTED_FORM_DATA = {
         "omb_number": "4040-0001",
         "expiration_date": "01/31/2029",
     },
+    854: {
+        "form_name": "NIFA Supplemental Information",
+        "omb_number": "0524-0039",
+        "expiration_date": "12/31/2028",
+    },
     518: {
         "form_name": "Supplementary Cover Sheet for NEH State Councils",
         "omb_number": "3136-0134",
@@ -676,6 +681,19 @@ def test_neh_state_councils_cover_sheet_generated_v1_0(
     neh_state_councils_cover_sheet_generated_v1_0,
 ):
     form = neh_state_councils_cover_sheet_generated_v1_0
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_nifa_supplemental_information_generated_v1_3(nifa_supplemental_information_generated_v1_3):
+    form = nifa_supplemental_information_generated_v1_3
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]

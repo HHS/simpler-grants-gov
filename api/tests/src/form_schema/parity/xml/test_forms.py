@@ -31,6 +31,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     nasa_other_project_information_generated,
     nasa_pi_and_aor_generated,
     neh_state_councils_cover_sheet_generated,
+    nifa_supplemental_information_generated,
     nsf_deviation_authorization_generated,
     nsf_key_person_expanded_generated,
     nsf_suggested_reviewers_generated,
@@ -124,6 +125,7 @@ DIFFS = [
     afri_project_type_generated.DIFF,
     phs_assignment_request_generated.DIFF,
     neh_state_councils_cover_sheet_generated.DIFF,
+    nifa_supplemental_information_generated.DIFF,
 ]
 
 

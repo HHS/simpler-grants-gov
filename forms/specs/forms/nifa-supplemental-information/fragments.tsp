@@ -49,10 +49,8 @@ model NIFAOpportunity {
 // APPLICANT
 // =============================================================================
 
-// The DAT copies the type of applicant from the SF-424 (#13669); until then the applicant
-// selects it.
 model NIFAApplicant {
-  /** Select the type of applicant. */
+  @doc(CommonModel.PrefillHelp.Editable.Applicant.type)
   @UI.label("3. Type of Applicant")
   @UI.widget(Rendering.Widget.Select)
   type: Questions.Organizations.ApplicantType;
