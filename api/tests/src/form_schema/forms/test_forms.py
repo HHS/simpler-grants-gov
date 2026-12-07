@@ -9,6 +9,11 @@ from src.form_schema.forms import (
 )
 
 EXPECTED_FORM_DATA = {
+    827: {
+        "form_name": "NSF Cover Page",
+        "omb_number": "3145-0058",
+        "expiration_date": "11/30/2026",
+    },
     483: {
         "form_name": "NIFA Supplemental Information",
         "omb_number": "0524-0039",
@@ -568,6 +573,19 @@ def test_neh_state_councils_cover_sheet_generated_v1_0(
 
 def test_nifa_supplemental_information_generated_v1_2(nifa_supplemental_information_generated_v1_2):
     form = nifa_supplemental_information_generated_v1_2
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_nsf_cover_page_generated_v2_3(nsf_cover_page_generated_v2_3):
+    form = nsf_cover_page_generated_v2_3
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]

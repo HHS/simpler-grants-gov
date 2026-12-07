@@ -33,6 +33,8 @@ import { NEH_STATE_COUNCILS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/f
 import { NEH_STATE_COUNCILS_FORM_CONFIG } from "tests/e2e/apply/fixtures/neh-state-councils-cover-sheet-field-definitions";
 import { NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nifa-supplemental-information-data";
 import { NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG } from "tests/e2e/apply/fixtures/nifa-supplemental-information-field-definitions";
+import { NSF_COVER_PAGE_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-cover-page-data";
+import { NSF_COVER_PAGE_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-cover-page-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
 import { NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-field-definitions";
 import { NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-key-person-expanded-data";
@@ -159,6 +161,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   PHS_ASSIGNMENT_REQUEST_GENERATED_OPPORTUNITY_DATA,
   NEH_STATE_COUNCILS_GENERATED_OPPORTUNITY_DATA,
   NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA,
+  NSF_COVER_PAGE_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
@@ -186,6 +189,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   phsAssignmentRequestGenerated: PHS_ASSIGNMENT_REQUEST_FORM_CONFIG,
   nehStateCouncilsGenerated: NEH_STATE_COUNCILS_FORM_CONFIG,
   nifaSupplementalInfoGenerated: NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG,
+  nsfCoverPageGenerated: NSF_COVER_PAGE_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,

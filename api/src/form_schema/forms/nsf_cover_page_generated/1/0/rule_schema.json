@@ -1,0 +1,51 @@
+{
+  "opportunity": {
+    "number": {
+      "gg_pre_population": {
+        "rule": "opportunity_number"
+      }
+    },
+    "closing_date": {
+      "gg_pre_population": {
+        "rule": "competition_closing_date"
+      }
+    }
+  },
+  "attachments": {
+    "single_copy_documents": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "data_management_plan": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "mentoring_plan": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "goali_letter": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "concurrence_email": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "tribal_impacts1": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "tribal_impacts2": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    }
+  }
+}

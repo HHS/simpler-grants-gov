@@ -1,0 +1,170 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/NSF_CoverPage_2_3-V2.3",
+    "NSF_CoverPage_2_3": "http://apply.grants.gov/forms/NSF_CoverPage_2_3-V2.3",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NSF_CoverPage_2_3-V2.3.xsd",
+  "root": {
+    "NSF_CoverPage_2_3": {
+      "@NSF_CoverPage_2_3:FormVersion": {
+        "$const": "2.3"
+      },
+      "FundingOpportunityNumber": {
+        "$field": "opportunity.number"
+      },
+      "DueDate": {
+        "$field": "opportunity.closing_date"
+      },
+      "NSFUnitConsideration": {
+        "DivisionCode": {
+          "$field": "unit.division_code"
+        },
+        "DivisionName": {
+          "$field": "unit.division_name"
+        },
+        "ProgramCode": {
+          "$field": "unit.program_code"
+        },
+        "ProgramName": {
+          "$field": "unit.program_name"
+        }
+      },
+      "PIInfo": {
+        "$required": {
+          "isCurrentPI": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "current_or_previous_pi"
+              }
+            }
+          }
+        }
+      },
+      "OtherInfo": {
+        "isBeginInvestigator": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.beginning_investigator"
+            }
+          }
+        },
+        "isDisclosureLobbyingActivities": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.lobbying_disclosure"
+            }
+          }
+        },
+        "isAccomplishmentRenewal": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.accomplishment_based_renewal"
+            }
+          }
+        },
+        "isFundingInternationalBranch": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.international_branch_campus"
+            }
+          }
+        },
+        "isFundingForeignOrganization": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.foreign_organization"
+            }
+          }
+        },
+        "isPotentialLifeSciences": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.dual_use_research"
+            }
+          }
+        },
+        "isOffSiteResearch": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.off_site_research"
+            }
+          }
+        },
+        "potentialImpacts": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "other_information.tribal_impacts"
+            }
+          }
+        }
+      },
+      "Single-CopyDocuments": {
+        "att:AttachedFile": {
+          "$each": {
+            "items": {
+              "$field": "attachments.single_copy_documents"
+            },
+            "map": {
+              "$attachment": "."
+            }
+          }
+        }
+      },
+      "Data-Management-Plan": {
+        "$attachment": "attachments.data_management_plan"
+      },
+      "Mentoring-Plan": {
+        "$attachment": "attachments.mentoring_plan"
+      },
+      "GOALILetter": {
+        "$attachment": "attachments.goali_letter"
+      },
+      "RAISEEmail": {
+        "$attachment": "attachments.concurrence_email"
+      },
+      "PotentialImpacts1": {
+        "$when": {
+          "condition": {
+            "field": "other_information.tribal_impacts",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$attachment": "attachments.tribal_impacts1"
+          }
+        }
+      },
+      "PotentialImpacts2": {
+        "$when": {
+          "condition": {
+            "field": "other_information.tribal_impacts",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$attachment": "attachments.tribal_impacts2"
+          }
+        }
+      },
+      "FundingMechanism": {
+        "$field": "proposal_type"
+      },
+      "NSFID": {
+        "$field": "aor_nsf_id"
+      }
+    }
+  }
+}

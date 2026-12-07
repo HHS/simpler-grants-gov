@@ -19,6 +19,7 @@ from src.form_schema.forms import (
     NasaPIAndAORGenerated_v1_0,
     NEHStateCouncilsGenerated_v1_0,
     NIFASupplementalInfoGenerated_v1_2,
+    NSFCoverPageGenerated_v2_3,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
     OtherNarrativeAttachment_v1_2,
@@ -340,6 +341,11 @@ def neh_state_councils_cover_sheet_generated_v1_0():
 @pytest.fixture(scope="session")
 def nifa_supplemental_information_generated_v1_2():
     return setup_resolved_form(NIFASupplementalInfoGenerated_v1_2)
+
+
+@pytest.fixture(scope="session")
+def nsf_cover_page_generated_v2_3():
+    return setup_resolved_form(NSFCoverPageGenerated_v2_3)
 
 
 @pytest.fixture(scope="session")
