@@ -120,6 +120,9 @@ RUN composer install --no-dev --no-interaction --no-progress --optimize-autoload
 RUN find web/core -type d -name tests -prune -exec rm -rf {} +
 
 COPY config ./config
+# Classes autoloaded by Composer (PSR-4), such as the IAM database password used
+# by settings.php
+COPY src ./src
 COPY web/modules/custom ./web/modules/custom
 COPY web/sites/default/settings.php ./web/sites/default/settings.php
 
@@ -134,6 +137,13 @@ COPY docker/php/conf.d/release.ini "$PHP_INI_DIR/conf.d/zz-release.ini"
 # Application files stay owned by root so the runtime user cannot modify them
 COPY --from=build /app /app
 COPY bin/db-migrate /usr/local/bin/db-migrate
+
+# Amazon RDS CA certificates, so libpq can verify Aurora's certificate. In AWS,
+# PGSSLMODE=verify-full is set and Drupal logs in with an IAM auth token, which
+# requires TLS. See
+# https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.SSL.html
+ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/certs/rds-global-bundle.pem
+ENV PGSSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem
 
 ENV PATH="/app/vendor/bin:${PATH}"
 

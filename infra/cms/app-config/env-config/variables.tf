@@ -77,3 +77,27 @@ variable "vpn_client_ca_certificate_domain" {
     can't connect to another's.
   EOT
 }
+
+variable "database_engine_version" {
+  type        = string
+  description = "Aurora PostgreSQL engine version. Drupal 11 needs PostgreSQL 16 or later."
+  default     = "17.7"
+}
+
+variable "database_instance_count" {
+  type        = number
+  description = "Number of Aurora instances. Use 2 or more in prod so a failover has a standby."
+  default     = 1
+}
+
+variable "database_max_capacity" {
+  type        = number
+  description = "Maximum Aurora Serverless v2 capacity units"
+  default     = 2
+}
+
+variable "database_min_capacity" {
+  type        = number
+  description = "Minimum Aurora Serverless v2 capacity units"
+  default     = 0.5
+}
