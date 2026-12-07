@@ -149,6 +149,7 @@ class OpportunityFilters(BaseModel):
     funding_applicant_type: StrSearchFilter | None = None
     opportunity_status: StrSearchFilter | None = None
     agency: StrSearchFilter | None = None
+    agency_code: StrSearchFilter | None = None
     top_level_agency: StrSearchFilter | None = None
     assistance_listing_number: StrSearchFilter | None = None
 
@@ -225,6 +226,24 @@ def _add_aggregations(builder: search.SearchQueryBuilder) -> None:
     )
 
 
+def _normalize_agency_code(filters: OpportunityFilters | None) -> None:
+    """
+    The `agency` filter is a deprecated alias of `agency_code`. Fold it into
+    `agency_code` (combining the values if both were sent) so the rest of the
+    query building only needs to know about one field.
+    """
+    if not filters or not filters.agency:
+        return
+
+    one_of = list(filters.agency_code.one_of or []) if filters.agency_code else []
+    for agency in filters.agency.one_of or []:
+        if agency not in one_of:
+            one_of.append(agency)
+
+    filters.agency_code = StrSearchFilter(one_of=one_of)
+    filters.agency = None
+
+
 def _add_top_level_agency_prefix(
     builder: search.SearchQueryBuilder, filters: OpportunityFilters | None
 ) -> None:
@@ -253,11 +272,11 @@ def _add_top_level_agency_prefix(
     filters.top_level_agency = None
 
     # If specific sub-agency codes are also provided, add them to the should clause
-    if filters.agency and filters.agency.one_of:
-        builder.filter_should_terms("agency_code.keyword", filters.agency.one_of)
+    if filters.agency_code and filters.agency_code.one_of:
+        builder.filter_should_terms("agency_code.keyword", filters.agency_code.one_of)
 
         # Clear it so this field isn't added again as a hard filter
-        filters.agency = None
+        filters.agency_code = None
 
 
 def _normalize_aln(filters: OpportunityFilters | None) -> None:
@@ -292,6 +311,9 @@ def _get_search_request(
     if params.query:
         filter_rule = FILTER_RULE_MAPPING.get(params.experimental.scoring_rule, DEFAULT)
         builder.simple_query(params.query, filter_rule, params.query_operator)
+
+    # The deprecated agency filter is treated as agency_code
+    _normalize_agency_code(params.filters)
 
     # Filter Prefix
     _add_top_level_agency_prefix(builder, params.filters)
