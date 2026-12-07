@@ -20,7 +20,7 @@ def get_link_privileges(role_id: uuid.UUID, privilege: list[Privilege]) -> list[
 ORG_ADMIN_ID = uuid.UUID("446bafb9-41ee-46ac-8584-889aedcd5142")
 ORG_ADMIN = Role(
     role_id=ORG_ADMIN_ID,
-    role_name="Organization Admin",
+    role_name="Admin",
     is_core=True,
     link_privileges=get_link_privileges(
         ORG_ADMIN_ID,
@@ -40,10 +40,13 @@ ORG_ADMIN = Role(
 )
 
 ORG_MEMBER_ID = uuid.UUID("336a530f-a356-4fbd-85ef-bc0ce18f89c8")
+# is_core=False: Member is retired in favor of Collaborator. Existing Member
+# assignments are backfilled to Collaborator by the
+# migrate_members_to_collaborator_role migration;
 ORG_MEMBER = Role(
     role_id=ORG_MEMBER_ID,
     role_name="Organization Member",
-    is_core=True,
+    is_core=False,
     link_privileges=get_link_privileges(
         ORG_MEMBER_ID,
         [
@@ -62,15 +65,13 @@ ORG_MEMBER = Role(
 
 # Role for collaborators within an organization.
 # Grants no application privileges - those are granted separately via the
-# granular application roles below. is_core=False initially so it does not
-# appear in the organization role-management endpoint's selectable list.
-# This role's is_core will be set to True when it becomes a core role in
-# the future, replacing Member.
+# granular application roles below. is_core=True so it appears in the
+# organization role-management endpoint's selectable list, replacing Member.
 ORG_COLLABORATOR_ID = uuid.UUID("1850d6f8-588d-4d0e-a65a-753d4ca005b1")
 ORG_COLLABORATOR = Role(
     role_id=ORG_COLLABORATOR_ID,
     role_name="Collaborator",
-    is_core=False,
+    is_core=True,
     link_privileges=get_link_privileges(
         ORG_COLLABORATOR_ID,
         [

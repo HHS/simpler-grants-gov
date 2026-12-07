@@ -1,10 +1,24 @@
 import logging
+import uuid
 from typing import Protocol
 
 import sqlalchemy as sa
+from sqlalchemy.orm import Session, selectinload
 
+from src.adapters.newrelic.events import record_custom_event
+from src.constants.lookup_constants import OrganizationAuditEvent, UserType
 from src.constants.schema import Schemas
+from src.constants.static_role_values import (
+    GRANULAR_APPLICATION_ROLE_IDS,
+    ORG_COLLABORATOR_ID,
+    ORG_MEMBER_ID,
+)
 from src.db.migrations.constants import opportunity_search_index_queue_trigger_function
+from src.db.models.user_models import OrganizationUser, OrganizationUserRole, Role, User
+from src.services.organizations_v1.organization_audit import (
+    add_audit_event,
+    build_role_change_metadata,
+)
 from src.util.api_key_gen import hash_api_key_id
 
 logger = logging.getLogger(__name__)
@@ -131,3 +145,108 @@ def remove_replacement_characters_from_program_titles_statement() -> sa.Update:
         .where(sa.func.strpos(table.c.program_title, replacement_character) > 0)
         .values(program_title=cleaned_title, updated_at=sa.func.now())
     )
+
+
+MEMBER_TO_COLLABORATOR_MIGRATION_EVENT = "member_to_collaborator_migration"
+
+
+def migrate_members_to_collaborator(
+    connection: sa.Connection,
+    *,
+    system_user_id: uuid.UUID,
+) -> None:
+    """One-time backfill: swap every org user holding the legacy Member role to
+    Collaborator plus the granular application-role bundle, organization-wide.
+
+    Provisions a dedicated system user (idempotent) to act as the audit actor on
+    the organization_audit rows this writes, since there's no real user behind an
+    automated backfill, reusing the app's own add_audit_event so these rows look
+    like any other role-change audit event. Safe to re-run: every step only acts
+    on rows not already migrated.
+    """
+    member_role_id = ORG_MEMBER_ID
+    with Session(bind=connection) as session:
+        system_user = _ensure_system_user(session, system_user_id)
+
+        org_users = (
+            session.execute(
+                sa.select(OrganizationUser)
+                .options(
+                    selectinload(OrganizationUser.organization),
+                    selectinload(OrganizationUser.user),
+                )
+                .join(
+                    OrganizationUserRole,
+                    OrganizationUserRole.organization_user_id
+                    == OrganizationUser.organization_user_id,
+                )
+                .where(OrganizationUserRole.role_id == member_role_id)
+            )
+            .scalars()
+            .all()
+        )
+
+        if not org_users:
+            logger.info("No existing Member role assignments to migrate")
+            record_custom_event(MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"migrated_count": 0})
+            return
+
+        new_role_ids = {ORG_COLLABORATOR_ID, *GRANULAR_APPLICATION_ROLE_IDS}
+        role_names = {
+            row.role_id: row.role_name
+            for row in session.execute(
+                sa.select(Role.role_id, Role.role_name).where(
+                    Role.role_id.in_({member_role_id, *new_role_ids})
+                )
+            )
+        }
+
+        for org_user in org_users:
+            existing_role_ids = {link.role_id for link in org_user.organization_user_roles}
+            for role_id in new_role_ids - existing_role_ids:
+                org_user.organization_user_roles.append(OrganizationUserRole(role_id=role_id))
+
+            for link in [
+                link for link in org_user.organization_user_roles if link.role_id == member_role_id
+            ]:
+                org_user.organization_user_roles.remove(link)
+
+            add_audit_event(
+                db_session=session,
+                organization=org_user.organization,
+                user=system_user,
+                audit_event=OrganizationAuditEvent.USER_UPDATED,
+                target_user=org_user.user,
+                audit_metadata=build_role_change_metadata(
+                    scope="organization",
+                    application_id=None,
+                    field="role_ids",
+                    added_role_ids=new_role_ids,
+                    removed_role_ids={member_role_id},
+                    role_names=role_names,
+                ),
+            )
+
+        session.flush()
+
+    migrated_count = len(org_users)
+    logger.info(
+        "Migrated existing Member role assignments to Collaborator",
+        extra={"migrated_count": migrated_count},
+    )
+    record_custom_event(MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"migrated_count": migrated_count})
+
+
+def _ensure_system_user(session: Session, system_user_id: uuid.UUID) -> User:
+    system_user = session.get(User, system_user_id)
+    if system_user is not None:
+        return system_user
+
+    system_user = User(user_id=system_user_id, user_type=UserType.INTERNAL_SYSTEM_USER)
+    session.add(system_user)
+    logger.info(
+        "Provisioned system user for Member-to-Collaborator migration audit records",
+        extra={"system_user_id": system_user_id},
+    )
+    return system_user
+
