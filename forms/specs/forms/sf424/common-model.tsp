@@ -28,6 +28,11 @@ model SF424 {
 model Applicant {
   @Mapping.from(F.SF424Applicant.organization)
   organization?: ApplicantOrganization;
+
+  @Mapping.from(
+    Item<Path<[F.SF424Applicant.type, F.SF424ApplicantType.codes]>, 0>
+  )
+  type?: string;
 }
 
 model ApplicantOrganization {

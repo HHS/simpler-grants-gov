@@ -40,6 +40,9 @@ model NIFASupplementalInfoLayout {
   asap: {
     hasAsapId: NIFASupplementalInfo.applicant::type.hasAsapId;
     asapRecipientId: NIFASupplementalInfo.applicant::type.asapRecipientId;
+
+    @UI.omit
+    coverSheetHasApplicantType: NIFASupplementalInfo.coverSheetHasApplicantType;
   };
 
   @UI.label("7. Key Words")

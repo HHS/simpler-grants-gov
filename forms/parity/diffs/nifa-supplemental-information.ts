@@ -1,12 +1,24 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { nonemptyText } from "./agency-supplements.ts";
-import { numberInSection, REQUIRED_NOTE_HELP, SHARED_HELP } from "./common.ts";
+import {
+  numberInSection,
+  PREFILLED_HELP,
+  REQUIRED_NOTE_HELP,
+  SHARED_HELP,
+} from "./common.ts";
 
 /** Two code lists that the XSD treats as free text. */
 const CODE_LIST: Recorded = {
   category: "intentional",
   reason:
     "The XSD treats this element as free text with a length limit, but the DAT has a fixed list of options. The form uses the DAT's list, and every option fits within the limit.",
+};
+
+/** The hidden `cover_sheet_has_applicant_type` flag that locks the type of applicant. */
+const COVER_SHEET_FLAG: Recorded = {
+  category: "intentional",
+  reason:
+    "Prefill sets this hidden field to true when the cover sheet already has the type of applicant, which makes the copied answer read-only. It isn't written to the XML.",
 };
 
 /** The supplemental applicant type checkboxes, asked as one checkbox group. */
@@ -80,12 +92,10 @@ export const DIFF: FormDiff = {
         source: "This field is required.",
       },
       "3-1": {
-        plan: "Select the type of applicant.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, select the type of applicant.",
         source:
           "Pre-populated from the Application cover sheet. This field is required.",
-        category: "gap",
-        reason:
-          "The DAT copies the type of applicant from the SF-424. Forms can't read each other's answers until #13669, so the applicant selects it, with the question bank's help.",
       },
       "4-1": {
         plan: "Select one of the following options if the type of applicant is H: Public/State Controlled Institution of Higher Education or X: Other (specify).",
@@ -96,6 +106,12 @@ export const DIFF: FormDiff = {
           "The DAT's help shortens type H's name and leaves out “Education.” The form uses the full name from the DAT's type of applicant list.",
       },
     },
+  },
+  jsonSchema: {
+    absentFromPlan: { cover_sheet_has_applicant_type: COVER_SHEET_FLAG },
+  },
+  xmlMappingVsJsonSchema: {
+    absentFromPlan: { cover_sheet_has_applicant_type: COVER_SHEET_FLAG },
   },
   xsd: {
     differingRules: {
