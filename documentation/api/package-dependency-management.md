@@ -23,6 +23,92 @@ When a vulnerability scan fails and either:
 This indicates that the vulnerabilities are in the base image and that will need to be upgrade.
 Some Python packages are installed both places, so they will both flag in the JSON and upgrade in both the base image and via `pip install`
 
+### Updating Amazon Linux Packages in the Base Image
+
+Use these steps when a scan finding has `TYPE` `rpm`. These packages come from Amazon Linux 2023 (AL2023). The fix goes in the `dnf update` blocks of the runtime stage (`Stage 2`) in [`api/docker-python-base`](../../api/docker-python-base). API and Analytics both build from this image, so one fix clears both scans.
+
+#### 1. Read the finding
+
+Open the failed `Anchore Scan` job in the GitHub Actions run. The findings table is in the job log:
+
+```
+NAME         INSTALLED              FIXED IN                TYPE  VULNERABILITY       SEVERITY
+sqlite-libs  3.40.0-1.amzn2023.0.9  3.40.0-1.amzn2023.0.10  rpm   ALAS2023-2026-3573  High
+```
+
+- The pin is `<NAME>-<FIXED IN>`, for example `sqlite-libs-3.40.0-1.amzn2023.0.10`.
+- Drop any epoch prefix such as `1:`. For example, `openssl` fixed in `1:3.5.8-1.amzn2023.0.5` is pinned as `openssl-3.5.8-1.amzn2023.0.5`.
+- Pin every package listed under the same ALAS ID (for example all the `glibc*` or `openssl*` packages) so they stay at the same version.
+- Only Medium and higher findings fail the scan (`fail-on-severity` in [`.grype.yml`](../../.grype.yml)). Low findings can be left alone.
+
+#### 2. Find a snapshot that has the fix
+
+AL2023 package repositories are dated snapshots, selected with `--releasever`. The `amazonlinux:2023` image is often a few days behind the newest advisories, so a plain `dnf update <pkg>-<version>` can fail with `No match for argument`. Pin the update to a snapshot that contains the fix.
+
+List the newest snapshots:
+
+```bash
+curl -s https://cdn.amazonlinux.com/al2023/core/releasemd.xml \
+  | grep -o '<version_string>[^<]*' | sed 's/<version_string>//' | sort -uV | tail -3
+```
+
+Check that the fixed version is in the snapshot. It prints the package if it is there, and nothing if it isn't. If nothing prints, try a newer snapshot or wait a day for one:
+
+```bash
+docker run --rm --platform linux/amd64 public.ecr.aws/amazonlinux/amazonlinux:2023 \
+  dnf -q --releasever=2023.12.20261204 repoquery sqlite-libs-3.40.0-1.amzn2023.0.10
+```
+
+#### 3. Pin the fix in the Dockerfile
+
+In `api/docker-python-base`, add a new `dnf update` block at the end of the chain, just before `dnf clean all`. Use the newest snapshot that has all the fixes, and name the ALAS IDs in a comment:
+
+```dockerfile
+    # Early-December ALAS batch: glibc (3571), sqlite (3573)
+    dnf update -y --releasever=2023.12.20261204 \
+      glibc-2.34-231.amzn2023.0.7 \
+      glibc-common-2.34-231.amzn2023.0.7 \
+      sqlite-3.40.0-1.amzn2023.0.10 \
+      sqlite-libs-3.40.0-1.amzn2023.0.10 && \
+    dnf clean all && \
+```
+
+If a package is already pinned in an older block, delete that older line and update the block's comment. `dnf update` never downgrades, so the old pin does nothing once the newer version is installed. If that leaves a block with no packages, delete the block.
+
+#### 4. Verify locally
+
+A full base image build compiles Python from source, which is slow, especially on Apple Silicon. To check only the package pins, build just the runtime stage. Run from the repo root and list the packages you pinned in the `rpm -q` line:
+
+```bash
+mkdir -p /tmp/base-check
+awk '/AS python-base$/{p=1} /^# Copy python-version.txt/{exit} p' \
+  api/docker-python-base > /tmp/base-check/Dockerfile
+echo 'RUN rpm -q glibc sqlite sqlite-libs' >> /tmp/base-check/Dockerfile
+docker build --no-cache --progress=plain --platform linux/amd64 -t base-check /tmp/base-check
+```
+
+In the output:
+- `rpm -q` should print each package at or above its fixed version.
+- `Nothing to do.` after a `dnf update` block is fine. It means the `amazonlinux:2023` image already has that version, and the pin keeps later builds from going back to an older one.
+- `Problem: The operation would result in removing the following protected packages: dnf` is expected. It comes from removing the system Python, and that step falls back to `rpm -e`.
+- `No match for argument` means the version isn't in that snapshot. Go back to step 2.
+
+To confirm the findings are gone, scan the image with [grype](https://github.com/anchore/grype): `grype docker:base-check -c .grype.yml --fail-on medium`.
+
+#### 5. Publish the new base image and update API and Analytics
+
+1. Open a PR with the Dockerfile change. When it merges to `main`, the [Build Python Base Image workflow](https://github.com/HHS/simpler-grants-gov/actions/workflows/cd-python-base-image.yml) builds and publishes a new image. To get the image before merging, run that workflow manually with `version` set to your branch name.
+2. Follow [Upgrading the Base Image](#upgrading-the-base-image) to point `api/Dockerfile` and `analytics/Dockerfile` at the new image. The scans keep failing until this second change merges.
+
+#### Findings that aren't `rpm`
+
+| Finding | Where to fix it |
+|---|---|
+| `python` package under `/api/.venv` or `/analytics/.venv` | `uv lock --upgrade-package <pkg>` in that app. See [Update dependencies](#update-dependencies-to-latest--update-uvlock). |
+| `python` package under `/usr/local/lib/python3.x/site-packages` | The `pip install --upgrade "<pkg>>=<version>"` lines in `api/docker-python-base`. Also upgrade it in the app's `uv.lock` if it's there. |
+| `binary` named `python` | `PYTHON_VERSION` in `api/docker-python-base`. See [Upgrading Python](#upgrading-python). If no released Python version has the fix, add an ignore to `.grype.yml`. |
+| `rust-crate` in `/usr/bin/uv` | `UV_VERSION` in `api/docker-python-base`, if a uv release has the fix. Otherwise add an ignore to `.grype.yml`. |
+
 ### Upgrading the Base Image
 Upgrading the base image involves going to a newer (or the `latest`) tagged base image on the [Package/Container Repository page](https://github.com/HHS/simpler-grants-gov/pkgs/container/python-base-image).
 1. Find the version/tag you want to upgrade to (almost always just the top one tagged latest among other things) and click it
