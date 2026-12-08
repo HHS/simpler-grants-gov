@@ -186,10 +186,11 @@ describe("ManagePermissionsPageContent", () => {
     expect(loggerErrorMock).toHaveBeenCalledWith(
       {
         organizationId,
+        resource: "organization applications list",
         statusCode: 404,
         error: "not found",
       },
-      "Not found while retrieving organization applications list",
+      "Not found while retrieving manage permissions resource",
     );
   });
 
@@ -205,10 +206,11 @@ describe("ManagePermissionsPageContent", () => {
     expect(loggerErrorMock).toHaveBeenCalledWith(
       {
         organizationId,
+        resource: "organization applications list",
         statusCode: 500,
         error: "server exploded",
       },
-      "Error retrieving organization applications list",
+      "Error retrieving manage permissions resource",
     );
   });
 
@@ -279,10 +281,11 @@ describe("ManagePermissionsPageContent", () => {
       {
         organizationId,
         userId,
+        resource: "organization user roles",
         statusCode: 404,
         error: "user not found",
       },
-      "Not found while retrieving organization user roles",
+      "Not found while retrieving manage permissions resource",
     );
   });
 
@@ -301,8 +304,14 @@ describe("ManagePermissionsPageContent", () => {
         screen.queryByTestId("current-permissions"),
       ).not.toBeInTheDocument();
       expect(loggerErrorMock).toHaveBeenCalledWith(
-        { organizationId, userId, statusCode, error: "failed" },
-        "Error retrieving organization user roles",
+        {
+          organizationId,
+          userId,
+          resource: "organization user roles",
+          statusCode,
+          error: "failed",
+        },
+        "Error retrieving manage permissions resource",
       );
     },
   );

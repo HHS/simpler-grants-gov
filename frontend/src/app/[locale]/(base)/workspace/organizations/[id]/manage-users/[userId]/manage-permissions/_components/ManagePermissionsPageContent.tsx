@@ -28,8 +28,13 @@ const getResourceData = <T,>(
 ): T | undefined => {
   if (resource?.statusCode === 404) {
     logger.error(
-      { ...logContext, statusCode: resource.statusCode, error: resource.error },
-      `Not found while retrieving ${resourceLabel}`,
+      {
+        ...logContext,
+        resource: resourceLabel,
+        statusCode: resource.statusCode,
+        error: resource.error,
+      },
+      "Not found while retrieving manage permissions resource",
     );
     notFound();
   }
@@ -38,10 +43,11 @@ const getResourceData = <T,>(
     logger.error(
       {
         ...logContext,
+        resource: resourceLabel,
         statusCode: resource?.statusCode,
         error: resource?.error,
       },
-      `Error retrieving ${resourceLabel}`,
+      "Error retrieving manage permissions resource",
     );
     return undefined;
   }
