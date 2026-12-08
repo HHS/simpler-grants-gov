@@ -46,10 +46,21 @@
           "rule": {
             "effect": "ENABLE",
             "condition": {
-              "scope": "#/properties/application/properties/revision/properties/type",
-              "schema": {
-                "const": "E: Other (specify)"
-              }
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/application/properties/revision/properties/type",
+                  "schema": {
+                    "const": "E: Other (specify)"
+                  }
+                },
+                {
+                  "scope": "#/properties/application/properties/application_type",
+                  "schema": {
+                    "const": "Revision"
+                  }
+                }
+              ]
             }
           },
           "label": "Other (specify)"
