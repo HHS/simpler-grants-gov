@@ -104,7 +104,7 @@ model ResearchStateApplication {
 // The layout enables the revision type only for a revision application, since the
 // condition reads a field outside this model.
 model ResearchRevision {
-  /** A increases the award, B decreases the award, C increases the duration, and D decreases the duration. Choose AC, AD, BC, or BD if both change. Choose E for Other. */
+  /** Choose the change to the award or the duration. If both change, choose the option that lists both. */
   @UI.label("Revision Type")
   @UI.widget(Rendering.Widget.Select)
   type?: ResearchRevisionCode;
@@ -348,15 +348,15 @@ enum ResearchApplicationType {
 }
 
 enum ResearchRevisionCode {
-  A,
-  B,
-  C,
-  D,
-  E,
-  AC,
-  AD,
-  BC,
-  BD,
+  A: "A. Increase Award",
+  B: "B. Decrease Award",
+  C: "C. Increase Duration",
+  D: "D. Decrease Duration",
+  E: "E. Other",
+  AC: "A. Increase Award and C. Increase Duration",
+  AD: "A. Increase Award and D. Decrease Duration",
+  BC: "B. Decrease Award and C. Increase Duration",
+  BD: "B. Decrease Award and D. Decrease Duration",
 }
 
 enum ResearchStateReviewStatus {

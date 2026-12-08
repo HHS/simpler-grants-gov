@@ -477,7 +477,7 @@
                 {
                   "scope": "#/properties/application/properties/revision/properties/type",
                   "schema": {
-                    "const": "E"
+                    "const": "E. Other"
                   }
                 },
                 {
