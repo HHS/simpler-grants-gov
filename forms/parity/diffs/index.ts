@@ -1,6 +1,7 @@
 import type { FormDiff } from "../harness/model.ts";
 import { DIFF as individual } from "./application-for-federal-domestic-assistance-individual.ts";
 import { DIFF as short } from "./application-for-federal-domestic-assistance-short-organizational.ts";
+import { DIFF as sf424bIndividual } from "./assurances-for-non-construction-programs-sf-424b-individual.ts";
 import { DIFF as sf424bMandatory } from "./assurances-for-non-construction-programs-sf-424b-mandatory.ts";
 import { DIFF as sf424bRR } from "./assurances-for-non-construction-programs-sf-424b-r-r.ts";
 import { DIFF as attachments } from "./attachments.ts";
@@ -31,6 +32,7 @@ import { DIFF as regular } from "./sf424.ts";
 export const DIFFS: FormDiff[] = [
   sf424bRR,
   sf424bMandatory,
+  sf424bIndividual,
   phsResearchPlan,
   phsResearchTraining,
   phsCareerDevelopment,
