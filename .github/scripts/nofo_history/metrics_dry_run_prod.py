@@ -34,8 +34,8 @@ def validated_report(message):
             == {
                 "imported_at",
                 "first_download_at",
-                "excluded_downloads",
-                "corrected_excluded_first_downloads",
+                "excluded_download_events_full_history",
+                "candidate_excluded_first_download_corrections",
             }
             and set(active_time)
             == {

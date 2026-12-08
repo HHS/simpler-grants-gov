@@ -38,11 +38,11 @@ def report(first_download_output, active_time_output):
                 r"^Would update first_download_at on (\d+) NOFOs$",
                 first_download_output,
             ),
-            "excluded_downloads": count(
+            "excluded_download_events_full_history": count(
                 r"^downloads by Bloomworks or staging accounts, not counted: (\d+)$",
                 first_download_output,
             ),
-            "corrected_excluded_first_downloads": count(
+            "candidate_excluded_first_download_corrections": count(
                 r"^Would replace a Bloomworks or staging first download on (\d+) NOFOs$",
                 first_download_output,
             ),

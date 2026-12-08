@@ -55,8 +55,8 @@ class MetricsWriteSourceTests(unittest.TestCase):
                 "first_download": {
                     "imported_at": 3,
                     "first_download_at": 4,
-                    "excluded_downloads": 5,
-                    "corrected_excluded_first_downloads": 6,
+                    "excluded_download_events_full_history": 5,
+                    "candidate_excluded_first_download_corrections": 6,
                 },
                 "active_time": {
                     "write_scope": "first_download_then_active_time",
