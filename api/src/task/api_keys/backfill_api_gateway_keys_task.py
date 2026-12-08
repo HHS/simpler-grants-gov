@@ -15,6 +15,14 @@ API keys are account-wide, and several environments share an account, so keys be
 other environments are listed too. They have no matching row here and are skipped.
 
 Runs as a dry run unless --apply is passed.
+
+The API's own role can't list or change gateway keys, so run this with the dedicated
+api-key-backfill role (see infra/modules/service/api_key_backfill_role.tf):
+
+    bin/terraform-init infra/api/service <env>
+    role_arn=$(terraform -chdir=infra/api/service output -raw api_key_backfill_role_arn)
+    bin/run-command --task-role-arn "$role_arn" api <env> \\
+        '["flask", "task", "backfill-api-gateway-keys"]'
 """
 
 import logging
