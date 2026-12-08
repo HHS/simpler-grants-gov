@@ -57,22 +57,29 @@ export function applyMappingDecorators(
 
 /**
  * Find the field `prop`'s `@Mapping.otherwise` names for the mapping being built, in
- * `scope`. Report a `@Mapping.otherwise` without a `@Mapping.when`, or one that names a
+ * `scope`. `found` is the field its `@Mapping.from` names, if any. Report a
+ * `@Mapping.otherwise` without a `@Mapping.from` or a `@Mapping.when`, or one that names a
  * field outside `scope`.
  */
 export function otherwiseSource(
   ctx: MappingContext,
   prop: ModelProperty,
   scope: ReadScope,
+  found: MappedSource | undefined,
 ): MappedSource | undefined {
   const sources = (ctx.program.stateMap(stateKeys.otherwise).get(prop) ??
     []) as { mapping: EnumMember; source: ModelProperty }[];
   const source = sources.find((s) => s.mapping === ctx.mapping)?.source;
   if (!source) return undefined;
   const element = elementKey(ctx, prop);
-  if (!propMappingConditions(ctx.program, prop).length) {
+  const missing = !found
+    ? "xml-mapping-otherwise-without-from"
+    : !propMappingConditions(ctx.program, prop).length
+      ? "xml-mapping-otherwise-without-when"
+      : undefined;
+  if (missing) {
     reportDiagnostic(ctx.program, {
-      code: "xml-mapping-otherwise-without-when",
+      code: missing,
       target: prop,
       format: { element },
     });

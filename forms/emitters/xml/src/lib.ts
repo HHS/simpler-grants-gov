@@ -82,6 +82,18 @@ export const $lib = createTypeSpecLibrary({
         default: paramMessage`${"element"} has @Mapping.otherwise but no @Mapping.when, so it would always write its @Mapping.from source. Add the condition that chooses between them.`,
       },
     },
+    "xml-mapping-otherwise-without-from": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"element"} has @Mapping.otherwise but no @Mapping.from, so there's no first field to choose between. Add a @Mapping.from, or remove the @Mapping.otherwise.`,
+      },
+    },
+    "xml-mapping-otherwise-shape-mismatch": {
+      severity: "error",
+      messages: {
+        default: paramMessage`The @Mapping.otherwise on ${"element"} names ${"field"}, which is ${"otherwise"}, but its @Mapping.from names ${"source"}, which is ${"from"}. Name a field of the same kind.`,
+      },
+    },
     "xml-mapping-otherwise-out-of-scope": {
       severity: "error",
       messages: {
