@@ -1,5 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { attachmentListMax, RADIO_OPTIONS, YES_NO_BOOLEAN } from "./common.ts";
+import { attachmentListMax } from "./common.ts";
 
 const YEARS = [1, 2, 3, 4, 5, 6] as const;
 const DECIMAL = "^[0-9]{1,5}([.][0-9]{1,2})?$";
@@ -36,17 +36,6 @@ const conditionalTextLength: Pinned = {
     "The XSD allows an empty element. The DAT requires an actual explanation when the answer is Yes.",
 };
 
-const yesNoPaths = [
-  "civil_service.personnel_participate",
-  "historic_impact.could_affect_historic_sites_or_objects",
-  "international_participation.has_international_participation",
-  "international_participation.principal_investigator",
-  "international_participation.co_investigator",
-  "international_participation.collaborator",
-  "international_participation.equipment",
-  "international_participation.facility",
-];
-
 export const DIFF: FormDiff = {
   slug: "nasa-other-project-information",
   xml: "xml-mapping",
@@ -63,11 +52,6 @@ export const DIFF: FormDiff = {
     },
   },
   dat: {
-    absentFromPlan: Object.fromEntries(
-      [2, 3, 4].flatMap((section) =>
-        [1, 2].map((option) => [`${section}-0-${option}`, RADIO_OPTIONS]),
-      ),
-    ),
     differingRules: {
       "6-1/maxOccurs": attachmentListMax(100),
       "6-2/maxOccurs": attachmentListMax(100),
@@ -107,12 +91,6 @@ export const DIFF: FormDiff = {
   },
   jsonSchemaVsXsd: {
     differingRules: {
-      ...Object.fromEntries(
-        yesNoPaths.map((path) => [
-          `${path}/enum`,
-          { ...YES_NO_BOOLEAN, plan: null, source: ["Y: Yes", "N: No"] },
-        ]),
-      ),
       ...Object.fromEntries(
         YEARS.flatMap((year) => {
           const fte = `civil_service.full_time_equivalents${year}`;

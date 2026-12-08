@@ -1,11 +1,4 @@
-import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
-import { RADIO_OPTIONS, YES_NO_BOOLEAN } from "./common.ts";
-
-const yesNo: Pinned = {
-  ...YES_NO_BOOLEAN,
-  plan: null,
-  source: ["Y: Yes", "N: No"],
-};
+import type { FormDiff, Recorded } from "../harness/model.ts";
 
 const exemption: Recorded = {
   category: "intentional",
@@ -17,13 +10,6 @@ export const DIFF: FormDiff = {
   xml: "xml-mapping",
   dat: {
     differingLabels: {
-      "01-0": {
-        category: "intentional",
-        plan: "* 1. Are Human Subjects Involved?",
-        source: "1. Are Human Subjects Involved?",
-        reason:
-          "The plan marks required questions with an asterisk. The DAT marks them in its required-field column.",
-      },
       "01-a-3": {
         category: "intentional",
         plan: "IRB Approval Date:",
@@ -35,13 +21,6 @@ export const DIFF: FormDiff = {
         plan: "Human Subject Assurance Number:",
         source: "Human Subject Assurance Number",
         reason: "The form keeps the punctuation printed beside the question.",
-      },
-      "02-0": {
-        category: "intentional",
-        plan: "* 2. Are Vertebrate Animals Used?",
-        source: "2. Are Vertebrate Animals Used?",
-        reason:
-          "The plan marks required questions with an asterisk. The DAT marks them in its required-field column.",
       },
       "02-a-3": {
         category: "intentional",
@@ -55,22 +34,6 @@ export const DIFF: FormDiff = {
         source: "Animal Welfare Assurance Number",
         reason: "The form keeps the punctuation printed beside the question.",
       },
-      "03-0": {
-        category: "intentional",
-        plan: "* 3. Is proprietary/privileged information included in the application?",
-        source:
-          "3. Is proprietary/privileged information included in the application?",
-        reason:
-          "The plan marks required questions with an asterisk. The DAT marks them in its required-field column.",
-      },
-      "04-a": {
-        category: "intentional",
-        plan: "* 4.a. Does this Project Have an Actual or Potential Impact - positive or negative - on the environment?",
-        source:
-          "4.a. Does this Project Have an Actual or Potential Impact - positive or negative - on the environment?",
-        reason:
-          "The plan marks required questions with an asterisk. The DAT marks them in its required-field column.",
-      },
       "04-b": {
         category: "intentional",
         plan: "4.b. If yes, please explain:",
@@ -83,27 +46,11 @@ export const DIFF: FormDiff = {
         source: "4.d. If yes, please explain",
         reason: "The form keeps the punctuation printed beside the question.",
       },
-      "05-0": {
-        category: "intentional",
-        plan: "* 5. Is the research performance site designated, or eligible to be designated, as a historic place?",
-        source:
-          "5. Is the research performance site designated, or eligible to be designated, as a historic place?",
-        reason:
-          "The plan marks required questions with an asterisk. The DAT marks them in its required-field column.",
-      },
       "05-a": {
         category: "intentional",
         plan: "5.a. If yes, please explain:",
         source: "5.a. If yes, please explain",
         reason: "The form keeps the punctuation printed beside the question.",
-      },
-      "06-0": {
-        category: "intentional",
-        plan: "* 6. Does this project involve activities outside of the United States or partnerships with international collaborators?",
-        source:
-          "6. Does this project involve activities outside of the United States or partnerships with international collaborators?",
-        reason:
-          "The plan marks required questions with an asterisk. The DAT marks them in its required-field column.",
       },
       "06-a": {
         category: "intentional",
@@ -221,11 +168,14 @@ export const DIFF: FormDiff = {
           "The upload list shows which files were attached. The instructions describe what to upload.",
       },
     },
+    absentFromSource: {
+      "01-a-1c": {
+        category: "intentional",
+        reason:
+          "The DAT puts the instruction in a text row and lists eight separate checkboxes. The form uses that instruction as the label for one list of exemption choices.",
+      },
+    },
     absentFromPlan: {
-      "01-0a": RADIO_OPTIONS,
-      "01-0b": RADIO_OPTIONS,
-      "01-a-1a": RADIO_OPTIONS,
-      "01-a-1b": RADIO_OPTIONS,
       "01-a-1d": exemption,
       "01-a-1e": exemption,
       "01-a-1f": exemption,
@@ -234,22 +184,6 @@ export const DIFF: FormDiff = {
       "01-a-1i": exemption,
       "01-a-1j": exemption,
       "01-a-1k": exemption,
-      "01-a-2b": RADIO_OPTIONS,
-      "01-a-2c": RADIO_OPTIONS,
-      "02-0a": RADIO_OPTIONS,
-      "02-0b": RADIO_OPTIONS,
-      "02-a-2b": RADIO_OPTIONS,
-      "02-a-2c": RADIO_OPTIONS,
-      "03-0a": RADIO_OPTIONS,
-      "03-0b": RADIO_OPTIONS,
-      "04-a-1": RADIO_OPTIONS,
-      "04-a-2": RADIO_OPTIONS,
-      "04-c-1": RADIO_OPTIONS,
-      "04-c-2": RADIO_OPTIONS,
-      "05-0a": RADIO_OPTIONS,
-      "05-0b": RADIO_OPTIONS,
-      "06-0a": RADIO_OPTIONS,
-      "06-0b": RADIO_OPTIONS,
       "12-1": {
         category: "intentional",
         reason:
@@ -275,20 +209,6 @@ export const DIFF: FormDiff = {
         reason:
           "The DAT limits this list to 100 files. The XSD permits an unbounded list.",
       },
-    },
-  },
-  jsonSchemaVsXsd: {
-    differingRules: {
-      "human_subjects_involved/enum": yesNo,
-      "exempt_from_federal_regulations/enum": yesNo,
-      "irb_review_pending/enum": yesNo,
-      "vertebrate_animals_used/enum": yesNo,
-      "iacuc_review_pending/enum": yesNo,
-      "proprietary_information_included/enum": yesNo,
-      "environmental_impact/enum": yesNo,
-      "assessment_or_exemption_performed/enum": yesNo,
-      "historic_site_designated_or_eligible/enum": yesNo,
-      "international_activities_involved/enum": yesNo,
     },
   },
 };

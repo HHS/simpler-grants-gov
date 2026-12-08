@@ -1,75 +1,13 @@
-import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
+import type { FormDiff } from "../harness/model.ts";
 
-const radioChoice: Recorded = {
-  category: "intentional",
-  reason:
-    "The DAT gives each radio choice its own row. The applicant chooses one value for the parent question.",
-};
-const yesNo: Pinned = {
-  plan: null,
-  source: ["Y: Yes", "N: No"],
-  category: "intentional",
-  reason:
-    "The applicant selects Yes or No. XML writes the Grants.gov values Y: Yes and N: No.",
-};
 export const DIFF: FormDiff = {
   slug: "sbir-sttr-information",
   xml: "xml-mapping",
   dat: {
-    absentFromPlan: {
-      "A-2": radioChoice,
-      "A-3": radioChoice,
-      "A-4": radioChoice,
-      "A-5": radioChoice,
-      "C-2": radioChoice,
-      "C-3": radioChoice,
-      "C-4": radioChoice,
-      "D-02": radioChoice,
-      "D-03": radioChoice,
-      "D-04": radioChoice,
-      "D-05": radioChoice,
-      "D-06": radioChoice,
-      "D-07": radioChoice,
-      "D-08": radioChoice,
-      "D-09": radioChoice,
-      "F-01-02": radioChoice,
-      "F-01-03": radioChoice,
-      "F-01-06": radioChoice,
-      "F-01-07": radioChoice,
-      "F-01-09": radioChoice,
-      "F-01-10": radioChoice,
-      "F-02-2": radioChoice,
-      "F-02-3": radioChoice,
-      "F-03-2": radioChoice,
-      "F-03-3": radioChoice,
-      "F-04-2": radioChoice,
-      "F-04-3": radioChoice,
-      "F-05-2": radioChoice,
-      "F-05-3": radioChoice,
-      "F-06-2": radioChoice,
-      "F-06-3": radioChoice,
-      "F-07-2": radioChoice,
-      "F-07-3": radioChoice,
-      "F-09-2": radioChoice,
-      "F-09-3": radioChoice,
-      "F-10-2": radioChoice,
-      "F-10-3": radioChoice,
-      "F-11-2": radioChoice,
-      "F-11-3": radioChoice,
-      "F-12-2": radioChoice,
-      "F-12-3": radioChoice,
-    },
     differingLabels: {
-      "A-6": {
-        plan: "Other Agency",
-        source: null,
-        category: "intentional",
-        reason:
-          "The DAT leaves the input unlabeled. The form names the agency that the applicant must enter.",
-      },
       "B-1": {
-        plan: "* SBC Control ID:",
-        source: "* SBC Control ID",
+        plan: "SBC Control ID:",
+        source: "SBC Control ID",
         category: "intentional",
         reason: "The plan retains the punctuation beside the input.",
       },
@@ -95,9 +33,9 @@ export const DIFF: FormDiff = {
           "The plan keeps the question wording. Validation checks whether the selected answers make it required.",
       },
       "F-03-1": {
-        plan: "* 3. Are you located in a HUBZone?",
+        plan: "3. Are you located in a HUBZone?",
         source:
-          "* 3. Are you located in a HUBZone? To find out if your business is in a HUBZone, use the mapping utility provided by the Small Business Administration at its web site: http://www.sba.gov",
+          "3. Are you located in a HUBZone? To find out if your business is in a HUBZone, use the mapping utility provided by the Small Business Administration at its web site: http://www.sba.gov",
         category: "intentional",
         reason: "The label asks the HUBZone question directly.",
       },
@@ -215,23 +153,6 @@ export const DIFF: FormDiff = {
         reason:
           "DAT B-1 requires exactly nine digits. The XSD enforces the length only.",
       },
-    },
-  },
-  jsonSchemaVsXsd: {
-    differingRules: {
-      "eligibility_certification/enum": yesNo,
-      "majority_venture_capital_owned/enum": yesNo,
-      "faculty_or_student_owned/enum": yesNo,
-      "federal_subcontracts_included/enum": yesNo,
-      "hub_zone_located/enum": yesNo,
-      "research_entirely_in_united_states/enum": yesNo,
-      "equivalent_federal_work/enum": yesNo,
-      "disclosure_permitted/enum": yesNo,
-      "taba_funds_requested/enum": yesNo,
-      "phase_ii_awards_received/enum": yesNo,
-      "principal_investigator_primary_employment/enum": yesNo,
-      "appointment_and_minimum_effort_certified/enum": yesNo,
-      "small_business_and_institution_work_shares_certified/enum": yesNo,
     },
   },
 };

@@ -157,50 +157,8 @@
               "xml_path": "HumanSubjectsSupplement/ExemptionNumbers/ExemptionNumber",
               "min_items": 0,
               "max_items": 8,
-              "source_bindings": {
-                "dat": [
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1d",
-                    "value": "E1"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1e",
-                    "value": "E2"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1f",
-                    "value": "E3"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1g",
-                    "value": "E4"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1h",
-                    "value": "E5"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1i",
-                    "value": "E6"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1j",
-                    "value": "E7"
-                  },
-                  {
-                    "kind": "choice",
-                    "path": "01-a-1k",
-                    "value": "E8"
-                  }
-                ]
-              }
+              "dat_field": "01-a-1c",
+              "constraints": "enum [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\", \"E6\", \"E7\", \"E8\"]"
             },
             {
               "kind": "field",
