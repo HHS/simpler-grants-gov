@@ -27,6 +27,7 @@ import {
 } from "./xml-mapping/context.js";
 import {
   applyMappingDecorators,
+  otherwiseSource,
   skipWhenUnanswered,
 } from "./xml-mapping/decorators.js";
 import {
@@ -155,84 +156,106 @@ function mapElements(
   for (const prop of props.filter((p) => !isAttribute(program, p))) {
     const to = typeShape(prop.type);
     const found = findMappedSource(program, prop, mapping, scope.from);
-    const put = (value: Value) => {
-      elements[elementKey(ctx, prop)] = applyMappingDecorators(
-        ctx,
-        prop,
-        value,
-        scope,
-      );
-    };
     if (!found) {
       if (propMappedFrom(program, prop, mapping).length) continue; // reported by simpler-forms
       if (!to.object || to.array || stack.includes(to.object)) continue;
       // A wrapper: its elements read from the same field as its parent.
       const inner = mapElements(ctx, to.object, scope, [...stack, to.object]);
-      if (Object.keys(inner).length) put(inner);
-      continue;
-    }
-    // An `Item` or `Slice` brackets the field's last step: `types[0]`, `sites[1:]`.
-    const steps = withSelection(
-      jsonPath(ctx, scope.prefix, found.path),
-      found.select,
-    );
-    const field = steps.join(".");
-    const shape = selectedShape(found);
-    if (to.array && !to.object && shape.array && !shape.object) {
-      // A list of values: the element once per value, each item the value itself.
-      put({
-        $each: {
-          items: { $field: field },
-          map: valueElement(program, prop, ".", to.item),
-        },
-      });
-      continue;
-    }
-    if (to.array) {
-      if (!shape.array) continue; // reported by simpler-forms
-      if (!to.object || !shape.object) {
-        reportDiagnostic(program, {
-          code: "xml-mapping-unsupported",
-          target: prop,
-          format: {
-            element: elementKey(ctx, prop),
-            reason: to.object
-              ? "a list of elements filled from a list of values"
-              : "a list of values filled from a list of objects",
-          },
-        });
-        continue;
-      }
-      put({
-        $each: {
-          items: { $field: field },
-          // Inside `$each`, paths are relative to the item.
-          map: mapElements(ctx, to.object, { from: shape.object, prefix: [] }, [
-            ...stack,
-            to.object,
-          ]),
-        },
-      });
-      continue;
-    }
-    if (to.object && shape.object) {
-      const inner = mapElements(
-        ctx,
-        to.object,
-        { from: shape.object, prefix: steps },
-        [...stack, to.object],
-      );
       if (Object.keys(inner).length)
-        put(skipWhenUnanswered(prop, inner, field));
+        elements[elementKey(ctx, prop)] = applyMappingDecorators(
+          ctx,
+          prop,
+          inner,
+          scope,
+        );
       continue;
     }
-    if (shape.object && !shape.array) {
-      reportObjectIntoValue(ctx, prop, field, shape.object);
-      continue;
-    }
-    put(valueElement(program, prop, field));
+    const value = elementValue(ctx, prop, found, scope, stack);
+    if (value === undefined) continue;
+    const otherwise = otherwiseSource(ctx, prop, scope);
+    elements[elementKey(ctx, prop)] = applyMappingDecorators(
+      ctx,
+      prop,
+      value,
+      scope,
+      otherwise && elementValue(ctx, prop, otherwise, scope, stack),
+    );
   }
   return elements;
+}
+
+/**
+ * Return the value element `prop` writes from the field `found` names, or undefined when it
+ * writes nothing: a mismatch simpler-forms or this emitter has reported, or an object with no
+ * mapped elements.
+ */
+function elementValue(
+  ctx: MappingContext,
+  prop: ModelProperty,
+  found: MappedSource,
+  scope: ReadScope,
+  stack: Model[],
+): Value | undefined {
+  const { program } = ctx;
+  const to = typeShape(prop.type);
+  // An `Item` or `Slice` brackets the field's last step: `types[0]`, `sites[1:]`.
+  const steps = withSelection(
+    jsonPath(ctx, scope.prefix, found.path),
+    found.select,
+  );
+  const field = steps.join(".");
+  const shape = selectedShape(found);
+  if (to.array && !to.object && shape.array && !shape.object) {
+    // A list of values: the element once per value, each item the value itself.
+    return {
+      $each: {
+        items: { $field: field },
+        map: valueElement(program, prop, ".", to.item),
+      },
+    };
+  }
+  if (to.array) {
+    if (!shape.array) return undefined; // reported by simpler-forms
+    if (!to.object || !shape.object) {
+      reportDiagnostic(program, {
+        code: "xml-mapping-unsupported",
+        target: prop,
+        format: {
+          element: elementKey(ctx, prop),
+          reason: to.object
+            ? "a list of elements filled from a list of values"
+            : "a list of values filled from a list of objects",
+        },
+      });
+      return undefined;
+    }
+    return {
+      $each: {
+        items: { $field: field },
+        // Inside `$each`, paths are relative to the item.
+        map: mapElements(ctx, to.object, { from: shape.object, prefix: [] }, [
+          ...stack,
+          to.object,
+        ]),
+      },
+    };
+  }
+  if (to.object && shape.object) {
+    const inner = mapElements(
+      ctx,
+      to.object,
+      { from: shape.object, prefix: steps },
+      [...stack, to.object],
+    );
+    return Object.keys(inner).length
+      ? skipWhenUnanswered(prop, inner, field)
+      : undefined;
+  }
+  if (shape.object && !shape.array) {
+    reportObjectIntoValue(ctx, prop, field, shape.object);
+    return undefined;
+  }
+  return valueElement(program, prop, field);
 }
 
 /**

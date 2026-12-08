@@ -1,6 +1,8 @@
 import type {
   DecoratorContext,
+  EnumMember,
   Model,
+  ModelProperty,
   Program,
   Scalar,
 } from "@typespec/compiler";
@@ -43,6 +45,17 @@ export const formIdentities = (program: Program) =>
 const $attachment = (ctx: DecoratorContext, target: Scalar) =>
   ctx.program.stateSet(stateKeys.attachment).add(target);
 
+const $otherwise = (
+  ctx: DecoratorContext,
+  target: ModelProperty,
+  mapping: EnumMember,
+  source: ModelProperty,
+) => {
+  const sources = ctx.program.stateMap(stateKeys.otherwise);
+  sources.set(target, [...(sources.get(target) ?? []), { mapping, source }]);
+};
+
 export const $decorators = {
   GrantsGov: { xsd: $xsd, form: $form, attachment: $attachment },
+  "SimplerForms.Mapping": { otherwise: $otherwise },
 };

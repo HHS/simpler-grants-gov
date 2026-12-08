@@ -498,3 +498,95 @@ describe("@Mapping.when()", () => {
     });
   });
 });
+
+describe("@Mapping.otherwise()", () => {
+  const contacts = async () =>
+    mappingOf(
+      "sameAsDirector?: boolean; director?: Race; contact?: Race; title?: string; altTitle?: string;",
+      `@Mapping.from(xml, Forms.Example.director)
+       @Mapping.when(Forms.Example.sameAsDirector, Operator.equals, true)
+       @Mapping.otherwise(xml, Forms.Example.contact)
+       @name("Contact") contact?: Contact;
+       @Mapping.from(xml, Forms.Example.title)
+       @Mapping.when(Forms.Example.sameAsDirector, Operator.equals, true)
+       @Mapping.otherwise(xml, Forms.Example.altTitle)
+       @name("Title") title?: string;`,
+      `@ns(Ns.Form)
+       model Contact {
+         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+       }`,
+    );
+
+  it("fills an element from a second field while its conditions are false", async () => {
+    const { mapping, diagnostics } = await contacts();
+    expect(errors(diagnostics)).toEqual([]);
+    const condition = {
+      field: "same_as_director",
+      operator: "equals",
+      value: true,
+    };
+    expect(mapping?.root.FormRoot.Contact).toEqual({
+      $when: {
+        condition,
+        then: { Name: { $field: "director.name" } },
+        else: { Name: { $field: "contact.name" } },
+      },
+    });
+    expect(mapping?.root.FormRoot.Title).toEqual({
+      $when: {
+        condition,
+        then: { $field: "title" },
+        else: { $field: "alt_title" },
+      },
+    });
+  });
+
+  it("writes the first field's answers while the condition is true, even if the second field is answered", async () => {
+    const { mapping } = await contacts();
+    const response = {
+      director: { name: "Director" },
+      contact: { name: "Contact" },
+    };
+    const contact = (answers: object) =>
+      generateXml(mapping!, { ...response, ...answers }).match(
+        /<Form:Contact>\s*<Form:Name>(.*?)<\/Form:Name>/,
+      )?.[1];
+
+    expect(contact({ same_as_director: true })).toBe("Director");
+    expect(contact({ same_as_director: false })).toBe("Contact");
+    expect(contact({})).toBe("Contact");
+  });
+
+  it("reports an error when there's no @Mapping.when to choose between the fields", async () => {
+    const { diagnostics } = await mappingOf(
+      "title?: string; altTitle?: string;",
+      `@Mapping.from(xml, Forms.Example.title)
+       @Mapping.otherwise(xml, Forms.Example.altTitle)
+       @name("Title") title?: string;`,
+    );
+    expectDiagnostics(diagnostics, {
+      code: "form-library-xml/xml-mapping-otherwise-without-when",
+      message:
+        "Title has @Mapping.otherwise but no @Mapping.when, so it would always write its @Mapping.from source. Add the condition that chooses between them.",
+    });
+  });
+
+  it("reports an error when the second field is outside the element's scope", async () => {
+    const { diagnostics } = await mappingOf(
+      "title?: string; sites?: Race[];",
+      `@Mapping.from(xml, Forms.Example.sites) @name("Site") sites?: Site[];`,
+      `@ns(Ns.Form)
+       model Site {
+         @Mapping.from(xml, Forms.Race.name)
+         @Mapping.when(Forms.Race.name, Operator.exists)
+         @Mapping.otherwise(xml, Forms.Example.title)
+         @name("Name") name?: string;
+       }`,
+    );
+    expectDiagnostics(diagnostics, {
+      code: "form-library-xml/xml-mapping-otherwise-out-of-scope",
+      message:
+        "The @Mapping.otherwise on Name names title, which isn't in Race: the model that Name reads its fields from. Name a field of Race, or of an object property of it.",
+    });
+  });
+});
