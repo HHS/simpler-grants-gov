@@ -29,6 +29,11 @@ EXPECTED_FORM_DATA = {
         "omb_number": "4040-0007",
         "expiration_date": "07/31/2028",
     },
+    328: {
+        "form_name": "Assurances for Non-Construction Programs (SF-424B - Mandatory)",
+        "omb_number": "4040-0007",
+        "expiration_date": "07/31/2028",
+    },
     240: {
         "form_name": "Assurances for Non-Construction Programs (SF-424B)",
         "omb_number": "4040-0007",
@@ -543,6 +548,19 @@ def test_phs_form_identity(form, legacy_id):
 
 def test_sf424b_r_r_generated_v1_1(sf424b_r_r_generated_v1_1):
     form = sf424b_r_r_generated_v1_1
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
+def test_sf424b_mandatory_generated_v1_1(sf424b_mandatory_generated_v1_1):
+    form = sf424b_mandatory_generated_v1_1
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
     assert form.form_name == expected_values["form_name"]
     assert form.omb_number == expected_values["omb_number"]
