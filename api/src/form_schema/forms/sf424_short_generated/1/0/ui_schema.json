@@ -107,7 +107,46 @@
             {
               "type": "Control",
               "scope": "#/properties/applicant/properties/organization/properties/address/properties/state",
-              "label": "State"
+              "label": "State",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/applicant/properties/organization/properties/address/properties/country",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "not": {
+                              "type": [
+                                "null",
+                                "boolean",
+                                "object",
+                                "array",
+                                "number",
+                                "string"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "const": ""
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      },
+                      {
+                        "const": "USA: UNITED STATES"
+                      }
+                    ]
+                  }
+                }
+              }
             },
             {
               "type": "Control",
@@ -304,7 +343,46 @@
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/project_director/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/project_director/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -583,12 +661,53 @@
           "rule": {
             "effect": "ENABLE",
             "condition": {
-              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
-              "schema": {
-                "not": {
-                  "const": true
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/country",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "not": {
+                              "type": [
+                                "null",
+                                "boolean",
+                                "object",
+                                "array",
+                                "number",
+                                "string"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "const": ""
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      },
+                      {
+                        "const": "USA: UNITED STATES"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+                  "schema": {
+                    "not": {
+                      "const": true
+                    }
+                  }
                 }
-              }
+              ]
             }
           }
         },
