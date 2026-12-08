@@ -18,8 +18,14 @@ definition and does not change production records or Constance switches.
 1. In GitHub, open **Actions → Inspect NOFO metrics backfill - production** and
    select **Run workflow** from `main`.
 2. Wait for the aggregate `NOFO_METRICS_DRY_RUN` report. It includes only
-   aggregate counts for potential first-download updates, editing-time outcomes,
-   missed triggers, NOFOs with no eligible saves, and invariant failures.
+   aggregate counts for potential first-download updates, full-history download
+   events excluded because they belong to Bloomworks or staging accounts, and
+   reporting-window candidates for correcting stored first-download endpoints.
+   The full-history event count is not limited to the September--December
+   backfill cohort. A candidate may not be changed if its row is missing or the
+   timestamp changes during the command's recheck. The report also includes
+   editing-time outcomes, missed triggers, NOFOs with no eligible saves, and
+   invariant failures.
    Editing-time outcomes cover only NOFOs with already-persisted import and
    first-download timestamps; use the separate first-download update counts to
    identify records that the later write workflow must timestamp first.

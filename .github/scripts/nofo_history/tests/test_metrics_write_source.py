@@ -18,6 +18,8 @@ with patch.object(sys, "path", [str(scripts), *sys.path]):
 
 FIRST_DOWNLOAD = """Updated imported_at on 3 NOFOs
 Updated first_download_at on 4 NOFOs
+downloads by Bloomworks or staging accounts, not counted: 5
+Replaced a Bloomworks or staging first download on 6 NOFOs
 """
 ACTIVE_TIME = """NOFOs by outcome:
   filled: 1
@@ -50,7 +52,12 @@ class MetricsWriteSourceTests(unittest.TestCase):
         self.assertEqual(
             source.report(FIRST_DOWNLOAD, ACTIVE_TIME),
             {
-                "first_download": {"imported_at": 3, "first_download_at": 4},
+                "first_download": {
+                    "imported_at": 3,
+                    "first_download_at": 4,
+                    "excluded_download_events_full_history": 5,
+                    "candidate_excluded_first_download_corrections": 6,
+                },
                 "active_time": {
                     "write_scope": "first_download_then_active_time",
                     "outcomes": dict(zip(source.OUTCOMES, range(1, 7))),
@@ -84,3 +91,13 @@ class MetricsWriteSourceTests(unittest.TestCase):
             source.run_backfill(call_command)
 
         self.assertEqual(calls, [source.COMMANDS[0]])
+
+    def test_report_rejects_missing_corrected_endpoint_output(self):
+        with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
+            source.report(
+                FIRST_DOWNLOAD.replace(
+                    "Replaced a Bloomworks or staging first download on 6 NOFOs\n",
+                    "",
+                ),
+                ACTIVE_TIME,
+            )
