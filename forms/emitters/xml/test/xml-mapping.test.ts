@@ -541,6 +541,20 @@ describe("@Mapping.otherwise()", () => {
     });
   });
 
+  it("fills an element from an item of a list while its conditions are false", async () => {
+    const { mapping, diagnostics } = await mappingOf(
+      "same?: boolean; title?: string; titles?: string[];",
+      `@Mapping.from(xml, Forms.Example.title)
+       @Mapping.when(Forms.Example.same, Operator.equals, true)
+       @Mapping.otherwise(xml, Mapping.Item<Forms.Example.titles, 0>)
+       @name("Title") title?: string;`,
+    );
+    expect(errors(diagnostics)).toEqual([]);
+    expect(mapping?.root.FormRoot.Title).toMatchObject({
+      $when: { else: { $field: "titles[0]" } },
+    });
+  });
+
   it("writes the first field's answers while the condition is true, even if the second field is answered", async () => {
     const { mapping } = await contacts();
     const response = {
@@ -555,39 +569,6 @@ describe("@Mapping.otherwise()", () => {
     expect(contact({ same_as_director: true })).toBe("Director");
     expect(contact({ same_as_director: false })).toBe("Contact");
     expect(contact({})).toBe("Contact");
-  });
-
-  it("reports an error when there's no @Mapping.when to choose between the fields", async () => {
-    const { diagnostics } = await mappingOf(
-      "title?: string; altTitle?: string;",
-      `@Mapping.from(xml, Forms.Example.title)
-       @Mapping.otherwise(xml, Forms.Example.altTitle)
-       @name("Title") title?: string;`,
-    );
-    expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-otherwise-without-when",
-      message:
-        "Title has @Mapping.otherwise but no @Mapping.when, so it would always write its @Mapping.from source. Add the condition that chooses between them.",
-    });
-  });
-
-  it("reports an error when the second field is outside the element's scope", async () => {
-    const { diagnostics } = await mappingOf(
-      "title?: string; sites?: Race[];",
-      `@Mapping.from(xml, Forms.Example.sites) @name("Site") sites?: Site[];`,
-      `@ns(Ns.Form)
-       model Site {
-         @Mapping.from(xml, Forms.Race.name)
-         @Mapping.when(Forms.Race.name, Operator.exists)
-         @Mapping.otherwise(xml, Forms.Example.title)
-         @name("Name") name?: string;
-       }`,
-    );
-    expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-otherwise-out-of-scope",
-      message:
-        "The @Mapping.otherwise on Name names title, which isn't in Race: the model that Name reads its fields from. Name a field of Race, or of an object property of it.",
-    });
   });
 
   it("fills an attribute from a second field while its conditions are false", async () => {
@@ -613,43 +594,6 @@ describe("@Mapping.otherwise()", () => {
           else: { $field: "alt_code" },
         },
       },
-    });
-  });
-
-  it("reports an error on an element with no @Mapping.from", async () => {
-    const { diagnostics } = await mappingOf(
-      "flag?: boolean; partner?: Race; other?: Race;",
-      `@Mapping.when(Forms.Example.flag, Operator.equals, true)
-       @Mapping.otherwise(xml, Forms.Example.other)
-       @name("Wrapper") wrapper?: Wrapper;`,
-      `@ns(Ns.Form)
-       model Wrapper {
-         @Mapping.from(xml, Forms.Example.partner) @name("Partner") partner?: Partner;
-       }
-       @ns(Ns.Form)
-       model Partner {
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
-       }`,
-    );
-    expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-otherwise-without-from",
-      message:
-        "Wrapper has @Mapping.otherwise but no @Mapping.from, so there's no first field to choose between. Add a @Mapping.from, or remove the @Mapping.otherwise.",
-    });
-  });
-
-  it("reports an error when the second field isn't the same kind of field as the first", async () => {
-    const { diagnostics } = await mappingOf(
-      "flag?: boolean; title?: string; tags?: string[];",
-      `@Mapping.from(xml, Forms.Example.title)
-       @Mapping.when(Forms.Example.flag, Operator.equals, true)
-       @Mapping.otherwise(xml, Forms.Example.tags)
-       @name("Title") title?: string;`,
-    );
-    expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-otherwise-shape-mismatch",
-      message:
-        "The @Mapping.otherwise on Title names tags, which is a list of values, but its @Mapping.from names title, which is a single value. Name a field of the same kind.",
     });
   });
 });

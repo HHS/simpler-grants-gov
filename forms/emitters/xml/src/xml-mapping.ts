@@ -145,7 +145,7 @@ function mapElements(
       reportObjectIntoValue(ctx, prop, field, source.object, true);
       continue;
     }
-    const otherwise = checkedOtherwise(ctx, prop, found, scope);
+    const otherwise = otherwiseSource(ctx, prop, scope, found);
     elements[elementKey(ctx, prop, true)] = applyMappingDecorators(
       ctx,
       prop,
@@ -161,7 +161,6 @@ function mapElements(
     const to = typeShape(prop.type);
     const found = findMappedSource(program, prop, mapping, scope.from);
     if (!found) {
-      otherwiseSource(ctx, prop, scope, found); // reports a @Mapping.otherwise
       if (propMappedFrom(program, prop, mapping).length) continue; // reported by simpler-forms
       if (!to.object || to.array || stack.includes(to.object)) continue;
       // A wrapper: its elements read from the same field as its parent.
@@ -177,7 +176,7 @@ function mapElements(
     }
     const value = elementValue(ctx, prop, found, scope, stack);
     if (value === undefined) continue;
-    const otherwise = checkedOtherwise(ctx, prop, found, scope);
+    const otherwise = otherwiseSource(ctx, prop, scope, found);
     elements[elementKey(ctx, prop)] = applyMappingDecorators(
       ctx,
       prop,
@@ -187,46 +186,6 @@ function mapElements(
     );
   }
   return elements;
-}
-
-/** Describe a field's shape for a diagnostic. */
-const shapeName = (shape: TypeShape) =>
-  shape.array
-    ? shape.object
-      ? "a list of objects"
-      : "a list of values"
-    : shape.object
-      ? "an object"
-      : "a single value";
-
-/**
- * Return the field `prop`'s `@Mapping.otherwise` names, if it's the same kind of field as
- * `found`, the one its `@Mapping.from` names. Report it when it isn't.
- */
-function checkedOtherwise(
-  ctx: MappingContext,
-  prop: ModelProperty,
-  found: MappedSource,
-  scope: ReadScope,
-): MappedSource | undefined {
-  const otherwise = otherwiseSource(ctx, prop, scope, found);
-  if (!otherwise) return undefined;
-  const from = selectedShape(found);
-  const shape = selectedShape(otherwise);
-  if (from.array === shape.array && !from.object === !shape.object)
-    return otherwise;
-  reportDiagnostic(ctx.program, {
-    code: "xml-mapping-otherwise-shape-mismatch",
-    target: prop,
-    format: {
-      element: elementKey(ctx, prop),
-      field: otherwise.path.at(-1)!.name,
-      otherwise: shapeName(shape),
-      source: found.path.at(-1)!.name,
-      from: shapeName(from),
-    },
-  });
-  return undefined;
 }
 
 /**

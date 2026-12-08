@@ -76,30 +76,6 @@ export const $lib = createTypeSpecLibrary({
         default: paramMessage`A @Mapping.when or @Mapping.match on ${"element"} names ${"field"}, which isn't in ${"scope"}: the model that ${"element"} reads its fields from. Name a field of ${"scope"}, or of an object property of it. Inside a list, that's the list item.`,
       },
     },
-    "xml-mapping-otherwise-without-when": {
-      severity: "error",
-      messages: {
-        default: paramMessage`${"element"} has @Mapping.otherwise but no @Mapping.when, so it would always write its @Mapping.from source. Add the condition that chooses between them.`,
-      },
-    },
-    "xml-mapping-otherwise-without-from": {
-      severity: "error",
-      messages: {
-        default: paramMessage`${"element"} has @Mapping.otherwise but no @Mapping.from, so there's no first field to choose between. Add a @Mapping.from, or remove the @Mapping.otherwise.`,
-      },
-    },
-    "xml-mapping-otherwise-shape-mismatch": {
-      severity: "error",
-      messages: {
-        default: paramMessage`The @Mapping.otherwise on ${"element"} names ${"field"}, which is ${"otherwise"}, but its @Mapping.from names ${"source"}, which is ${"from"}. Name a field of the same kind.`,
-      },
-    },
-    "xml-mapping-otherwise-out-of-scope": {
-      severity: "error",
-      messages: {
-        default: paramMessage`The @Mapping.otherwise on ${"element"} names ${"field"}, which isn't in ${"scope"}: the model that ${"element"} reads its fields from. Name a field of ${"scope"}, or of an object property of it.`,
-      },
-    },
     "xml-transform-unsupported": {
       severity: "warning",
       messages: {
@@ -112,7 +88,6 @@ export const $lib = createTypeSpecLibrary({
     xsd: {},
     form: {},
     attachment: {},
-    otherwise: {},
   },
 } as const);
 

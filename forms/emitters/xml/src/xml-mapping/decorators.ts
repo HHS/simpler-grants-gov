@@ -1,13 +1,13 @@
-import type { EnumMember, ModelProperty } from "@typespec/compiler";
+import type { ModelProperty } from "@typespec/compiler";
 
-import { reportDiagnostic, stateKeys } from "../lib.js";
 import type { Condition, Elements, Value } from "../runtime/format.js";
 import {
   propMappingConditions,
+  propMappingOtherwiseLinks,
   propMappingRequired,
   propMatch,
 } from "../simpler-forms.js";
-import { elementKey, type MappingContext, type ReadScope } from "./context.js";
+import { type MappingContext, type ReadScope } from "./context.js";
 import {
   fieldReference,
   findFieldPath,
@@ -57,9 +57,10 @@ export function applyMappingDecorators(
 
 /**
  * Find the field `prop`'s `@Mapping.otherwise` names for the mapping being built, in
- * `scope`. `found` is the field its `@Mapping.from` names, if any. Report a
- * `@Mapping.otherwise` without a `@Mapping.from` or a `@Mapping.when`, or one that names a
- * field outside `scope`.
+ * `scope`, and the items `Item` or `Slice` selects from it. Try each field it names in order,
+ * since an element shared by several forms names one field per form. `found` is the field
+ * its `@Mapping.from` names, if any. simpler-forms reports a `@Mapping.otherwise` with no
+ * field in `scope`, or one that isn't the same kind of field as `found`.
  */
 export function otherwiseSource(
   ctx: MappingContext,
@@ -67,32 +68,18 @@ export function otherwiseSource(
   scope: ReadScope,
   found: MappedSource | undefined,
 ): MappedSource | undefined {
-  const sources = (ctx.program.stateMap(stateKeys.otherwise).get(prop) ??
-    []) as { mapping: EnumMember; source: ModelProperty }[];
-  const source = sources.find((s) => s.mapping === ctx.mapping)?.source;
-  if (!source) return undefined;
-  const element = elementKey(ctx, prop);
-  const missing = !found
-    ? "xml-mapping-otherwise-without-from"
-    : !propMappingConditions(ctx.program, prop).length
-      ? "xml-mapping-otherwise-without-when"
-      : undefined;
-  if (missing) {
-    reportDiagnostic(ctx.program, {
-      code: missing,
-      target: prop,
-      format: { element },
-    });
+  const links = propMappingOtherwiseLinks(ctx.program, prop, ctx.mapping);
+  if (
+    !links.length ||
+    !found ||
+    !propMappingConditions(ctx.program, prop).length
+  )
     return undefined;
+  for (const link of links) {
+    const path = findFieldPath(scope.from, link.source);
+    if (path) return { path, ...(link.select ? { select: link.select } : {}) };
   }
-  const path = findFieldPath(scope.from, source);
-  if (!path)
-    reportDiagnostic(ctx.program, {
-      code: "xml-mapping-otherwise-out-of-scope",
-      target: prop,
-      format: { element, field: source.name, scope: scope.from.name },
-    });
-  return path && { path };
+  return undefined;
 }
 
 /**
