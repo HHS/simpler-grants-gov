@@ -162,6 +162,34 @@ def test_migrate_members_to_collaborator_skips_already_granted_roles(
     }
 
 
+def test_migrate_members_to_collaborator_admin_and_member_removes_member_only(
+    db_session, enable_factory_create
+):
+    admin_member = create_org_user_with_roles(
+        db_session, OrganizationFactory.create(), [ORG_ADMIN_ID, ORG_MEMBER_ID]
+    )
+    db_session.commit()
+
+    _run_migration(db_session)
+
+    # Admin is already a base role - adding Collaborator next to it would leave
+    # two base roles, so the migration only removes Member.
+    assert _role_ids(db_session, admin_member.organization_user_id) == {ORG_ADMIN_ID}
+
+    audit_event = (
+        db_session.execute(
+            select(OrganizationAudit).where(
+                OrganizationAudit.target_user_id == admin_member.user_id
+            )
+        )
+        .scalars()
+        .one()
+    )
+    change = audit_event.audit_metadata["changes"][0]
+    assert change["added"] == []
+    assert change["removed"] == [{"id": str(ORG_MEMBER_ID), "name": "Organization Member"}]
+
+
 def test_migrate_members_to_collaborator_nothing_to_migrate(db_session, enable_factory_create):
     existing_member_count = _existing_member_org_user_count(db_session)
     create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_ADMIN_ID])
@@ -191,6 +219,16 @@ def test_migrate_members_to_collaborator_migrates_pending_invitations(
     LinkOrganizationInvitationToRoleFactory.create(
         organization_invitation=accepted_invitation, role=member_role
     )
+
+    # Carries Admin alongside Member - only Member should be removed so the
+    # invitation doesn't end up granting two base roles
+    admin_member_invitation = OrganizationInvitationFactory.create()
+    LinkOrganizationInvitationToRoleFactory.create(
+        organization_invitation=admin_member_invitation, role=member_role
+    )
+    LinkOrganizationInvitationToRoleFactory.create(
+        organization_invitation=admin_member_invitation, role=db_session.get(Role, ORG_ADMIN_ID)
+    )
     db_session.commit()
 
     mock_record_custom_event = _run_migration(db_session)
@@ -200,6 +238,7 @@ def test_migrate_members_to_collaborator_migrates_pending_invitations(
     )
     assert {link.role_id for link in pending_invitation.linked_roles} == {ORG_COLLABORATOR_ID}
     assert {link.role_id for link in accepted_invitation.linked_roles} == {ORG_MEMBER_ID}
+    assert {link.role_id for link in admin_member_invitation.linked_roles} == {ORG_ADMIN_ID}
 
 
 @pytest.fixture
@@ -230,7 +269,7 @@ def test_ensure_user_type_lookup_provisions_missing_row(schema_no_lookup):
     with schema_no_lookup.get_session() as db_session:
         assert db_session.query(LkUserType).count() == 0
 
-        _ensure_user_type_lookup(db_session)
+        _ensure_user_type_lookup(db_session.connection())
         db_session.commit()
 
     with schema_no_lookup.get_session() as db_session:
