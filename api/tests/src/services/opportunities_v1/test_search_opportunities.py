@@ -7,6 +7,8 @@ from unittest.mock import MagicMock, patch
 from src.adapters.search.opensearch_response import SearchResponse
 from src.services.opportunities_v1.search_opportunities import (
     CSV_SOURCE_INCLUDES,
+    OpportunityFilters,
+    _normalize_agency_code,
     search_opportunities,
     search_opportunities_csv,
 )
@@ -305,3 +307,31 @@ class TestSearchOpportunitiesCsv:
         assert search_request["size"] == 7
         assert search_request["from"] == 14
         assert search_request["sort"] == [{"opportunity_id.keyword": {"order": "asc"}}]
+
+
+class TestNormalizeAgencyCode:
+    def test_no_filters(self):
+        _normalize_agency_code(None)
+
+    def test_agency_code_only_is_unchanged(self):
+        filters = OpportunityFilters(agency_code={"one_of": ["DOC"]})
+        _normalize_agency_code(filters)
+
+        assert filters.agency is None
+        assert filters.agency_code.one_of == ["DOC"]
+
+    def test_deprecated_agency_is_moved_to_agency_code(self):
+        filters = OpportunityFilters(agency={"one_of": ["DOC", "NASA"]})
+        _normalize_agency_code(filters)
+
+        assert filters.agency is None
+        assert filters.agency_code.one_of == ["DOC", "NASA"]
+
+    def test_both_are_combined_without_duplicates(self):
+        filters = OpportunityFilters(
+            agency={"one_of": ["DOC", "NASA"]}, agency_code={"one_of": ["NASA", "LOC"]}
+        )
+        _normalize_agency_code(filters)
+
+        assert filters.agency is None
+        assert filters.agency_code.one_of == ["NASA", "LOC", "DOC"]
