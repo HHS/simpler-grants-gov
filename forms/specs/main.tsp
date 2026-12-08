@@ -28,4 +28,5 @@ import "./forms/sf424b/index.tsp";
 import "./forms/sf424b-r-r/index.tsp";
 import "./forms/sf424b-mandatory/index.tsp";
 import "./forms/sf424b-individual/index.tsp";
+import "./forms/sf424d/index.tsp";
 import "./forms/sf424d-mandatory/index.tsp";
