@@ -126,16 +126,30 @@ model SF424ShortLayout {
   @UI.label("8. Primary Contact/Grants Administrator")
   @UI.field(SF424Short.contacts::type.pointOfContact)
   pointOfContact: {
-    /** If checked, enter the Project Director's details from item 7 again here. */
+    /** If checked, leave item 8 blank: the application uses the Project Director's details from item 7. */
     @UI.label("Same as Project Director")
     sameAsProjectDirector: ShortPointOfContact.sameAsProjectDirector;
 
-    @UI.flatten name: ShortPointOfContact.name;
+    // Disable each field, not the group: the group also has the checkbox.
+    @UI.flatten
+    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    name: ShortPointOfContact.name;
+
+    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
     title: ShortPointOfContact.title;
+
+    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
     email: ShortPointOfContact.email;
+
+    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
     phone: ShortPointOfContact.phone;
+
+    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
     fax: ShortPointOfContact.fax;
-    @UI.flatten address: ShortPointOfContact.address;
+
+    @UI.flatten
+    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    address: ShortPointOfContact.address;
   };
 
   // ===========================================================================

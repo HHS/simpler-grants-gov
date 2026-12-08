@@ -365,78 +365,232 @@
           "label": "Same as Project Director",
           "options": {
             "widget": "Checkbox",
-            "description": "If checked, enter the Project Director's details from item 7 again here."
+            "description": "If checked, leave item 8 blank: the application uses the Project Director's details from item 7."
           }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/name/properties/prefix",
-          "label": "Prefix"
+          "label": "Prefix",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/name/properties/first_name",
-          "label": "First Name"
+          "label": "First Name",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/name/properties/middle_name",
-          "label": "Middle Name"
+          "label": "Middle Name",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/name/properties/last_name",
-          "label": "Last Name"
+          "label": "Last Name",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/name/properties/suffix",
-          "label": "Suffix"
+          "label": "Suffix",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/title",
-          "label": "Title"
+          "label": "Title",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/email",
-          "label": "Email"
+          "label": "Email",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/phone",
-          "label": "Phone Number"
+          "label": "Phone Number",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/fax",
-          "label": "Fax Number"
+          "label": "Fax Number",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/street1",
-          "label": "Street 1"
+          "label": "Street 1",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/street2",
-          "label": "Street 2"
+          "label": "Street 2",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/city",
-          "label": "City"
+          "label": "City",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/county",
-          "label": "County/Parish"
+          "label": "County/Parish",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -478,12 +632,34 @@
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/country",
-          "label": "Country"
+          "label": "Country",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/zip_code",
-          "label": "Zip / Postal Code"
+          "label": "Zip / Postal Code",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+              "schema": {
+                "not": {
+                  "const": true
+                }
+              }
+            }
+          }
         }
       ],
       "label": "8. Primary Contact/Grants Administrator"

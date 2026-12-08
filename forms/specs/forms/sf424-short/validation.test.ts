@@ -57,27 +57,28 @@ describe("SF-424 Short", () => {
     );
   });
 
-  it("requires point of contact details when same as project director", async () => {
-    const { schema, validate } = await loadFormValidator("sf424-short");
-    for (const example of schema.examples) {
-      const sample = structuredClone(example);
-      const contacts = sample.contacts;
-      expect(validate(sample), JSON.stringify(validate.errors)).toBe(true);
-      expect(contacts.project_director.phone).not.toEqual(
-        contacts.point_of_contact.phone,
-      );
-
-      contacts.point_of_contact.same_as_project_director = true;
-      delete contacts.point_of_contact.title;
-      expect(validate(sample)).toBe(false);
-      expect(validate.errors).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            instancePath: "/contacts/point_of_contact",
-            params: { missingProperty: "title" },
-          }),
-        ]),
-      );
-    }
-  });
+  it.each([
+    { box: "checked", sameAs: true, valid: true },
+    { box: "unchecked", sameAs: false, valid: false },
+    { box: "unanswered", sameAs: undefined, valid: false },
+  ])(
+    "requires point of contact details unless same as project director is checked ($box)",
+    async ({ sameAs, valid }) => {
+      const { schema, validate } = await loadFormValidator("sf424-short");
+      const sample = structuredClone(schema.examples.at(-1));
+      sample.contacts.point_of_contact =
+        sameAs === undefined ? {} : { same_as_project_director: sameAs };
+      expect(validate(sample), JSON.stringify(validate.errors)).toBe(valid);
+      if (valid) return;
+      for (const field of ["name", "title", "address", "phone", "email"])
+        expect(validate.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              instancePath: "/contacts/point_of_contact",
+              params: { missingProperty: field },
+            }),
+          ]),
+        );
+    },
+  );
 });

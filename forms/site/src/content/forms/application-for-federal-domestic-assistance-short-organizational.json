@@ -693,7 +693,7 @@
           "required": false,
           "widget": "CheckboxWidget",
           "constraints": "YesNoDataType enumeration",
-          "help_text": "If checked, enter the Project Director's details from item 7 again here."
+          "help_text": "If checked, leave item 8 blank: the application uses the Project Director's details from item 7."
         },
         {
           "kind": "field",
@@ -716,7 +716,7 @@
           "dat_field": "8-05",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Name/globLib:FirstName",
           "json_path": "contacts.point_of_contact.name.first_name",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the first name.",
           "constraints": "minLength 1, maxLength 35"
@@ -742,7 +742,7 @@
           "dat_field": "8-07",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Name/globLib:LastName",
           "json_path": "contacts.point_of_contact.name.last_name",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the last name.",
           "constraints": "minLength 1, maxLength 60"
@@ -768,7 +768,7 @@
           "dat_field": "8-09",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Title",
           "json_path": "contacts.point_of_contact.title",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the position title.",
           "constraints": "minLength 1, maxLength 45"
@@ -781,7 +781,7 @@
           "dat_field": "8-10",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Email",
           "json_path": "contacts.point_of_contact.email",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the email address.",
           "constraints": "maxLength 60, format email"
@@ -794,7 +794,7 @@
           "dat_field": "8-11",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Phone",
           "json_path": "contacts.point_of_contact.phone",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the phone number.",
           "constraints": "minLength 1, maxLength 25"
@@ -820,7 +820,7 @@
           "dat_field": "8-13",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Address/globLib:Street1",
           "json_path": "contacts.point_of_contact.address.street1",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the first line of the street address.",
           "constraints": "minLength 1, maxLength 55"
@@ -846,7 +846,7 @@
           "dat_field": "8-15",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Address/globLib:City",
           "json_path": "contacts.point_of_contact.address.city",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "TextWidget",
           "help_text": "Enter the city.",
           "constraints": "minLength 1, maxLength 35"
@@ -898,7 +898,7 @@
           "dat_field": "8-19",
           "xml_path": "SF424_Short_3_0:ContactPersonGroup/globLib:Address/globLib:Country",
           "json_path": "contacts.point_of_contact.address.country",
-          "required": true,
+          "required": "Conditional (unless Same as Project Director is checked)",
           "widget": "SelectWidget",
           "help_text": "Select the country.",
           "constraints": "CountryCodeDataTypeV3 enumeration"

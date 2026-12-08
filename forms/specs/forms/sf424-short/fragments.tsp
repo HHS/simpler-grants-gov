@@ -172,11 +172,25 @@ model ShortContact {
   email: Questions.People.PersonEmail;
 }
 
-// Spread the director's fields, so the XSD's contact mapping fills both roles.
+// Spread the director's fields, so the XSD's contact mapping fills both roles. Require them
+// unless "Same as Project Director" is checked, including while it's unanswered: the XML then
+// fills item 8 from item 7. `@Validation.requiredWhen` only checks equality, so use `if`/`else`.
+@TypeSpec.JsonSchema.extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{
+        properties: #{ sameAsProjectDirector: #{ `const`: true } },
+        required: #["sameAsProjectDirector"],
+      },
+      `else`: #{ required: #["name", "title", "address", "phone", "email"] },
+    }
+  ]
+)
 model ShortPointOfContact {
   @UI.label("Same as Project Director (if checked, fill in information same as Project Director above)")
   @UI.widget(Rendering.Widget.Checkbox)
   sameAsProjectDirector?: boolean;
 
-  ...Forms.SF424Short.ShortContact;
+  ...OptionalProperties<Forms.SF424Short.ShortContact>;
 }
