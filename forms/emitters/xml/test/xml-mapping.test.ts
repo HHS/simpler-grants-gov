@@ -613,4 +613,26 @@ describe("@Mapping.otherwise()", () => {
       },
     });
   });
+
+  it("fills an attribute from an item of a list while its conditions are false", async () => {
+    const { mapping, diagnostics } = await mappingOf(
+      "flag?: boolean; code?: string; alternatives?: string[]; value?: string;",
+      `@name("Entry") entry?: Entry;`,
+      `@ns(Ns.Form)
+       model Entry {
+         @attribute
+         @Mapping.from(xml, Forms.Example.code)
+         @Mapping.when(Forms.Example.flag, Operator.equals, true)
+         @Mapping.otherwise(xml, Mapping.Item<Forms.Example.alternatives, 1>)
+         @name("Code") code?: string;
+         @Mapping.from(xml, Forms.Example.value) @name("Value") value?: string;
+       }`,
+    );
+    expect(errors(diagnostics)).toEqual([]);
+    const xml = generateXml(mapping!, {
+      alternatives: ["zero", "one"],
+      value: "Value",
+    });
+    expect(xml).toMatch(/<Form:Entry Form:Code="one">/);
+  });
 });

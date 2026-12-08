@@ -155,7 +155,10 @@ function mapElements(
       { $field: field },
       scope,
       otherwise && {
-        $field: jsonPath(ctx, scope.prefix, otherwise.path).join("."),
+        $field: withSelection(
+          jsonPath(ctx, scope.prefix, otherwise.path),
+          otherwise.select,
+        ).join("."),
       },
     );
   }
