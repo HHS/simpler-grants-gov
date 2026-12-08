@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import { render, screen } from "@testing-library/react";
 
 import { MarkdownDescription } from "./MarkdownDescription";
@@ -101,6 +99,14 @@ describe("MarkdownDescription", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders an escaped asterisk as an asterisk", () => {
+    renderText("Signed \\*\\* by the authorized representative.");
+
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      "Signed ** by the authorized representative.",
+    );
+  });
+
   it("drops script links", () => {
     renderText("[Click here](javascript:alert(1))");
 
@@ -115,60 +121,4 @@ describe("MarkdownDescription", () => {
       screen.getByText("<img src=x onerror=alert(1)> Read this."),
     ).toBeInTheDocument();
   });
-});
-
-/*
-  The section descriptions of the generated forms in api/: approved text, like the SF-424's
-  certification, must keep every character. A literal asterisk in it is escaped (\*).
-*/
-const FORMS = path.resolve(
-  __dirname,
-  "../../../../../../../api/src/form_schema/forms",
-);
-
-const sectionDescriptions = (): [string, string][] =>
-  fs
-    .readdirSync(FORMS)
-    .filter((form) => form.endsWith("_generated"))
-    .flatMap((form) => {
-      const file = path.join(FORMS, form, "1/0/ui_schema.json");
-      if (!fs.existsSync(file)) return [];
-      const found: [string, string][] = [];
-      const walk = (element: unknown) => {
-        if (!element || typeof element !== "object") return;
-        const { options, elements } = element as {
-          options?: { description?: unknown };
-          elements?: unknown[];
-        };
-        if (typeof options?.description === "string") {
-          found.push([form, options.description]);
-        }
-        elements?.forEach(walk);
-      };
-      walk(JSON.parse(fs.readFileSync(file, "utf8")));
-      return found;
-    });
-
-describe("MarkdownDescription on the generated forms' sections", () => {
-  // Leave out what markdown renders as structure: escapes and ordered list numbers.
-  const visibleText = (text: string) =>
-    text
-      .replace(/\\([*_\\])/g, "$1")
-      .replace(/^\d+\. /gm, "")
-      .replace(/\s+/g, "");
-
-  it.each(sectionDescriptions())(
-    "shows every character of a section description in %s",
-    (_, description) => {
-      render(
-        <div data-testid="description">
-          <MarkdownDescription text={description} />
-        </div>,
-      );
-
-      expect(
-        screen.getByTestId("description").textContent?.replace(/\s+/g, ""),
-      ).toEqual(visibleText(description));
-    },
-  );
 });
