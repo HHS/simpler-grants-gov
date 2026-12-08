@@ -1,0 +1,37 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/SF424D-V1.1",
+    "SF424D": "http://apply.grants.gov/forms/SF424D-V1.1",
+    "glob": "http://apply.grants.gov/system/Global-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/SF424D-V1.1.xsd",
+  "root": {
+    "Assurances": {
+      "@SF424D:programType": {
+        "$const": "Construction"
+      },
+      "@glob:coreSchemaVersion": {
+        "$const": "1.1"
+      },
+      "glob:FormVersionIdentifier": {
+        "$const": "1.1"
+      },
+      "AuthorizedRepresentative": {
+        "RepresentativeName": {
+          "$field": "signer.signature"
+        },
+        "RepresentativeTitle": {
+          "$field": "signer.title"
+        }
+      },
+      "ApplicantOrganizationName": {
+        "$field": "organization_name"
+      },
+      "SubmittedDate": {
+        "$field": "signer.date_signed"
+      }
+    }
+  }
+}

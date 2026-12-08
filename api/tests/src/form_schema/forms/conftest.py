@@ -39,6 +39,7 @@ from src.form_schema.forms import (
     SF424BRRGenerated_v1_1,
     SF424c_v2_0,
     SF424d_v1_1,
+    SF424DGenerated_v1_1,
     SF424DMandatoryGenerated_v1_1,
     SF424Generated_v4_0,
     SF424IndividualGenerated_v2_0,
@@ -336,6 +337,11 @@ def sf424b_generated_v1_1():
 @pytest.fixture(scope="session")
 def sf424d_mandatory_generated_v1_1():
     return setup_resolved_form(SF424DMandatoryGenerated_v1_1)
+
+
+@pytest.fixture(scope="session")
+def sf424d_generated_v1_1():
+    return setup_resolved_form(SF424DGenerated_v1_1)
 
 
 @pytest.fixture(scope="session")

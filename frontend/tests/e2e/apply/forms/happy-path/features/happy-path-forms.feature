@@ -73,6 +73,7 @@ Feature: Apply - Application Form Happy Path
       | SF-424B Individual (Generated)     |
       | SF-424B (Generated)                |
       | SF-424D Mandatory (Generated)      |
+      | SF-424D (Generated)                |
       | SF-424 (R&R) (Generated)           |
       | SF-424 R&R Multi-Project Cover (Generated)|
  
