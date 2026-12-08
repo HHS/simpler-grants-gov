@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { generateXml } from "../src/runtime/index.js";
 import { xmlMapping } from "../src/xml-mapping.js";
-import { xmlTransform } from "../src/xml-transform.js";
 
 const FORMS_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -502,8 +501,7 @@ describe("@Mapping.when()", () => {
 
 /**
  * The fixed-elements fixture: the issue's example, with a fixed element in another namespace
- * as `glob:FormVersionIdentifier` is. The API reads the transform rules and the form library
- * runtime the mapping; both write `fixtures/fixed-elements.xml`.
+ * as `glob:FormVersionIdentifier` is.
  */
 describe("Literal-typed elements", () => {
   it("writes a literal-typed element, and a wrapper of them, as fixed values", async () => {
@@ -539,13 +537,9 @@ describe("Literal-typed elements", () => {
     const form = lookup<Model>(program, "Forms.Example");
     const target = lookup<EnumMember>(program, "Mappings.Target.xml");
     const mapping = xmlMapping(program, form, target, "snake")!;
-    const rules = xmlTransform(program, form, target, "snake");
 
     await expect(JSON.stringify(mapping, null, 2) + "\n").toMatchFileSnapshot(
       "fixtures/fixed-elements.xml-mapping.json",
-    );
-    await expect(JSON.stringify(rules, null, 2) + "\n").toMatchFileSnapshot(
-      "fixtures/fixed-elements.xml-transform.json",
     );
     await expect(generateXml(mapping, { name: "Example" })).toMatchFileSnapshot(
       "fixtures/fixed-elements.xml",
