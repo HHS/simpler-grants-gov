@@ -38,6 +38,9 @@ const lastGuardOptions = () =>
 
 const lastGuardEnabled = () => lastGuardOptions().enabled;
 
+// The modal stays in the DOM and is shown or hidden with a class
+const confirmModal = () => screen.getByRole("dialog", { hidden: true });
+
 describe("UpdatePermissionsForm", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -144,6 +147,7 @@ describe("UpdatePermissionsForm", () => {
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
+    fireEvent.click(screen.getByLabelText("Application Name 1"));
     fireEvent.click(screen.getByTestId("save-permission-updates"));
 
     // the confirmation modal's description, translated as its key in tests
@@ -159,6 +163,7 @@ describe("UpdatePermissionsForm", () => {
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
+    fireEvent.click(screen.getByLabelText("Application Name 1"));
     fireEvent.click(screen.getByTestId("save-permission-updates"));
     fireEvent.click(screen.getByTestId("confirm-permission-updates"));
 
@@ -170,6 +175,7 @@ describe("UpdatePermissionsForm", () => {
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
+    fireEvent.click(screen.getByLabelText("Application Name 1"));
     fireEvent.click(screen.getByTestId("save-permission-updates"));
     fireEvent.click(screen.getByRole("button", { name: "cancel" }));
 
@@ -186,6 +192,97 @@ describe("UpdatePermissionsForm", () => {
     fireEvent.click(screen.getByTestId("confirm-permission-updates"));
 
     expect(screen.getByLabelText("Application Name 1")).not.toBeChecked();
+  });
+
+  describe("application selection error", () => {
+    const limitAccessAndSave = () => {
+      fireEvent.click(screen.getByLabelText(/^accessSelected/));
+      fireEvent.click(screen.getByTestId("save-permission-updates"));
+    };
+
+    it("shows an error instead of the confirmation when no application is selected", () => {
+      renderForm();
+
+      limitAccessAndSave();
+
+      expect(
+        screen.getByText("applicationSelectionRequired"),
+      ).toBeInTheDocument();
+      expect(confirmModal()).toHaveClass("is-hidden");
+      expect(screen.getByLabelText("Application Name 1")).toHaveFocus();
+    });
+
+    it("doesn't show the error before saving", () => {
+      renderForm();
+
+      fireEvent.click(screen.getByLabelText(/^accessSelected/));
+
+      expect(
+        screen.queryByText("applicationSelectionRequired"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("hides the error once an application is selected", () => {
+      renderForm();
+
+      limitAccessAndSave();
+      fireEvent.click(screen.getByLabelText("Application Name 2"));
+
+      expect(
+        screen.queryByText("applicationSelectionRequired"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("hides the error when access is set back to all", () => {
+      renderForm();
+
+      limitAccessAndSave();
+      fireEvent.click(screen.getByLabelText(/^accessAll/));
+
+      expect(
+        screen.queryByText("applicationSelectionRequired"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("lets the user save a limited access with no selection when the organization has no applications", () => {
+      renderForm([]);
+
+      limitAccessAndSave();
+
+      expect(
+        screen.queryByText("applicationSelectionRequired"),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("confirm-permission-updates"),
+      ).toBeInTheDocument();
+    });
+
+    it("ignores selected IDs that aren't in the organization's applications", () => {
+      render(
+        <UpdatePermissionsForm
+          initialValues={{
+            ...initialValues,
+            accessScope: "selected",
+            selectedApplicationIds: ["removed-app"],
+          }}
+          applications={applications}
+        />,
+      );
+
+      fireEvent.click(screen.getByTestId("save-permission-updates"));
+
+      expect(
+        screen.getByText("applicationSelectionRequired"),
+      ).toBeInTheDocument();
+    });
+
+    it("has no accessibility violations with the error showing", async () => {
+      const { container } = renderForm();
+
+      limitAccessAndSave();
+
+      expect(await axe(container)).toHaveNoViolations();
+    });
   });
 
   it("asks the browser to confirm before leaving with unsaved changes", () => {
