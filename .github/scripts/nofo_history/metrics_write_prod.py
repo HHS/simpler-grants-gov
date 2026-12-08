@@ -29,7 +29,13 @@ def validated_report(message):
         active_time = report["active_time"]
         return (
             set(report) == {"first_download", "active_time"}
-            and set(first_download) == {"imported_at", "first_download_at"}
+            and set(first_download)
+            == {
+                "imported_at",
+                "first_download_at",
+                "excluded_downloads",
+                "corrected_excluded_first_downloads",
+            }
             and set(active_time)
             == {
                 "write_scope",

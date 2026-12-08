@@ -65,6 +65,14 @@ def report(first_download_output, active_time_output):
             "first_download_at": count(
                 r"^Updated first_download_at on (\d+) NOFOs$", first_download_output
             ),
+            "excluded_downloads": count(
+                r"^downloads by Bloomworks or staging accounts, not counted: (\d+)$",
+                first_download_output,
+            ),
+            "corrected_excluded_first_downloads": count(
+                r"^Replaced a Bloomworks or staging first download on (\d+) NOFOs$",
+                first_download_output,
+            ),
         },
         "active_time": {
             "write_scope": "first_download_then_active_time",

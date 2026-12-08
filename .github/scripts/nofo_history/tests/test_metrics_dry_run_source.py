@@ -16,6 +16,8 @@ spec.loader.exec_module(source)
 FIRST_DOWNLOAD = """import events: 12
 Would update imported_at on 3 NOFOs
 Would update first_download_at on 4 NOFOs
+downloads by Bloomworks or staging accounts, not counted: 5
+Would replace a Bloomworks or staging first download on 6 NOFOs
 """
 ACTIVE_TIME = """NOFOs by outcome:
   filled: 1
@@ -37,7 +39,12 @@ class MetricsDryRunSourceTests(unittest.TestCase):
         self.assertEqual(
             source.report(FIRST_DOWNLOAD, ACTIVE_TIME),
             {
-                "first_download": {"imported_at": 3, "first_download_at": 4},
+                "first_download": {
+                    "imported_at": 3,
+                    "first_download_at": 4,
+                    "excluded_downloads": 5,
+                    "corrected_excluded_first_downloads": 6,
+                },
                 "active_time": {
                     "preview_scope": "persisted_timestamps_only",
                     "outcomes": dict(zip(source.OUTCOMES, range(1, 7))),
@@ -51,6 +58,16 @@ class MetricsDryRunSourceTests(unittest.TestCase):
     def test_report_rejects_missing_required_output(self):
         with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
             source.report(FIRST_DOWNLOAD, ACTIVE_TIME.replace("  filled: 1\n", ""))
+
+    def test_report_rejects_missing_corrected_endpoint_output(self):
+        with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
+            source.report(
+                FIRST_DOWNLOAD.replace(
+                    "Would replace a Bloomworks or staging first download on 6 NOFOs\n",
+                    "",
+                ),
+                ACTIVE_TIME,
+            )
 
     def test_report_rejects_missing_invariant_output(self):
         with self.assertRaisesRegex(RuntimeError, "expected aggregate output"):
