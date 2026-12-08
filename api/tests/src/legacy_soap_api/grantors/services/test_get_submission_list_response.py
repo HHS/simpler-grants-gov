@@ -415,3 +415,34 @@ class TestGetSubmissionListPackageIDFilter(BaseTestClass):
             result.submission_info[0].grants_gov_tracking_number
             == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
         )
+
+    def test_get_submission_list_unrecognized_status_ignored_when_package_id_present(
+        self, db_session, enable_factory_create, setup_data
+    ):
+        """PackageID filter still applies even when Status is unrecognized.
+        Verifies that has_other_filters is set before the Status check runs."""
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            status="XYZ",
+            filter_type="PackageID",
+            filter_value="PKG00137790",
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(data="", status_code=200, headers={}),
+        )
+        assert result.success is True
+        assert result.available_application_number == 1
+        assert (
+            result.submission_info[0].grants_gov_tracking_number
+            == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
+        )
