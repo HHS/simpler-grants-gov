@@ -555,6 +555,23 @@ describe("@Mapping.otherwise()", () => {
     });
   });
 
+  it("reports an element the second field has no field for", async () => {
+    const { diagnostics } = await mappingOf(
+      "same?: boolean; director?: Race; contact?: { nickname?: string };",
+      `@Mapping.from(xml, Forms.Example.director)
+       @Mapping.when(Forms.Example.same, Operator.equals, true)
+       @Mapping.otherwise(xml, Forms.Example.contact)
+       @name("Contact") contact?: Contact;`,
+      `@ns(Ns.Form)
+       model Contact {
+         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+       }`,
+    );
+    expectDiagnostics(diagnostics, {
+      code: "form-library-xml/xml-mapping-otherwise-missing-field",
+    });
+  });
+
   it("writes the first field's answers while the condition is true, even if the second field is answered", async () => {
     const { mapping } = await contacts();
     const response = {

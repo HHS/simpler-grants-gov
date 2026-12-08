@@ -135,7 +135,10 @@ function mapElements(
       elements[elementKey(ctx, prop, true)] = { $const: value };
       continue;
     }
-    if (!found) continue;
+    if (!found) {
+      reportUnfilled(ctx, prop, scope);
+      continue;
+    }
     const field = withSelection(
       jsonPath(ctx, scope.prefix, found.path),
       found.select,
@@ -161,7 +164,11 @@ function mapElements(
     const to = typeShape(prop.type);
     const found = findMappedSource(program, prop, mapping, scope.from);
     if (!found) {
-      if (propMappedFrom(program, prop, mapping).length) continue; // reported by simpler-forms
+      if (propMappedFrom(program, prop, mapping).length) {
+        // simpler-forms reports a field missing from the @Mapping.from side only.
+        reportUnfilled(ctx, prop, scope);
+        continue;
+      }
       if (!to.object || to.array || stack.includes(to.object)) continue;
       // A wrapper: its elements read from the same field as its parent.
       const inner = mapElements(ctx, to.object, scope, [...stack, to.object]);
@@ -182,10 +189,45 @@ function mapElements(
       prop,
       value,
       scope,
-      otherwise && elementValue(ctx, prop, otherwise, scope, stack),
+      otherwise &&
+        elementValue(
+          ctx,
+          prop,
+          otherwise,
+          {
+            ...scope,
+            otherwise: { element: prop, field: otherwise.path.at(-1)!.name },
+          },
+          stack,
+        ),
     );
   }
   return elements;
+}
+
+/**
+ * Report `prop` when it has a `@Mapping.from` but no field in `scope`, inside the `else`
+ * branch of an element's `@Mapping.otherwise`.
+ */
+function reportUnfilled(
+  ctx: MappingContext,
+  prop: ModelProperty,
+  scope: ReadScope,
+) {
+  if (
+    !scope.otherwise ||
+    !propMappedFrom(ctx.program, prop, ctx.mapping).length
+  )
+    return;
+  reportDiagnostic(ctx.program, {
+    code: "xml-mapping-otherwise-missing-field",
+    target: scope.otherwise.element,
+    format: {
+      element: elementKey(ctx, scope.otherwise.element),
+      field: scope.otherwise.field,
+      child: elementKey(ctx, prop),
+    },
+  });
 }
 
 /**
@@ -237,10 +279,12 @@ function elementValue(
       $each: {
         items: { $field: field },
         // Inside `$each`, paths are relative to the item.
-        map: mapElements(ctx, to.object, { from: shape.object, prefix: [] }, [
-          ...stack,
+        map: mapElements(
+          ctx,
           to.object,
-        ]),
+          { from: shape.object, prefix: [], otherwise: scope.otherwise },
+          [...stack, to.object],
+        ),
       },
     };
   }
@@ -248,7 +292,7 @@ function elementValue(
     const inner = mapElements(
       ctx,
       to.object,
-      { from: shape.object, prefix: steps },
+      { from: shape.object, prefix: steps, otherwise: scope.otherwise },
       [...stack, to.object],
     );
     return Object.keys(inner).length
