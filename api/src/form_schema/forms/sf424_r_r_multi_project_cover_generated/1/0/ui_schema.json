@@ -394,10 +394,21 @@
           "rule": {
             "effect": "ENABLE",
             "condition": {
-              "scope": "#/properties/application/properties/revision/properties/type",
-              "schema": {
-                "const": "E"
-              }
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/application/properties/revision/properties/type",
+                  "schema": {
+                    "const": "E"
+                  }
+                },
+                {
+                  "scope": "#/properties/application/properties/application_type",
+                  "schema": {
+                    "const": "Revision"
+                  }
+                }
+              ]
             }
           }
         },

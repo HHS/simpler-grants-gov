@@ -18,6 +18,7 @@ from src.services.xml_generation.service import XMLGenerationService
 from src.services.xml_generation.validation.xsd_validator import XSDValidator
 
 _FORM_NS = "http://apply.grants.gov/forms/SF424_Short_3_0-V3.0"
+_GLOB_LIB_NS = "http://apply.grants.gov/system/GlobalLibrary-V2.0"
 _XSD = "SF424_Short_3_0-V3.0.xsd"
 _SNAPSHOT_PATH = Path(__file__).parent / "snapshots" / "sf424_short_generated_3_0.xml"
 
@@ -162,6 +163,13 @@ def _generate(data: dict) -> str:
     return response.xml_data
 
 
+def _with_same_as_project_director(data: dict, value: bool | None) -> dict:
+    data = json.loads(json.dumps(data))
+    if value is not None:
+        data["contacts"]["point_of_contact"]["same_as_project_director"] = value
+    return data
+
+
 def _text(xml: str, path: str) -> str | None:
     root = lxml_etree.fromstring(xml.encode())
     element = root.find("/".join(f"{{{_FORM_NS}}}{part}" for part in path.split("/")))
@@ -197,6 +205,20 @@ class TestSF424ShortGeneratedXMLGeneration:
     def test_leaves_out_unanswered_same_as_project_director(self):
         assert _text(_generate(_REQUIRED_ONLY), "SameAsProjectDirector") is None
 
+    @pytest.mark.parametrize(
+        "same_as_project_director,first_name",
+        [(True, "Avery"), (False, "Jordan"), (None, "Jordan")],
+        ids=["checked", "unchecked", "unanswered"],
+    )
+    def test_fills_contact_person_from_item_7_while_same_as_project_director(
+        self, same_as_project_director, first_name
+    ):
+        # Item 8 has its own answers, so the XML shows which item it used.
+        data = _with_same_as_project_director(_REQUIRED_ONLY, same_as_project_director)
+        root = lxml_etree.fromstring(_generate(data).encode())
+        name = root.find(f"{{{_FORM_NS}}}ContactPersonGroup/{{{_GLOB_LIB_NS}}}Name")
+        assert name.findtext(f"{{{_GLOB_LIB_NS}}}FirstName") == first_name
+
 
 class TestSF424ShortGeneratedXSDValidation:
     @pytest.fixture
@@ -212,6 +234,12 @@ class TestSF424ShortGeneratedXSDValidation:
 
     def test_form_without_optional_answers_is_valid(self, xsd_validator):
         result = xsd_validator.validate_xml(_generate(_REQUIRED_ONLY), xsd_validator.xsd_dir / _XSD)
+        assert result["valid"], result["error_message"]
+
+    def test_form_with_item_8_left_blank_for_the_project_director_is_valid(self, xsd_validator):
+        data = json.loads(json.dumps(_REQUIRED_ONLY))
+        data["contacts"]["point_of_contact"] = {"same_as_project_director": True}
+        result = xsd_validator.validate_xml(_generate(data), xsd_validator.xsd_dir / _XSD)
         assert result["valid"], result["error_message"]
 
 
