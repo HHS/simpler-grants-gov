@@ -130,26 +130,18 @@ model SF424ShortLayout {
     @UI.label("Same as Project Director")
     sameAsProjectDirector: ShortPointOfContact.sameAsProjectDirector;
 
-    // Disable each field, not the group: the group also has the checkbox.
-    @UI.flatten
+    // Disable the fields as one group, not item 8: item 8 also has the checkbox. A group's
+    // rule reaches Province, whose own rule shows it for non-US addresses.
+    @UI.label("")
     @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
-    name: ShortPointOfContact.name;
-
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
-    title: ShortPointOfContact.title;
-
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
-    email: ShortPointOfContact.email;
-
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
-    phone: ShortPointOfContact.phone;
-
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
-    fax: ShortPointOfContact.fax;
-
-    @UI.flatten
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
-    address: ShortPointOfContact.address;
+    details: {
+      @UI.flatten name: ShortPointOfContact.name;
+      title: ShortPointOfContact.title;
+      email: ShortPointOfContact.email;
+      phone: ShortPointOfContact.phone;
+      fax: ShortPointOfContact.fax;
+      @UI.flatten address: ShortPointOfContact.address;
+    };
   };
 
   // ===========================================================================
