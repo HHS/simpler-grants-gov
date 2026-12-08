@@ -243,12 +243,18 @@ def get_submissions(
                     if not has_other_filters:
                         return []
 
+        package_ids = get_filter_values(submission_filters, GetSubmissionListFilter.PACKAGE_ID)
+        if package_ids:
+            has_other_filters = True
+            stmt = stmt.where(
+                [Competition.legacy_package_id == package_id for package_id in package_ids][-1]
+            )
+
         # Unsupported but logged
         unsupported_filters = {
             "competition_id": get_filter_values(
                 submission_filters, GetSubmissionListFilter.COMPETITION_ID
             ),
-            "package_id": get_filter_values(submission_filters, GetSubmissionListFilter.PACKAGE_ID),
             "submission_title": get_filter_values(
                 submission_filters, GetSubmissionListFilter.SUBMISSION_TITLE
             ),
