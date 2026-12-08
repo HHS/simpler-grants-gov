@@ -30,6 +30,15 @@ const organizationRequired: Pinned = {
     "The XSD requires this field inside Organization, but lets the applicant leave out Organization entirely. DAT 07a-1 to 07d require the organization, so the form requires this field too.",
 };
 
+/** A choice that stores the DAT's wording, which the XML mapping writes as the XSD's code. */
+const datWording = (plan: string[], source: string[]): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason:
+    "The form stores the DAT's wording for each choice, as the SF-424 does, and the XML mapping writes the XSD's code.",
+});
+
 const nonemptyExplanation: Pinned = {
   plan: 1,
   source: 0,
@@ -172,6 +181,26 @@ export const DIFF: FormDiff = {
         source:
           "Enter the nine-digit Postal Code (e.g., ZIP code). This field is required if the country is the United States.",
       },
+    },
+  },
+  jsonSchemaVsXsd: {
+    differingRules: {
+      "application.submission_type/enum": datWording(
+        ["Application", "Plan", "Funding Request", "Other"],
+        ["Application", "Plan", "FundingRequest", "Other"],
+      ),
+      "application.state_review.status/enum": datWording(
+        [
+          "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+          "b. Program is subject to E.O. 12372 but has not been selected by State for review.",
+          "c. Program is not covered by E.O. 12372.",
+        ],
+        [
+          "StateReviewAvailable",
+          "StateReviewNotSelected",
+          "StateReviewNotNeeded",
+        ],
+      ),
     },
   },
   xsd: {
