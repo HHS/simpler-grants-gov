@@ -25,3 +25,4 @@ import "./forms/sf424/index.tsp";
 import "./forms/sf424-r-r/index.tsp";
 import "./forms/sf424-r-r-multi-project-cover/index.tsp";
 import "./forms/sf424b-r-r/index.tsp";
+import "./forms/sf424b-mandatory/index.tsp";
