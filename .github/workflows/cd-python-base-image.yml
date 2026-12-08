@@ -17,8 +17,31 @@ env:
   IMAGE: ghcr.io/hhs/python-base-image
 
 jobs:
+  # Pin the requested ref to one commit so both platform builds use the same source.
+  resolve:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - name: Resolve ref to commit SHA
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF: ${{ github.event.inputs.version }}
+        run: |
+          if [ -z "$REF" ]; then
+            sha="$GITHUB_SHA"
+          else
+            sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${REF}" --jq .sha)
+          fi
+          echo "Building ${REF:-$GITHUB_REF} at $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   # Each platform builds natively (CPython compiles from source, too slow under QEMU) and pushes by digest only.
   build:
+    needs: resolve
     strategy:
       fail-fast: true
       matrix:
@@ -41,7 +64,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.version || github.ref }}
+          ref: ${{ needs.resolve.outputs.sha }}
 
       - name: Set up Docker Build
         uses: docker/setup-buildx-action@v3
