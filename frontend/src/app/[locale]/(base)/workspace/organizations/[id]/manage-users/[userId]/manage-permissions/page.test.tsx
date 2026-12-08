@@ -48,6 +48,15 @@ jest.mock("src/components/core/AuthorizationGate", () => ({
   },
 }));
 
+const getOrganizationApplicationsMock = jest.fn<Promise<unknown>, [string]>(
+  () => Promise.resolve([]),
+);
+
+jest.mock("src/services/fetch/fetchers/organizationsFetcher", () => ({
+  getOrganizationApplications: (organizationId: string) =>
+    getOrganizationApplicationsMock(organizationId),
+}));
+
 jest.mock(
   "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/[userId]/manage-permissions/_components/ManagePermissionsPageContent",
   () => ({
@@ -108,6 +117,20 @@ describe("Manage permissions page", () => {
       }),
     );
     expect(notFoundMock).not.toHaveBeenCalled();
+  });
+
+  it("fetches the organization's applications list through the gate", async () => {
+    flagEnabled = true;
+    await renderPage();
+
+    expect(getOrganizationApplicationsMock).toHaveBeenCalledWith("org-1");
+
+    const gateProps = authorizationGateMock.mock.calls[0][0] as {
+      resourcePromises: Record<string, Promise<unknown>>;
+    };
+    expect(gateProps.resourcePromises).toHaveProperty(
+      "organizationApplicationsList",
+    );
   });
 
   it("sets the page title", async () => {

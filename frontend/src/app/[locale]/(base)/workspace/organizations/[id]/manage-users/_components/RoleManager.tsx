@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  COLLABORATOR_GRANULAR_ROLE_IDS,
+  ORG_COLLABORATOR_ROLE_ID,
+} from "src/constants/roles";
 import { useClientFetch } from "src/hooks/useClientFetch";
 import { LabelValueOption } from "src/types/generalTypes";
 
@@ -79,12 +83,18 @@ export function RoleManager({
     setIsSubmitting(true);
     setErrorMessage(null);
 
+    // The API no longer adds the granular roles, so a switch to Collaborator sends them
+    const roleIds =
+      pendingRoleId === ORG_COLLABORATOR_ROLE_ID
+        ? [ORG_COLLABORATOR_ROLE_ID, ...COLLABORATOR_GRANULAR_ROLE_IDS]
+        : [pendingRoleId];
+
     try {
       await clientFetch(
         `/api/user/organizations/${organizationId}/users/${userId}`,
         {
           method: "PUT",
-          body: JSON.stringify({ role_ids: [pendingRoleId] }),
+          body: JSON.stringify({ role_ids: roleIds, is_external: false }),
         },
       );
 

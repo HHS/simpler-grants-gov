@@ -1,4 +1,4 @@
-FROM ghcr.io/hhs/python-base-image:184be25@sha256:cbfcb8d3cb2084daee6731cb7a561e3d692d1d3dcf5f249acf63ef2ada39c96d AS base
+FROM ghcr.io/hhs/python-base-image:f7aeb79@sha256:22bf06635f6183f0a52751bc7118826b9872324eb6f18fee15755ee51f55dfc7 AS base
 
 ARG RUN_UID
 ARG RUN_USER

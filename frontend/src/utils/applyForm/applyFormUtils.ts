@@ -496,7 +496,10 @@ const isEmptyField = (mightBeEmpty: unknown): boolean => {
     if (isBasicallyAnObject(nestedValue)) {
       return isEmptyField(nestedValue);
     }
-    return !nestedValue;
+    // Count only missing or blank values as empty, not false or 0.
+    return (
+      nestedValue === undefined || nestedValue === null || nestedValue === ""
+    );
   });
 };
 

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { ManagePermissionsPageContent } from "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/[userId]/manage-permissions/_components/ManagePermissionsPageContent";
 import withFeatureFlag from "src/services/featureFlags/withFeatureFlag";
+import { getOrganizationApplications } from "src/services/fetch/fetchers/organizationsFetcher";
 import { WithFeatureFlagProps } from "src/types/uiTypes";
 
 import { getTranslations } from "next-intl/server";
@@ -30,10 +31,15 @@ export async function generateMetadata({
 async function ManagePermissionsPage({ params }: ManagePermissionsPageProps) {
   const { id: organizationId } = await params;
 
-  // No resources are fetched yet, so the gate can't rely on a 403 from a fetch.
-  // ManagePermissionsPageContent checks the privilege result itself.
+  // The gate renders onUnauthorized if the applications-list fetch returns a
+  // 403; other fetch errors and the privilege check result are handled by
+  // ManagePermissionsPageContent itself.
   return (
     <AuthorizationGate
+      resourcePromises={{
+        organizationApplicationsList:
+          getOrganizationApplications(organizationId),
+      }}
       requiredPrivileges={[
         {
           resourceId: organizationId,
