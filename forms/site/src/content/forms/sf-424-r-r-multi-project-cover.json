@@ -35,7 +35,8 @@
     "The XSD places AOR_Signature and AOR_SignedDate after the attachments, unlike R&R. The XML mapping follows the XSD order.",
     "The DAT's prefix list omits \"Prof.\" and its suffix list is \"Jr.; Sr.; MD; PhD; JD\". Both are comboboxes; the form uses the shared free-text prefix and suffix questions, up to 10 characters.",
     "The definition preview presents the nine legal revision codes in a dropdown. The DAT specifies five checkboxes. The dropdown is a review candidate; its scalar answer already matches the XSD.",
-    "Funding line 15c is applicant-entered, following the DAT instruction to enter the total."
+    "Funding line 15c is applicant-entered, following the DAT instruction to enter the total.",
+    "State is disabled once Country is set to anything other than the US, on all four addresses. The DAT states this for the applicant, contact person, and authorized representative (05-5e, 05-6j, 19-10e) but leaves it off the PD/PI's State (14-10e), even though the PD/PI's Province has the matching rule. The PD/PI's address follows the other three."
   ],
   "risks": [
     "This form does not yet exist in SGG, so it will be built from scratch",
