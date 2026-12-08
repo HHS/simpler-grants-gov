@@ -32,6 +32,13 @@ const nodeBase = z.object({
   max_items: maxItems.optional(),
 });
 
+/** One DAT row or XSD element that stores one entry of a list field. */
+const sourceBinding = z.object({
+  kind: z.literal("slot"),
+  path: z.string(),
+  index: z.number().int().nonnegative(),
+});
+
 const fieldNode = nodeBase.extend({
   /** Stable review-link identity. Keep it when the field moves or its answer path changes. */
   id: z
@@ -44,6 +51,14 @@ const fieldNode = nodeBase.extend({
   constraints: z.string().optional(),
   pre_populated: z.string().optional(),
   post_populated: z.string().optional(),
+  /** For a list the DAT and XSD split into one row or element per entry, where each entry goes. */
+  source_bindings: z
+    .object({
+      at: z.string().optional(),
+      dat: z.array(sourceBinding).optional(),
+      xml: z.array(sourceBinding).optional(),
+    })
+    .optional(),
 });
 
 /** A group of nodes, laid out the way the form groups them. */
@@ -97,7 +112,14 @@ export type FormNode = z.infer<typeof formNode>;
 export type FieldNode = z.infer<typeof fieldNode>;
 export type SectionNode = z.infer<typeof sectionNode>;
 
-export const TOTAL_APPS = 4_072_033;
+/**
+ * Grants.gov applications submitted over two years. Most applications include several
+ * forms, so the per-form shares of this total overlap and don't add up across forms.
+ */
+export const TOTAL_APPS = 621_077;
+
+/** Every form's `apps_count` added up: one submission per form in each application. */
+export const TOTAL_FORM_SUBMISSIONS = 4_072_033;
 
 export const collections = {
   forms: defineCollection({

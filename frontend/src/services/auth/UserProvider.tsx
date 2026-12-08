@@ -5,13 +5,30 @@ import { useGetCookie } from "cookies-next";
 import noop from "lodash/noop";
 import { FeatureFlags } from "src/constants/defaultFeatureFlags";
 import { UserContext } from "src/services/auth/useUser";
+import { postUserEvent } from "src/services/event/postUserEvent";
 import { FEATURE_FLAGS_KEY } from "src/services/featureFlags/featureFlagHelpers";
-import { debouncedUserFetcher } from "src/services/fetch/fetchers/clientUserFetcher";
+import {
+  debouncedUserFetcher,
+  userFetcher,
+} from "src/services/fetch/fetchers/clientUserFetcher";
 import { UserProfile } from "src/types/authTypes";
 import { isExpired, isExpiring } from "src/utils/dateUtil";
 
 import { useRouter } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+// lodash types a debounced call as possibly returning undefined
+type SessionFetch = () => Promise<UserProfile> | undefined;
+
+// setTimeout overflows past this delay
+const MAX_TIMEOUT_DELAY_MS = 2 ** 31 - 1;
+const EXPIRATION_CHECK_BUFFER_MS = 1000;
 
 export default function UserProvider({
   featureFlagDefaults,
@@ -29,6 +46,7 @@ export default function UserProvider({
   const [hasBeenLoggedOut, setHasBeenLoggedOut] = useState<boolean>(false);
   const [defaultFeatureFlags] = useState<FeatureFlags>(featureFlagDefaults);
   const [userFeatureFlags, setUserFeatureFlags] = useState<FeatureFlags>({});
+  const reportedExpiration = useRef<number>(undefined);
 
   // a workaround, as setting this in default state value results in hydration error
   useEffect(() => {
@@ -45,29 +63,54 @@ export default function UserProvider({
     };
   }, [defaultFeatureFlags, userFeatureFlags]);
 
-  const getUserSession = useCallback(async (): Promise<void> => {
-    setHasBeenLoggedOut(false);
-    setIsLoading(true);
-    try {
-      // there was custom logic around 204 responses in the original function
-      // TBD if removing that will cause any problems
-      const fetchedUser: UserProfile = await debouncedUserFetcher();
-      if (fetchedUser) {
-        setLocalUser(fetchedUser);
-        setUserFetchError(undefined);
-        setIsLoading(false);
-        if (localUser?.isLoggedIn && !fetchedUser.isLoggedIn) {
-          setHasBeenLoggedOut(true);
-          router.refresh();
+  const loadUserSession = useCallback(
+    async (fetchUser: SessionFetch) => {
+      setHasBeenLoggedOut(false);
+      setIsLoading(true);
+      try {
+        // there was custom logic around 204 responses in the original function
+        // TBD if removing that will cause any problems
+        const fetchedUser = await fetchUser();
+        if (fetchedUser) {
+          setLocalUser(fetchedUser);
+          setUserFetchError(undefined);
+          setIsLoading(false);
+          if (localUser?.isLoggedIn && !fetchedUser.isLoggedIn) {
+            // Report each expired session once; an earlier signed-out response is not an expiry.
+            if (
+              isExpired(localUser.expiresAt) &&
+              reportedExpiration.current !== localUser.expiresAt
+            ) {
+              reportedExpiration.current = localUser.expiresAt;
+              postUserEvent({ name: "session_expired" });
+            }
+            setHasBeenLoggedOut(true);
+            router.refresh();
+          }
+          return;
         }
-        return;
+        throw new Error("received empty user session");
+      } catch (e) {
+        setIsLoading(false);
+        setUserFetchError(e as Error);
       }
-      throw new Error("received empty user session");
-    } catch (e) {
-      setIsLoading(false);
-      setUserFetchError(e as Error);
-    }
-  }, [localUser, router]);
+    },
+    [localUser, router],
+  );
+
+  // automatic checks (startup, expiration timer, activity) can share a result from
+  // the last 500ms, so simultaneous callers make a single request
+  const getUserSession = useCallback(
+    () => loadUserSession(debouncedUserFetcher),
+    [loadUserSession],
+  );
+
+  // explicit refreshes always ask the server, so a recent result can't hide a
+  // session that ended since (for example, a sign out in another tab)
+  const refreshUser = useCallback(
+    () => loadUserSession(userFetcher),
+    [loadUserSession],
+  );
 
   const logoutLocalUser = useCallback(() => {
     setLocalUser({ ...(localUser as UserProfile), isLoggedIn: false });
@@ -108,12 +151,36 @@ export default function UserProvider({
     }
   }, [localUser?.expiresAt, getUserSession]);
 
+  useEffect(() => {
+    if (
+      !featureFlags.enableSessionExpirationAlerts ||
+      !localUser?.isLoggedIn ||
+      !localUser.expiresAt
+    ) {
+      return;
+    }
+    const delay = localUser.expiresAt - Date.now() + EXPIRATION_CHECK_BUFFER_MS;
+    if (delay > MAX_TIMEOUT_DELAY_MS) return;
+    const timeout = setTimeout(
+      () => {
+        getUserSession().then(noop).catch(noop);
+      },
+      Math.max(delay, 0),
+    );
+    return () => clearTimeout(timeout);
+  }, [
+    featureFlags.enableSessionExpirationAlerts,
+    localUser?.isLoggedIn,
+    localUser?.expiresAt,
+    getUserSession,
+  ]);
+
   const value = useMemo(
     () => ({
       user: localUser,
       error: userFetchError,
       isLoading,
-      refreshUser: getUserSession,
+      refreshUser,
       hasBeenLoggedOut,
       logoutLocalUser,
       refreshIfExpired,
@@ -127,7 +194,7 @@ export default function UserProvider({
       localUser,
       userFetchError,
       isLoading,
-      getUserSession,
+      refreshUser,
       hasBeenLoggedOut,
       logoutLocalUser,
       refreshIfExpired,

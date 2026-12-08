@@ -15,7 +15,11 @@ from src.constants.lookup_constants import CompetitionOpenToApplicant
 from src.db.models.agency_models import Agency
 from src.db.models.competition_models import Competition, CompetitionForm, Form, FormInstruction
 from src.db.models.opportunity_models import Opportunity
-from src.form_schema.forms import get_active_forms, init_form_registry
+from src.form_schema.forms import (
+    get_active_forms,
+    get_forms_for_all_forms_competition,
+    init_form_registry,
+)
 from src.util.local import error_if_not_local
 from tests.lib.seed_agencies import _build_agencies
 from tests.lib.seed_agencies_and_users import _build_agencies_and_users
@@ -168,6 +172,29 @@ def _build_opportunities(
         is_archived_non_forecast_summary=True,
         agency_code="USAID-ETH",
     )
+
+    # IDs are hardcoded to de-duplicate multiple seeding runs
+    sort_traits = (
+        # Opportunities to test title sorting
+        ("426e700e-e51d-40c4-9b8c-46ee9637899c", "has_lower_a_title"),
+        ("f9596e02-573e-4eb9-9045-200b96d87e6c", "has_upper_a_title"),
+        ("abaa120c-30a4-467e-9439-5104d4376c94", "has_lower_z_title"),
+        ("4de5fe15-0882-458c-818d-e6540abbf502", "has_upper_z_title"),
+        ("8105ed3a-5cc4-48fd-a8bd-54bef17f3592", "has_lower_accented_a_title"),
+        ("2ac6521c-4999-4752-a0ec-edc2ab670692", "has_upper_accented_a_title"),
+        # Opportunities to test award floor sorting
+        ("ab46ea40-2f49-4059-8ad5-a9eebcb50251", "has_nonzero_award_floor"),
+        ("840e05ff-087d-4bc4-b68b-a8d935e3645a", "has_zero_award_floor"),
+        ("71f71c3d-95d3-4641-8772-cbe806655479", "has_null_award_floor"),
+        # Opportunities to test award ceiling sorting
+        ("3acae453-3753-4ad2-a94f-616ae94c9e62", "has_nonzero_award_ceiling"),
+        ("1fa0d25b-5669-4ec3-aaa9-67c63fb7aef6", "has_zero_award_ceiling"),
+        ("9e4f2be9-2912-41bd-87ec-52120985b616", "has_null_award_ceiling"),
+    )
+    for id_str, trait in sort_traits:
+        opportunity_id = uuid.UUID(id_str)
+        if db_session.get(Opportunity, opportunity_id) is None:
+            factories.OpportunityFactory.create(opportunity_id=opportunity_id, **{trait: True})
 
     logger.info("Finished creating opportunities")
 
@@ -548,6 +575,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
     isolated_form_competitions = [
         # form names are abbreviated in opportunity number to be under the 40 char limit
         (
+            "AttachmentForm_1_2_Generated",
+            "E2E-ATTG",
+            "Attachments (Generated)",
+            "84fd9552-81fa-4765-a6f0-13ece83d68ab",
+            "6a9a7a23-fb53-4660-9344-a071ce05ae84",
+        ),
+        (
             "AttachmentForm_1_2",
             "E2E-ATT",
             "ATTACHMENTFORM",
@@ -569,6 +603,20 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "ca184e83-baf2-4212-af4e-d355cf144bf5",
         ),
         (
+            "BudgetNarrativeAttachments_1_2_Generated",
+            "E2E-BNAG",
+            "Budget Narrative Attachment Form (Generated)",
+            "c45674bf-a5e8-4f90-b098-ff5158f08c5e",
+            "77e4216a-3a93-4882-8d63-c929ac6bbcea",
+        ),
+        (
+            "AbstractAttachments_Generated",
+            "E2E-EDAG",
+            "ED Abstract Form",
+            "ea981400-e64a-4d17-a337-5b26b15f43cd",
+            "22f91559-1897-4f05-a153-8e86ac30c0a8",
+        ),
+        (
             "EPA4700_4",
             "E2E-EPA4700",
             "EPA Form 4700-4",
@@ -581,6 +629,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "EPA Key Contacts Form",
             "1cc0cbb3-cc2a-4c09-a001-ad1f2d9aa631",
             "165fad29-80d2-4c2d-b86b-1906fd68cf3f",
+        ),
+        (
+            "EPA_KeyContacts_Generated",
+            "E2E-EPAKCG",
+            "EPA Key Contacts Form (Generated)",
+            "b677779b-2081-4212-8f38-7781f43af676",
+            "c28049b0-8cfb-452d-a300-b095d465be5b",
         ),
         (
             "GG_LobbyingForm",
@@ -597,11 +652,25 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "7c9e2b4a-1f6d-4a83-95b2-3d8e6f1c9a47",
         ),
         (
+            "Key_Contacts_Generated",
+            "E2E-KCG",
+            "Key Contacts (Generated)",
+            "1954f7d4-9d41-4d52-b7fc-c97d28815a9b",
+            "6eb15876-482c-499c-a8c5-e17588eae192",
+        ),
+        (
             "OtherNarrativeAttachments",
             "E2E-ONA",
             "Other Narrative Attachments",
             "717b7f78-52f2-49f9-b1b8-5d7118313d2a",
             "6098d8b0-8025-448e-a407-a0ac56d27d3e",
+        ),
+        (
+            "OtherNarrativeAttachments_Generated",
+            "E2E-ONAG",
+            "Other Narrative Attachments (Generated)",
+            "3675dfde-0c28-44aa-a733-b3ce88b29b3a",
+            "94f65d58-4b76-4293-b62d-bd6687b5d335",
         ),
         (
             "Project_Abstract",
@@ -611,11 +680,60 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "70238095-fbae-48c3-9007-83446416b18d",
         ),
         (
+            "Project_Abstract_1_2_Generated",
+            "E2E-PABSG",
+            "Project Abstract (Generated)",
+            "2e5d8bcd-bf18-449e-809c-15d21de7a22f",
+            "951d1fed-700b-4aae-b7da-40e0dc41b1a0",
+        ),
+        (
+            "NSF_DeviationAuthorization_Generated",
+            "E2E-NSFDA",
+            "NSF Deviation Authorization",
+            "6d58e0cb-9b08-5732-b4a5-4df7f8cedfa7",
+            "cb1415b3-e90c-5076-93f9-95f68c013935",
+        ),
+        (
+            "NSF_SuggestedReviewers_Generated",
+            "E2E-NSFSR",
+            "NSF Suggested Reviewers",
+            "97621d95-418a-4c00-96ab-3817c7dc7fe2",
+            "5c51d2ad-d5ee-4d45-8811-f18b495e7bed",
+        ),
+        (
+            "PHS398_ResearchPlan_5_0_Generated",
+            "E2E-PHSRP",
+            "PHS 398 Research Plan",
+            "42e83601-97ac-5980-9fb1-577d2e1735f5",
+            "ae3fb60e-5b11-4efd-bd16-147af489c769",
+        ),
+        (
+            "PHS398_ResearchTrainingProgramPlan_5_0_Generated",
+            "E2E-PRTG",
+            "PHS 398 Research Training Program Plan",
+            "1809b683-2b2f-4419-878f-ade5be1b9334",
+            "c3494df9-130b-4e37-bd95-f172eaad3478",
+        ),
+        (
+            "PHS398_CareerDevelopmentAwardSup_6_0_Generated",
+            "E2E-PCDG",
+            "PHS 398 Career Development Award Supplemental Form",
+            "a0338d21-e63b-4b66-a40a-cc5a95a1e055",
+            "ac033fd6-8d97-4823-858f-6fff5703926a",
+        ),
+        (
             "Project_AbstractSummary_2_0",
             "E2E-PABSS",
             "Project Abstract Summary",
             "e3bfbd7b-2205-46a8-9aa3-714f7e130958",
             "c6e468de-2911-494e-aa14-91b527a1f53e",
+        ),
+        (
+            "Project_AbstractSummary_2_0_Generated",
+            "E2E-PABSSG",
+            "Project Abstract Summary (Generated)",
+            "e7b1eeb7-968e-5ad7-a682-92bf4f6fe478",
+            "3fdad41f-abbd-5b59-ad1e-54316e8637d2",
         ),
         (
             "ProjectNarrativeAttachments_1_2",
@@ -625,11 +743,74 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "3219b68b-c3c5-41d8-b889-d75eafd014d5",
         ),
         (
+            "ProjectNarrativeAttachments_1_2_Generated",
+            "E2E-PNAG",
+            "Project Narrative Attachment Form (Generated)",
+            "3b41ad38-a4eb-43e2-b124-7ebf56b05b1a",
+            "8eca966e-5029-4cf9-a4c0-c73618e89dd8",
+        ),
+        (
             "PerformanceSite",
             "E2E-PPSL",
             "Project Performance Site Location(s)",
             "8a30cbe2-f297-49b7-b996-fc22982a3eb5",
             "7fc52d4e-6efb-421d-8b0a-8c9e982f1e0f",
+        ),
+        (
+            "PerformanceSite_Generated",
+            "E2E-PPSLG",
+            "Project Performance Site Location(s) (Generated)",
+            "4b585a14-ab56-42c1-a01f-78eba5b93d97",
+            "1123199e-23f8-4d7e-a6dc-d212e1f7ff6c",
+        ),
+        (
+            "RR_KeyPerson_Generated",
+            "E2E-RRKPG",
+            "R&R Senior/Key Person Profile (Generated)",
+            "17a8581a-779f-4199-a3f6-a2ffe7293dec",
+            "e01467fd-70b7-4cd2-9fbc-1fc455b2ce93",
+        ),
+        (
+            "RR_KeyPersonExpanded_Generated",
+            "E2E-RRKPEG",
+            "R&R Senior/Key Person Profile (Expanded) (Generated)",
+            "60993a94-d03a-4fcd-a97d-59608282c1c4",
+            "e789d45b-3123-4d32-a69b-c6883af7d370",
+        ),
+        (
+            "NSF_KeyPersonExpanded_Generated",
+            "E2E-NSFKPEG",
+            "NSF Senior/Key Person Profile (Expanded) (Generated)",
+            "7b0b7e69-0943-429e-b380-ebaf69985400",
+            "9607f84f-ab9b-4d23-a5aa-d055318a5660",
+        ),
+        (
+            "Nasa_PIandAORSupplementalDataSheet_Generated",
+            "E2E-NASAPIAORG",
+            "NASA - PI and AOR Supplemental Data Sheet (Generated)",
+            "17281277-7149-4a77-b13e-89fe7e2f344a",
+            "6e013478-113e-468c-9069-de18e2c42437",
+        ),
+        (
+            "SF424_Individual_Generated",
+            "E2E-SF424INDG",
+            "Application for Federal Domestic Assistance - Individual (Generated)",
+            "9b289ebf-b283-4f99-8e52-2f5574b5d998",
+            "f6727e55-70f7-416c-9da1-b6c4af0f8c76",
+        ),
+        (
+            "RR_SF424_5_0_Generated",
+            "E2E-SF424RRG",
+            "Application for Federal Assistance (SF 424 R&R) (Generated)",
+            "1000d30f-4679-4f47-851a-fb044fa63bd9",
+            "f0b44b97-6a91-44a8-a62f-a9d33849c55e",
+        ),
+        (
+            "RR_SF424_Multi_Project_Cover_4_0_Generated",
+            "E2E-RRMPCG",
+            "SF-424 R&R Multi-Project Cover (Generated)",
+            "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            "70a20140-6daf-4394-b795-e409f1a628f2",
         ),
         (
             "SF424_4_0",
@@ -639,11 +820,32 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "f0a1b2c3-d4e5-6789-0abc-def123456789",
         ),
         (
+            "SF424_4_0_Generated",
+            "E2E-SF424G",
+            "Application for Federal Assistance (SF-424) (Generated)",
+            "0e79ba36-1deb-4806-aef5-9c99d4514310",
+            "4f322ebf-6c5a-4746-903a-cec4b82183b4",
+        ),
+        (
             "SF424_Short_3_0",
             "E2E-SF424SHORT",
             "SF-424 Short Organizational",
             "425c2ffe-6fbd-4852-ab72-b64467fe3df0",
             "e5a3d7f1-9c26-4b84-9a15-6d3f827a1b4e",
+        ),
+        (
+            "SF424_Short_Generated",
+            "E2E-SF424SHORTG",
+            "SF-424 Short Organizational (Generated)",
+            "349938c3-85b2-44ab-bd38-2c6ffc3d9b91",
+            "eb8722d2-9581-4fe0-88d8-82d312202264",
+        ),
+        (
+            "SF424_Mandatory_3_0_Generated",
+            "E2E-SF424MANDATORYG",
+            "SF424 Mandatory Form (Generated)",
+            "a8350acc-77b5-448e-b78b-2fc0002a9c88",
+            "af749b1e-8c46-48d7-bb1a-a0f59f3d1351",
         ),
         (
             "SF424A",
@@ -734,14 +936,15 @@ def _build_competitions(db_session: db.Session, forms_map: dict[str, Form]) -> C
     _build_custom_test_competitions(forms_map)
 
     forms = list(forms_map.values())
+    all_form_competition_forms = get_forms_for_all_forms_competition(forms)
 
     static_all_form_competition = _build_static_competition_with_all_forms(
         db_session,
-        forms,
+        all_form_competition_forms,
         static_opportunity_id=uuid.UUID("c3c59562-a54f-4203-b0f6-98f2f0383481"),
         static_competition_id=uuid.UUID("859ab4a4-a6c3-46c5-b63e-6d1396ae9c86"),
     )
-    all_form_competition = _build_competition_with_all_forms(forms)
+    all_form_competition = _build_competition_with_all_forms(all_form_competition_forms)
     competition_container = CompetitionContainer(
         static_competition_with_all_forms=static_all_form_competition,
         competition_with_all_forms=all_form_competition,

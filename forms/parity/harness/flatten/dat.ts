@@ -58,6 +58,8 @@ export function datFields(workbook: Uint8Array): Fields {
   const start = rows.findIndex((row) => header(row[0]) === COLUMNS.field);
   if (start === -1) throw new Error('no "Field #" header row in the DAT');
   const names = rows[start].map(header);
+  const fieldType = names.indexOf("field type");
+  const agencyField = names.indexOf("agency field name");
   const column = (name: keyof typeof COLUMNS) => {
     const index = names.indexOf(COLUMNS[name]);
     if (index === -1)
@@ -75,20 +77,49 @@ export function datFields(workbook: Uint8Array): Fields {
   for (const row of rows.slice(start + 1)) {
     const id = String(row[at.field]).trim();
     const implementation = header(row[at.implementation]);
-    if (!id || NOT_INPUTS.has(implementation)) continue;
+    // Some DATs render submission-owned values as labels. They still have a real
+    // answer/XML element; ordinary headings and instructions do not.
+    const populatedOutput =
+      implementation === "label" &&
+      fieldType !== -1 &&
+      // DATs spell it "Post-Populated", "Post-populated" and "Post-populate".
+      header(row[fieldType]).startsWith("post-populate");
+    if (!id || (NOT_INPUTS.has(implementation) && !populatedOutput)) continue;
+    // A radio row with no element of its own is one choice of the Radio Group above it.
+    const choice =
+      implementation === "radio" &&
+      agencyField !== -1 &&
+      !String(row[agencyField]).trim();
+    if (choice) continue;
     const rules: Rules = {};
     const max = Number(row[at.max]);
-    if (String(row[at.max]).trim() && !FIXED_LISTS.has(implementation))
+    // A "$" row uses the maximum column for a dollar amount, not a character limit.
+    // The XSD comparison checks explicit numeric bounds.
+    const dollars = header(row[at.dataType]) === "$";
+    if (
+      !dollars &&
+      String(row[at.max]).trim() &&
+      !FIXED_LISTS.has(implementation)
+    )
       rules.maxLength = max;
     const maxOccurs = occurrences(row[at.maxOccurs]);
     if (maxOccurs !== undefined) rules.maxOccurs = maxOccurs;
     const required = header(row[at.required]);
+    // Some DATs leave the label blank and put the question's text on the Label row above.
+    const text = label(String(row[at.label]));
+    const unstated = [
+      ...(dollars ? (["maxLength"] as const) : []),
+      ...(text ? [] : (["label"] as const)),
+    ];
     fields.set(id, {
       order: fields.size,
-      label: label(String(row[at.label])),
+      label: text || undefined,
       help: String(row[at.help]).trim() || undefined,
       required:
         required === "yes" ? "yes" : required === "no" ? "no" : undefined,
+      ...(unstated.length && { unstated }),
+      ...(FIXED_LISTS.has(implementation) &&
+        String(row[at.max]).trim() && { popupMax: max }),
       rules,
     });
   }

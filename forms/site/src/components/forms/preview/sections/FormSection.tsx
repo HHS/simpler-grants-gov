@@ -1,10 +1,13 @@
 import { crumbAttributes, headingTag } from "@/lib/breadcrumbs";
 import type { GroupLayout, LayoutProps } from "@jsonforms/core";
-import { JsonFormsDispatch } from "@jsonforms/react";
+import { JsonFormsDispatch, useJsonForms } from "@jsonforms/react";
+import {
+  HeadingLevel,
+  MarkdownDescription,
+  sectionName,
+} from "@sgg/frontend/components/apply-form/jsonforms";
 import { useContext, useId } from "react";
 
-import { groupName } from "../../../../vendor/sgg/jsonFormsUiSchema";
-import { AdapterContext } from "../../../../vendor/sgg/renderers";
 import { SectionDepth } from "./SectionDepth";
 
 /**
@@ -22,7 +25,7 @@ export default function FormSection({
   renderers,
   cells,
 }: LayoutProps) {
-  const context = useContext(AdapterContext);
+  const rootUiSchema = useJsonForms().core?.uischema;
   const depth = useContext(SectionDepth);
   const headingId = useId();
   if (!visible) return null;
@@ -39,12 +42,10 @@ export default function FormSection({
       cells={cells}
     />
   ));
-  if (uischema === context?.rootUiSchema || !layout.label)
-    return <>{children}</>;
+  if (uischema === rootUiSchema || !layout.label) return <>{children}</>;
 
   const level = depth + 1;
-  const name = groupName(layout.label);
-  // Shown as the SGG fieldset shows a section's description: a paragraph per line.
+  const name = sectionName(layout.label);
   const description = layout.options?.description as string | undefined;
   const Heading = headingTag(level);
   return (
@@ -55,18 +56,16 @@ export default function FormSection({
       >
         {layout.label}
       </Heading>
-      {description
-        ?.split("\n")
-        .filter(Boolean)
-        .map((paragraph, i) => (
-          <p
-            key={`${name}-section-description-paragraph-${i}`}
-            className="usa-hint form-section__description"
-          >
-            {paragraph}
-          </p>
-        ))}
-      <SectionDepth.Provider value={level}>{children}</SectionDepth.Provider>
+      {/* Render the description with the apply form's component, so the preview matches it. */}
+      {description ? (
+        <div className="usa-hint form-section__description">
+          <MarkdownDescription text={description} />
+        </div>
+      ) : null}
+      <SectionDepth.Provider value={level}>
+        {/* Set the frontend's heading level too, so a list in the section is headed below it. */}
+        <HeadingLevel level={Number(Heading.slice(1))}>{children}</HeadingLevel>
+      </SectionDepth.Provider>
     </fieldset>
   );
 }

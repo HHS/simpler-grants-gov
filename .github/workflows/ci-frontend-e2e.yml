@@ -347,12 +347,26 @@ jobs:
           echo "/tmp/cores/core.%e.%p.%t" | sudo tee /proc/sys/kernel/core_pattern
 
           # Now run the seeding and populate commands
-          echo "LOGIN_FINAL_DESTINATION=http://localhost:3000/api/auth/callback" >> override.env
+          {
+            echo "LOGIN_FINAL_DESTINATION=http://localhost:3000/api/auth/callback"
+            # Keep the logout redirect chain on the same host Playwright uses (127.0.0.1)
+            echo "LOGOUT_FINAL_DESTINATION=http://127.0.0.1:3000/api/auth/logout-callback"
+            # host.docker.internal (local.env) only resolves under Docker Desktop, not on Linux
+            # runners, so the API calls the mock IdP by its compose service name. The mock sets the
+            # token issuer from the request host, so LOGIN_GOV_ENDPOINT has to change with them.
+            # The browser-facing authorize/endsession URLs stay on localhost.
+            echo "LOGIN_GOV_TOKEN_ENDPOINT=http://mock-oauth2-server:5001/issuer1/token"
+            echo "LOGIN_GOV_JWK_ENDPOINT=http://mock-oauth2-server:5001/issuer1/jwks"
+            echo "LOGIN_GOV_ENDPOINT=http://mock-oauth2-server:5001/issuer1"
+          } >> override.env
+
           make db-seed-local-with-agencies populate-search-opportunities populate-search-agencies start
-          make run-workflow-service-async
+          make run-submission-consumer-async
           cd ../frontend
+
           # Ensure the API wait script is executable
           chmod +x ../api/bin/wait-for-api.sh
+
           # Dump the API container's own logs on timeout
           ../api/bin/wait-for-api.sh || {
             echo "::group::grants-api container logs"
@@ -390,6 +404,9 @@ jobs:
           } >> .env.local
           # Use the 127.0.0.1 url for tests (IPv4 only)
           sed -i 's|^SENDY_API_URL=.*|SENDY_API_URL=http://127.0.0.1:3000|' .env.local
+          # The session cookie is host-scoped and Playwright uses 127.0.0.1, so the
+          # logout chain must stay on 127.0.0.1 too (see logout-user-initiated.spec.ts)
+          sed -i 's|^AUTH_LOGOUT_URL=.*|AUTH_LOGOUT_URL=http://127.0.0.1:8080/v1/users/logout|' .env.local
           npm run build
 
       #

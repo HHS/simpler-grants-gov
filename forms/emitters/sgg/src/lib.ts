@@ -23,6 +23,24 @@ export const $lib = createTypeSpecLibrary({
   // into an npm scope later leaves every `#suppress "sgg/<rule>"` working.
   alias: "sgg",
   diagnostics: {
+    "invalid-population-target": {
+      severity: "error",
+      messages: {
+        default: paramMessage`The ${"rule"} provider cannot populate ${"name"}'s type. Use a text answer, or a date answer for current_date.`,
+      },
+    },
+    "conflicting-population": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"} has both @Sgg.prePopulate and @Sgg.postPopulate. Use one or the other.`,
+      },
+    },
+    "duplicate-population": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"} has more than one @Sgg.${"phase"}Populate. Keep one rule for this answer.`,
+      },
+    },
     "sgg-not-a-form": {
       severity: "error",
       messages: {
@@ -47,10 +65,24 @@ export const $lib = createTypeSpecLibrary({
         default: paramMessage`${"name"} installs its XML as transform rules, which leave out ${"elements"}. Use @Sgg.sync(#{ xml: "mapping" }), which writes them.`,
       },
     },
+    "unsupported-formula": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"} isn't calculated by the API: ${"reason"}.`,
+      },
+    },
+    "conflicting-formula": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"} has both @Formula.${"formula"} and @Sgg.${"phase"}Populate. Use one or the other.`,
+      },
+    },
   },
   state: {
     sync: {},
     attachment: {},
+    prePopulation: {},
+    postPopulation: {},
   },
   emitter: {
     options: {

@@ -32,7 +32,6 @@ import src.db.models.sam_extract_models as sam_extract_models
 import src.db.models.staging as staging
 import src.db.models.task_models as task_models
 import src.db.models.user_models as user_models
-import src.db.models.workflow_models as workflow_models
 import src.util.datetime_util as datetime_util
 import tests.lib.db_test_models.db_test_models as db_test_models
 from src.api.opportunities_v1.opportunity_schemas import OpportunityVersionSchema
@@ -43,8 +42,6 @@ from src.constants.lookup_constants import (
     ApplicantType,
     ApplicationAuditEvent,
     ApplicationStatus,
-    ApprovalResponseType,
-    ApprovalType,
     CompetitionOpenToApplicant,
     ExternalUserType,
     ExtractType,
@@ -55,7 +52,6 @@ from src.constants.lookup_constants import (
     JobType,
     NotificationQueueStatus,
     NotificationType,
-    OpportunityAuditEvent,
     OpportunityCategory,
     OpportunityCategoryLegacy,
     OpportunityStatus,
@@ -66,14 +62,10 @@ from src.constants.lookup_constants import (
     SamGovImportType,
     SamGovProcessingStatus,
     UserType,
-    WorkflowEntityType,
-    WorkflowType,
 )
 from src.constants.static_role_values import (
     APPLICATION_CONTRIBUTOR,
     APPLICATION_OWNER,
-    OPPORTUNITY_EDITOR,
-    OPPORTUNITY_PUBLISHER,
     ORG_ADMIN,
     ORG_MEMBER,
 )
@@ -84,7 +76,6 @@ from src.db.models.lookup_models import LkCompetitionOpenToApplicant
 from src.form_schema.forms import SF424_v4_0, init_form_registry
 from src.util import file_util
 from src.util.api_key_gen import generate_api_key_id, hash_api_key_id
-from src.workflow.registry.workflow_registry import WorkflowRegistry
 
 # Needed for generating Opportunity Json Blob for OpportunityVersion
 SCHEMA = OpportunityVersionSchema()
@@ -403,6 +394,26 @@ class BaseFactory(factory.alchemy.SQLAlchemyModelFactory):
         sqlalchemy_session_persistence = "commit"
 
 
+class RawApiKeyFactoryMixin:
+    """For API key factories. The raw key isn't stored, only its hash, so it's
+    attached to the built object as `raw_key` for tests to send as X-API-Key.
+    """
+
+    @classmethod
+    def _build(cls, model_class, *args, **kwargs):
+        raw_key = kwargs.pop("raw_key")
+        obj = super()._build(model_class, *args, **kwargs)  # type: ignore[misc]
+        obj.raw_key = raw_key
+        return obj
+
+    @classmethod
+    def _create(cls, model_class, *args, **kwargs):
+        raw_key = kwargs.pop("raw_key")
+        obj = super()._create(model_class, *args, **kwargs)  # type: ignore[misc]
+        obj.raw_key = raw_key
+        return obj
+
+
 ###################
 # Opportunity Factories
 ###################
@@ -468,6 +479,48 @@ class OpportunityFactory(BaseFactory):
         # Simply pass the in `trait_name=True` to the factory when making an object
         # and all of these will be set for you on the relevant models
         # See: https://factoryboy.readthedocs.io/en/stable/reference.html#traits
+
+        # Values for testing case- and ASCII-folding for opportunity title sorting. The entropy
+        # ("410982c3") at the end allows a search with just these values in an end-to-end test. Run
+        # `git grep 410982c3` to match this up with tests.
+        has_lower_a_title = factory.Trait(opportunity_title="a1 title prefix — 410982c3")
+        has_upper_a_title = factory.Trait(opportunity_title="A2 title prefix — 410982c3")
+        has_lower_z_title = factory.Trait(opportunity_title="z1 title prefix — 410982c3")
+        has_upper_z_title = factory.Trait(opportunity_title="Z2 title prefix — 410982c3")
+        has_lower_accented_a_title = factory.Trait(opportunity_title="á3 title prefix — 410982c3")
+        has_upper_accented_a_title = factory.Trait(opportunity_title="Á4 title prefix — 410982c3")
+
+        # Values for testing sorting of award floor. The entropy ("9371979c") at the end of the
+        # title allows a search with just these values in an end-to-end test.
+        # Run `git grep 9371979c` to match this up with tests.
+        has_nonzero_award_floor = factory.Trait(
+            current_opportunity_summary__has_nonzero_award_floor=True,
+            opportunity_title="nonzero award floor — 9371979c",
+        )
+        has_zero_award_floor = factory.Trait(
+            current_opportunity_summary__has_zero_award_floor=True,
+            opportunity_title="zero award floor — 9371979c",
+        )
+        has_null_award_floor = factory.Trait(
+            current_opportunity_summary__has_null_award_floor=True,
+            opportunity_title="null award floor — 9371979c",
+        )
+
+        # Values for testing sorting of award ceiling. The entropy ("ebaf8aa1") at the end of the
+        # title allows a search with just these values in an end-to-end test.
+        # Run `git grep ebaf8aa1` to match this up with tests.
+        has_nonzero_award_ceiling = factory.Trait(
+            current_opportunity_summary__has_nonzero_award_ceiling=True,
+            opportunity_title="nonzero award ceiling — ebaf8aa1",
+        )
+        has_zero_award_ceiling = factory.Trait(
+            current_opportunity_summary__has_zero_award_ceiling=True,
+            opportunity_title="zero award ceiling — ebaf8aa1",
+        )
+        has_null_award_ceiling = factory.Trait(
+            current_opportunity_summary__has_null_award_ceiling=True,
+            opportunity_title="null award ceiling — ebaf8aa1",
+        )
 
         no_current_summary = factory.Trait(current_opportunity_summary=None)
 
@@ -766,6 +819,14 @@ class OpportunitySummaryFactory(BaseFactory):
             close_date_description=factory.Faker("paragraph", nb_sentences=30),
         )
 
+        has_nonzero_award_floor = factory.Trait(award_floor=1000)
+        has_zero_award_floor = factory.Trait(award_floor=0)
+        has_null_award_floor = factory.Trait(award_floor=None)
+
+        has_nonzero_award_ceiling = factory.Trait(award_ceiling=1000)
+        has_zero_award_ceiling = factory.Trait(award_ceiling=0)
+        has_null_award_ceiling = factory.Trait(award_ceiling=None)
+
 
 class CurrentOpportunitySummaryFactory(BaseFactory):
     class Meta:
@@ -806,6 +867,16 @@ class CurrentOpportunitySummaryFactory(BaseFactory):
         has_long_descriptions = factory.Trait(
             opportunity_summary__has_long_descriptions=True,
         )
+
+        has_nonzero_award_floor = factory.Trait(opportunity_summary__has_nonzero_award_floor=True)
+        has_zero_award_floor = factory.Trait(opportunity_summary__has_zero_award_floor=True)
+        has_null_award_floor = factory.Trait(opportunity_summary__has_null_award_floor=True)
+
+        has_nonzero_award_ceiling = factory.Trait(
+            opportunity_summary__has_nonzero_award_ceiling=True
+        )
+        has_zero_award_ceiling = factory.Trait(opportunity_summary__has_zero_award_ceiling=True)
+        has_null_award_ceiling = factory.Trait(opportunity_summary__has_null_award_ceiling=True)
 
 
 class AssistanceListingFactory(BaseFactory):
@@ -1120,7 +1191,7 @@ class UserSavedSearchFactory(BaseFactory):
     )
 
 
-class UserApiKeyFactory(BaseFactory):
+class UserApiKeyFactory(RawApiKeyFactoryMixin, BaseFactory):
     class Meta:
         model = user_models.UserApiKey
 
@@ -1131,7 +1202,9 @@ class UserApiKeyFactory(BaseFactory):
 
     key_name = factory.Faker("sentence", nb_words=3)
 
-    key_id = factory.LazyAttribute(lambda obj: obj.raw_key)
+    # Not a column. Read it back as api_key.raw_key to send as X-API-Key,
+    # or set it: UserApiKeyFactory(raw_key="my-test-key").
+    raw_key = factory.LazyFunction(generate_api_key_id)
     key_id_hash = factory.LazyAttribute(
         lambda obj: hash_api_key_id(obj.raw_key, ApiKeyConfig().pepper)
     )
@@ -1152,10 +1225,6 @@ class UserApiKeyFactory(BaseFactory):
 
         # Trait for unused keys
         never_used = factory.Trait(last_used=None)
-
-        # Not a column. Tests and fixtures send this as X-API-Key.
-        # Override this, not key_id: UserApiKeyFactory(raw_key="my-test-key").
-        raw_key = factory.LazyFunction(generate_api_key_id)
 
 
 class RoleFactory(BaseFactory):
@@ -1471,6 +1540,16 @@ class ApplicationFactory(BaseFactory):
 
     application_status = ApplicationStatus.IN_PROGRESS
     application_name = factory.Faker("sentence", nb_words=3)
+
+    # Set submitted_at automatically when application_status is SUBMITTED,
+    # mirroring what submit_application.py does in production. Tests that
+    # create a SUBMITTED application this way will have a consistent
+    # timestamp without needing to set it manually.
+    submitted_at = factory.LazyAttribute(
+        lambda o: (
+            datetime_util.utcnow() if o.application_status == ApplicationStatus.SUBMITTED else None
+        )
+    )
 
     created_at = factory.Faker("date_time_between", start_date="-1y", end_date="now")
     updated_at = factory.LazyAttribute(
@@ -1884,26 +1963,6 @@ class AgencyUserFactory(BaseFactory):
 
     user = factory.SubFactory(UserFactory)
     user_id = factory.LazyAttribute(lambda u: u.user.user_id)
-
-    class Params:
-        # New traits for role assignment
-        as_opportunity_editor = factory.Trait(
-            agency_user_roles=factory.RelatedFactoryList(
-                "tests.src.db.models.factories.AgencyUserRoleFactory",
-                factory_related_name="agency_user",
-                size=1,
-                role_id=OPPORTUNITY_EDITOR.role_id,
-            ),
-        )
-
-        as_opportunity_publisher = factory.Trait(
-            agency_user_roles=factory.RelatedFactoryList(
-                "tests.src.db.models.factories.AgencyUserRoleFactory",
-                factory_related_name="agency_user",
-                size=1,
-                role_id=OPPORTUNITY_PUBLISHER.role_id,
-            ),
-        )
 
 
 class AgencyUserRoleFactory(BaseFactory):
@@ -2580,6 +2639,23 @@ class ForeignTcertificatesFactory(BaseFactory):
     is_selfsigned = "Y"
 
 
+class ForeignVAllApplicationsFactory(BaseFactory):
+    class Meta:
+        model = foreign.application.VAllApplications
+
+    processid = factory.Sequence(lambda n: str(1000 + n))
+    workspace_id = factory.Sequence(lambda n: str(2000 + n))
+    submission_method = "Workspace"
+    status = "Validated"
+    datereceived = factory.LazyFunction(
+        lambda: datetime_util.get_now_us_eastern_datetime().strftime("%Y%m%d%H%M%S")
+    )
+    org_duns = factory.Faker("numerify", text="##########")
+    competitionid = factory.Sequence(lambda n: str(3000 + n))
+    org_exclusion_flag = "No"
+    org_delinq_flag = "No"
+
+
 class VuserAccountFactory(BaseFactory):
     class Meta:
         abstract = True
@@ -3050,44 +3126,6 @@ class OrganizationAuditFactory(BaseFactory):
         )
 
 
-class OpportunityAuditFactory(BaseFactory):
-    class Meta:
-        model = opportunity_models.OpportunityAudit
-
-    opportunity_audit_id = Generators.UuidObj
-
-    opportunity = factory.SubFactory(OpportunityFactory)
-    opportunity_id = factory.LazyAttribute(lambda o: o.opportunity.opportunity_id)
-
-    user = factory.SubFactory(UserFactory, with_profile=True)
-    user_id = factory.LazyAttribute(lambda o: o.user.user_id)
-
-    opportunity_audit_event = OpportunityAuditEvent.OPPORTUNITY_CREATED
-    opportunity_data = None
-    nonforecast_opportunity_summary = None
-    competition = None
-
-    class Params:
-        is_opportunity_created = factory.Trait(
-            opportunity_audit_event=OpportunityAuditEvent.OPPORTUNITY_CREATED,
-        )
-        is_opportunity_updated = factory.Trait(
-            opportunity_audit_event=OpportunityAuditEvent.OPPORTUNITY_UPDATED,
-        )
-        is_summary_created = factory.Trait(
-            opportunity_audit_event=OpportunityAuditEvent.OPPORTUNITY_SUMMARY_CREATED,
-        )
-        is_summary_updated = factory.Trait(
-            opportunity_audit_event=OpportunityAuditEvent.OPPORTUNITY_SUMMARY_UPDATED,
-        )
-        is_competition_created = factory.Trait(
-            opportunity_audit_event=OpportunityAuditEvent.COMPETITION_CREATED,
-        )
-        is_competition_updated = factory.Trait(
-            opportunity_audit_event=OpportunityAuditEvent.COMPETITION_UPDATED,
-        )
-
-
 class OrganizationSavedOpportunityFactory(BaseFactory):
     class Meta:
         model = entity_models.OrganizationSavedOpportunity
@@ -3152,108 +3190,6 @@ class LegacyOrganizationCertificateFactory(BaseLegacyCertificateFactory):
 
     organization_id = factory.LazyAttribute(lambda o: o.organization.organization_id)
     organization = factory.SubFactory(OrganizationFactory)
-
-
-class WorkflowFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.Workflow
-
-    workflow_id = Generators.UuidObj
-    workflow_type = WorkflowType.BASIC_TEST_WORKFLOW
-    current_workflow_state = "start"
-    is_active = True
-
-    opportunity = None
-    application = None
-    application_submission = None
-
-    @classmethod
-    def _create(cls, model_class, *args, **kwargs):
-        workflow_type = kwargs.get(
-            "workflow_type",
-            WorkflowType.BASIC_TEST_WORKFLOW,
-        )
-
-        entity_fields = {
-            WorkflowEntityType.OPPORTUNITY: "opportunity",
-            WorkflowEntityType.APPLICATION: "application",
-            WorkflowEntityType.APPLICATION_SUBMISSION: "application_submission",
-        }
-
-        supplied_entities = [
-            field_name
-            for field_name in entity_fields.values()
-            if kwargs.get(field_name) is not None
-        ]
-
-        if len(supplied_entities) > 1:
-            raise ValueError(
-                "WorkflowFactory requires exactly one workflow entity; "
-                f"received: {', '.join(sorted(supplied_entities))}"
-            )
-
-        if not supplied_entities:
-            config, _ = WorkflowRegistry.get_state_machine_for_workflow_type(workflow_type)
-
-            factory_by_entity_type = {
-                WorkflowEntityType.OPPORTUNITY: OpportunityFactory,
-                WorkflowEntityType.APPLICATION: ApplicationFactory,
-                WorkflowEntityType.APPLICATION_SUBMISSION: (ApplicationSubmissionFactory),
-            }
-
-            entity_factory = factory_by_entity_type.get(config.entity_type)
-            entity_field = entity_fields.get(config.entity_type)
-
-            if entity_factory is None or entity_field is None:
-                raise ValueError(
-                    "WorkflowFactory does not have a factory configured for "
-                    f"workflow entity type {config.entity_type}"
-                )
-
-            kwargs[entity_field] = entity_factory.create()
-
-        return super()._create(model_class, *args, **kwargs)
-
-
-class WorkflowEventHistoryFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.WorkflowEventHistory
-
-    event_id = Generators.UuidObj
-    event_data = {}
-    sent_at = Generators.UtcNow
-    is_successfully_processed = True
-
-
-class WorkflowAuditFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.WorkflowAudit
-
-    workflow_audit_id = Generators.UuidObj
-    acting_user = factory.SubFactory(UserFactory)
-    acting_user_id = factory.LazyAttribute(lambda o: o.acting_user.user_id)
-    transition_event = "process"
-    source_state = "start"
-    target_state = "end"
-
-
-class WorkflowApprovalFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.WorkflowApproval
-
-    workflow_approval_id = Generators.UuidObj
-
-    workflow = factory.SubFactory(WorkflowFactory)
-    workflow_id = factory.LazyAttribute(lambda a: a.workflow.workflow_id)
-
-    approving_user = factory.SubFactory(UserFactory)
-    approving_user_id = factory.LazyAttribute(lambda a: a.approving_user.user_id)
-    approval_type = factory.fuzzy.FuzzyChoice(ApprovalType)
-    is_still_valid = True
-    approval_response_type = ApprovalResponseType.APPROVED
-
-    event = factory.SubFactory(WorkflowEventHistoryFactory)
-    event_id = factory.LazyAttribute(lambda a: a.event.event_id)
 
 
 class ApplicationSubmissionRetrievedFactory(BaseFactory):
@@ -3355,7 +3291,7 @@ class SharedLoginGovStateFactory(BaseFactory):
     nonce = Generators.UuidObj
 
 
-class SharedUserApiKeyFactory(BaseFactory):
+class SharedUserApiKeyFactory(RawApiKeyFactoryMixin, BaseFactory):
     class Meta:
         model = db_test_models.SharedUserApiKey
 
@@ -3365,9 +3301,10 @@ class SharedUserApiKeyFactory(BaseFactory):
     shared_user_id = factory.LazyAttribute(lambda k: k.shared_user.shared_user_id)
 
     key_name = factory.Faker("sentence", nb_words=3)
-    key_id = factory.Sequence(lambda n: f"aws-api-gateway-key-{n:08d}")
+    # Not a column, see RawApiKeyFactoryMixin
+    raw_key = factory.Sequence(lambda n: f"aws-api-gateway-key-{n:08d}")
     key_id_hash = factory.LazyAttribute(
-        lambda obj: hash_api_key_id(obj.key_id, ApiKeyConfig().pepper)
+        lambda obj: hash_api_key_id(obj.raw_key, ApiKeyConfig().pepper)
     )
 
     last_used = factory.Faker("date_time_between", start_date="-30d", end_date="now")
