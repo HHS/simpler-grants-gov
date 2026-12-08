@@ -15,6 +15,9 @@ from .epa_key_contacts_generated import FORM as EPAKeyContactsGenerated_v2_0
 from .gg_lobbying_form import GG_LobbyingForm_v1_1
 from .key_contacts import KeyContacts_v2_0
 from .key_contacts_generated import FORM as KeyContactsGenerated_v2_0
+from .nasa_other_project_information_generated import (
+    FORM as NasaOtherProjectInformationGenerated_v1_0,
+)
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
 from .nsf_deviation_authorization_generated import FORM as NSFDeviationAuthorization_v1_1
 from .nsf_key_person_expanded_generated import FORM as NSFKeyPersonExpandedGenerated_v3_3
@@ -106,6 +109,7 @@ _ALL_FORMS: list[Form] = [
     SF424Generated_v4_0,
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     RROtherProjectInformationGenerated_v1_4,
     SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
@@ -142,6 +146,7 @@ GENERATED_FORMS: list[Form] = [
     SF424Generated_v4_0,
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     RROtherProjectInformationGenerated_v1_4,
     SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
