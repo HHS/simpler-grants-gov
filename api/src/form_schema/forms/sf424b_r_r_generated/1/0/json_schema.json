@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "organization_name": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/organization.name"
+        }
+      ],
+      "title": "Applicant Organization"
+    },
+    "signer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/certification.assurance-signer"
+        }
+      ],
+      "properties": {
+        "signature": {
+          "readOnly": true
+        },
+        "date_signed": {
+          "readOnly": true
+        }
+      }
+    }
+  },
+  "required": [
+    "organization_name",
+    "signer"
+  ],
+  "examples": [
+    {
+      "organization_name": "Harbor Research Institute",
+      "signer": {
+        "title": "Executive Director"
+      }
+    }
+  ],
+  "description": "Assurances for Non-Construction Programs (SF-424B - R & R), Grants.gov version 1.1.",
+  "$defs": {
+    "organization.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the legal name of the organization.",
+      "title": "Organization Name"
+    },
+    "certification.assurance-signer": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/person.title"
+        },
+        "signature": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.signature"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Signature",
+          "readOnly": true
+        },
+        "date_signed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.date-signed"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Date Signed",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "description": "The authorized certifying official who signs the assurances.",
+      "title": "Signer"
+    },
+    "person.title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 45,
+      "description": "Enter the position title.",
+      "title": "Title"
+    },
+    "certification.signature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 144,
+      "description": "The signer's name, completed upon submission.",
+      "title": "Signature"
+    },
+    "certification.date-signed": {
+      "type": "string",
+      "format": "date",
+      "description": "The date signed, completed upon submission.",
+      "title": "Date Signed"
+    }
+  }
+}
