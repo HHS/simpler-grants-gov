@@ -33,12 +33,12 @@ model SF424Layout {
 
     @UI.flatten
     @UI.field(SF424.application::type.revision)
+    @UI.enabledWhen(
+      SF424.application::type.applicationType,
+      SF424ApplicationType.Revision
+    )
     revision: {
       @UI.label("If Revision, select appropriate letter(s)")
-      @UI.enabledWhen(
-        SF424.application::type.applicationType,
-        SF424ApplicationType.Revision
-      )
       type: SF424Revision.type;
 
       @UI.label("Other (specify)")
