@@ -19,7 +19,7 @@ import { SF424_R_R_REQUIRED_FIELD_ERRORS } from "tests/e2e/apply/fixtures/sf424-
 import { SF424_SHORT_GENERATED_REQUIRED_FIELD_ERRORS } from "tests/e2e/apply/fixtures/sf424short-field-definitions";
 import type { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
 
-import { prepareJsonFormsUiSchema } from "./prepareUiSchema";
+import { prepareJsonFormsUiSchema } from "./server";
 
 jest.mock("src/services/logger/simplerLogger", () => ({
   logger: { warn: jest.fn(), error: jest.fn(), info: jest.fn() },

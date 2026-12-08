@@ -256,9 +256,9 @@ model ResearchCoverLayout {
   };
 
   /**
-   * By signing this application, I certify (1) to the statements contained in the list of certifications* and (2) that the statements herein are true, complete and accurate to the best of my knowledge. I also provide the required assurances* and agree to comply with any resulting terms if I accept an award. I am aware that any false, fictitious, or fraudulent statements or claims may subject me to criminal, civil, or administrative penalties. (U.S. Code, Title 18, Section 1001)
+   * By signing this application, I certify (1) to the statements contained in the list of certifications\* and (2) that the statements herein are true, complete and accurate to the best of my knowledge. I also provide the required assurances\* and agree to comply with any resulting terms if I accept an award. I am aware that any false, fictitious, or fraudulent statements or claims may subject me to criminal, civil, or administrative penalties. (U.S. Code, Title 18, Section 1001)
    *
-   * * The list of certifications and assurances, or an internet site where you may obtain this list, is contained in the announcement or agency specific instructions.
+   * \* The list of certifications and assurances, or an internet site where you may obtain this list, is contained in the announcement or agency specific instructions.
    */
   @UI.label("17. Certification")
   @UI.field(ResearchCover.certification)

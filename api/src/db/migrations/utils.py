@@ -21,6 +21,16 @@ _user_api_key_table = sa.Table(
     schema=Schemas.API,
 )
 
+# Same reasoning as _user_api_key_table, keeps the migration independent of the model
+_opportunity_assistance_listing_table = sa.Table(
+    "opportunity_assistance_listing",
+    sa.MetaData(),
+    sa.Column("opportunity_assistance_listing_id", sa.UUID(), primary_key=True),
+    sa.Column("program_title", sa.Text()),
+    sa.Column("updated_at", sa.TIMESTAMP(timezone=True)),
+    schema=Schemas.API,
+)
+
 
 class OpExecutable(Protocol):
     def execute(self, statement: str) -> None: ...
@@ -92,3 +102,32 @@ def backfill_user_api_key_hashes(connection: sa.Connection, pepper: str) -> None
         raise Exception(
             f"{remaining_count} user_api_key rows still have no key_id_hash after the backfill"
         )
+
+
+def remove_replacement_characters_from_program_titles_statement() -> sa.Update:
+    """Build an UPDATE that strips U+FFFD from opportunity_assistance_listing.program_title.
+
+    Mirrors src.util.string_utils.remove_replacement_characters in SQL so it can
+    run as a single statement. Updating the rows fires the search queue trigger,
+    so the affected opportunities get re-indexed.
+    """
+    table = _opportunity_assistance_listing_table
+    replacement_character = sa.func.chr(0xFFFD)
+
+    cleaned_title = sa.func.nullif(
+        sa.func.btrim(
+            sa.func.regexp_replace(
+                sa.func.replace(table.c.program_title, replacement_character, ""),
+                " {2,}",
+                " ",
+                "g",
+            )
+        ),
+        "",
+    )
+
+    return (
+        sa.update(table)
+        .where(sa.func.strpos(table.c.program_title, replacement_character) > 0)
+        .values(program_title=cleaned_title, updated_at=sa.func.now())
+    )

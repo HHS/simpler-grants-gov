@@ -29,8 +29,10 @@ import {
 } from "@trussworks/react-uswds";
 
 import { FormFields } from "src/components/apply-form/FormFields";
-import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms/convertUiSchema";
-import { JsonFormsFields } from "src/components/apply-form/jsonforms/JsonFormsFields";
+import {
+  JsonFormsFields,
+  JsonFormsUiSchema,
+} from "src/components/apply-form/jsonforms";
 import LeftHandFormNav from "src/components/core/forms/LeftHandFormNav";
 import ApplyFormActionButtons from "./ApplyFormActionButtons";
 import { ApplyFormMessage } from "./ApplyFormMessage";
@@ -287,12 +289,14 @@ const ApplyForm = ({
             {jsonFormsUiSchema ? (
               <JsonFormsFields
                 key={saved ? "after-save" : "before-save"}
-                errors={saved ? displayValidationWarnings : null}
-                formData={formObject}
-                schema={formSchema}
-                uiSchema={jsonFormsUiSchema}
-                formContext={formContextValue}
-                isFormLocked={isFormLocked}
+                schema={formSchema as object}
+                uischema={jsonFormsUiSchema}
+                data={formObject}
+                readonly={isFormLocked}
+                onChange={handleFormEdited}
+                warnings={saved ? (displayValidationWarnings ?? []) : []}
+                onListEntryRemove={handleFieldListEntryDelete}
+                sggFormContext={formContextValue}
               />
             ) : (
               <FormFields

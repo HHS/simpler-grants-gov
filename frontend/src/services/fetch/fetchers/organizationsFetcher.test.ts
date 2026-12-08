@@ -297,6 +297,27 @@ describe("updateOrganizationUserRoles", () => {
       },
     });
   });
+
+  it("sends is_external when it's provided", async () => {
+    mockGetSession.mockResolvedValue({ token: "faketoken" });
+
+    fetchOrganizationMock.mockReturnValue({
+      ok: true,
+      status: 200,
+      json: () => ({ data: { fake: "updated-user" } }),
+    });
+    fetchOrganizationWithMethodMock.mockReturnValue(fetchOrganizationMock);
+
+    await updateOrganizationUserRoles("org-123", "user-1", ["role-1"], false);
+
+    expect(fetchOrganizationMock).toHaveBeenCalledWith({
+      subPath: "org-123/users/user-1",
+      body: {
+        role_ids: ["role-1"],
+        is_external: false,
+      },
+    });
+  });
 });
 
 describe("removeOrganizationUser", () => {
