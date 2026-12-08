@@ -1,4 +1,5 @@
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/certification/signer.tsp";
@@ -12,6 +13,10 @@ namespace Forms.SF424BMandatory;
 
 // The data only: how an applicant is shown it is `SF424BMandatoryLayout`, in layout.tsp.
 /** Assurances for Non-Construction Programs (SF-424B - Mandatory), Grants.gov version 1.1. */
+@Sgg.sync(#{
+  instructions: "41318bb6-ad17-4951-9934-5095d5893bfe",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "sf424b-mandatory",
   formName: "Assurances for Non-Construction Programs (SF-424B - Mandatory)",

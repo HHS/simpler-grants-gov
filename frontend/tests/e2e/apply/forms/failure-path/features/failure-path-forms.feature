@@ -59,6 +59,7 @@ Feature: Apply - Application Form Failure Path
 			| sf424-individual                     | SF-424 Individual                           | required fields left empty                        |
 			| sf424-mandatory                      | SF424 Mandatory Form                        | required fields left empty                        |
 			| sf424b-r-r                           | SF-424B (R&R) (Generated)                   | required fields left empty                        |
+			| sf424b-mandatory                     | SF-424B Mandatory (Generated)               | required fields left empty                        |
 			| sf424-r-r                            | SF-424 (R&R)                                | required fields left empty                        |
 			| sf424-r-r-multi-project-cover        | SF-424 R&R Multi-Project Cover              | required fields left empty                        |
 			| sf424a                               | SF-424A                                     | required fields left empty                        |
