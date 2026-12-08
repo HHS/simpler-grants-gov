@@ -1,4 +1,5 @@
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/certification/signer.tsp";
@@ -12,6 +13,10 @@ namespace Forms.SF424D;
 
 // The data only: how an applicant is shown it is `SF424DLayout`, in layout.tsp.
 /** Assurances for Construction Programs (SF-424D), Grants.gov version 1.1. */
+@Sgg.sync(#{
+  instructions: "377efe51-ed5e-4809-be48-a959b2cc8f7f",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "sf424d",
   formName: "Assurances for Construction Programs (SF-424D)",
