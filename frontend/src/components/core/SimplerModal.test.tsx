@@ -366,9 +366,10 @@ describe("SimplerModal", () => {
     });
 
     it("passes accessibility scan", async () => {
+      const modalRef = createRef<ModalRef>();
       render(
         <SimplerModal
-          modalRef={createRef()}
+          modalRef={modalRef}
           titleText="title text"
           modalId="modal-id"
           descriptionId="modal-id-description"
@@ -376,6 +377,8 @@ describe("SimplerModal", () => {
           <p id="modal-id-description">content</p>
         </SimplerModal>,
       );
+      openModal(modalRef);
+      expect(screen.getByRole("dialog")).toHaveAccessibleName("title text");
 
       // This file's createPortal spy portals the dialog to document.body, as the
       // app does, so the render container is empty - scan document.body instead.

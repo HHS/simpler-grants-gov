@@ -28,7 +28,9 @@ export function PendingActionButton({
       >
         {isPending ? (
           <>
-            <Spinner />
+            <span aria-hidden="true">
+              <Spinner />
+            </span>
             {pendingText}
           </>
         ) : (

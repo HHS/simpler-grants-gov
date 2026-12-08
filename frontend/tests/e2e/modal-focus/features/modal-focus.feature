@@ -30,4 +30,4 @@ Feature: Modal focus management
     And the pending status is announced
     And pressing it again does not send a second delete
     When the delete finishes
-    Then the dialog shows that the query was deleted
+    Then the saved search is removed from the list

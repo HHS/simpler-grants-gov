@@ -176,9 +176,10 @@ test.describe("Modal focus management", () => {
         await page.keyboard.press("Enter");
 
         releaseDelete();
+        await expect(openDelete).toHaveCount(0, { timeout: TIMEOUT });
         await expect(
-          page.getByRole("heading", { name: "Query successfully updated" }),
-        ).toBeVisible({ timeout: TIMEOUT });
+          page.getByRole("link", { name: savedSearchName }),
+        ).toHaveCount(0);
         expect(deleteRequests).toHaveLength(1);
       } finally {
         await page.unrouteAll({ behavior: "ignoreErrors" });

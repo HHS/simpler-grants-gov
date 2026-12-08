@@ -38,6 +38,7 @@ describe("PendingActionButton", () => {
     const button = screen.getByRole("button", { name: "Removing" });
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toBeEnabled();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     button.focus();
     expect(button).toHaveFocus();
 
