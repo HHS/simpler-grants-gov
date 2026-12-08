@@ -19,6 +19,8 @@ MODULE = "infra/nofos/service"
 ENVIRONMENT = "infra-dev"
 LABEL = "dev"
 SUCCESS = "Document audit index complete: 0 events missing."
+RESULT_VALIDATOR = None
+REQUIRE_ZERO_UNRESOLVED_OWNERSHIP = True
 COMPLETION_MESSAGE = (
     "{label} backfill and completeness check passed. Constance is unchanged; you may "
     "now enable DOCUMENT_HISTORY_INDEX_ENABLED in {environment} and test history."
@@ -176,7 +178,7 @@ def read_counts(log_options, container_name, task_arn, diagnose=False, verify=Fa
         ),
     }
     complete = False
-    ownership_resolved = False
+    ownership_resolved = not REQUIRE_ZERO_UNRESOLVED_OWNERSHIP
     diagnostic_received = False
     verification_received = False
     # Output only the application's known count messages, never arbitrary logs.
@@ -229,6 +231,9 @@ def read_counts(log_options, container_name, task_arn, diagnose=False, verify=Fa
                     diagnostic_received = True
                 continue
             if message == SUCCESS:
+                complete = True
+                print(message, flush=True)
+            elif RESULT_VALIDATOR and RESULT_VALIDATOR(message):
                 complete = True
                 print(message, flush=True)
             elif re.fullmatch(
