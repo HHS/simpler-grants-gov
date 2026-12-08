@@ -35,3 +35,27 @@ model Signer {
   @Sgg.postPopulate(Sgg.PostPopulationRule.currentDate)
   dateSigned?: Questions.Certifications.DateSigned;
 }
+
+// The SF-424B and SF-424D assurances ask only the signer's title. Grants.gov writes the
+// signature in place of a name.
+/** The authorized certifying official who signs the assurances. */
+@Meta.question(#{ id: "certification/assurance-signer" })
+@Meta.tag(Catalogue.Tag.person)
+@UI.label("Signer")
+model AssuranceSigner {
+  title: Questions.People.PersonTitle;
+
+  /** Completed by Grants.gov upon submission. */
+  @UI.label("Signature")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Sgg.postPopulate(Sgg.PostPopulationRule.signature)
+  signature?: Questions.Certifications.Signature;
+
+  /** Completed by Grants.gov upon submission. */
+  @UI.label("Date Signed")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Sgg.postPopulate(Sgg.PostPopulationRule.currentDate)
+  dateSigned?: Questions.Certifications.DateSigned;
+}
