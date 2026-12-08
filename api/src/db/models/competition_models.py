@@ -15,6 +15,7 @@ from src.constants.lookup_constants import (
     ApplicationStatus,
     CompetitionOpenToApplicant,
     FormFamily,
+    FormRenderer,
     FormType,
 )
 from src.db.models.api_schema_table import ApiSchemaTable
@@ -34,7 +35,6 @@ from src.util.file_util import pre_sign_file_location, safe_presign_or_s3_cdnify
 # Add conditional import for type checking
 if TYPE_CHECKING:
     from src.db.models.user_models import ApplicationUser, User
-    from src.db.models.workflow_models import Workflow
 
 
 class Competition(ApiSchemaTable, TimestampMixin):
@@ -145,6 +145,13 @@ class Competition(ApiSchemaTable, TimestampMixin):
             return False
         return self.has_open_date
 
+    @property
+    def is_legacy_package(self) -> bool:
+        """The competition is an application package from Grants.gov.
+        Only the Grants.gov transformation sets the legacy package ID.
+        """
+        return self.legacy_package_id is not None
+
 
 class CompetitionInstruction(ApiSchemaTable, TimestampMixin):
     __tablename__ = "competition_instruction"
@@ -210,6 +217,7 @@ class Form:
     form_type: FormType | None = None
     sgg_version: str | None = None
     is_deprecated: bool | None = None
+    form_renderer: FormRenderer = FormRenderer.SGG
 
 
 class CompetitionForm(ApiSchemaTable, TimestampMixin):
@@ -266,7 +274,7 @@ class Application(ApiSchemaTable, TimestampMixin):
     )
 
     organization_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID, ForeignKey(Organization.organization_id)
+        UUID, ForeignKey(Organization.organization_id), index=True
     )
     organization: Mapped[Organization | None] = relationship(
         Organization, uselist=False, back_populates="applications"
@@ -319,19 +327,15 @@ class Application(ApiSchemaTable, TimestampMixin):
         cascade="all, delete-orphan",
     )
 
-    # We mostly add this so if we delete an application, any corresponding
-    # workflows are deleted as well.
-    workflows: Mapped[list[Workflow]] = relationship(
-        "Workflow",
-        back_populates="application",
-        uselist=True,
-        cascade="all, delete-orphan",
-    )
-
     @property
     def users(self) -> list[User]:
         """Return the list of User objects associated with this application"""
         return [app_user.user for app_user in self.application_users]
+
+    @property
+    def application_display_name(self) -> str:
+        """Application name, falling back to the competition title, then a default label"""
+        return self.application_name or self.competition.competition_title or "Untitled Application"
 
 
 class ApplicationForm(ApiSchemaTable, TimestampMixin):
@@ -439,15 +443,6 @@ class ApplicationSubmission(ApiSchemaTable, TimestampMixin):
     application_submission_number: Mapped[str | None]
     project_title: Mapped[str | None]
     total_requested_amount: Mapped[Decimal | None]
-
-    # We mostly add this so if we delete a submission, any corresponding
-    # workflows are deleted as well.
-    workflows: Mapped[list[Workflow]] = relationship(
-        "Workflow",
-        back_populates="application_submission",
-        uselist=True,
-        cascade="all, delete-orphan",
-    )
 
     application_submission_notes: Mapped[list[ApplicationSubmissionNote]] = relationship(
         back_populates="application_submission",

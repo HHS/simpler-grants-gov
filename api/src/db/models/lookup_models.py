@@ -6,15 +6,6 @@ from src.constants.lookup_constants import (
     ApplicantType,
     ApplicationAuditEvent,
     ApplicationStatus,
-    ApprovalResponseType,
-    ApprovalType,
-    AwardRecommendationAttachmentType,
-    AwardRecommendationAuditEvent,
-    AwardRecommendationReviewType,
-    AwardRecommendationRiskType,
-    AwardRecommendationStatus,
-    AwardRecommendationType,
-    AwardSelectionMethod,
     CompetitionOpenToApplicant,
     ExternalUserType,
     ExtractType,
@@ -27,7 +18,6 @@ from src.constants.lookup_constants import (
     JobType,
     NotificationQueueStatus,
     NotificationType,
-    OpportunityAuditEvent,
     OpportunityCategory,
     OpportunityStatus,
     OrganizationAuditEvent,
@@ -37,7 +27,6 @@ from src.constants.lookup_constants import (
     SamGovImportType,
     SamGovProcessingStatus,
     UserType,
-    WorkflowType,
 )
 from src.db.models.api_schema_table import ApiSchemaTable
 from src.db.models.base import TimestampMixin
@@ -124,17 +113,6 @@ FUNDING_INSTRUMENT_CONFIG: LookupConfig[FundingInstrument] = LookupConfig(
         LookupStr(FundingInstrument.GRANT, 2),
         LookupStr(FundingInstrument.PROCUREMENT_CONTRACT, 3),
         LookupStr(FundingInstrument.OTHER, 4),
-    ]
-)
-
-AWARD_SELECTION_METHOD_CONFIG: LookupConfig[AwardSelectionMethod] = LookupConfig(
-    [
-        LookupStr(AwardSelectionMethod.MERIT_REVIEW_RANKING_ONLY, 1),
-        LookupStr(AwardSelectionMethod.MERIT_REVIEW_RANKING_WITH_OTHER_FACTORS, 2),
-        LookupStr(AwardSelectionMethod.FORMULA, 3),
-        LookupStr(AwardSelectionMethod.SINGLE_SOURCE, 4),
-        LookupStr(AwardSelectionMethod.SOLE_SOURCE, 5),
-        LookupStr(AwardSelectionMethod.OTHER, 6),
     ]
 )
 
@@ -246,74 +224,6 @@ APPLICATION_STATUS_CONFIG: LookupConfig[ApplicationStatus] = LookupConfig(
     ]
 )
 
-AWARD_RECOMMENDATION_ATTACHMENT_TYPE_CONFIG: LookupConfig[AwardRecommendationAttachmentType] = (
-    LookupConfig(
-        [
-            LookupStr(AwardRecommendationAttachmentType.STANDARD_TERMS, 1),
-            LookupStr(AwardRecommendationAttachmentType.STANDARD_CONDITIONS, 2),
-            LookupStr(AwardRecommendationAttachmentType.PROGRAM_TERMS, 3),
-            LookupStr(AwardRecommendationAttachmentType.PROGRAM_CONDITIONS, 4),
-            LookupStr(AwardRecommendationAttachmentType.OTHER, 5),
-        ]
-    )
-)
-
-AWARD_RECOMMENDATION_STATUS_CONFIG: LookupConfig[AwardRecommendationStatus] = LookupConfig(
-    [
-        LookupStr(AwardRecommendationStatus.DRAFT, 1),
-        LookupStr(AwardRecommendationStatus.IN_REVIEW, 2),
-        LookupStr(AwardRecommendationStatus.APPROVED, 3),
-        LookupStr(AwardRecommendationStatus.SUBMITTED, 4),
-        LookupStr(AwardRecommendationStatus.REVISION_REQUESTED, 5),
-        LookupStr(AwardRecommendationStatus.IN_REVISION, 6),
-    ]
-)
-
-AWARD_RECOMMENDATION_TYPE_CONFIG: LookupConfig[AwardRecommendationType] = LookupConfig(
-    [
-        LookupStr(AwardRecommendationType.RECOMMENDED_FOR_FUNDING, 1),
-        LookupStr(AwardRecommendationType.RECOMMENDED_WITHOUT_FUNDING, 2),
-        LookupStr(AwardRecommendationType.NOT_RECOMMENDED, 3),
-    ]
-)
-
-AWARD_RECOMMENDATION_REVIEW_TYPE_CONFIG: LookupConfig[AwardRecommendationReviewType] = LookupConfig(
-    [
-        LookupStr(AwardRecommendationReviewType.MERIT_REVIEW, 1),
-        LookupStr(AwardRecommendationReviewType.APPLICATION_BUDGET_REVIEW, 2),
-        LookupStr(AwardRecommendationReviewType.PROGRAMMATIC_REVIEW, 3),
-        LookupStr(AwardRecommendationReviewType.BUSINESS_AND_RISK_REVIEW, 4),
-    ]
-)
-
-AWARD_RECOMMENDATION_RISK_TYPE_CONFIG: LookupConfig[AwardRecommendationRiskType] = LookupConfig(
-    [
-        LookupStr(AwardRecommendationRiskType.ADDITIONAL_MONITORING, 1),
-    ]
-)
-
-AWARD_RECOMMENDATION_AUDIT_EVENT_CONFIG: LookupConfig[AwardRecommendationAuditEvent] = LookupConfig(
-    [
-        LookupStr(AwardRecommendationAuditEvent.AWARD_RECOMMENDATION_CREATED, 1),
-        LookupStr(AwardRecommendationAuditEvent.AWARD_RECOMMENDATION_UPDATED, 2),
-        LookupStr(AwardRecommendationAuditEvent.ATTACHMENT_CREATED, 3),
-        LookupStr(AwardRecommendationAuditEvent.ATTACHMENT_UPDATED, 4),
-        LookupStr(AwardRecommendationAuditEvent.ATTACHMENT_DELETED, 5),
-        LookupStr(AwardRecommendationAuditEvent.EXCEPTION_CREATED, 6),
-        LookupStr(AwardRecommendationAuditEvent.EXCEPTION_UPDATED, 7),
-        LookupStr(AwardRecommendationAuditEvent.EXCEPTION_DELETED, 8),
-        LookupStr(AwardRecommendationAuditEvent.RISK_CREATED, 9),
-        LookupStr(AwardRecommendationAuditEvent.RISK_UPDATED, 10),
-        LookupStr(AwardRecommendationAuditEvent.RISK_DELETED, 11),
-        LookupStr(AwardRecommendationAuditEvent.APPLICATION_SUBMISSION_UPDATED, 12),
-        LookupStr(AwardRecommendationAuditEvent.REVIEW_CREATED, 13),
-        LookupStr(AwardRecommendationAuditEvent.REVIEW_UPDATED, 14),
-        LookupStr(AwardRecommendationAuditEvent.REVIEW_DELETED, 15),
-        LookupStr(AwardRecommendationAuditEvent.AWARD_RECOMMENDATION_SUBMISSION_UPDATED, 16),
-        LookupStr(AwardRecommendationAuditEvent.AWARD_RECOMMENDATION_DELETED, 17),
-    ]
-)
-
 PRIVILEGE_CONFIG: LookupConfig[Privilege] = LookupConfig(
     [
         LookupStr(Privilege.MANAGE_ORG_MEMBERS, 1),
@@ -333,27 +243,10 @@ PRIVILEGE_CONFIG: LookupConfig[Privilege] = LookupConfig(
         LookupStr(Privilege.MANAGE_INTERNAL_ROLES, 15),
         LookupStr(Privilege.MANAGE_COMPETITION, 16),
         LookupStr(Privilege.READ_TEST_USER_TOKEN, 17),
-        LookupStr(Privilege.VIEW_OPPORTUNITY, 18),
-        LookupStr(Privilege.CREATE_OPPORTUNITY, 19),
-        LookupStr(Privilege.UPDATE_OPPORTUNITY, 20),
-        LookupStr(Privilege.PUBLISH_OPPORTUNITY, 21),
-        LookupStr(Privilege.INTERNAL_WORKFLOW_ACCESS, 22),
-        LookupStr(Privilege.PROGRAM_OFFICER_APPROVAL, 23),
-        LookupStr(Privilege.BUDGET_OFFICER_APPROVAL, 24),
         LookupStr(Privilege.VIEW_ORG_SAVED_OPPORTUNITIES, 25),
         LookupStr(Privilege.MODIFY_ORG_SAVED_OPPORTUNITIES, 26),
-        LookupStr(Privilege.INTERNAL_WORKFLOW_EVENT_SEND, 27),
-        LookupStr(Privilege.VIEW_AWARD_RECOMMENDATION, 28),
-        LookupStr(Privilege.CREATE_AWARD_RECOMMENDATION, 29),
-        LookupStr(Privilege.UPDATE_AWARD_RECOMMENDATION, 30),
-        LookupStr(Privilege.SUBMIT_AWARD_RECOMMENDATION, 31),
         LookupStr(Privilege.INTERNAL_S3_SCAN, 32),
         LookupStr(Privilege.MANAGE_TEST_USER_TOKEN, 33),
-        LookupStr(Privilege.PQC_REVIEWER, 34),
-        LookupStr(Privilege.GMS_REVIEWER, 35),
-        LookupStr(Privilege.FMO_REVIEWER, 36),
-        LookupStr(Privilege.GMO_REVIEWER, 37),
-        LookupStr(Privilege.FINAL_AWARD_REC_APPROVER, 38),
     ]
 )
 
@@ -392,58 +285,11 @@ USER_TYPE_CONFIG: LookupConfig[UserType] = LookupConfig(
     ]
 )
 
-WORKFLOW_TYPE_CONFIG: LookupConfig[WorkflowType] = LookupConfig(
-    [
-        LookupStr(WorkflowType.OPPORTUNITY_PUBLISH, 1),
-        LookupStr(WorkflowType.APPLICATION_SUBMISSION, 2),
-        LookupStr(WorkflowType.INITIAL_PROTOTYPE, 3),
-        LookupStr(WorkflowType.BASIC_TEST_WORKFLOW, 4),
-        LookupStr(WorkflowType.NO_CONCURRENT_TEST_WORKFLOW, 5),
-        LookupStr(WorkflowType.LIMITED_APPROVAL_TEST_WORKFLOW, 6),
-        LookupStr(WorkflowType.AWARD_RECOMMENDATION_REVIEW, 7),
-    ]
-)
-
-APPROVAL_TYPE_CONFIG: LookupConfig[ApprovalType] = LookupConfig(
-    [
-        LookupStr(ApprovalType.INITIAL_PROTOTYPE_APPROVAL, 1),
-        LookupStr(ApprovalType.PROGRAM_OFFICER_APPROVAL, 2),
-        LookupStr(ApprovalType.BUDGET_OFFICER_APPROVAL, 3),
-        LookupStr(ApprovalType.PQC_APPROVAL, 4),
-        LookupStr(ApprovalType.GMS_APPROVAL, 5),
-        LookupStr(ApprovalType.FMO_APPROVAL, 6),
-        LookupStr(ApprovalType.GMO_APPROVAL, 7),
-        LookupStr(ApprovalType.AGENCY_APPROVAL, 8),
-        LookupStr(ApprovalType.DEPARTMENTAL_APPROVAL, 9),
-        LookupStr(ApprovalType.INTERAGENCY_APPROVAL, 10),
-        LookupStr(ApprovalType.EXECUTIVE_APPROVAL, 11),
-    ]
-)
-
-APPROVAL_RESPONSE_TYPE_CONFIG: LookupConfig[ApprovalResponseType] = LookupConfig(
-    [
-        LookupStr(ApprovalResponseType.APPROVED, 1),
-        LookupStr(ApprovalResponseType.DECLINED, 2),
-        LookupStr(ApprovalResponseType.REQUIRES_MODIFICATION, 3),
-    ]
-)
-
 ORGANIZATION_AUDIT_EVENT_CONFIG: LookupConfig[OrganizationAuditEvent] = LookupConfig(
     [
         LookupStr(OrganizationAuditEvent.USER_ADDED, 1),
         LookupStr(OrganizationAuditEvent.USER_UPDATED, 2),
         LookupStr(OrganizationAuditEvent.USER_REMOVED, 3),
-    ]
-)
-
-OPPORTUNITY_AUDIT_EVENT_CONFIG: LookupConfig[OpportunityAuditEvent] = LookupConfig(
-    [
-        LookupStr(OpportunityAuditEvent.OPPORTUNITY_CREATED, 1),
-        LookupStr(OpportunityAuditEvent.OPPORTUNITY_UPDATED, 2),
-        LookupStr(OpportunityAuditEvent.OPPORTUNITY_SUMMARY_CREATED, 3),
-        LookupStr(OpportunityAuditEvent.OPPORTUNITY_SUMMARY_UPDATED, 4),
-        LookupStr(OpportunityAuditEvent.COMPETITION_CREATED, 5),
-        LookupStr(OpportunityAuditEvent.COMPETITION_UPDATED, 6),
     ]
 )
 
@@ -465,7 +311,6 @@ JOB_TYPE_CONFIG: LookupConfig[JobType] = LookupConfig(
         LookupStr(JobType.LOAD_TRANSFORM, 4),
         LookupStr(JobType.SETUP_FOREIGN_TABLES, 5),
         LookupStr(JobType.LOAD_OPPORTUNITY_DATA_OPENSEARCH, 6),
-        LookupStr(JobType.SETUP_LOWER_ENV_AGENCIES, 7),
         LookupStr(JobType.CREATE_ANALYTICS_DB_CSVS, 8),
         LookupStr(JobType.CREATE_APPLICATION_SUBMISSION, 9),
         LookupStr(JobType.SETUP_CERT_USER, 10),
@@ -476,6 +321,9 @@ JOB_TYPE_CONFIG: LookupConfig[JobType] = LookupConfig(
         LookupStr(JobType.LOAD_AGENCY_DATA_OPENSEARCH, 16),
         LookupStr(JobType.EXPORT_OPPORTUNITY_DATA, 17),
         LookupStr(JobType.CHECK_XSD_DRIFT, 18),
+        LookupStr(JobType.NEW_OPPORTUNITY_NOTIFICATION, 19),
+        LookupStr(JobType.COUNT_SUBMITTED_APPLICATIONS, 20),
+        LookupStr(JobType.DAILY_APPLICATION_SUBMISSION_COUNTS, 21),
     ]
 )
 
@@ -558,20 +406,6 @@ class LkFundingInstrument(ApiLookupTable, TimestampMixin):
     def from_lookup(cls, lookup: Lookup) -> LkFundingInstrument:
         return LkFundingInstrument(
             funding_instrument_id=lookup.lookup_val, description=lookup.get_description()
-        )
-
-
-@LookupRegistry.register_lookup(AWARD_SELECTION_METHOD_CONFIG)
-class LkAwardSelectionMethod(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_selection_method"
-
-    award_selection_method_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardSelectionMethod:
-        return LkAwardSelectionMethod(
-            award_selection_method_id=lookup.lookup_val, description=lookup.get_description()
         )
 
 
@@ -752,96 +586,6 @@ class LkApplicationStatus(ApiLookupTable, TimestampMixin):
         )
 
 
-@LookupRegistry.register_lookup(AWARD_RECOMMENDATION_ATTACHMENT_TYPE_CONFIG)
-class LkAwardRecommendationAttachmentType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_recommendation_attachment_type"
-
-    award_recommendation_attachment_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardRecommendationAttachmentType:
-        return LkAwardRecommendationAttachmentType(
-            award_recommendation_attachment_type_id=lookup.lookup_val,
-            description=lookup.get_description(),
-        )
-
-
-@LookupRegistry.register_lookup(AWARD_RECOMMENDATION_STATUS_CONFIG)
-class LkAwardRecommendationStatus(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_recommendation_status"
-
-    award_recommendation_status_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardRecommendationStatus:
-        return LkAwardRecommendationStatus(
-            award_recommendation_status_id=lookup.lookup_val,
-            description=lookup.get_description(),
-        )
-
-
-@LookupRegistry.register_lookup(AWARD_RECOMMENDATION_TYPE_CONFIG)
-class LkAwardRecommendationType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_recommendation_type"
-
-    award_recommendation_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardRecommendationType:
-        return LkAwardRecommendationType(
-            award_recommendation_type_id=lookup.lookup_val,
-            description=lookup.get_description(),
-        )
-
-
-@LookupRegistry.register_lookup(AWARD_RECOMMENDATION_REVIEW_TYPE_CONFIG)
-class LkAwardRecommendationReviewType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_recommendation_review_type"
-
-    award_recommendation_review_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardRecommendationReviewType:
-        return LkAwardRecommendationReviewType(
-            award_recommendation_review_type_id=lookup.lookup_val,
-            description=lookup.get_description(),
-        )
-
-
-@LookupRegistry.register_lookup(AWARD_RECOMMENDATION_RISK_TYPE_CONFIG)
-class LkAwardRecommendationRiskType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_recommendation_risk_type"
-
-    award_recommendation_risk_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardRecommendationRiskType:
-        return LkAwardRecommendationRiskType(
-            award_recommendation_risk_type_id=lookup.lookup_val,
-            description=lookup.get_description(),
-        )
-
-
-@LookupRegistry.register_lookup(AWARD_RECOMMENDATION_AUDIT_EVENT_CONFIG)
-class LkAwardRecommendationAuditEvent(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_award_recommendation_audit_event"
-
-    award_recommendation_audit_event_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkAwardRecommendationAuditEvent:
-        return LkAwardRecommendationAuditEvent(
-            award_recommendation_audit_event_id=lookup.lookup_val,
-            description=lookup.get_description(),
-        )
-
-
 @LookupRegistry.register_lookup(PRIVILEGE_CONFIG)
 class LkPrivilege(ApiLookupTable, TimestampMixin):
     __tablename__ = "lk_privilege"
@@ -906,48 +650,6 @@ class LkOrganizationAuditEvent(ApiLookupTable, TimestampMixin):
         )
 
 
-@LookupRegistry.register_lookup(WORKFLOW_TYPE_CONFIG)
-class LkWorkflowType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_workflow_type"
-
-    workflow_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkWorkflowType:
-        return LkWorkflowType(
-            workflow_type_id=lookup.lookup_val, description=lookup.get_description()
-        )
-
-
-@LookupRegistry.register_lookup(APPROVAL_TYPE_CONFIG)
-class LkApprovalType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_approval_type"
-
-    approval_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkApprovalType:
-        return LkApprovalType(
-            approval_type_id=lookup.lookup_val, description=lookup.get_description()
-        )
-
-
-@LookupRegistry.register_lookup(APPROVAL_RESPONSE_TYPE_CONFIG)
-class LkApprovalResponseType(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_approval_response_type"
-
-    approval_response_type_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkApprovalResponseType:
-        return LkApprovalResponseType(
-            approval_response_type_id=lookup.lookup_val, description=lookup.get_description()
-        )
-
-
 @LookupRegistry.register_lookup(FILE_SCAN_STATUS_CONFIG)
 class LkFileScanStatus(ApiLookupTable, TimestampMixin):
     __tablename__ = "lk_file_scan_status"
@@ -972,20 +674,6 @@ class LkJobType(ApiLookupTable, TimestampMixin):
     @classmethod
     def from_lookup(cls, lookup: Lookup) -> LkJobType:
         return LkJobType(job_type_id=lookup.lookup_val, description=lookup.get_description())
-
-
-@LookupRegistry.register_lookup(OPPORTUNITY_AUDIT_EVENT_CONFIG)
-class LkOpportunityAuditEvent(ApiLookupTable, TimestampMixin):
-    __tablename__ = "lk_opportunity_audit_event"
-
-    opportunity_audit_event_id: Mapped[int] = mapped_column(primary_key=True)
-    description: Mapped[str]
-
-    @classmethod
-    def from_lookup(cls, lookup: Lookup) -> LkOpportunityAuditEvent:
-        return LkOpportunityAuditEvent(
-            opportunity_audit_event_id=lookup.lookup_val, description=lookup.get_description()
-        )
 
 
 @LookupRegistry.register_lookup(NOTIFICATION_TYPE_CONFIG)

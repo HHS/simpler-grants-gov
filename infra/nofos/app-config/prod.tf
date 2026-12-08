@@ -17,6 +17,17 @@ module "prod_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
+  # Production ALARM and OK receipt confirmed in run 41925215071.
+  # The WAF rules observe all checker requests, signed in or not.
+  enable_pdf_readability_monitoring               = true
+  monitoring_email_alert_recipient_parameter_name = "/nofos/prod/monitoring/alert-email"
+  pdf_readability_alarm_actions_enabled           = true
+  pdf_readability_waf = {
+    rate_limit      = 30
+    rate_action     = "block"
+    emergency_block = false
+  }
+
   service_override_extra_environment_variables = {
     AUTHENTICATED_PDF_READABILITY_ATTEMPT_RECORDING_ENABLED = "true"
   }

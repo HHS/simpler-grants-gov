@@ -1,0 +1,32 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:GetDashboard",
+        "cloudwatch:GetMetricStatistics",
+        "ecs:DescribeServices",
+        "ecs:DescribeTaskDefinition",
+        "ecs:DescribeTasks",
+        "ecs:ListTasks",
+        "elasticloadbalancing:DescribeLoadBalancerAttributes",
+        "elasticloadbalancing:DescribeTargetGroups",
+        "elasticloadbalancing:GetLoadBalancerWebACL",
+        "logs:DescribeLogGroups",
+        "logs:DescribeSubscriptionFilters",
+        "sns:ListSubscriptionsByTopic",
+        "sts:GetCallerIdentity",
+        "wafv2:GetWebACL",
+        "wafv2:GetWebACLForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["wafv2:GetLoggingConfiguration"],
+      "Resource": "arn:aws:wafv2:us-east-1:315341936575:regional/webacl/nofos-prod-wafv2-web-acl/*"
+    }
+  ]
+}

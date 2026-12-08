@@ -59,10 +59,7 @@ class BaseUserApiKey(Base):
     __abstract__ = True
 
     key_name: Mapped[str]
-    key_id: Mapped[str] = mapped_column(
-        unique=True, index=True, comment="AWS API Gateway key identifier"
-    )
-    # Keyed hash of key_id. Reads still use key_id until the switch over to the hash.
+    # Keyed hash of the API key. The raw key is never stored, only returned once on create.
     key_id_hash: Mapped[str] = mapped_column(
         unique=True,
         index=True,

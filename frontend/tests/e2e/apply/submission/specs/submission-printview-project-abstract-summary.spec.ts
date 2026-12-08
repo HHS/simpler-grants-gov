@@ -18,10 +18,7 @@ import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
-import {
-  skipNonChromeOnStaging,
-  skipWebkit,
-} from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import {
   verifyFormStatusAfterSave,
@@ -39,36 +36,41 @@ import {
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
 
-const { APPLY, APPLY_FORMS, CORE_REGRESSION, SMOKE, GRANTEE } = VALID_TAGS;
+const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
 
-// Only the opportunity number is declared here.
-// All opportunity/form details are resolved from form specific fixtures.
-const OPPORTUNITY_NUMBER = "TEST-PRINT-ORG-IND-ON01";
-const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
-
 const applicantScenarios = [
+  { label: "Project Abstract Summary", number: "TEST-PRINT-ORG-IND-ON01" },
   {
-    testName: `Complete the Project Abstract Summary Form Submission and Print View workflow for an Organization user`,
-    orgLabel: testOrgLabel,
+    label: "generated Project Abstract Summary",
+    number: "E2E-PABSSG-ORG-IND-01",
   },
-  {
-    testName: `Complete the Project Abstract Summary Form Submission and Print View workflow for an Individual user`,
-    orgLabel: undefined,
-  },
-] as const;
+].flatMap(({ label, number }) => {
+  const opportunityConfig = loadOpportunityConfig(number);
+  return [
+    {
+      testName: `Complete the ${label} Form Submission and Print View workflow for an Organization user`,
+      orgLabel: testOrgLabel,
+      opportunityConfig,
+    },
+    {
+      testName: `Complete the ${label} Form Submission and Print View workflow for an Individual user`,
+      orgLabel: undefined,
+      opportunityConfig,
+    },
+  ];
+});
 
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
-  skipWebkit(testInfo);
 });
 
-for (const { testName, orgLabel } of applicantScenarios) {
+for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
   test(
     testName,
-    { tag: [SMOKE, GRANTEE, APPLY, APPLY_FORMS, CORE_REGRESSION] },
+    { tag: [APPLY_FORMS, FULL_REGRESSION] },
     async (
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,

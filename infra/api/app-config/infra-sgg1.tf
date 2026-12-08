@@ -5,7 +5,8 @@
 # and every bucket anyway, and the account was at its 5-VPC quota. Settings that are
 # environment-specific:
 #   - HTTPS: ACM certificates are imported into this account; DNS is managed externally.
-#   - Notifications: no SES domain identity yet.
+#   - Notifications: sends through infra-dev's existing dev.simpler.grants.gov SES identity
+#     (see external_ses_email_domains in infra/api/service/notifications.tf).
 #   - New Relic entity GUIDs: create the infra-sgg1 entities, then fill these in.
 #   - search_sso_admin_role_name: the reserved-SSO role suffix is generated per
 #     AWS account, so it is overridden with the "dev" account's (same value
@@ -31,13 +32,13 @@ module "infra_sgg1_config" {
 
   has_database                  = local.has_database
   database_enable_http_endpoint = true
-  database_engine_version       = "17.7"
-  database_newrelic_entity_guid = "" # Populate once the New Relic entity for the infra-sgg1 RDS cluster exists
+  database_engine_version       = "17.9" # Matches the live cluster (auto minor upgrade)
+  database_newrelic_entity_guid = ""     # Populate once the New Relic entity for the infra-sgg1 RDS cluster exists
   database_deletion_protection  = false
 
   has_incident_management_service = local.has_incident_management_service
   enable_identity_provider        = local.enable_identity_provider
-  enable_notifications            = false # Enable once an SES domain identity exists for infra-sgg1
+  enable_notifications            = false # Uses infra-dev's external SES identity instead of creating its own
 
   service_newrelic_entity_guid      = "" # Populate once the New Relic entity for the infra-sgg1 primary ALB exists
   service_newrelic_mtls_entity_guid = "" # Populate once the New Relic entity for the infra-sgg1 mTLS ALB exists
@@ -48,9 +49,10 @@ module "infra_sgg1_config" {
   instance_scaling_min_capacity   = 2
   instance_scaling_max_capacity   = 4
 
-  database_min_capacity   = 2
+  # Single writer, no reader: low-traffic team env (30-day writer avg ~2 ACU).
+  database_min_capacity   = 0.5
   database_max_capacity   = 4
-  database_instance_count = 2
+  database_instance_count = 1
 
   has_search            = true
   search_engine_version = "OpenSearch_2.15"
@@ -60,16 +62,12 @@ module "infra_sgg1_config" {
 
   service_override_extra_environment_variables = {
 
-    ENABLE_WORKFLOW_ENDPOINTS             = 1
-    ENABLE_AWARD_RECOMMENDATION_ENDPOINTS = 1
-    ENABLE_GRANTOR_OPPORTUNITY_ENDPOINTS  = 1
-    ENABLE_FILE_UPLOAD_ENDPOINTS          = 1
+    ENABLE_FILE_UPLOAD_ENDPOINTS = 1
 
     # Email notification
     RESET_EMAILS_WITHOUT_SENDING = "true"
 
     # PDF Generation
-    FRONTEND_URL             = "https://sgg1.teams.simpler.grants.gov"
     DOCRAPTOR_TEST_MODE      = "true"
     PDF_GENERATION_USE_MOCKS = "false"
 
@@ -81,5 +79,7 @@ module "infra_sgg1_config" {
   # Defaults to `false`. Uncomment the next line to enable.
   # enable_command_execution = true
 
-  enable_workflow_service = true
+  enable_submission_consumer = true
+
+  enable_processor_service = true
 }

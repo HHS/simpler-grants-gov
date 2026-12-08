@@ -105,9 +105,8 @@ const headers = [
       },
     ],
   },
-  // don't cache user specific pages: saved-opportunities, saved-search-queries
   {
-    source: "/saved/:path*",
+    source: "/print/:path*",
     headers: [
       {
         key: "Cache-Control",
@@ -115,9 +114,10 @@ const headers = [
       },
     ],
   },
-  // don't cache the user specific page for applications
+  // don't cache the post-sign-in redirect page, which can carry a signed-out
+  // user's saved destination (locales from src/i18n/config.ts)
   {
-    source: "/applications",
+    source: "/:locale(en|es)?/login",
     headers: [
       {
         key: "Cache-Control",
@@ -276,21 +276,6 @@ const nextConfig = {
       {
         source: "/saved-search-queries",
         destination: "/workspace/saved-search-queries",
-        permanent: false,
-      },
-      {
-        source: "/opportunity/:opportunity_id/edit",
-        destination: "/grantor/opportunity/:opportunity_id/edit",
-        permanent: false,
-      },
-      {
-        source: "/opportunities",
-        destination: "/grantor/opportunities",
-        permanent: false,
-      },
-      {
-        source: "/opportunities/create",
-        destination: "/grantor/opportunities/create",
         permanent: false,
       },
     ];

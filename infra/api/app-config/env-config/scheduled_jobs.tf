@@ -54,16 +54,6 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    grantee1 = [
-      "flask",
-      "data-migration",
-      "load-transform",
-      "--load",
-      "--transform",
-      "--set-current",
-      "--store-version"
-    ],
-    # Mirrors grantee1.
     "infra-sgg2" = [
       "flask",
       "data-migration",
@@ -83,16 +73,7 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    grantee2 = [
-      "flask",
-      "data-migration",
-      "load-transform",
-      "--load",
-      "--transform",
-      "--set-current",
-      "--store-version"
-    ],
-    # Mirrors grantee2.
+    # Mirrors infra-sgg3.
     grantor1 = [
       "flask",
       "data-migration",
@@ -141,27 +122,11 @@ locals {
     staging          = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
     "infra-staging"  = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
     "infra-training" = ["flask", "task", "sam-extracts"]
-    grantee1         = ["flask", "task", "sam-extracts"]
     "infra-sgg2"     = ["flask", "task", "sam-extracts"]
     "infra-sgg3"     = ["flask", "task", "sam-extracts"]
-    grantee2         = ["flask", "task", "sam-extracts"]
     grantor1         = ["flask", "task", "sam-extracts"]
     "infra-sgg1"     = ["flask", "task", "sam-extracts"]
     prod             = ["flask", "task", "sam-extracts"]
-  }
-  setup-lower-env-agencies-state = {
-    dev              = "ENABLED"
-    "infra-dev"      = "ENABLED"
-    staging          = "ENABLED"
-    "infra-staging"  = "ENABLED"
-    "infra-training" = "DISABLED"
-    grantee1         = "DISABLED"
-    "infra-sgg2"     = "DISABLED"
-    "infra-sgg3"     = "DISABLED"
-    grantee2         = "DISABLED"
-    grantor1         = "DISABLED"
-    "infra-sgg1"     = "DISABLED"
-    prod             = "DISABLED"
   }
   build-automatic-opportunities-state = {
     dev              = "ENABLED"
@@ -169,10 +134,8 @@ locals {
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "DISABLED"
     "infra-sgg2"     = "DISABLED"
     "infra-sgg3"     = "DISABLED"
-    grantee2         = "DISABLED"
     grantor1         = "DISABLED"
     "infra-sgg1"     = "DISABLED"
     prod             = "DISABLED"
@@ -183,10 +146,8 @@ locals {
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "ENABLED"
     "infra-sgg2"     = "ENABLED"
     "infra-sgg3"     = "ENABLED"
-    grantee2         = "ENABLED"
     grantor1         = "ENABLED"
     "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
@@ -197,10 +158,8 @@ locals {
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "ENABLED"
     "infra-sgg2"     = "ENABLED"
     "infra-sgg3"     = "ENABLED"
-    grantee2         = "ENABLED"
     grantor1         = "ENABLED"
     "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
@@ -211,10 +170,8 @@ locals {
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "ENABLED"
     "infra-sgg2"     = "ENABLED"
     "infra-sgg3"     = "ENABLED"
-    grantee2         = "ENABLED"
     grantor1         = "ENABLED"
     "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
@@ -225,12 +182,23 @@ locals {
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "DISABLED"
+    "infra-sgg2"     = "DISABLED"
+    "infra-sgg3"     = "DISABLED"
+    grantor1         = "DISABLED"
+    "infra-sgg1"     = "DISABLED"
+    prod             = "ENABLED"
+  }
+  new-opportunity-notification-state = {
+    dev              = "ENABLED"
+    "infra-dev"      = "ENABLED"
+    staging          = "ENABLED"
+    "infra-staging"  = "ENABLED"
+    "infra-training" = "ENABLED"
     "infra-sgg2"     = "DISABLED"
     "infra-sgg3"     = "DISABLED"
     grantee2         = "DISABLED"
     grantor1         = "DISABLED"
-    "infra-sgg1"     = "DISABLED"
+    "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
   }
   scheduled_jobs = {
@@ -346,15 +314,6 @@ locals {
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
     }
-    create-application-submission = {
-      task_command = ["flask", "task", "create-application-submission"]
-      # Every hour at minute 15 (offset to avoid collision with other hourly jobs)
-      schedule_expression = "cron(15 * * * ? *)"
-      state               = "ENABLED"
-      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
-      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
-      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
-    }
     build-automatic-opportunities = {
       task_command = ["flask", "task", "build-automatic-opportunities"]
       # Every day at 7:15am Eastern Time during DST. 8:15am during non-DST.
@@ -366,22 +325,30 @@ locals {
       mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
     }
-    setup-lower-env-agencies = {
-      task_command = ["flask", "task", "setup-lower-env-agencies"]
-      # Every day at 7:45am Eastern Time during DST. 8:45am during non-DST.
-      # Runs just before the agency search load job that runs at the top of the hour.
-      schedule_expression = "cron(45 12 * * ? *)"
-      # Only enable in dev/staging, do not run in training/prod
-      state            = local.setup-lower-env-agencies-state[var.environment]
-      cpu              = try(local.scheduled_jobs_config[var.environment].cpu, null)
-      mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
-      environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
-    }
     check-xsd-drift = {
       task_command = ["flask", "task", "check-xsd-drift"]
       # Every day at 1am Eastern Time during DST. 2am during non-DST.
       schedule_expression = "cron(0 6 * * ? *)"
       state               = "ENABLED"
+      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    new-opportunity-notification = {
+      task_command = ["flask", "task", "new-opportunity-notification"]
+      # Every day at 4am Eastern Time during DST. 5am during non-DST.
+      schedule_expression = "cron(0 9 * * ? *)"
+      # Enabled in dev/staging/training/prod and infra-sgg1
+      state            = local.new-opportunity-notification-state[var.environment]
+      cpu              = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    count-submitted-applications-state = {
+      task_command = ["flask", "task", "count-submitted-applications-state"]
+      # Every 10 min.
+      schedule_expression = "cron(0/10 * * * ? *)"
+      state               = local.new-opportunity-notification-state[var.environment]
       cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)

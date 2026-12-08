@@ -1,6 +1,15 @@
+import datetime
+
 import pytest
 
-from src.util.string_utils import is_valid_uuid, join_list, truncate_html_inline
+from src.util.string_utils import (
+    fmt_currency,
+    fmt_date,
+    is_valid_uuid,
+    join_list,
+    remove_replacement_characters,
+    truncate_html_inline,
+)
 
 
 def test_join_list():
@@ -112,3 +121,41 @@ def test_truncate_html_inline(
         "<a href='http://testhost:3000/opportunity/1' style='color:blue;'>...Read full description</a>",
     )
     assert res == expected_html
+
+
+@pytest.mark.parametrize(
+    "value,expected", [(0, "$0"), (5, "$5"), (1_000, "$1,000"), (1_500_000, "$1,500,000")]
+)
+def test_fmt_currency(value, expected):
+    assert fmt_currency(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (datetime.date(2026, 3, 1), "03/01/2026"),
+        (datetime.date(2026, 12, 25), "12/25/2026"),
+    ],
+)
+def test_fmt_date(value, expected):
+    assert fmt_date(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (None, None),
+        ("", ""),
+        ("No special characters", "No special characters"),
+        ("Already correct LOINC\u00ae", "Already correct LOINC\u00ae"),
+        ("LOINC\ufffd\ufffd", "LOINC"),
+        ("Networking2Save\ufffd\ufffd\ufffd", "Networking2Save"),
+        ("Women\ufffd\ufffd\ufffds Health", "Womens Health"),
+        ("Before \ufffd\ufffd\ufffd after", "Before after"),
+        ("\ufffd leading and trailing \ufffd", "leading and trailing"),
+        ("\ufffd\ufffd", None),
+        (" \ufffd ", None),
+    ],
+)
+def test_remove_replacement_characters(value, expected):
+    assert remove_replacement_characters(value) == expected

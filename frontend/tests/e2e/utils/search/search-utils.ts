@@ -82,9 +82,7 @@ export async function selectSortBy(
 ) {
   const timeoutOption =
     targetEnv !== "local" ? { timeout: 60000 } : { timeout: 10000 };
-  const sortSelectElement = drawer
-    ? page.locator("#search-sort-by-select-drawer")
-    : page.locator("#search-sort-by-select").first();
+  const sortSelectElement = await getSortSelect(page, drawer);
 
   // Webkit needs extra handling for form interactions
   const browserType = getBrowserType(page, projectName);
@@ -103,12 +101,23 @@ export async function selectSortBy(
   await expect(sortSelectElement).toHaveValue(sortByValue, timeoutOption);
 }
 
+// The mobile drawer select id is duplicated in the DOM (page + dialog), so a
+// bare id locator violates strict mode. Prefer the open dialog's copy, else
+// fall back to the first match.
+export async function getSortSelect(page: Page, drawer: boolean) {
+  if (!drawer) return page.locator("#search-sort-by-select").first();
+  const inDialog = page
+    .getByRole("dialog")
+    .locator("#search-sort-by-select-drawer");
+  return (await inDialog.count()) > 0
+    ? inDialog.first()
+    : page.locator("#search-sort-by-select-drawer").first();
+}
+
 export async function expectSortBy(page: Page, value: string, drawer = false) {
   const timeoutOption =
     targetEnv !== "local" ? { timeout: 60000 } : { timeout: 10000 };
-  const sortSelectElement = drawer
-    ? page.locator("#search-sort-by-select-drawer")
-    : page.locator("#search-sort-by-select").first();
+  const sortSelectElement = await getSortSelect(page, drawer);
   await expect(sortSelectElement).toHaveValue(value, timeoutOption);
 }
 
@@ -153,13 +162,22 @@ export async function verifyOpportunityInSearchByTitleAndNumber(
   await expect(matchingSearchRow).toContainText(expectedStatus);
 }
 
+/**
+ * The pagination button for a page, matched on its text (the page number). Its aria-label is
+ * "Page N", except for the last page, whose label is "Last page, page N", so matching on the
+ * label misses the last page. There are two paginations on the page, so use .first().
+ */
+export function getPaginationPageButton(page: Page, pageNumber: number) {
+  return page
+    .locator('button[data-testid="pagination-page-number"]')
+    .filter({ hasText: new RegExp(`^${pageNumber}$`) });
+}
+
 export async function clickPaginationPageNumber(
   page: Page,
   pageNumber: number,
 ) {
-  const paginationButton = page.locator(
-    `button[data-testid="pagination-page-number"][aria-label="Page ${pageNumber}"]`,
-  );
+  const paginationButton = getPaginationPageButton(page, pageNumber);
   await paginationButton.first().click();
   await waitForURLContainsQueryParamValue(page, "page", pageNumber.toString());
 }
@@ -190,9 +208,7 @@ export async function clickPaginationPageIfPresent(
   pageNumber: number,
   callerLabel?: string,
 ): Promise<boolean> {
-  const paginationButton = page.locator(
-    `button[data-testid="pagination-page-number"][aria-label="Page ${pageNumber}"]`,
-  );
+  const paginationButton = getPaginationPageButton(page, pageNumber);
   const isPresent = await paginationButton
     .first()
     .isVisible()
@@ -253,6 +269,16 @@ export async function clickSearchNavLink(page: Page) {
   await page.click("nav >> text=Search");
 }
 
+// Matches the "N Opportunities" count heading. :visible + hasText scope it to the rendered
+// count; the keyed Suspense in SearchResults.tsx can leave two copies in the DOM briefly
+// after a navigation/sort/filter change, which made a bare `h3` locator throw a
+// strict mode violation (flaky on Chrome and Mobile chrome).
+const RESULTS_COUNT_HEADING =
+  "div[data-testid='search-results-controls'] h3:visible";
+
+const parseResultsCount = (text: string): number =>
+  parseInt(text.replace(/\D/g, ""), 10);
+
 export async function getNumberOfOpportunitySearchResults(page: Page) {
   await waitForLoaderToBeHidden(page);
   // The results table has its own Suspense boundary (keyed on searchParams, see SearchResults.tsx)
@@ -260,10 +286,33 @@ export async function getNumberOfOpportunitySearchResults(page: Page) {
   await page
     .locator("text=Loading the table")
     .waitFor({ state: "hidden", timeout: 30000 });
-  const opportunitiesText = await page
-    .locator("div[data-testid='search-results-controls'] h3")
-    .textContent();
-  return opportunitiesText
-    ? parseInt(opportunitiesText.replace(/\D/g, ""), 10)
-    : 0;
+
+  const headings = page
+    .locator(RESULTS_COUNT_HEADING)
+    .filter({ hasText: /\d[\d,]*\s+Opportunit/i });
+
+  // Poll until all visible count headings agree on a single value. Copies that coexist
+  // during a re-render show the same number or settle to one, so this returns the settled
+  // count and never reads a stale pre-transition value.
+  let settled = 0;
+  await expect
+    .poll(
+      async () => {
+        const texts = await headings.allTextContents();
+        const counts = new Set(
+          texts.map(parseResultsCount).filter((n) => !Number.isNaN(n)),
+        );
+        if (counts.size !== 1) return false;
+        settled = [...counts][0];
+        return true;
+      },
+      {
+        message: "Opportunity count heading did not settle on a single value",
+        timeout: targetEnv !== "local" ? 60000 : 30000,
+        intervals: [100, 250, 500, 1000],
+      },
+    )
+    .toBe(true);
+
+  return settled;
 }

@@ -182,7 +182,7 @@ module "service" {
   desired_instance_count   = local.service_config.desired_instance_count
   enable_command_execution = local.service_config.enable_command_execution
   enable_autoscaling       = true
-  max_capacity             = local.service_config.desired_instance_count
+  max_capacity             = local.service_config.scaling_max_capacity
   min_capacity             = local.service_config.desired_instance_count
 
   aws_services_security_group_id = data.aws_security_groups.aws_services.ids[0]
@@ -191,6 +191,11 @@ module "service" {
   scheduled_jobs       = local.environment_config.scheduled_jobs
   enable_s3_cdn        = false
   enable_drafts_bucket = false
+
+  # AWS/WAFV2 uses the visibility metric name, which was previously shared by
+  # every service. Give monitored NOFO environments an unambiguous identity.
+  waf_metric_name     = local.service_config.enable_pdf_readability_monitoring ? "${local.service_name}-waf" : null
+  pdf_readability_waf = local.service_config.pdf_readability_waf
 
   readonly_root_filesystem = false
 
@@ -244,4 +249,13 @@ module "monitoring" {
   load_balancer_arn_suffix                    = module.service.load_balancer_arn_suffix
   application_log_group                       = module.service.application_log_group
   incident_management_service_integration_url = module.app_config.has_incident_management_service && !local.is_temporary ? data.aws_ssm_parameter.incident_management_service_integration_url[0].value : null
+
+  email_alert_recipients               = local.service_config.monitoring_email_alert_recipients
+  email_alert_recipient_parameter_name = local.service_config.monitoring_email_alert_recipient_parameter_name
+  pdf_readability_monitoring = local.service_config.enable_pdf_readability_monitoring ? {
+    waf_web_acl_name = module.service.waf_web_acl_name
+    cluster_name     = module.service.cluster_name
+    region           = local.service_config.region
+  } : null
+  pdf_readability_alarm_actions_enabled = local.service_config.pdf_readability_alarm_actions_enabled
 }

@@ -106,12 +106,14 @@ export const messages = {
       save: "Save",
       saved: "Saved",
       loading: "Updating",
+      accessibleContext: "opportunity: {title}",
     },
     saveMessage: {
-      save: "This opportunity was saved to <linkSavedOpportunities>Saved opportunities</linkSavedOpportunities>.",
-      unsave: "This opportunity was unsaved.",
-      errorSave: "Error saving. Please try again.",
-      errorUnsave: "Error undoing save. Please try again.",
+      save: "<srOnly>This opportunity was saved. </srOnly>Manage notifications in <linkSavedOpportunities>Saved opportunities</linkSavedOpportunities>.",
+      unsave: "This opportunity was removed.",
+      errorSave: "Opportunity could not be saved. Please try again.",
+      errorUnsave: "Opportunity could not be unsaved. Please try again.",
+      dismiss: "Dismiss message",
     },
     saveloginModal: {
       button: "Sign in with Login.gov",
@@ -183,23 +185,43 @@ export const messages = {
           "You can apply as an individual or organization. To apply as part of an organization you must:",
       },
     },
+    header: {
+      agency: "Agency:",
+      assistanceListings: "Assistance Listings",
+      assistanceListingsUnavailable:
+        "Assistance listing number is not available.",
+      lastUpdated: "Last Updated:",
+      applyOnGrantsGov: "Apply on Grants.gov",
+      status: {
+        posted: "Open",
+        forecasted: "Forecasted",
+        closed: "Closed",
+        archived: "Archived",
+      },
+      statusAccessible: {
+        posted: "Open opportunity",
+        forecasted: "Forecasted opportunity",
+        closed: "Closed opportunity",
+        archived: "Archived opportunity",
+      },
+    },
     intro: {
-      agency: "Agency: ",
-      assistanceListings: "Assistance Listings:",
-      lastUpdated: "Last Updated: ",
       versionHistory: "View version history on Grants.gov",
     },
+    importantDates: {
+      title: "Important dates",
+    },
     description: {
-      title: "Description",
+      title: "Summary",
       eligibility: "Eligibility",
-      eligibleApplicants: "Eligible applicants",
-      additionalInfo: "Additional information",
-      contactInfo: "Grantor contact information",
-      contactDescription: "Description",
-      email: "Email",
+      additionalInfo: "Additional information on eligibility",
+      contactInfo: "Agency contact information",
+      email: "Email:",
+      noContactInfo: "No additional contact information provided.",
+      notSpecified: "Not specified",
       showDescription: "Show full description",
       hideSummaryDescription: "Hide full description",
-      jumpToDocuments: "Jump to all documents",
+      jumpToDocuments: "Jump to documents",
       zipDownload: "Download all",
     },
     documents: {
@@ -214,12 +236,14 @@ export const messages = {
       noDocuments: "No documents are currently available.",
     },
     awardInfo: {
+      title: "Award details",
+      notSpecified: "Not specified",
       yes: "Yes",
       no: "No",
-      programFunding: "Program Funding",
+      programFunding: "Expected project funding",
       expectedAwards: "Expected awards",
-      awardCeiling: "Award Maximum",
-      awardFloor: "Award Minimum",
+      awardCeiling: "Award max.",
+      awardFloor: "Award min.",
       opportunityNumber: "Funding opportunity number",
       costSharing: "Cost sharing or matching requirement",
       fundingInstrument: "Funding instrument type",
@@ -232,33 +256,22 @@ export const messages = {
       history: "History",
       postedDate: "Posted date",
       forecastPostedDate: "Forecast posted date",
-      closingDate: "Original closing date for applications",
       archiveDate: "Archive date",
-      forecastedAwardDate: "Estimated Award Date",
-      forecastedPostDate: "Estimated Post Date",
-      forecastedCloseDate: "Estimated Application Due Date",
-      forecastedCloseDateDescription: "Estimated Due Date Description",
-      forecastedCloseDateDescriptionNotAvailable: "Not available",
-      forecastedProjectStartDate: "Estimated Project Start Date",
-      forecastedLastUpdated: "Last Updated Date",
+      forecastedAwardDate: "Forecasted award date",
+      forecastedPostDate: "Forecasted post date",
+      forecastedCloseDate: "Forecasted application due date",
+      forecastedProjectStartDate: "Forecasted project start date",
       fiscalYear: "Fiscal Year",
+      closing: "Closing",
+      closed: "Closed",
+      archived: "Archived",
+      notSpecified: "Not specified",
 
       version: "Version",
     },
     link: {
       title: "Link to additional information",
-    },
-    statusWidget: {
-      archived: "Archived: ",
-      closed: "Closed: ",
-      closing: "Closing: ",
-      forecasted: "Forecasted",
-    },
-    cta: {
-      applyTitle: "Application process",
-      applyContent:
-        "This site is a work in progress. Go to www.grants.gov to apply, track application status, and subscribe to updates.",
-      buttonContent: "View on Grants.gov",
+      noAdditionalInfo: "No additional information is available",
     },
     genericErrorCta: "Please try refreshing the page.",
   },
@@ -270,157 +283,6 @@ export const messages = {
       loadingOrganizations: "Loading organizations...",
       fallbackError: "You are not a member of any organizations.",
       close: "Close",
-    },
-  },
-  OpportunityEdit: {
-    pageTitle: "Edit opportunity",
-    metaDescription:
-      "Edit draft opportunity information and non-forecast summary fields.",
-    navTitle: "On this page",
-    button: {
-      backToOverview: "Back to overview page",
-      saveAndExit: "Save and exit",
-      saveAndGoBack: "Save and go back",
-      saveAndContinue: "Save and continue",
-    },
-    sections: {
-      fundingDetails: "Funding details",
-      eligibility: "Eligibility",
-      additionalInformation: "Additional information",
-      attachments: "Attachments",
-    },
-    labels: {
-      fundingType: "Funding type",
-      costSharing: "Cost sharing or matching requirements?",
-      category: "Category",
-      expectedNumberOfAwards: "Expected number of awards",
-      estimatedTotalProgramFunding: "Estimated total program funding",
-      awardMinimum: "Award minimum",
-      awardMaximum: "Award maximum",
-      publishDate: "Publish date",
-      closeDate: "Close date",
-      closeDateExplanation: "Close date explanation",
-      eligibleApplicants: "Eligible applicants",
-      additionalEligibilityInfo: "Additional information on eligibility",
-      fundingCategoryExplanation: "Category explanation",
-      description: "Description",
-      additionalInfoUrl: "Link to additional information",
-      additionalInfoUrlText: "Link display text",
-      grantorContactDetails: "Grantor contact details",
-      contactEmail: "Contact email",
-      contactEmailText: "Email display text",
-      yes: "Yes",
-      no: "No",
-      eligibilityBusiness: "Business",
-      eligibilityEducation: "Education",
-      eligibilityGovernment: "Government entities",
-      eligibilityNonprofit: "Nonprofit",
-      eligibilityMiscellaneous: "Miscellaneous",
-    },
-    content: {
-      fundingDetailsIntro:
-        "Provide the financial structure of this opportunity. This includes the total funding available, expected number of awards, and critical dates for the application window.",
-      eligibilityIntro:
-        "Define who is eligible to apply for these funds. Select all applicable applicant types and provide any specific requirements or restrictions regarding organizational status or geographic location.",
-      additionalInformationIntro:
-        "Use this section to provide supplementary context, such as a summary of the program's goals, agency-specific links, and contact information for programmatic or technical inquiries.",
-      notAvailable: "Not available",
-      fundingTypeHint:
-        "Select the legal relationship between the agency and the recipient",
-      costSharingHint:
-        "Indicate if the applicant is required to provide a specific percentage of non-federal funds.",
-      categoryHint: "Choose the primary functional area this funding supports",
-      fundingCategoryExplanationHint: "If category is Other",
-      expectedNumberOfAwardsHint:
-        "Enter the estimated number of individual awards the agency intends to fund.",
-      estimatedTotalProgramFundingHint:
-        "Enter the total amount of funding available for all awards under this opportunity.",
-      awardMinimumHint:
-        "Enter the smallest dollar amount that can be awarded to a single recipient.",
-      awardMaximumHint:
-        "Enter the largest dollar amount that can be awarded to a single recipient.",
-      publishDateHint:
-        "The date this opportunity will be visible to the public",
-      closeDateHint: "The final deadline for all applications to be submitted",
-      closeDateExplanationHint:
-        "Provide a reason if a specific close date is not set, such as continuous review or a rolling deadline.",
-      select: "Select",
-      selectFundingCategory: "Select funding category",
-      eligibleApplicantsHint:
-        "Select all categories of organizations or individuals that may apply for this grant.",
-      additionalEligibilityInfoHint:
-        "If eligible applicant is Other, provide further clarification on specific requirements",
-      descriptionHint:
-        "Provide a high-level summary of the funding purpose and the problems it intends to solve.",
-      additionalInfoUrlHint:
-        "Enter the full web address for more program details.",
-      additionalInfoUrlTextHint:
-        "Enter the text that will appear as the clickable link.",
-      grantorContactDetailsHint:
-        "Provide the name or department and phone number for the primary contact.",
-      contactEmailHint: "Enter a valid email address.",
-      contactEmailTextHint:
-        "Enter the text that will be shown as the email link.",
-      attachmentsIntro:
-        "Upload the official Notice of Funding Opportunity (NOFO) and any supporting templates or guidelines that applicants need to complete their submission.",
-      alerts: {
-        success: "Saved successfully",
-        successBody: "Your changes have been saved.",
-        genericError: "Unable to save draft opportunity details.",
-        missingSummaryContext: "Missing opportunity summary context for save.",
-        unauthenticated: "You must be signed in to update this opportunity.",
-        forbidden: "You do not have permission to update this opportunity.",
-        notFound: "The opportunity summary could not be found.",
-        draftOnly: "Only draft opportunity summaries can be updated.",
-        validationErrorHeading: "Error(s) Found",
-        validationErrorBody: "Please correct the following errors:",
-      },
-    },
-    validationErrors: {
-      title: "Enter a title.",
-      awardSelectionMethod: "Select an award selection method.",
-      description: "Enter a description.",
-      publishDate: "Enter a publish date.",
-      closeDate: "Enter a close date.",
-      contactEmailRequired: "Enter a contact email.",
-      contactEmailInvalid: "Enter a valid contact email.",
-      contactEmailText: "Enter email display text.",
-      closeDateOrder: "Close date must be on or after publish date.",
-      awardMinimum: "Enter an award minimum.",
-      awardMaximum: "Enter an award maximum.",
-      fundingType: "Select a funding type.",
-      fundingCategory: "Select a funding category.",
-      expectedNumberOfAwards: "Enter the expected number of awards.",
-      estimatedTotalProgramFunding:
-        "Enter the estimated total program funding.",
-      eligibleApplicants: "Select at least one eligible applicant type.",
-      additionalEligibilityInfo: "Enter additional eligibility information.",
-      additionalInfoUrl: "Enter an additional information URL.",
-      additionalInfoUrlText: "Enter additional information URL text.",
-      grantorContactDetails: "Enter grantor contact details.",
-      expectedNumberOfAwardsInput:
-        "Expected number of awards must be greater than or equal to zero and less than 1,000,000,000,000,000.",
-      awardMinCurrencyInput:
-        "Award minimum must be greater than or equal to zero and less than $1,000,000,000,000,000.",
-      awardMaxCurrencyInput:
-        "Award maximum must be greater than or equal to zero and less than $1,000,000,000,000,000.",
-      totalFundingCurrencyInput:
-        "Estimated total program funding must be greater than or equal to zero and less than $1,000,000,000,000,000.",
-      awardMinLessThanTotal:
-        "Award minimum cannot exceed the Estimated Total Program Funding.",
-      awardMaxLessThanTotal:
-        "Award maximum cannot exceed the Estimated Total Program Funding.",
-      awardMinLessThanMax: "Award minimum cannot exceed Award maximum.",
-      awardMaxGreaterThanMin:
-        "Award maximum cannot be less than Award minimum.",
-    },
-    attachments: {
-      uploadLabel: "Upload files",
-      uploading: "Uploading...",
-      success:
-        "Success: File scan complete. Save this form to attach the file.",
-      error:
-        "Processing failed due to a system error. Try uploading your file again.",
     },
   },
   Application: {
@@ -795,42 +657,33 @@ export const messages = {
     ],
   },
   ApiDashboard: {
-    pageTitle: "API dashboard | Simpler.Grants.gov",
+    pageTitle: "API keys | Simpler.Grants.gov",
     metaDescription: "Manage your API keys for Simpler.Grants.gov",
-    heading: "API dashboard",
+    heading: "API keys",
     errorLoadingKeys: "Failed to load API keys",
+    deleteSuccessMessage: 'API key "{keyName}" has been deleted successfully.',
+    renameSuccessMessage: 'API key "{originalName}" renamed to "{keyName}".',
     table: {
       headers: {
-        apiKey: "Name",
-        status: "Status",
-        secret: "Secret",
+        keyName: "Key name",
         created: "Created",
         lastUsed: "Last used",
-        modify: "Modify",
-      },
-      statuses: {
-        active: "Active",
-        inactive: "Inactive",
+        actions: "Actions",
       },
       dateLabels: {
-        created: "Created:",
-        lastUsed: "Last used:",
-        never: "Never",
+        never: "Never used",
       },
-      deleteButton: "Delete Key",
-      deleteButtonTitle: "Delete this API key",
-      emptyState:
-        "You don't have any API keys yet. Create your first API key to get started.",
+      emptyStateHeading: "You don't have any API keys.",
+      emptyStateDescription:
+        "Create an API key to authenticate your requests with the Simpler.Grants.gov API.",
     },
     modal: {
-      apiKeyNameLabel: "Name <required>(required)</required>",
-      createApiKeyNameLabel: "API key name <required>(required)</required>",
-      createNameHint: "e.g. Staging, iOS App, Production",
-      createTitle: "Create a new API key",
-      createDescription:
+      apiKeyNameLabel: "API key name <required>(required)</required>",
+      apiKeyNameHint: "e.g. Staging, iOS App, Production",
+      apiKeyNameDescription:
         "Enter a descriptive name to identify how this key will be used. Your key name must be unique.",
+      createTitle: "Create a new API key",
       createSubmitButtonText: "Create key",
-      editDescription: "Change the name of your Simpler.Grants.gov API key",
       createSuccessHeading: "API key created",
       createSuccessAlertHeading: "Copy and save this key now",
       createSuccessAlertMessage:
@@ -840,41 +693,36 @@ export const messages = {
       copyKey: "Copy key",
       copied: "Copied",
       done: "Done",
-      editSuccessHeading: "API Key Renamed Successfully",
-      editSuccessMessage:
-        'Your API key has been renamed from "{originalName}" to "{keyName}".',
-      close: "Close",
       createErrorHeading: "Unable to create API key",
       createErrorMessage:
         "Something went wrong on our end. Please try again in a few minutes.",
+      editErrorHeading: "Unable to rename API key",
       editErrorMessage:
-        "There was an error renaming your API key. Please try again.",
+        "Something went wrong on our end. Please try again in a few minutes.",
       nameRequiredError: "Enter a name for your API key.",
       duplicateNameError:
         "A key with this name already exists. Enter a different name.",
-      nameChangedError: "Please enter a different name",
-      editTitle: "Rename API Key",
-      createButtonText: "Create API Key",
-      editNameButtonText: "Edit Name",
+      editTitle: 'Edit "{keyName}" API key name',
+      editTriggerText: "Edit name",
+      editTriggerKeyName: 'for "{keyName}" API key',
+      createButtonText: "Create API key",
       creating: "Creating...",
       saving: "Saving...",
-      saveChanges: "Save Changes",
+      saveChanges: "Save changes",
       cancel: "Cancel",
-      deleteTitle: "Delete API Key",
+      deleteTitle: 'Delete "{keyName}" API key?',
+      deleteTriggerText: "Delete",
+      deleteTriggerKeyName: '"{keyName}" API key',
       deleteDescription:
-        'To confirm deletion, type "delete" in the field below:',
+        "Any application or service using this key will immediately lose access to the API. This action cannot be undone.",
       deleteConfirmationLabel:
         'Type "delete" to confirm <required>(required)</required>',
-      deleteConfirmationPlaceholder: "delete",
-      deleteConfirmationError: 'Please type "delete" to confirm deletion',
-      deleteSuccessHeading: "API Key Deleted Successfully",
-      deleteSuccessMessage:
-        'Your API key "{keyName}" has been deleted successfully.',
+      deleteConfirmationError: "Text does not match.",
+      deleteErrorHeading: "Unable to delete API key",
       deleteErrorMessage:
-        "There was an error deleting your API key. Please try again.",
-      deleteButtonText: "Delete Key",
+        "Something went wrong on our end. Please try again in a few minutes.",
+      deleteButtonText: "Delete key",
       deleting: "Deleting...",
-      copyApiKey: "Copy API key",
     },
   },
   Header: {
@@ -917,26 +765,19 @@ export const messages = {
     button: "Sign in with Login.gov",
     close: "Cancel",
   },
+  SessionExpirationWarning: {
+    title: "Your session is about to expire",
+    description:
+      "For your security, you will be signed out due to inactivity. Any unsaved changes will be lost.",
+    countdown: "Time remaining: {time}",
+    staySignedIn: "Stay signed in",
+    signOut: "Sign out",
+  },
   PivRequiredModal: {
     title: "Your account requires additional identity verification.",
     description:
       "You must sign in with your government employee ID. Make sure you've set up your Personal Identity Verification (PIV) or Common Access Card (CAC) as a two-factor authentication method.",
     button: "Sign in using PIV/CAC",
-  },
-  FormSelectModal: {
-    title: "Form Library",
-    heading: "Select Forms",
-    selectAll: "Select all",
-    buttons: {
-      cancel: "Cancel",
-      save: "Save",
-    },
-    requiredStates: {
-      required: "Required",
-      conditional: "Conditionally Required",
-      auto: "Auto added",
-      always: "Always required",
-    },
   },
   Footer: {
     agencyName: "Grants.gov",
@@ -988,6 +829,8 @@ export const messages = {
     authorizationFail:
       "Sign in or user authorization failed. Please try again.",
     signInCTA: "Sign in first in order to view this page",
+    signIn: "Sign in",
+    createAccount: "Create account",
     unauthorizedExplanation: "This content is not available",
   },
   Search: {
@@ -1798,6 +1641,13 @@ export const messages = {
     "YEM: YEMEN": "Yemen",
     "ZMB: ZAMBIA": "Zambia",
     "ZWE: ZIMBABWE": "Zimbabwe",
+    // The SF424 Mandatory XSD codes its choices; label them with the DAT's wording.
+    FundingRequest: "Funding Request",
+    StateReviewAvailable:
+      "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+    StateReviewNotSelected:
+      "b. Program is subject to E.O. 12372 but has not been selected by State for review.",
+    StateReviewNotNeeded: "c. Program is not covered by E.O. 12372.",
   },
   Settings: {
     pageTitle: "Settings | Simpler.Grants.gov",
@@ -1901,15 +1751,14 @@ export const messages = {
       "Visit <link>sam.gov</link> to make changes to your organization's details.",
     rosterTable: {
       title: "Organization roster",
-      explanation: "Your organization's active members are listed below.",
-      manageUsersExplanation:
-        "Manage Users to add or update roles and permissions.",
       manageUsersCTA: "Manage Users",
       headings: {
         email: "Email",
         name: "Name",
         roles: "Roles",
+        external: "Label",
       },
+      externalLabel: "External",
     },
   },
   ManageUsers: {
@@ -1917,9 +1766,9 @@ export const messages = {
     breadcrumbWorkspace: "Workspace",
     breadcrumbOrganizations: "Organizations",
     pageHeading: "Manage users",
-    activeUsersHeading: "Active Users Roster",
+    activeUsersHeading: "User roster",
     activeUsersTableDescription:
-      "Adjust permissions for active users so they have the right access for their role.",
+      "Manage user status, roles, and permissions for members of your organization.",
     activeUsersFetchError:
       "We have encountered an error retrieving the Active Users roster, please try again later.",
     activeUsersTableZeroState: "There are no active users.",
@@ -1951,7 +1800,12 @@ export const messages = {
     usersTable: {
       actionsHeading: "Actions",
       admin: "Administrator",
+      editPermissions: "Edit",
+      editPermissionsFor: "permissions for {name}",
       emailHeading: "Email",
+      externalHeading: "Label",
+      externalLabel: "External",
+      managePermissionsHeading: "Manage permissions",
       member: "Member",
       nameHeading: "Name",
       noUsersFound: "No users found.",
@@ -1985,10 +1839,100 @@ export const messages = {
         label: "Add to organization",
         success: "User invited to organization",
       },
+      externalCollaborators: {
+        heading: "Invite new users",
+        inputs: {
+          email: {
+            label: "Enter email address",
+            hint: "Enter a valid email address",
+          },
+          role: {
+            label: "Select the user's role.",
+            hint: "Choose a role from the drop-down menu.",
+            placeholder: "- Select role -",
+          },
+        },
+        roleDescriptions: {
+          administrator:
+            "<strong>Administrators</strong> have access to all permissions and all applications for their organization. These permissions include the ability to manage organization details, edit applications, edit forms, submit applications, and manage users, among other privileges.",
+          collaborator:
+            "<strong>Collaborators</strong> have access to some or all applications for their organization. Their permissions include the ability to edit applications, forms, saved opportunities, and to submit applications.",
+        },
+        confirmation: {
+          heading: "Send invitation",
+          label:
+            "I understand that applications contain proprietary information. I have verified the authority of this user to perform the assigned role. I accept that, if assigned, the Administrator role will grant a user permission to assign roles to other users on the organization's behalf. I will periodically review the list of users in my organization and update their permissions as necessary.",
+          note: "By checking the box, I confirm the role selection above.",
+        },
+        button: "Send invitation",
+      },
       validationErrors: {
         email: "Email is required",
         role: "Role is required",
+        confirmRole: "This is a required field.",
       },
+    },
+  },
+  ManagePermissions: {
+    pageTitle: "Manage permissions | Simpler.Grants.gov",
+    breadcrumbOrganization: "Organization",
+    pageHeading: "Manage permissions",
+    userSummary: "{name}, {roleName}",
+    roleLastUpdated: "Role last updated by {name} on {date}",
+    onThisPage: "On this page",
+    currentPermissions: {
+      heading: "Current Permissions",
+      roleSummary: "This user is a <strong>{roleName}</strong>.",
+      description:
+        "<strong>Collaborators</strong> have access to some or all applications for their organization. Additional permissions include:",
+      applicationsLabel: "Applications",
+      applicationsDescription: "Create and submit applications",
+      formsLabel: "Forms",
+      formsDescription: "Create, edit, and delete forms and attachments",
+      savedOpportunitiesLabel: "Save Opportunities",
+      savedOpportunitiesDescription:
+        "Save new opportunities and remove saved opportunities",
+    },
+    updatePermissions: {
+      heading: "Update Permissions",
+      submissionHeading: "Application submission management",
+      submissionDescription:
+        "By default, collaborators can submit all applications.",
+      accessLegend: "Application access",
+      accessDescription:
+        "By default, collaborators can access all applications. However, you can restrict access if necessary.",
+      accessAll: "Access all applications",
+      accessAllDescription:
+        "The user will have access to all applications, including new applications.",
+      accessSelected: "Limit application access",
+      accessSelectedDescription:
+        "Select the application(s) the user can access from the list below",
+      applicationListLegend: "Application Selection",
+      applicationSelectionRequired: "Select at least one (1) application.",
+      noApplicationsStarted:
+        "This organization has not started any applications on Simpler Grants.",
+      selectedApplicationsHeading: "Selected application(s)",
+      noApplicationsSelected: "No applications selected",
+      allApplications: "All applications",
+      externalHeading: "Add External label to user",
+      externalDescription:
+        "An external user is someone who works with an organization but is not a regular employee. This includes non-W2 workers, independent consultants, contractors, and freelancers as well as volunteers.",
+      externalPurpose:
+        "Add this optional label to use for your organization's auditing purposes.",
+      externalCheckbox: "Yes, mark this user as 'External'",
+      saveHeading: "Save permission updates",
+      saveDescription:
+        "Changes to permissions will take effect immediately. Contact the user to inform them of these changes.",
+      saveButton: "Save permission updates",
+      unsavedChangesWarning:
+        "You have unsaved changes that will be lost if you select OK.",
+    },
+    confirmModal: {
+      heading: "Confirm changes",
+      description:
+        "This will override this user's existing permissions and be applied immediately. Please contact the user to inform them of these changes.",
+      confirm: "Confirm permission updates",
+      cancel: "Cancel",
     },
   },
   CommonWordLimit: {
@@ -2025,54 +1969,6 @@ export const messages = {
       opportunity: "Opportunity",
     },
   },
-  Opportunities: {
-    createOpportunityButton: "Create Opportunity",
-    numOpportunities:
-      "{num, plural, =1 {1 opportunity} other {# opportunities}}",
-    errorMessage:
-      "We have encountered an error loading your opportunities, please try again later.",
-    metaDescription: "View draft and published funding opportunities",
-    noOpportunitiesMessage: {
-      primary: "You have not started any opportunities yet.",
-      secondary:
-        "Opportunities you start or work on will be saved here.  Return anytime to view, continue, or manage them.",
-    },
-    showingOpportunitiesFor: "Showing opportunities for {agencyName}",
-    agencySelector: "Select agency",
-    agencyNotAuthorized:
-      "You do not have access to this agency's opportunities.",
-    noAgencies: "You are not associated with any agencies.",
-    pageHeading: "Opportunities",
-    pageTitle: "Opportunities List",
-    pageApplication: "Smarter Grants Management",
-    tableContents: {
-      agency: "Agency: ",
-      draft: "Draft",
-      individual: "Individual",
-      submitted: "Submitted",
-    },
-    tableHeadings: {
-      agency: "Agency",
-      title: "Title",
-      oppNumber: "Opp. Number",
-      fundingInstrumentType: "Funding Instrument Type",
-      lastUpdated: "Last Updated",
-      status: "Status",
-      actions: "Action",
-    },
-    actionButtons: {
-      edit: "Edit",
-      copy: "Copy",
-      delete: "Delete",
-    },
-    statusTag: {
-      draft: "Draft",
-      posted: "Open",
-      forecasted: "Forecasted",
-      archived: "Archived",
-      closed: "Closed",
-    },
-  },
   Organizations: {
     errorMessage:
       "We have encountered an error loading your organizations, please try again later.",
@@ -2082,437 +1978,6 @@ export const messages = {
     pageTitle: "Organizations",
     breadcrumbWorkspace: "Workspace",
     breadcrumbOrganizations: "Organizations",
-  },
-  AwardRecommendation: {
-    list: {
-      pageTitle: "Award recommendations",
-      pageHeading: "Award recommendations",
-      numAwardRecommendations:
-        "{num, plural, =1 {1 Award recommendation} other {# Award recommendations}}",
-      createRecommendationButton: "Create recommendation",
-      agencyNotAuthorized:
-        "You do not have access to this agency's award recommendations.",
-      noAgencies: "You are not associated with any agencies.",
-      empty: "No award recommendations found.",
-      fetchError:
-        "We have encountered an error loading award recommendations. Please try again.",
-      columns: {
-        awardRecId: "Award Rec ID",
-        opportunityName: "Opportunity name",
-        opportunityId: "Opportunity ID",
-        applicationsReceived: "Applications received",
-        status: "Status",
-        action: "Action",
-      },
-      actions: {
-        delete: "Delete",
-      },
-    },
-    summary: {
-      showDescription: "Show full description",
-      hideSummaryDescription: "Hide full description",
-    },
-    awardRecs: "Award Recs",
-    errorMessage:
-      "We have encountered an error loading your award recommendations, please try again later.",
-    metaDescription: "View your award recommendations",
-    metaDescriptionEdit: "Edit your award recommendations",
-    pageTitleEditApplicationSubmissionDetails:
-      "Edit application submission details",
-    pageHeading: "Award Recommendations",
-    heroTitle: "Award Rec #",
-    createHeroTitle: "Create recommendation",
-    datePrepared: "Date prepared",
-    status: "Status",
-    onThisPage: "On this page",
-    statusTag: {
-      draft: "In Progress",
-      in_review: "Pending Review",
-      approved: "Approved",
-    },
-    heroButtons: {
-      save: "Save",
-      cancel: "Cancel",
-      create: "Create",
-      edit: "Edit",
-      preview: "Preview",
-      submitForReview: "Submit for review",
-      backToEdit: "Back to Edit",
-      backToSubmissions: "Back to submissions",
-    },
-    save: {
-      success: "Your changes have been saved.",
-      error: "We encountered an error saving your changes. Please try again.",
-    },
-    submissionEdit: {
-      editTitle: "Edit {applicationSubmissionNumber}",
-      viewOriginalApplication: "View original application",
-    },
-    editRecommendations: {
-      pageTitle: "Edit recommendations",
-      metaDescription: "Edit award recommendations for multiple applications",
-      heading: "Edit recommendations",
-      pageHeading: "Recommend awards",
-      pageDescription:
-        "Select one or more applications to edit recommendations. Search by App #, program title, org name of UEI",
-      selectAll: "Select all",
-      selectRow: "Select row for {appNumber}",
-      selectedCount:
-        "{count, plural, =1 {1 submission selected} other {# submissions selected}}",
-      showingRange: "Showing {start}-{end} of {total}",
-      loading: "Loading...",
-      errorLoading: "Error loading submissions. Please try again.",
-      editButton: "Edit",
-      bulkEditPageTitle: "Bulk Edit Recommendations",
-      bulkEditMetaDescription:
-        "Bulk edit award recommendations for selected applications",
-      bulkEditTitle: "Bulk Edit Recommendations",
-      selectedApplications: "Selected Applications",
-      submissionsSelected: "submissions selected",
-      bulkEditHeading: "Update Recommendation",
-      bulkEditDescription:
-        "Select a recommendation type to apply to all selected applications.",
-      recommendationType: "Recommendation Type",
-      noSelectionsMessage:
-        "No submissions selected. Please select submissions to edit.",
-      saveButton: "Save",
-      saving: "Saving...",
-      cancelButton: "Cancel",
-      columns: {
-        appNumber: "App #",
-        projectTitle: "Project Title",
-        orgName: "Org Name",
-        uei: "UEI",
-        score: "Score",
-        recommendation: "Recommendation",
-        requested: "Requested",
-        recommended: "Recommended",
-      },
-    },
-    pageTitle: "Review your Recommendation",
-    pageTitleEdit: "Edit your recommendation",
-    description: "Award Recommendation flow coming soon.",
-    opportunitySummary: "Opportunity summary",
-    selectionMethod: "Selection method",
-    meritReview: "Merit Review",
-    fundingOpportunityFallback: "Funding Opportunity",
-    noDataFallback: "--",
-    fundingOppName: "Funding opportunity name",
-    fundingOppNumber: "Funding opportunity number",
-    noSummaryAvailable: "No summary available",
-    otherOpportunityInfo: {
-      label: "Other opportunity information",
-      description:
-        "Any any additional context or information specific to the opportunity that the decision maker may need to know, or leave blank.",
-      characterLimit: "1000 characters allowed",
-    },
-    viewFullDetails: "View Full Details",
-    opportunityStatus: "Status",
-    agency: "Agency",
-    closeDate: "Closing Date",
-    readMore: "Read more",
-    showLess: "Show less",
-    opportunity: "Opportunity",
-    editOpportunityDetails: "Edit opportunity details",
-    recommendationMethod: {
-      label: "Recommendation method",
-      description: "Choose the method you'll use to rate",
-      meritReviewOnly: "Merit review ranking only",
-      meritReviewOther: "Merit review ranking with other factors",
-    },
-    recommendationMethodDetails: {
-      label: "Recommendation method details",
-      description:
-        "Add any additional information - including the selection factors used in the NOFO",
-    },
-    otherKeyInformation: {
-      label: "Other key information",
-      description:
-        "Add any relevant information related to this reviewer and decision-maker for this opportunity",
-    },
-    attachments: {
-      heading: "Attachments",
-      attachedDocument: "Attached document",
-      uploadedBy: "Uploaded by",
-      uploadDate: "Upload date",
-      standardTermsHeading: "Standard and program terms & conditions",
-      enterTermsConditions: "Enter terms & conditions",
-      editTermsConditions: "Edit terms & conditions",
-      risksHeading: "Specific risks & recommended conditions",
-      enterRisks: "Enter risks & recommended conditions",
-      editRisks: "Edit risks & recommended conditions",
-      riskNumber: "Risk #",
-      appNumber: "App #",
-      condition: "Condition",
-      action: "Action",
-      delete: "Delete",
-      applications: "applications",
-      errorMessage: "Unable to load or update risks. Please try again.",
-      otherDocumentsHeading: "Other supporting documents",
-      enterSupportingDocuments: "Enter supporting documents",
-      editSupportingDocuments: "Edit supporting documents",
-    },
-    recommendationDetails: {
-      heading: "Recommendation details",
-      recommendationLabel: "Recommendation",
-      recommendationOptions: {
-        recommended: "Recommended",
-        recommendedWithoutFunding: "Recommended but not funded",
-        notRecommended: "Not recommended",
-      },
-      selectOnePlaceholder: "Select one",
-      hasExceptionLabel: "Contains exceptions to selection method",
-      commentsLabel: "Recommendation comments",
-      commentsDescription:
-        "Add any needed context for your recommendations for any selected group or single application.",
-      exceptionDetailLabel: "Exceptions to selection method",
-      exceptionDetailDescription:
-        "Select one or more applications and explain any exceptions to the general selection method. For example, the reasons for any applications skipped on the merit review ranking or other similar exceptions.",
-      fundingHeading: "Funding recommendations",
-      fundingDescription:
-        "Review and provide the updates to recommended funding as needed.",
-      applicationIdLabel: "Application ID",
-      amountRequestedLabel: "Amount Requested",
-      amountRecommendedLabel: "Amount Recommended",
-      totalLabel: "Total",
-      validationErrorHeading: "There is a problem with your recommendation",
-      recommendationRequired: "Select your recommendation",
-      exceptionDetailRequired: "Enter a reason for this exception",
-      amountRecommendedRequired: "Enter an amount recommended",
-    },
-    errorHeadingAwardRecommendation:
-      "Error fetching award recommendation details",
-    errorHeadingAuthentication: "Authentication Error",
-    authenticationError:
-      "You are not authenticated. Please sign in to view award recommendations.",
-    awardRecommendationFetchError:
-      "Error fetching award recommendation data. Please try refreshing the page.",
-    awardRecommendationNotFound:
-      "Award recommendation not found. Please check the ID and try again.",
-    errorHeadingAwardRecommendationSubmission:
-      "Error fetching application submission details",
-    awardRecommendationSubmissionFetchError:
-      "Error fetching application submission data. Please try refreshing the page.",
-    errorHeadingAwardRecommendationRisk: "Error fetching risk details",
-    awardRecommendationRiskFetchError:
-      "Error fetching risk data. Please try refreshing the page.",
-    recommendations: {
-      heading: "Recommendations",
-      editPageDescription:
-        "Document your award recommendations and the funding strategy used for the period of performance.",
-      description:
-        "Award recommendations and the funding strategy used for the period of performance.",
-      summary: {
-        heading: "Summary",
-        appsReceived: "Apps received",
-        appsRecommended: "Apps recommended",
-        totalFundingRecommended: "Total funding recommended",
-        totalAvailable: "Total available",
-        recommendedWithoutFunding: "Recommended without funding",
-        notRecommendedForFunding: "Not recommended for funding",
-        applications: "applications",
-      },
-      fundingStrategy: {
-        heading: "Funding strategy",
-        description:
-          "Explain how you plan to provide funding over time. For example, will the agency award all funding in a single award or in multiple budget periods across a longer period of performance.",
-        noFundingStrategyProvided: "No funding strategy provided.",
-        showDescription: "Show full description",
-        hideSummaryDescription: "Hide full description",
-      },
-      submissions: {
-        errorMessage:
-          "Unable to load application submissions. Please try again.",
-        columns: {
-          appNumber: "App #",
-          projectTitle: "Project title",
-          orgName: "Org name",
-          uei: "UEI",
-          score: "Score",
-          recommendation: "Recommendation",
-          requested: "Requested",
-          recommended: "Recommended",
-        },
-        recommendationOptions: {
-          none: "None",
-          recommended: "Recommended",
-          recommendedWithoutFunding: "Recommended but not funded",
-          notRecommended: "Not recommended",
-        },
-        recommendedAwards: {
-          heading: "Recommended awards",
-          editDescription:
-            "Select applications and use the drop-down box to apply your recommendation for the selected group.",
-          editLink: "Edit recommended awards",
-        },
-        exceptions: {
-          heading: "Exceptions to selection method",
-        },
-      },
-    },
-    risks: {
-      pageTitle: "Risks and Conditions",
-      metaDescription: "Manage risks and conditions for award recommendations",
-      heading: "Risks and Conditions",
-      description:
-        "Review and manage risks and conditions for application submissions",
-      pageHeading: "Recommend submissions",
-      pageDescription: "Select one or more applications to add conditions.",
-      editTitle: "Edit risks and conditions",
-      editPageTitle: "Edit Risk or Condition",
-      editMetaDescription: "Edit risk or condition for selected applications",
-      editRiskTitle: "Edit {riskNumber}",
-      addPageTitle: "Add Risk or Condition",
-      addMetaDescription: "Add risk or condition to selected applications",
-      addTitle: "Add risk or condition",
-      addHeading: "Add risk or condition",
-      addDescription:
-        "Add risk details and recommended terms or conditions for the selected applications",
-      selectAll: "Select all",
-      selectRow: "Select row for {appNumber}",
-      selectedCount:
-        "{count, plural, =1 {1 submission selected} other {# submissions selected}}",
-      selectedApplications: "Selected applications",
-      columns: {
-        appNumber: "App #",
-        projectTitle: "Project Title",
-        orgName: "Org Name",
-        uei: "UEI",
-        score: "Score",
-        recommendation: "Recommendation",
-        requested: "Requested",
-        recommended: "Recommended",
-        risk: "Risk",
-        condition: "Condition",
-      },
-      recommendationType: {
-        recommended_for_funding: "Recommended",
-      },
-      riskDetailsHeading: "Risk details",
-      riskSummaryLabel: "Risk summary",
-      riskSummaryHint:
-        "Any program or organization risks already identified at this time",
-      riskSummaryRequired: "Risk summary is required.",
-      recommendedConditionLabel: "Recommended term or condition",
-      recommendedConditionHint:
-        "Add any recommended conditions based on the risks identified",
-      selectConditionPlaceholder: "Select a condition",
-      condition1: "Condition 1",
-      condition2: "Condition 2",
-      condition3: "Condition 3",
-      cancelButton: "Cancel",
-      saveButton: "Save",
-      savingButton: "Saving...",
-      validationError: "Please fill in all required fields before saving.",
-      saveError: "Failed to save risk. Please try again.",
-      errorMessage: "Unable to load application submissions. Please try again.",
-      noSelectionsMessage:
-        "No applications selected. Please select applications from the Risks and Conditions page first.",
-      defaultNone: "None",
-      loading: "Loading submissions...",
-      errorLoading: "Error loading submissions. Please try again.",
-      showingRange: "Showing {start}-{end} of {total}",
-      editButton: "Edit",
-    },
-    reviewForm: {
-      pageTitle: "Submit for Review | Simpler.Grants.gov",
-      pageDescription: "Submit award recommendation for review",
-      header: "Submit for Review",
-      loading: "Loading...",
-      contentCreator: {
-        title: "Submit for Review",
-      },
-      reviewer: {
-        title: "Review Award Recommendation",
-        question:
-          "Do you concur on behalf of the Grants Office that this document meets applicable grants management requirements?",
-        yesConcur: "Yes, approval obtained (attachment required)",
-        noIssues: "No, issues identified, changes needed (attachment required)",
-        hold: "Hold, review in progress",
-      },
-      fmo: {
-        title: "FMO Review",
-        question:
-          "Do you certify the availability of funds to support the recommendation documented in this document?",
-        fundsAvailable: "Yes, funds are available",
-        fundsContingent: "Yes, funds are contingent upon availability by",
-        dateLabel: "Date",
-        noCertification: "No, certification cannot be provided, changes needed",
-        hold: "Hold, review in progress",
-      },
-      reviewComment: {
-        label: "Review comments",
-        description: "Shown on the award recommendation document",
-      },
-      internalComment: {
-        checkboxLabel: "Add internal comments for your team",
-        label: "Internal comments",
-        description: "Only visible in workflow history",
-      },
-      supplementalDocuments: {
-        label: "Supplemental review documents",
-        description: "Choose the documents you'd like to include",
-        uploading: "Uploading document...",
-        uploadSuccess: "Document uploaded successfully",
-        uploadError: "Error uploading document. Please try again.",
-      },
-      attestation: {
-        contentCreator:
-          "I attest that I am providing my recommendation of the recipients identified in this document for award consideration",
-        reviewer:
-          "I attest that I am providing my approval of the recipients identified in this document for award consideration",
-      },
-      buttons: {
-        submit: "Submit review",
-        submitting: "Submitting...",
-        cancel: "Cancel",
-      },
-      errors: {
-        submitFailed: "Failed to submit review. Please try again.",
-        insufficientPrivileges:
-          "You do not have the required privileges to review award recommendations.",
-        invalidReviewerType:
-          "You do not have permission to review at this stage of the workflow.",
-        authFailed:
-          "Failed to authenticate user. Please sign in and try again.",
-        loadingFailed: "Failed to load review form. Please try again.",
-        noWorkflow: "No workflow is associated with this award recommendation.",
-      },
-    },
-  },
-  CreateAwardRecommendation: {
-    pageTitle: "Create recommendation",
-    metaDescription: "Create a new award recommendation",
-    beforeYouGetStarted: "Before you get started",
-    steps: {
-      identifyOpportunity: {
-        title: "Identify the opportunity",
-        description:
-          "Identify which funding opportunity is this recommendation is for and provide any additional context including an overview of the program and any legislative requirements the decision maker may need to know.",
-      },
-      applyRecommendations: {
-        title: "Apply your recommendations",
-        description:
-          "Apply your recommendations to all applications submitted for this opportunity.",
-        bullet1: "Explain how you plan to provide funding over time.",
-        bullet2:
-          "Add any needed context for your recommendations for any selected group or single applications.",
-        bullet3:
-          "Identify and document any exceptions to you recommendation method.",
-      },
-      provideAttachments: {
-        title: "Provide any attachments",
-        description:
-          "Include any supplemental documentation to support and inform your recommendations.",
-        bullet1: "Standard and Program terms & conditions",
-        bullet2: "Specific risks & recommended conditions",
-        bullet3: "Other supporting documents",
-      },
-    },
-    buttons: {
-      cancel: "Cancel",
-      next: "Next",
-    },
   },
   InviteLegacyUsers: {
     dataLoadingError:
@@ -2544,10 +2009,10 @@ export const messages = {
     beforeItems: [
       "You will or already have received an email asking for your participation in a user interview.",
       "Taking part in a research study is voluntary. If you opt-in to participate, you'll receive an emailed invitation with your scheduled time.",
-      "For remote studies, you will receive a Zoom link to participate.",
+      "For remote studies, you will receive a video conferencing link to participate (e.g. Google Meet or Zoom).",
       "For in person studies, we will coordinate logistics with you.",
       "If you require an accommodation, let us know at least 2 days prior to the interview.",
-      "The interview will be conducted via Zoom by a member of our team. One person will be conducting the interview, and one or more team members will be taking notes.",
+      "The interview will be conducted via video conferencing by a member of our team. One person will be conducting the interview, and one or more team members will be taking notes.",
     ],
     duringHeader: "During the interview",
     duringItems: [
@@ -2557,56 +2022,6 @@ export const messages = {
       "At the end of the session, we will ask you for your verbal permission to use what we learn to make the product better.",
       "If you opt in to using what we learn, your feedback will be anonymized and included in our research findings as part of trends we see across many participants.",
     ],
-  },
-  OpportunityOverview: {
-    pageTitle: "Opportunity Overview",
-    pageApplication: "Smarter Grants Management",
-    metaDescription: "Opportunity publishing progress overview",
-    labels: {
-      editOpportunityLink: "Opportunity Summary",
-      competitionLink: "Application Package",
-      previewButton: "Preview",
-      publishButton: "Publish",
-    },
-  },
-  CreateOpportunity: {
-    pageTitle: "Create Opportunity",
-    pageApplication: "Smarter Grants Management",
-    metaDescription: "Create a new funding opportunity",
-    errorMessage:
-      "We have encountered an error loading this page, please try again later.",
-    keyInfo: "Key information",
-    basicInstructions:
-      "Fill out the basic details below to begin. Once you save this information, a draft will be created, allowing you to return at any time to add more details, upload documents, and finalize your opportunity.",
-    cancel: "Cancel",
-    saveAndContinue: "Save and continue",
-    pending: "Pending...",
-    errorHeading: "Error",
-    successHeading: "Success",
-    CreateOpportunityForm: {
-      opportunityNumber: "Opportunity number",
-      opportunityNumberDesc:
-        "Enter the unique ID assigned to this funding opportunity.",
-      opportunityTitle: "Opportunity title",
-      opportunityTitleDesc:
-        "Provide a concise, descriptive name that helps applicants identify the grant's purpose.",
-      tagline: "Tagline",
-      taglineDesc:
-        "A specific one-sentence purpose statement that summarizes the highest-level goal.",
-      purposeStatement: "Purpose statement",
-      purposeStatementDesc:
-        "Provide a one-line statement that helps applicants understand the grant's purpose.",
-      agency: "Agency",
-      category: "Grant selection method",
-      categoryDesc: "Choose the evaluation process used to award these funds.",
-      categoryExplanation: "Grant selection method explanation",
-      categoryExplanationDesc:
-        'If "Other" was selected, please describe the specific process used to evaluate and award these funds.',
-      assistanceListingNumber: "Assistance listing number",
-      assistanceListingNumberDesc:
-        "Enter the 5-digit code from SAM.gov (e.g., 10.500)",
-      successMessage: "Opportunity started. Continuing shortly...",
-    },
   },
   Notifications: {
     pageTitle: "Notifications | Simpler.Grants.gov",
@@ -2622,6 +2037,9 @@ export const messages = {
     savedOpportunitiesLabel: "Subscribe to saved opportunities",
     savedOpportunitiesDescription:
       "Get email updates about opportunities you have saved.",
+    allNewOpportunitiesLabel: "Subscribe to all new opportunities",
+    allNewOpportunitiesDescription:
+      "Get a daily email update about all new opportunities.",
     organizationSavedOpportunitiesDescription:
       "Get email updates for opportunities saved by you or your organization.",
     fetchError:
@@ -2632,135 +2050,10 @@ export const messages = {
       "Your notification preference was not saved. Refresh the page to try again.",
     srPendingSave: "Saving notification preference...",
   },
-  OpportunityCompetition: {
-    pageTitle: "Competition",
-    metaDescription: "Set up competition details for this opportunity.",
-    leftNavTitle: "On this page",
-    applicationRequirements: "Application requirements",
-    applicationRequirementsSubheader:
-      "What applicants must submit, how they'll be scored, and the format rules.",
-    button: {
-      processing: "Processing...",
-      back: "Save and go back",
-      saveAndExit: "Save and exit",
-      saveAndContinue: "Save and continue",
-    },
-    alerts: {
-      success: "Saved successfully",
-      successBody: "Your changes have been saved.",
-      genericError: "Unable to save competition updates.",
-      unauthenticated: "You must be signed in to update this competition.",
-      forbidden: "You do not have permission to update this competition.",
-      notFound: "This competition could not be found.",
-      networkError: "A network error occurred.",
-      validationErrors: "Errors Found",
-      validationErrorBody: "Please correct the following errors:",
-    },
-    sectionSubmissionSetUp: {
-      header: "Submission set-up",
-      subHeader:
-        "A competition is one apply-window inside an opportunity. Most opportunities have only one.",
-      publicCompetitionId: "Competition ID",
-      publicCompetitionIdHint:
-        "An ID if this opportunity has multiple competitions.",
-      competitionTitle: "Competition title",
-      competitionTitleHint: "Shown to applicants. Plain language is best.",
-      whoCanApply: "Who can apply?",
-      whoCanApplyHint:
-        "Applicants who don't match this type won't see the competition in search.",
-      whoCanApplyOrganizationsOnly: "Organizations only",
-      whoCanApplyIndividualsOnly: "Individuals only",
-      whoCanApplyBoth: "Both organizations and individuals",
-    },
-    sectionSubmissionWindow: {
-      header: "Submission window",
-      subHeader: "When applicants can submit through this package.",
-      submissionsOpen: "Open date",
-      submissionsOpenHint: "First day applicants can apply",
-      submissionsClose: "Public close date",
-      submissionsCloseHint: "Deadline listed on Grants.gov",
-      gracePeriod: "Extension period",
-      gracePeriodHint: "Number of days accepted past public close date",
-    },
-    sectionApplicationChecklist: {
-      header: "Application checklist",
-    },
-    sectionNarrativeFormatInstructions: {
-      header: "Narrative format instructions",
-    },
-    sectionAgencyContact: {
-      header: "Agency contact",
-      subHeader:
-        "Grantor contact details. Provide the name, email, and phone number for the agency contact.",
-      fullName: "Full name",
-      personTitle: "Title",
-      emailAddress: "Email address",
-      emailAddressHint: "For example: example@mail.com",
-      phoneNumber: "Phone number",
-      phoneNumberHint: "10-digit, for example: (999) 999-9999",
-      error: {
-        requiredFullName: "Full name is required.",
-        requiredPhoneNumber: "Phone number is required.",
-        requiredEmail: "Email address is required.",
-        invalidEmail:
-          "Incorrect text format. Please ensure there are no spaces or missing characters.",
-      },
-    },
-    sectionApplicationInstructions: {
-      header: "Application instructions",
-      subHeader:
-        "Upload any supporting instructions needed for the application.",
-      uploadAFile: "Upload a file",
-      multipleFiles: "For multiple files, combine them into one zip file.",
-      uploadWidget: {
-        error:
-          "Processing failed due to a system error. Try uploading your file again.",
-        success:
-          "Success: File scan complete. “Save” this form to attach the file.",
-        uploading: "Uploading...",
-      },
-    },
-    sectionRequiredForms: {
-      header: "Forms in this package",
-      subHeader: "Select the forms applicants must complete.",
-      selectFormsButton: "Select forms",
-      labelForm: "Item",
-      labelRequirement: "Requirement",
-    },
-  },
   FeatureFlagsAdmin: {
     heading: "Refresh your page",
     alertMessage:
       "Hard refresh your page when done changing Flags for the changes to fully apply.",
-  },
-  OpportunityDetailsHeader: {
-    opportunityNumber: "Opportunity #: {number}",
-    title: "Title:",
-    agency: "Agency:",
-    subAgency: "Sub-agency:",
-    draft: "Draft",
-    lastUpdated: "Last updated:",
-    backToOverview: "Back to overview page",
-    alerts: {
-      newOpportunityHeading: "Opportunity draft started",
-      newOpportunityBody:
-        "Your initial information has been saved. Complete the sections below to finish your opportunity details",
-    },
-  },
-  AwardRecommendationSelectFundingOpportunity: {
-    pageTitle: "Select funding opportunity | Simpler.Grants.gov",
-    pageHeading: "Award Recommendations",
-    metaDescription:
-      "Select a funding opportunity for your award recommendation",
-    whichFundingOpportunity: "Which funding opportunity is this for?",
-    cancelButtonText: "Cancel",
-    startButtonText: "Start",
-    columns: {
-      fundingOpportunityNumber: "Funding opp #",
-      fundingOpportunityName: "Funding opp name",
-      submittedApplications: "Submitted applications",
-      action: "Action",
-    },
   },
   FileInput: {
     existingFiles: {
@@ -2818,10 +2111,5 @@ export const messages = {
     internalTokenHeaderPresentLabel: "Internal token header present",
     yes: "Yes",
     no: "No",
-  },
-  ProgressChecker: {
-    notStarted: "Not started",
-    inProgress: "In progress",
-    complete: "Complete",
   },
 };

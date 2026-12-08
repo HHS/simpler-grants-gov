@@ -11,14 +11,12 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { ATTACHMENT_OPPORTUNITIES } from "tests/e2e/apply/fixtures/attachment-data";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
-import {
-  skipNonChromeOnStaging,
-  skipWebkit,
-} from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { verifyVirusScanPassedAndUploaded } from "tests/e2e/utils/forms/file-upload-status-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import {
@@ -39,39 +37,47 @@ import {
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
 
-const { APPLY, APPLY_FORMS, CORE_REGRESSION, SMOKE, GRANTEE } = VALID_TAGS;
-const TAGS = [SMOKE, GRANTEE, APPLY, APPLY_FORMS, CORE_REGRESSION];
+const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
+const TAGS = [APPLY_FORMS, FULL_REGRESSION];
 
 const { testOrgLabel } = playwrightEnv;
 
-const OPPORTUNITY_NUMBER = "E2E-ATT-ORG-IND-01";
-const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
-const attachmentForm = opportunityConfig.forms[0];
-
-const applicantScenarios = [
-  {
-    scenarioName: "Organization applicant",
-    orgLabel: testOrgLabel,
-    expectedApplicantAddedActivity: "Organization Added",
-  },
-  {
-    scenarioName: "Individual applicant",
-    orgLabel: undefined,
-    expectedApplicantAddedActivity: "User added:",
-  },
-] as const;
+const applicantScenarios = ATTACHMENT_OPPORTUNITIES.flatMap(
+  (opportunity) =>
+    [
+      {
+        scenarioName: "Organization applicant",
+        ...opportunity,
+        orgLabel: testOrgLabel,
+        expectedApplicantAddedActivity: "Organization Added",
+      },
+      {
+        scenarioName: "Individual applicant",
+        ...opportunity,
+        orgLabel: undefined,
+        expectedApplicantAddedActivity: "User added:",
+      },
+    ] as const,
+);
 
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
-  skipWebkit(testInfo);
 });
 
 for (const {
   scenarioName,
   orgLabel,
   expectedApplicantAddedActivity,
+  variant,
+  opportunityNumber,
+  sectionHeading,
+  firstSection,
+  secondSection,
+  secondField,
 } of applicantScenarios) {
-  test.describe.serial(scenarioName, () => {
+  const opportunityConfig = loadOpportunityConfig(opportunityNumber);
+  const attachmentForm = opportunityConfig.forms[0];
+  test.describe.serial(`${scenarioName} (${variant})`, () => {
     let browser: Browser;
     let context: BrowserContext;
     let page: Page;
@@ -224,6 +230,16 @@ for (const {
         await submitApplicationAndVerify(page, "success");
         await verifySubmissionConfirmation(page);
 
+        // Navigate back to the application page to ensure fresh history data is fetched
+        // from the backend (the submission audit event must be persisted and visible)
+        await page.goto(applicationUrl);
+        await page.waitForLoadState("domcontentloaded");
+
+        // Wait for the application page to be fully loaded with updated history
+        await expect(
+          page.locator(".simpler-application-forms-table").first(),
+        ).toBeVisible({ timeout: 30000 });
+
         // Third history checkpoint: confirm submission itself was recorded, and that
         // the attachment activity from the previous test is still present alongside it.
         const postSubmitActivities =
@@ -258,22 +274,22 @@ for (const {
         // Confirm the full form layout rendered, not just the filled section - the
         // unfilled "Attachment 2" section should still be present.
         await expect(
-          page.getByRole("heading", { name: "1) Attachment 1", exact: true }),
+          page.getByRole("heading", { name: sectionHeading, exact: true }),
         ).toBeVisible();
         await expect(
-          page.getByText("Attachment 2", { exact: true }),
+          page.getByText(secondField, { exact: true }),
         ).toBeVisible();
-        await expect(page.locator("#form-section-attachment2")).toContainText(
-          "Attachment 2",
+        await expect(page.locator(`#${secondSection}`)).toContainText(
+          secondField,
         );
 
         // Only the persisted attachment shows up as user-entered content.
         await validateAttachmentPrintViewSection(
           page,
-          "form-section-attachment1",
+          firstSection,
           testData.att1,
         );
-        await expect(page.locator("#form-section-attachment1")).toContainText(
+        await expect(page.locator(`#${firstSection}`)).toContainText(
           "sample-upload-kb.pdf",
         );
 

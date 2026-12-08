@@ -2,6 +2,7 @@ import {
   decrypt,
   deleteSession,
   encrypt,
+  newExpirationDate,
 } from "src/services/auth/sessionUtils";
 
 type RecursiveObject = {
@@ -17,6 +18,7 @@ const setIssuedAtMock = jest.fn(() => fakeJWTInstance());
 const setExpirationTimeMock = jest.fn(() => fakeJWTInstance());
 const signMock = jest.fn();
 const jwtVerifyMock = jest.fn();
+const mockLoggerWarn = jest.fn();
 
 const fakeKey = new Uint8Array([1, 2, 3]);
 
@@ -41,6 +43,12 @@ const cookiesMock = () => {
   };
 };
 
+jest.mock("src/services/logger/simplerLogger", () => ({
+  logger: {
+    warn: (...args: unknown[]): unknown => mockLoggerWarn(...args),
+  },
+}));
+
 jest.mock("next/headers", () => ({
   cookies: () => cookiesMock(),
 }));
@@ -55,10 +63,10 @@ jest.mock("jose", () => ({
       sign: typeof jest.fn;
       token: string;
     },
-    { token = "" } = {},
+    payload: { token?: string } = {},
   ) {
-    reallyFakeMockJWTConstructor();
-    setJWTMocksWithToken(token);
+    reallyFakeMockJWTConstructor(payload);
+    setJWTMocksWithToken(payload.token ?? "");
     return {
       ...fakeJWTInstance(),
     };
@@ -71,6 +79,22 @@ describe("deleteSession", () => {
     await deleteSession();
     expect(deleteCookiesMock).toHaveBeenCalledTimes(1);
     expect(deleteCookiesMock).toHaveBeenCalledWith("session");
+  });
+});
+
+describe("newExpirationDate", () => {
+  it("defaults to 15 minutes from now", () => {
+    const before = Date.now();
+    const expiration = newExpirationDate().getTime();
+    expect(expiration).toBeGreaterThanOrEqual(before + 15 * 60 * 1000);
+    expect(expiration).toBeLessThanOrEqual(Date.now() + 15 * 60 * 1000);
+  });
+
+  it("uses the session duration override when provided", () => {
+    const before = Date.now();
+    const expiration = newExpirationDate(60).getTime();
+    expect(expiration).toBeGreaterThanOrEqual(before + 60 * 1000);
+    expect(expiration).toBeLessThanOrEqual(Date.now() + 60 * 1000);
   });
 });
 
@@ -97,6 +121,16 @@ describe("encrypt", () => {
 
     // this is synthetic but generally proves things are working
     expect(encrypted).toEqual(token);
+    expect(reallyFakeMockJWTConstructor).toHaveBeenCalledWith({ token });
+  });
+
+  it("includes the session duration override claim when provided", async () => {
+    await encrypt("fakeToken", new Date(), fakeKey, 60);
+
+    expect(reallyFakeMockJWTConstructor).toHaveBeenCalledWith({
+      token: "fakeToken",
+      session_duration_seconds: 60,
+    });
   });
 });
 
@@ -121,5 +155,38 @@ describe("decrypt", () => {
     });
     const decrypted = await decrypt(cookie, fakeKey, "HS256");
     expect(decrypted).toEqual(null);
+  });
+
+  it("returns null for an expired token", async () => {
+    jwtVerifyMock.mockImplementation(() => {
+      throw Object.assign(new Error('"exp" claim timestamp check failed'), {
+        name: "JWTExpired",
+        code: "ERR_JWT_EXPIRED",
+      });
+    });
+    const decrypted = await decrypt(cookie, fakeKey, "HS256");
+    expect(decrypted).toEqual(null);
+  });
+
+  it("logs verification failures without the decoded payload", async () => {
+    jwtVerifyMock.mockImplementation(() => {
+      throw Object.assign(new Error('"exp" claim timestamp check failed'), {
+        name: "JWTExpired",
+        code: "ERR_JWT_EXPIRED",
+        payload: { token: "fakeApiToken" },
+      });
+    });
+    await decrypt(cookie, fakeKey, "HS256");
+    expect(mockLoggerWarn).toHaveBeenCalledWith(
+      {
+        algorithm: "HS256",
+        errorName: "JWTExpired",
+        errorCode: "ERR_JWT_EXPIRED",
+      },
+      "Failed to decrypt session cookie",
+    );
+    expect(JSON.stringify(mockLoggerWarn.mock.calls)).not.toContain(
+      "fakeApiToken",
+    );
   });
 });

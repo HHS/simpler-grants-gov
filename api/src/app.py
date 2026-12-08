@@ -20,7 +20,6 @@ from src.adapters.oauth.login_gov.login_gov_jwt import initialize_login_gov_conf
 from src.api.agencies_v1 import agency_blueprint as agencies_v1_blueprint
 from src.api.application_alpha import application_blueprint
 from src.api.application_v1 import application_v1_blueprint
-from src.api.award_recommendations_alpha import award_recommendation_blueprint
 from src.api.common_grants import common_grants_blueprint
 from src.api.competition_alpha import competition_blueprint
 from src.api.extracts_v1 import extract_blueprint as extracts_v1_blueprint
@@ -31,15 +30,11 @@ from src.api.healthcheck import healthcheck_blueprint
 from src.api.internal import internal_blueprint
 from src.api.local import local_blueprint
 from src.api.maintenance_mode import register_maintenance_mode_handler
-from src.api.opportunities_grantor_v1 import (
-    opportunity_grantor_blueprint as opportunities_grantor_v1_blueprint,
-)
 from src.api.opportunities_v1 import opportunity_blueprint as opportunities_v1_blueprint
 from src.api.organizations_v1 import organization_blueprint as organizations_v1_blueprint
 from src.api.response import restructure_error_response
 from src.api.schemas import response_schema
 from src.api.users.user_blueprint import user_blueprint
-from src.api.workflows import workflow_blueprint
 from src.app_config import AppConfig
 from src.auth.auth_utils import get_app_security_scheme
 from src.auth.jwt import initialize_jwt_auth
@@ -48,6 +43,7 @@ from src.form_schema.forms import init_form_registry
 from src.legacy_soap_api import init_app as init_legacy_soap_api
 from src.search.backend.load_search_data_blueprint import load_search_data_blueprint
 from src.services.files.local_file_scanner import setup_local_file_scanner
+from src.submission_consumer import submission_consumer_blueprint
 from src.task import task_blueprint
 from src.util.env_config import PydanticBaseEnvConfig
 from src.util.local import error_if_not_local
@@ -75,16 +71,7 @@ class EndpointConfig(PydanticBaseEnvConfig):
     domain_verification_content: str | None = Field(None, alias="DOMAIN_VERIFICATION_CONTENT")
     domain_verification_map: dict = Field(default_factory=dict)
 
-    enable_workflow_endpoints: bool = Field(False, alias="ENABLE_WORKFLOW_ENDPOINTS")
-    enable_award_recommendation_endpoints: bool = Field(
-        False, alias="ENABLE_AWARD_RECOMMENDATION_ENDPOINTS"
-    )
-
     enable_file_upload_endpoints: bool = Field(False, alias="ENABLE_FILE_UPLOAD_ENDPOINTS")
-
-    enable_grantor_opportunity_endpoints: bool = Field(
-        False, alias="ENABLE_GRANTOR_OPPORTUNITY_ENDPOINTS"
-    )
 
     # Do not ever change this to True, this controls endpoints we only
     # want to exist for local development.
@@ -198,11 +185,6 @@ def register_blueprints(app: APIFlask) -> None:
 
     app.register_blueprint(healthcheck_blueprint)
     app.register_blueprint(opportunities_v1_blueprint)
-
-    # Endpoint for Create Opportunity
-    if endpoint_config.enable_grantor_opportunity_endpoints:
-        app.register_blueprint(opportunities_grantor_v1_blueprint)
-
     app.register_blueprint(extracts_v1_blueprint)
     app.register_blueprint(agencies_v1_blueprint)
     app.register_blueprint(organizations_v1_blueprint)
@@ -219,9 +201,7 @@ def register_blueprints(app: APIFlask) -> None:
     app.register_blueprint(form_blueprint)
     app.register_blueprint(form_v1_blueprint)
     app.register_blueprint(competition_blueprint)
-
-    if endpoint_config.enable_award_recommendation_endpoints:
-        app.register_blueprint(award_recommendation_blueprint)
+    app.register_blueprint(submission_consumer_blueprint)
 
     # CommonGrants Protocol endpoints
     app.register_blueprint(common_grants_blueprint)
@@ -236,9 +216,6 @@ def register_blueprints(app: APIFlask) -> None:
     app.register_blueprint(data_migration_blueprint)
     app.register_blueprint(task_blueprint)
     app.register_blueprint(load_search_data_blueprint)
-
-    if endpoint_config.enable_workflow_endpoints:
-        app.register_blueprint(workflow_blueprint)
 
 
 def get_project_root_dir() -> str:

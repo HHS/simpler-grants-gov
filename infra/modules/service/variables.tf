@@ -166,18 +166,29 @@ variable "enable_api_gateway_domain_name" {
   default     = true
 }
 
-variable "enable_load_balancer" {
-  description = "Whether to enable a load balancer for the service"
-  type        = bool
-  default     = true
+variable "load_balancer_mode" {
+  description = <<EOT
+    How the service is exposed:
+    - "public": a public ALB (the default)
+    - "secure": a public ALB with ingress closed, plus an internal ALB that anything in
+      the VPC can reach. Used with the API Gateway VPC Link.
+    - "private": only an internal ALB, reachable from internal_alb_ingress_security_group_ids.
+      domain_name resolves to it through a private hosted zone in the VPC.
+    - "none": no load balancer
+  EOT
+  type        = string
+  default     = "public"
+
+  validation {
+    condition     = contains(["public", "secure", "private", "none"], var.load_balancer_mode)
+    error_message = "load_balancer_mode must be one of: public, secure, private, none."
+  }
 }
 
-variable "enable_secure_alb" {
-  description = <<EOT
-    Limit ALB traffic to internal vpc only
-  EOT
-  type        = bool
-  default     = false
+variable "internal_alb_ingress_security_group_ids" {
+  description = "Security groups allowed to reach the internal ALB on port 443, keyed by a static name (for example \"frontend\"). Used in private mode."
+  type        = map(string)
+  default     = {}
 }
 
 variable "enable_alb_cdn" {
@@ -360,10 +371,10 @@ variable "ephemeral_write_volumes" {
   default     = []
 }
 
-variable "pinpoint_app_id" {
-  type        = string
-  description = "Pinpoint App ID"
-  default     = ""
+variable "enable_email_access" {
+  type        = bool
+  description = "Whether to grant the service's roles permission to send email through SES from hosted_zone"
+  default     = false
 }
 
 variable "hosted_zone" {
@@ -442,4 +453,51 @@ variable "enable_processor_service" {
   description = "Whether to create the task role for the always-on notification queue processor service"
   type        = bool
   default     = false
+}
+
+variable "waf_metric_name" {
+  type        = string
+  default     = null
+  description = "Optional unique WebACL CloudWatch metric name; null preserves the existing name."
+}
+
+variable "bot_protection_waf" {
+  description = "Opt-in scraper/bot controls for page traffic; null preserves existing WAF rules."
+  type = object({
+    action                  = optional(string, "count")
+    page_rate_limit_per_ip  = optional(number, 600)
+    opportunity_surge_limit = optional(number, 2000)
+  })
+  default = null
+}
+
+variable "pdf_readability_waf" {
+  description = "Opt-in NOFO PDF pilot controls. Null preserves existing WAF rules; Count observes without blocking."
+  type = object({
+    rate_limit      = optional(number, 10)
+    rate_action     = optional(string, "count")
+    emergency_block = optional(bool, false)
+  })
+  default = null
+
+  validation {
+    condition = var.pdf_readability_waf == null ? true : (
+      can(regex("(^|-)nofos-", var.service_name)) && contains(["public", "secure"], var.load_balancer_mode)
+    )
+    error_message = "PDF readability WAF controls require a NOFO service (nofos- or a workspace-prefixed -nofos-) with a load balancer."
+  }
+
+  validation {
+    condition = var.pdf_readability_waf == null ? true : (
+      var.pdf_readability_waf.rate_limit >= 10 &&
+      var.pdf_readability_waf.rate_limit <= 2000000000 &&
+      floor(var.pdf_readability_waf.rate_limit) == var.pdf_readability_waf.rate_limit
+    )
+    error_message = "The WAF rate limit must be an integer between 10 and 2000000000 requests per five minutes."
+  }
+
+  validation {
+    condition     = var.pdf_readability_waf == null ? true : contains(["count", "block"], var.pdf_readability_waf.rate_action)
+    error_message = "The PDF readability rate action must be count or block."
+  }
 }

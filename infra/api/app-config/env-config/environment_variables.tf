@@ -34,7 +34,6 @@ locals {
     SAM_GOV_BASE_URL = "https://api-alpha.sam.gov"
 
     # PDF Generation Configuration
-    FRONTEND_URL                         = "https://${var.environment}.simpler.grants.gov"
     DOCRAPTOR_TEST_MODE                  = "true" # Default to test mode for safety
     DOCRAPTOR_API_URL                    = "https://docraptor.com/docs"
     SHORT_LIVED_TOKEN_EXPIRATION_MINUTES = "60"
@@ -99,6 +98,11 @@ locals {
       secret_store_name = "/api/${var.environment}/frontend-base-url"
     }
 
+    FRONTEND_URL = {
+      manage_method     = "manual"
+      secret_store_name = "/api/${var.environment}/frontend-base-url"
+    }
+
     DOMAIN_VERIFICATION_CONTENT = {
       manage_method     = "manual"
       secret_store_name = "/api/${var.environment}/domain-verification-content"
@@ -157,11 +161,6 @@ locals {
     DOCRAPTOR_API_KEY = {
       manage_method     = "manual"
       secret_store_name = "/api/${var.environment}/docraptor-api-key"
-    }
-
-    API_GATEWAY_DEFAULT_USAGE_PLAN_ID = {
-      manage_method     = "manual"
-      secret_store_name = "/api/${var.environment}/api-gateway-default-usage-plan-id"
     }
   }
 }

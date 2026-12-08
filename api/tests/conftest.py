@@ -16,6 +16,7 @@ from moto.core import DEFAULT_ACCOUNT_ID
 from moto.ses.models import ses_backends
 from sqlalchemy import select, text
 
+import src.adapters.aws.ses_adapter as ses_adapter
 import src.adapters.db as db
 import src.adapters.oauth.login_gov.login_gov_jwt as login_gov_jwt
 import src.app as app_entry
@@ -24,7 +25,6 @@ from src.adapters import search
 from src.adapters.aws import S3Config
 from src.adapters.oauth.login_gov.login_gov_jwt import LoginGovConfig
 from src.adapters.oauth.login_gov.mock_login_gov_oauth_client import MockLoginGovOauthClient
-from src.adapters.search import SearchClient
 from src.auth.api_jwt_auth import create_jwt_for_user
 from src.constants.lookup_constants import Privilege, RoleType
 from src.constants.schema import Schemas
@@ -40,21 +40,13 @@ from src.db.models.user_models import User, UserApiKey
 from src.form_schema.forms import get_active_forms, init_form_registry
 from src.form_schema.registry.form_template_registry import FormTemplateKey, form_template_registry
 from src.search.backend.load_agencies_to_index import AGENCY_INDEX_ANALYSIS, AGENCY_INDEX_MAPPINGS
+from src.search.backend.load_opportunities_to_index import OPPORTUNITY_INDEX_MAPPINGS
+from src.task.service_background_task import _init_newrelic_app
 from src.util.local import load_local_env_vars
-from src.workflow.registry.workflow_client_registry import (
-    WorkflowClientRegistry,
-    init_workflow_client_registry,
-)
-from src.workflow.workflow_background_task import _init_newrelic_app
 from tests.lib import db_testing
 from tests.lib.auth_test_utils import mock_oauth_endpoint, mock_oauth_logout_endpoint
 from tests.lib.db_testing import cascade_delete_from_db_table
-from tests.src.db.models.factories import (
-    InternalUserRoleFactory,
-    RoleFactory,
-    UserFactory,
-    UserProfileFactory,
-)
+from tests.src.db.models.factories import InternalUserRoleFactory, RoleFactory, UserFactory
 
 # Import the test-only models so they're attached to the metadata and get
 # created alongside the real tables in the db_client fixture below.
@@ -82,7 +74,7 @@ def user_api_key(enable_factory_create):
 
 @pytest.fixture
 def user_api_key_id(user_api_key):
-    return user_api_key.key_id
+    return user_api_key.raw_key
 
 
 @pytest.fixture
@@ -97,7 +89,7 @@ def internal_admin_user(enable_factory_create):
 def internal_admin_user_api_key(internal_admin_user) -> UserApiKey:
     """An internal user with our X-API-Key auth"""
     api_key = factories.UserApiKeyFactory.create(user=internal_admin_user)
-    return api_key.key_id
+    return api_key.raw_key
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -316,7 +308,7 @@ def opportunity_index(search_client):
     # with an actual one, similar to how we create schemas for database tests
     index_name = f"test-opportunity-index-{uuid.uuid4().int}"
 
-    search_client.create_index(index_name)
+    search_client.create_index(index_name, mappings=OPPORTUNITY_INDEX_MAPPINGS)
 
     try:
         yield index_name
@@ -333,6 +325,8 @@ def opportunity_index_alias(search_client, monkeypatch_session):
     # Note we don't actually create anything, this is just a random name
     alias = f"test-opportunity-index-alias-{uuid.uuid4().int}"
     monkeypatch_session.setenv("OPPORTUNITY_SEARCH_INDEX_ALIAS", alias)
+    # Drop any search config cached before this ran so the alias above is picked up
+    monkeypatch_session.setattr("src.search.search_config._search_config", None)
     return alias
 
 
@@ -653,6 +647,30 @@ def get_sent_emails():
     return func
 
 
+@pytest.fixture
+def sent_email_tags(ses_client, monkeypatch):
+    """Record the EmailTags and headers of each SES send, since moto does not store them on sent messages"""
+    sent = []
+    real_send_email = ses_client.send_email
+
+    def send_email(**kwargs):
+        sent.append(
+            SimpleNamespace(
+                to_address=kwargs["Destination"]["ToAddresses"][0],
+                email_tags={tag["Name"]: tag["Value"] for tag in kwargs.get("EmailTags", [])},
+                headers={
+                    header["Name"]: header["Value"]
+                    for header in kwargs["Content"]["Simple"].get("Headers", [])
+                },
+            )
+        )
+        return real_send_email(**kwargs)
+
+    monkeypatch.setattr(ses_client, "send_email", send_email)
+    monkeypatch.setattr(ses_adapter, "get_ses_client", lambda session=None: ses_client)
+    return sent
+
+
 ####################
 # Class-based testing
 ####################
@@ -846,7 +864,7 @@ def s3_scanner_user(db_session, monkeypatch) -> User:
     """Create the local file-scanner user with the INTERNAL_S3_SCAN privilege
     and point LOCAL_FILE_SCANNER_USER_ID at them.
 
-    Mirrors the workflow_user fixture pattern but skips enable_factory_create
+    Skips enable_factory_create
     so it can compose with a test-local moto context. enable_factory_create
     pulls in mock_s3_bucket -> mock_s3, whose s3-only whitelist would block
     the DynamoDB calls these tests also need.
@@ -861,30 +879,3 @@ def s3_scanner_user(db_session, monkeypatch) -> User:
     monkeypatch.setenv("LOCAL_FILE_SCANNER_USER_ID", str(user.user_id))
 
     return user
-
-
-@pytest.fixture
-def workflow_user(enable_factory_create, monkeypatch) -> User:
-    """Get the workflow user, setting them up with expected params
-
-    Also sets the workflow user ID env var to the user created here.
-
-    This fixture has autouse=True so it's automatically available for all
-    workflow tests without needing to explicitly request it.
-    """
-    user = UserFactory.create()
-    UserProfileFactory.create(user=user, first_name="System", last_name="User")
-
-    role = RoleFactory.create(
-        privileges=[Privilege.INTERNAL_WORKFLOW_ACCESS], role_types=[RoleType.INTERNAL]
-    )
-    InternalUserRoleFactory.create(user=user, role=role)
-
-    monkeypatch.setenv("WORKFLOW_SERVICE_INTERNAL_USER_ID", str(user.user_id))
-
-    return user
-
-
-@pytest.fixture(scope="session")
-def workflow_client_registry(search_client: SearchClient) -> WorkflowClientRegistry:
-    return init_workflow_client_registry(search_client=search_client)

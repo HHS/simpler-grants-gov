@@ -51,6 +51,7 @@ from src.api.users.user_schemas import (
     UserSetAllOpportunitiesNotificationPreferenceRequestSchema,
     UserSetAllOpportunitiesNotificationPreferenceResponseSchema,
     UserTokenLogoutResponseSchema,
+    UserTokenRefreshRequestSchema,
     UserTokenRefreshResponseSchema,
     UserUpdateProfileRequestSchema,
     UserUpdateProfileResponseSchema,
@@ -68,6 +69,7 @@ from src.auth.login_gov_jwt_auth import (
     get_login_gov_redirect_uri,
 )
 from src.auth.multi_auth import jwt_or_api_user_key_multi_auth
+from src.auth.session_duration_override import get_session_duration_override
 from src.constants.lookup_constants import NotificationType
 from src.db.models.user_models import UserTokenSession
 from src.logs.flask_logger import add_extra_data_to_current_request_logs
@@ -183,7 +185,10 @@ def user_logout(db_session: db.Session) -> flask.Response:
     with db_session.begin():
         # This endpoint doesn't require any auth token, but
         # if it's provided, we'll handle logging the user out of our system.
-        logout_user(db_session, flask.request.headers.get("X-SGG-Token", None))
+        auth_token = flask.request.headers.get("X-SGG-Token", None)
+        if not auth_token:
+            auth_token = flask.request.cookies.get("sgg_token", None)
+        logout_user(db_session, auth_token)
 
     return response.redirect_response(get_login_gov_logout_redirect_uri())
 
@@ -225,17 +230,23 @@ def user_token_logout(db_session: db.Session) -> response.ApiResponse:
 
 
 @user_blueprint.post("/token/refresh")
+@user_blueprint.input(UserTokenRefreshRequestSchema, location="json")
 @user_blueprint.output(UserTokenRefreshResponseSchema)
 @user_blueprint.doc(responses=[200, 401])
 @user_blueprint.auth_required(api_jwt_auth)
 @flask_db.with_db_session()
-def user_token_refresh(db_session: db.Session) -> response.ApiResponse:
+def user_token_refresh(db_session: db.Session, json_data: dict) -> response.ApiResponse:
     logger.info("POST /v1/users/token/refresh")
 
     user_token_session: UserTokenSession = api_jwt_auth.get_user_token_session()
+    session_duration_seconds = get_session_duration_override(
+        json_data.get("session_duration_seconds")
+    )
 
     with db_session.begin():
-        refresh_token_expiration(user_token_session)
+        refresh_token_expiration(
+            user_token_session, session_duration_seconds=session_duration_seconds
+        )
         db_session.add(user_token_session)
 
     logger.info(
@@ -639,14 +650,25 @@ def user_create_api_key(
         raise_flask_error(403, "Forbidden")
 
     with db_session.begin():
-        api_key = create_api_key(db_session, user_id, json_data)
+        api_key, key_id = create_api_key(db_session, user_id, json_data)
 
     logger.info(
         "Created API key for user",
         extra=api_key.get_log_extra(),
     )
 
-    return response.ApiResponse(message="Success", data=api_key)
+    # The raw key comes from the handler, not the model, as this
+    # is the only time it can be returned to the user
+    data = {
+        "api_key_id": api_key.api_key_id,
+        "key_name": api_key.key_name,
+        "key_id": key_id,
+        "is_active": api_key.is_active,
+        "last_used": api_key.last_used,
+        "created_at": api_key.created_at,
+    }
+
+    return response.ApiResponse(message="Success", data=data)
 
 
 @user_blueprint.delete("/<uuid:user_id>/api-keys/<uuid:api_key_id>")

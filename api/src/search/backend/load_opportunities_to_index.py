@@ -30,6 +30,21 @@ logger = logging.getLogger(__name__)
 
 OPPORTUNITY_BATCH_SIZE = 1000
 
+OPPORTUNITY_INDEX_MAPPINGS = {
+    "properties": {
+        # use an explicit mapping for `opportunity_title` so we can add a sortable normalization
+        "opportunity_title": {
+            "type": "text",
+            "fields": {
+                # preserve `opportunity_title.keyword`
+                "keyword": {"type": "keyword"},
+                # use the `sortable` normalizer to apply case- and ASCII-folding
+                "sortable": {"type": "keyword", "normalizer": "sortable"},
+            },
+        }
+    }
+}
+
 
 class LoadOpportunitiesToIndexConfig(PydanticBaseEnvConfig):
     model_config = SettingsConfigDict(env_prefix="LOAD_OPP_SEARCH_")
@@ -88,6 +103,7 @@ class LoadOpportunitiesToIndex(Task):
             self.index_name,
             shard_count=self.config.shard_count,
             replica_count=self.config.replica_count,
+            mappings=OPPORTUNITY_INDEX_MAPPINGS,
         )
 
         # load the records and mark each batch as loaded
@@ -166,7 +182,10 @@ class LoadOpportunitiesToIndex(Task):
 
     def _emit_doc_count(self) -> None:
         """Emit the total number of documents in the search index after this run."""
-        resp = self.search_client.search(self.config.alias_name, {"size": 0})
+        # Without track_total_hits, OpenSearch caps the reported total at 10,000
+        resp = self.search_client.search(
+            self.config.alias_name, {"size": 0, "track_total_hits": True}
+        )
         self.set_metrics({self.Metrics.OPENSEARCH_DOC_COUNT: resp.total_records})
 
     @retry(
