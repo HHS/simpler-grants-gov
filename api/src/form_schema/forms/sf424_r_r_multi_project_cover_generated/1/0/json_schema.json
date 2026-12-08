@@ -204,7 +204,7 @@
         "previous_tracking_id": "GRANT12345678",
         "application_type": "Revision",
         "revision": {
-          "type": "AC"
+          "type": "A. Increase Award and C. Increase Duration"
         },
         "other_agencies": {
           "submitted": true,
@@ -294,15 +294,15 @@
     "ResearchRevisionCode": {
       "type": "string",
       "enum": [
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "AC",
-        "AD",
-        "BC",
-        "BD"
+        "A. Increase Award",
+        "B. Decrease Award",
+        "C. Increase Duration",
+        "D. Decrease Duration",
+        "E. Other",
+        "A. Increase Award and C. Increase Duration",
+        "A. Increase Award and D. Decrease Duration",
+        "B. Decrease Award and C. Increase Duration",
+        "B. Decrease Award and D. Decrease Duration"
       ]
     },
     "MultiProjectRevision": {
@@ -314,7 +314,7 @@
               "$ref": "#/$defs/ResearchRevisionCode"
             }
           ],
-          "description": "A increases the award, B decreases the award, C increases the duration, and D decreases the duration. Choose AC, AD, BC, or BD if both change. Choose E for Other.",
+          "description": "Choose the change to the award or the duration. If both change, choose the option that lists both.",
           "title": "Revision Type"
         },
         "other_specify": {

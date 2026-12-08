@@ -5,6 +5,7 @@ import {
   EMAIL_MIN_LENGTH,
   fullItemNumber,
   numberInSection,
+  REVISION_TYPE_WORDING,
 } from "./common.ts";
 
 const revisionRows = {
@@ -124,6 +125,7 @@ export const DIFF: FormDiff = {
   xsd: {
     absentFromPlan: ein,
     differingRules: {
+      "ApplicationType/RevisionCode/enumType": REVISION_TYPE_WORDING,
       ...byRule(
         [
           "ApplicantInfo/ContactPersonInfo/Email",

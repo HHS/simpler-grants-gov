@@ -542,7 +542,7 @@
             "condition": {
               "scope": "#/properties/application/properties/state_review/properties/status",
               "schema": {
-                "const": "StateReviewAvailable"
+                "const": "a. This submission was made available to the State under Executive Order 12372 Process for review on"
               }
             }
           },
