@@ -39,7 +39,7 @@ A third style of SOAP Notary behavior is to stop pulling data from the S2S SOAP 
 
 ### Long Term Road Map
 
-As Simpler Grants stabilizes and support for features and application forms reaches saturation with the needs of Grantors and Applicants, we will continue supported the SOAP interface. Existing SOAP API consumers can move to the REST API provided by Simpler Grants (and in some cases CommonGrants) on their own timeline.
+As Simpler Grants stabilizes and support for features and application forms reaches saturation with the needs of Grantors and Applicants, we will continue to support the SOAP interface. Existing SOAP API consumers can move to the REST API provided by Simpler Grants (and in some cases CommonGrants) on their own timeline.
 
 ### Endpoint mapping
 
@@ -49,11 +49,11 @@ While there is not a commitment to 1-to-1 replacement/compatibility between exis
 
 | SOAP Endpoint | REST Endpoint | Notes |
 |---|---|---|
-| [Get Submission List Expanded](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-submission-list-expanded) | [/common-grants/applications/search](https://commongrants.org/protocol/api-docs/?version=0.3.0) | Web Service is implemented. Will return a mix of Simpler and Legacy Grants.gov submissions. |
-| [Get Submission List](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-submission-list) |  | Web Service is implemented. Deprecated but still supported. Will return a mix of Simpler and Legacy Grants.gov submissions. |
-| [Get Application List Expanded](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application-list-expanded) |  | Web Service is implemented. Deprecated but still supported. Will return a mix of Simpler and Legacy Grants.gov submissions. |
-| [Confirm Application Delivery](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/confirm-application-delivery) |  | Web Service is implemented. Update status of submission. |
-| [Update Application Info](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/update-application-info) |  | Web Service is implemented. Add Agency Notes or assign an Agency Tracking Number. |
+| [Get Submission List Expanded](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-submission-list-expanded) | [/common-grants/applications/search](https://commongrants.org/protocol/api-docs/?version=0.3.0) | SOAP Web Service is implemented. Will return a mix of Simpler and Legacy Grants.gov submissions. |
+| [Get Submission List](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-submission-list) |  | DEPRECATED: SOAP Web Service is implemented. Will return a mix of Simpler and Legacy Grants.gov submissions. |
+| [Get Application List Expanded](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application-list-expanded) |  | DEPRECATED: SOAP Web Service is implemented. Will return a mix of Simpler and Legacy Grants.gov submissions. REST endpoint is proposed and not yet implemented.|
+| [Confirm Application Delivery](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/confirm-application-delivery) |  | SOAP Web Service is implemented. Update status of submission. |
+| [Update Application Info](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/update-application-info) |  | SOAP Web Service is implemented. Add Agency Notes or assign an Agency Tracking Number. |
 | [Get Application](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application) | [/alpha/applications/{application_id}](https://api.simpler.grants.gov/docs#/Application%20Alpha/get_alpha_applications__application_id_) | Endpoint is implemented for FE Users to fetch applications associated with themselves or their applying organization. Endpoint will be updated to also allow for Agency fetching of submissions to their opportunities. |
 | [Get Application Zip](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application-zip) | [/alpha/applications/{application_id}](https://api.simpler.grants.gov/docs#/Application%20Alpha/get_alpha_applications__application_id_) | One of the properties returned from this endpoint is a time-limited link to download the Zip file. The Zip file will contain the SOAP S2S backwards compatible XML file, attachments, and a new JSON file that mirrors the data returned by this endpoint |
 
