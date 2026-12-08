@@ -1,12 +1,94 @@
 {
   "title": "Assurances for Non-Construction Programs (SF-424B Individual)",
   "slug": "assurances-for-non-construction-programs-sf-424b-individual",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["SF-424 Individual"],
   "category": "Certification & Assurance Forms",
   "apps_count": 11,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/521",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/Individual_SF424B-V1.1_F521.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/Individual_SF424B-V1.1.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/Individual_SF424B-V1.1_F521.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/Individual_SF424B-V1.1_F521.xls",
+  "spec_id": "sf424b-individual",
+  "omb_number": "4040-0007",
+  "expiration_date": "07/31/2028",
+  "widgets": ["TextWidget"],
+  "description": "The standard assurances for non-construction programs: about 19 numbered commitments the applicant makes by signing. The applicant gives their name and title; Grants.gov fills in the signature and date.",
+  "notes": [
+    "The layout follows SGG's existing SF-424B (`sf424b`): a burden statement, the assurances, and the signature block, in the order of the PDF.",
+    "The assurances are quoted exactly from the DAT, which matches the PDF, typos and broken hyphens included. The paper-only lines (\"PLEASE DO NOT RETURN…\", the footers) and the burden button's agency table are left out.",
+    "The applicant enters their own name and title, as on Grants.gov, where this form copies nothing.",
+    "Signature and Date Submitted are filled in by the API on submission (`gg_post_population` rules `signature` and `current_date`), so the form shows them read-only.",
+    "Labels are the DAT's, in title case."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
+    },
+    {
+      "kind": "section",
+      "label": "Acknowledgement and Assurances",
+      "children": []
+    },
+    {
+      "kind": "section",
+      "label": "Signature",
+      "children": [
+        {
+          "kind": "field",
+          "id": "signature",
+          "label": "Signature of Authorized Certifying Official",
+          "dat_field": "19-0",
+          "required": "No (completed by Grants.gov upon submission)",
+          "type": "Text (read-only)",
+          "help_text": "Completed by Grants.gov upon submission.",
+          "constraints": "minLength 1, maxLength 144",
+          "post_populated": "signature",
+          "json_path": "signer.signature",
+          "xml_path": "Individual_SF424B:AuthorizedRepresentative/Individual_SF424B:RepresentativeName"
+        },
+        {
+          "kind": "field",
+          "id": "title",
+          "label": "Title",
+          "dat_field": "19-1",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the position title.",
+          "constraints": "minLength 1, maxLength 45",
+          "json_path": "signer.title",
+          "xml_path": "Individual_SF424B:AuthorizedRepresentative/Individual_SF424B:RepresentativeTitle"
+        },
+        {
+          "kind": "field",
+          "id": "applicant-organization",
+          "label": "Applicant Name",
+          "dat_field": "19-2",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the name of the applicant.",
+          "constraints": "minLength 1, maxLength 60",
+          "json_path": "organization_name",
+          "xml_path": "Individual_SF424B:ApplicantOrganizationName"
+        },
+        {
+          "kind": "field",
+          "id": "date-submitted",
+          "label": "Date Submitted",
+          "dat_field": "19-3",
+          "required": "No (completed by Grants.gov upon submission)",
+          "type": "Date (read-only)",
+          "help_text": "Completed by Grants.gov upon submission.",
+          "constraints": "format date",
+          "post_populated": "current_date",
+          "json_path": "signer.date_signed",
+          "xml_path": "Individual_SF424B:SubmittedDate"
+        }
+      ]
+    }
+  ]
 }
