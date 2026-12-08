@@ -50,13 +50,15 @@ class TestElements:
 
 class TestConstraints:
     def test_reads_pattern_facet(self):
-        schema = xmlschema.XMLSchema("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+        schema = xmlschema.XMLSchema(
+            """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
               <xs:element name="NsfId">
                 <xs:simpleType>
                   <xs:restriction base="xs:string"><xs:pattern value="[0-9A-Z]{9}"/></xs:restriction>
                 </xs:simpleType>
               </xs:element>
-            </xs:schema>""")
+            </xs:schema>"""
+        )
         _, rules = flatten_xsd._constraints(schema.elements["NsfId"])
         assert rules["pattern"] == "[0-9A-Z]{9}"
 

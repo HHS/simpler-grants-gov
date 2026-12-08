@@ -68,6 +68,24 @@ class TestRead:
         )
         assert targets == {("Kind",): "type"}
 
+    def test_also_reads_the_field_in_a_when_branch_that_read_leaves_out(self):
+        contact = mapping(
+            {
+                "Contact": {
+                    "$when": {
+                        "condition": {"field": "same", "operator": "equals", "value": True},
+                        "then": {"Name": {"$field": "director.name"}},
+                        "else": {"Name": {"$field": "contact.name"}},
+                    }
+                }
+            }
+        )
+        assert flatten_xml_mapping.read(contact)[0] == {
+            ("Contact",): None,
+            ("Contact", "Name"): "director.name",
+        }
+        assert flatten_xml_mapping.also_read(contact) == {"contact.name"}
+
     def test_matches_the_transform_rules_for_the_same_elements(self):
         rules = {
             "_xml_config": {"xml_structure": {"root_element": "Form_1_0"}},

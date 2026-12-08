@@ -36,10 +36,14 @@ class FlatForm:
     #: Element path -> the `value_transform` types its rule declares.
     transformed: dict[Path, frozenset[str]]
 
+    #: Form fields the mapping reads besides those in `targets`, like an element's second
+    #: field in the other branch of a `when`.
+    also_read: frozenset[str] = frozenset()
+
     @property
     def sources(self) -> set[str]:
         """Every form field a mapping rule reads."""
-        return {source for source in self.targets.values() if source}
+        return {source for source in self.targets.values() if source} | self.also_read
 
     @property
     def field_paths(self) -> frozenset[str]:
@@ -78,6 +82,7 @@ def flatten(diff: FormDiff, mapping: dict[str, Any], json_schema: dict[str, Any]
         attachments=reader.attachment_elements(mapping),
         fields={} if unchecked else _without_lists(flatten_schema.inputs(json_schema)),
         transformed=reader.transformed(mapping),
+        also_read=reader.also_read(mapping),
     )
 
 
