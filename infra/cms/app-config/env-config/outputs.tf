@@ -23,3 +23,7 @@ output "vpn_config" {
     client_ca_certificate_domain = var.vpn_client_ca_certificate_domain
   }
 }
+
+output "database_config" {
+  value = local.database_config
+}
