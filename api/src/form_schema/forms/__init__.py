@@ -54,6 +54,7 @@ from .sf424b_mandatory_generated import FORM as SF424BMandatoryGenerated_v1_1
 from .sf424b_r_r_generated import FORM as SF424BRRGenerated_v1_1
 from .sf424c import SF424c_v2_0
 from .sf424d import SF424d_v1_1
+from .sf424d_generated import FORM as SF424DGenerated_v1_1
 from .sf424d_mandatory_generated import FORM as SF424DMandatoryGenerated_v1_1
 from .sflll import SFLLL_v2_0
 from .supplementary_neh_cover_sheet import SupplementaryNEHCoverSheet_v3_0
@@ -111,6 +112,7 @@ _ALL_FORMS: list[Form] = [
     SF424BIndividualGenerated_v1_1,
     SF424BGenerated_v1_1,
     SF424DMandatoryGenerated_v1_1,
+    SF424DGenerated_v1_1,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -149,6 +151,7 @@ GENERATED_FORMS: list[Form] = [
     SF424BIndividualGenerated_v1_1,
     SF424BGenerated_v1_1,
     SF424DMandatoryGenerated_v1_1,
+    SF424DGenerated_v1_1,
 ]
 
 

@@ -96,6 +96,8 @@ import { SF424B_R_R_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424b-r-r
 import { SF424B_R_R_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-r-r-field-definitions";
 import { SF424C_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424c-data";
 import { SF424C_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424c-field-definitions";
+import { SF424D_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424d-generated-data";
+import { SF424D_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424d-generated-field-definitions";
 import { SF424D_MANDATORY_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424d-mandatory-data";
 import { SF424D_MANDATORY_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424d-mandatory-field-definitions";
 import {
@@ -165,6 +167,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SF424B_INDIVIDUAL_OPPORTUNITY_DATA,
   SF424B_GENERATED_OPPORTUNITY_DATA,
   SF424D_MANDATORY_OPPORTUNITY_DATA,
+  SF424D_GENERATED_OPPORTUNITY_DATA,
   SF424A_OPPORTUNITY_DATA,
   SF424B_OPPORTUNITY_DATA,
   SF424C_OPPORTUNITY_DATA,
@@ -218,6 +221,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   sf424bIndividual: SF424B_INDIVIDUAL_FORM_CONFIG,
   sf424bGenerated: SF424B_GENERATED_FORM_CONFIG,
   sf424dMandatory: SF424D_MANDATORY_FORM_CONFIG,
+  sf424dGenerated: SF424D_GENERATED_FORM_CONFIG,
   sf424a: SF424A_FORM_CONFIG,
   sf424b: SF424B_FORM_CONFIG,
   sf424c: SF424C_FORM_CONFIG,
