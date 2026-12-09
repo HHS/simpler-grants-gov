@@ -2639,6 +2639,23 @@ class ForeignTcertificatesFactory(BaseFactory):
     is_selfsigned = "Y"
 
 
+class ForeignVAllApplicationsFactory(BaseFactory):
+    class Meta:
+        model = foreign.application.VAllApplications
+
+    processid = factory.Sequence(lambda n: str(1000 + n))
+    workspace_id = factory.Sequence(lambda n: str(2000 + n))
+    submission_method = "Workspace"
+    status = "Validated"
+    datereceived = factory.LazyFunction(
+        lambda: datetime_util.get_now_us_eastern_datetime().strftime("%Y%m%d%H%M%S")
+    )
+    org_duns = factory.Faker("numerify", text="##########")
+    competitionid = factory.Sequence(lambda n: str(3000 + n))
+    org_exclusion_flag = "No"
+    org_delinq_flag = "No"
+
+
 class VuserAccountFactory(BaseFactory):
     class Meta:
         abstract = True

@@ -87,6 +87,11 @@ model Address {
 
   /** Select the state. This field is required if the country is the United States. */
   @UI.label("State")
+  @UI.enabledWhen(
+    Address.country,
+    Questions.Types.CountryCode.USA,
+    #{ whileUnanswered: true }
+  )
   state?: Questions.Types.StateCode;
 
   /** Enter the province. */
