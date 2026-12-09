@@ -19,10 +19,10 @@ const zipState = {
   reason:
     "The DAT marks the field required and its instructions limit that requirement to US addresses. The shared address makes it conditional.",
 } as const;
-const shortContact = {
-  category: "intentional",
+const skipItem8 = {
+  category: "upstream",
   reason:
-    "The form requires the contact's details in item 8, as the existing SGG form does, even when Same as Project Director is checked. The XSD lets the applicant leave them out, and the DAT says to skip to item 9 when the director is the contact.",
+    "The DAT marks the field required and tells the applicant to skip item 8 when Same as Project Director is checked. The form requires it only while the box isn't checked, and the XSD makes it optional.",
 } as const;
 const shortRole = {
   category: "upstream",
@@ -50,7 +50,33 @@ const typeListLabel = (source: string): Pinned => ({
 const sameAsDirector: Recorded = {
   category: "intentional",
   reason:
-    "The form requires item 8, as the existing SGG form does, so it doesn't tell the applicant to skip to item 9. The help asks for the director's details again instead.",
+    "The form disables item 8's fields while the box is checked, so it doesn't tell the applicant to skip to item 9.",
+};
+
+/** The Project Director's fields, which fill item 8 in the XML while its checkbox is checked. */
+const DIRECTOR_FIELDS = [
+  ["name.prefix", "Name/PrefixName"],
+  ["name.first_name", "Name/FirstName"],
+  ["name.middle_name", "Name/MiddleName"],
+  ["name.last_name", "Name/LastName"],
+  ["name.suffix", "Name/SuffixName"],
+  ["title", "Title"],
+  ["address.street1", "Address/Street1"],
+  ["address.street2", "Address/Street2"],
+  ["address.city", "Address/City"],
+  ["address.county", "Address/County"],
+  ["address.state", "Address/State"],
+  ["address.province", "Address/Province"],
+  ["address.zip_code", "Address/ZipPostalCode"],
+  ["address.country", "Address/Country"],
+  ["phone", "Phone"],
+  ["fax", "Fax"],
+  ["email", "Email"],
+];
+const directorAsContact: Recorded = {
+  category: "intentional",
+  reason:
+    "While Same as Project Director is checked, the XML fills item 8 from item 7. The plan links each field to one element, so it lists item 8's own fields there.",
 };
 
 export const DIFF: FormDiff = {
@@ -118,7 +144,7 @@ export const DIFF: FormDiff = {
     differingHelp: {
       "8-02": {
         ...sameAsDirector,
-        plan: "If checked, enter the Project Director's details from item 7 again here.",
+        plan: "If checked, leave item 8 blank: the application uses the Project Director's details from item 7.",
         source:
           "Check here if this person is also the project director and skip to item 9. If Primary Contact/Grants Administrator is same as Authorizing Official, please complete both 8 and 9.",
       },
@@ -129,7 +155,15 @@ export const DIFF: FormDiff = {
       "5c-2/maxLength": { ...url, plan: 250, source: 50 },
       "7-16/required": { ...zipState, plan: "conditional", source: "yes" },
       "7-19/required": { ...zipState, plan: "conditional", source: "yes" },
+      "8-05/required": { ...skipItem8, plan: "conditional", source: "yes" },
+      "8-07/required": { ...skipItem8, plan: "conditional", source: "yes" },
+      "8-09/required": { ...skipItem8, plan: "conditional", source: "yes" },
+      "8-10/required": { ...skipItem8, plan: "conditional", source: "yes" },
+      "8-11/required": { ...skipItem8, plan: "conditional", source: "yes" },
+      "8-13/required": { ...skipItem8, plan: "conditional", source: "yes" },
+      "8-15/required": { ...skipItem8, plan: "conditional", source: "yes" },
       "8-17/required": { ...zipState, plan: "conditional", source: "yes" },
+      "8-19/required": { ...skipItem8, plan: "conditional", source: "yes" },
       "8-20/required": { ...zipState, plan: "conditional", source: "yes" },
     },
   },
@@ -167,46 +201,6 @@ export const DIFF: FormDiff = {
         plan: null,
         source: 1,
       },
-      "ContactPersonGroup/Name/FirstName/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Name/LastName/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Title/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Address/Street1/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Address/City/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Address/Country/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Phone/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
-      "ContactPersonGroup/Email/required": {
-        ...shortContact,
-        plan: "yes",
-        source: "no",
-      },
       "ContactPersonGroup/Email/minLength": { ...email, plan: null, source: 1 },
       "ApplicationCertification/enumType": {
         ...MUST_AGREE,
@@ -219,5 +213,13 @@ export const DIFF: FormDiff = {
         source: 1,
       },
     },
+  },
+  xmlMapping: {
+    absentFromPlan: Object.fromEntries(
+      DIRECTOR_FIELDS.map(([field, element]) => [
+        `contacts.project_director.${field} -> ContactPersonGroup/${element}`,
+        directorAsContact,
+      ]),
+    ),
   },
 };
