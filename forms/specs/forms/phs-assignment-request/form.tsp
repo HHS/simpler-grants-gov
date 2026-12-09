@@ -13,6 +13,10 @@ namespace Forms.PHSAssignmentRequest;
 // The data only: how an applicant is shown it is `PHSAssignmentRequestLayout`, in layout.tsp.
 // Each suggestion list is written to numbered XSD elements, one per entry.
 /** PHS Assignment Request Form, Grants.gov version 4.0. */
+@Sgg.sync(#{
+  instructions: "e268b230-3ee8-425a-ad9b-008581fe7747",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "phs-assignment-request",
   formName: "PHS Assignment Request Form",

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "awarding_components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AwardingComponent"
+      },
+      "maxItems": 3,
+      "description": "Enter suggestion for awarding component (e.g., NCI). All requests will be considered; however, assignment requests cannot always be honored.",
+      "title": "Suggested Awarding Components"
+    },
+    "study_sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/StudySection"
+      },
+      "maxItems": 3,
+      "description": "Enter suggested study section (e.g., AIRT). All suggestions will be considered; however, study section requests cannot always be honored. Entry limited to 20 characters.",
+      "title": "Suggested Study Sections"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Entry is limited to 1000 characters.",
+      "title": "Explain why you think the suggestions are appropriate. If you contacted NIH staff, list their name(s)."
+    },
+    "expertise": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExpertiseArea"
+      },
+      "maxItems": 5,
+      "description": "Enter scientific area of expertise needed to review your application.",
+      "title": "Scientific Areas of Expertise"
+    },
+    "reviewers_to_avoid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Entry is limited to 1000 characters.",
+      "title": "Individuals who should not review your application and why"
+    }
+  },
+  "examples": [
+    {
+      "study_sections": [
+        "AIRT"
+      ]
+    },
+    {
+      "awarding_components": [
+        "NCI",
+        "NIGMS",
+        "NHLBI"
+      ],
+      "study_sections": [
+        "AIRT",
+        "BP10",
+        "CAMP"
+      ],
+      "rationale": "The project studies antibiotic resistance in tumor-associated bacteria. Dr. Jane Smith (NCI) advised the NCI assignment.",
+      "expertise": [
+        "Microbiology",
+        "Cancer biology",
+        "Antimicrobial resistance",
+        "Bioinformatics",
+        "Clinical trials"
+      ],
+      "reviewers_to_avoid": "Dr. John Doe, because he collaborates with a competing laboratory."
+    }
+  ],
+  "description": "PHS Assignment Request Form, Grants.gov version 4.0.",
+  "$defs": {
+    "AwardingComponent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 7,
+      "description": "An NIH Institute or Center's short abbreviation, e.g., NCI."
+    },
+    "StudySection": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "A study section's short code, e.g., AIRT."
+    },
+    "ExpertiseArea": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "A scientific area of expertise, not a person's name."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/PHS_AssignmentRequestForm_4_0-V4.0",
+    "PHS_AssignmentRequestForm_4_0": "http://apply.grants.gov/forms/PHS_AssignmentRequestForm_4_0-V4.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS_AssignmentRequestForm_4_0-V4.0.xsd",
+  "root": {
+    "PHS_AssignmentRequestForm_4_0": {
+      "@PHS_AssignmentRequestForm_4_0:FormVersion": {
+        "$const": "4.0"
+      },
+      "SuggestedAwardingComponent1": {
+        "$field": "awarding_components[0]"
+      },
+      "SuggestedAwardingComponent2": {
+        "$field": "awarding_components[1]"
+      },
+      "SuggestedAwardingComponent3": {
+        "$field": "awarding_components[2]"
+      },
+      "SuggestedStudySection1": {
+        "$field": "study_sections[0]"
+      },
+      "SuggestedStudySection2": {
+        "$field": "study_sections[1]"
+      },
+      "SuggestedStudySection3": {
+        "$field": "study_sections[2]"
+      },
+      "RationaleSuggestions": {
+        "$field": "rationale"
+      },
+      "Expertise1": {
+        "$field": "expertise[0]"
+      },
+      "Expertise2": {
+        "$field": "expertise[1]"
+      },
+      "Expertise3": {
+        "$field": "expertise[2]"
+      },
+      "Expertise4": {
+        "$field": "expertise[3]"
+      },
+      "Expertise5": {
+        "$field": "expertise[4]"
+      },
+      "NotReview": {
+        "$field": "reviewers_to_avoid"
+      }
+    }
+  }
+}

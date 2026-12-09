@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PHS_AssignmentRequestForm_4_0:PHS_AssignmentRequestForm_4_0 xmlns:PHS_AssignmentRequestForm_4_0="http://apply.grants.gov/forms/PHS_AssignmentRequestForm_4_0-V4.0" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" PHS_AssignmentRequestForm_4_0:FormVersion="4.0">
+  <PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent1>NCI</PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent1>
+  <PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent2>NIAID</PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent2>
+  <PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent3>NHLBI</PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent3>
+  <PHS_AssignmentRequestForm_4_0:SuggestedStudySection1>AIRT</PHS_AssignmentRequestForm_4_0:SuggestedStudySection1>
+  <PHS_AssignmentRequestForm_4_0:SuggestedStudySection2>CAMP</PHS_AssignmentRequestForm_4_0:SuggestedStudySection2>
+  <PHS_AssignmentRequestForm_4_0:SuggestedStudySection3>MEDI</PHS_AssignmentRequestForm_4_0:SuggestedStudySection3>
+  <PHS_AssignmentRequestForm_4_0:RationaleSuggestions>The project studies immune responses to tumors. We spoke with Dr. Lee.</PHS_AssignmentRequestForm_4_0:RationaleSuggestions>
+  <PHS_AssignmentRequestForm_4_0:Expertise1>Tumor immunology</PHS_AssignmentRequestForm_4_0:Expertise1>
+  <PHS_AssignmentRequestForm_4_0:Expertise2>Immunotherapy</PHS_AssignmentRequestForm_4_0:Expertise2>
+  <PHS_AssignmentRequestForm_4_0:Expertise3>Biostatistics</PHS_AssignmentRequestForm_4_0:Expertise3>
+  <PHS_AssignmentRequestForm_4_0:Expertise4>Clinical trials</PHS_AssignmentRequestForm_4_0:Expertise4>
+  <PHS_AssignmentRequestForm_4_0:Expertise5>Genomics</PHS_AssignmentRequestForm_4_0:Expertise5>
+  <PHS_AssignmentRequestForm_4_0:NotReview>Dr. Smith, who leads a competing trial.</PHS_AssignmentRequestForm_4_0:NotReview>
+</PHS_AssignmentRequestForm_4_0:PHS_AssignmentRequestForm_4_0>

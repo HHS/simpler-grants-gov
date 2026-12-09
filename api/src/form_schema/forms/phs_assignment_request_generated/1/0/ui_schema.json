@@ -1,0 +1,76 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/awarding_components",
+          "label": "Suggested Awarding Components"
+        }
+      ],
+      "label": "Awarding Component Assignment Suggestions (optional)",
+      "options": {
+        "description": "Verify your suggested awarding component(s) (e.g., NIH Institute/Center) participate(s) in the Funding Opportunity. Use the link below to identify the appropriate short abbreviation (e.g., \"NCI\" for National Cancer Institute) and enter it below. All requests will be considered; however, assignment requests cannot always be honored. Suggestions must be listed in the \"Components of Participating Organizations\" of the NOFO, or R&R Cover Form Box 4B must list an appropriate Notice of Special Interest.\n\nInformation about Awarding Component can be found here: [https://grants.nih.gov/grants/phs_assignment_information.htm#AwardingComponents](https://grants.nih.gov/grants/phs_assignment_information.htm#AwardingComponents)"
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/study_sections",
+          "label": "Suggested Study Sections"
+        }
+      ],
+      "label": "Study Section Assignment Suggestions (optional)",
+      "options": {
+        "description": "Enter the short study section code in the box below. Remove all hyphens, parentheses, and spaces. For example, enter \"AIRT\" to suggest study section \"Anti-Infective Resistance and Targets\", or BP10 to suggest \"Small Business: Biobehavioral Processes – BP (10)\". All requests will be considered; however, assignment suggestions cannot always be honored.\n\nInformation about Study Sections can be found here: [https://grants.nih.gov/grants/phs_assignment_information.htm#StudySection](https://grants.nih.gov/grants/phs_assignment_information.htm#StudySection)"
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/rationale",
+          "label": "Explain why you think the suggestions are appropriate. If you contacted NIH staff, list their name(s).",
+          "options": {
+            "widget": "TextArea"
+          }
+        }
+      ],
+      "label": "Rationale for assignment suggestions (optional)"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/expertise",
+          "label": "Scientific Areas of Expertise"
+        }
+      ],
+      "label": "Identify scientific areas of expertise needed to review your application (optional)",
+      "options": {
+        "description": "Do not provide names of individuals. Each entry is limited to 40 characters."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/reviewers_to_avoid",
+          "label": "Individuals who should not review your application and why",
+          "options": {
+            "widget": "TextArea"
+          }
+        }
+      ],
+      "label": "List individuals who should not review your application and why (optional)"
+    }
+  ],
+  "label": "PHS Assignment Request Form, Grants.gov version 4.0."
+}

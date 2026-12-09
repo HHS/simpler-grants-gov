@@ -50,6 +50,7 @@ from src.form_schema.forms import (
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
     PHS398ResearchPlan_v5_0,
+    PHSAssignmentRequestGenerated_v4_0,
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
     ProjectAbstract_v1_2,
@@ -835,6 +836,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "AFRI Project Type (Generated)",
                 AFRIProjectTypeGenerated_v2_0.form_id,
                 "87a35aac-ee64-4019-aca1-fdc598e7c1c4",
+            ),
+            (
+                "E2E-PHSARG",
+                "PHS Assignment Request Form (Generated)",
+                PHSAssignmentRequestGenerated_v4_0.form_id,
+                "c11b34b3-91c4-42a0-baa7-69ac6853a36d",
             ),
             (
                 "E2E-SF424",
