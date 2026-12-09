@@ -21,6 +21,7 @@ from src.form_schema.forms import (
     NEHStateCouncilsGenerated_v1_0,
     NIFASupplementalInfoGenerated_v1_2,
     NSFCoverPageGenerated_v2_3,
+    NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
     OtherNarrativeAttachment_v1_2,
@@ -322,6 +323,11 @@ def sf424_r_r_generated_v5_0():
 @pytest.fixture(scope="session")
 def sf424_r_r_multi_project_cover_generated_v4_0():
     return setup_resolved_form(SF424RRMultiProjectCoverGenerated_v4_0)
+
+
+@pytest.fixture(scope="session")
+def nsf_deviation_authorization_v1_1():
+    return setup_resolved_form(NSFDeviationAuthorization_v1_1)
 
 
 @pytest.fixture(scope="session")
