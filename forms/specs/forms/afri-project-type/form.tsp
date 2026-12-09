@@ -13,6 +13,10 @@ namespace Forms.AFRIProjectType;
 
 // The data only: how an applicant is shown it is `AFRIProjectTypeLayout`, in layout.tsp.
 /** AFRI Project Type, Grants.gov version 2.0. */
+@Sgg.sync(#{
+  instructions: "fa52e425-5fad-418b-b1de-1a15412921ca",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "afri-project-type", formName: "AFRI Project Type" })
 @GrantsGov.form(#{
   legacyFormId: 796,

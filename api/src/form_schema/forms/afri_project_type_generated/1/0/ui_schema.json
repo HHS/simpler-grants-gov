@@ -1,0 +1,84 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/project_type",
+          "label": "Project Type",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/grant/properties/type",
+              "label": "Grant Type",
+              "options": {
+                "widget": "Radio"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/grant/properties/fase_type",
+              "label": "FASE Grant Type",
+              "options": {
+                "widget": "Radio"
+              },
+              "rule": {
+                "effect": "SHOW",
+                "condition": {
+                  "scope": "#/properties/grant/properties/type",
+                  "schema": {
+                    "const": "Food and Agriculture Science Enhancement (FASE)"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/grant/properties/strengthening_type",
+              "label": "Strengthening Grant Type",
+              "options": {
+                "widget": "Radio"
+              },
+              "rule": {
+                "effect": "SHOW",
+                "condition": {
+                  "scope": "#/properties/grant/properties/fase_type",
+                  "schema": {
+                    "const": "Strengthening"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/grant/properties/other_description",
+              "label": "Other Grant Type",
+              "rule": {
+                "effect": "SHOW",
+                "condition": {
+                  "scope": "#/properties/grant/properties/type",
+                  "schema": {
+                    "const": "Other"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "label": "Project and Grant Type",
+      "options": {
+        "description": "**Who completes this form:** Each project director (PD) applying to the Agriculture and Food Research Initiative (AFRI) Request for Applications (RFA).\n\n**How this template is completed:** Select the appropriate Project Type box and Grant Type box(es) (For FASE Grants, select an appropriate sub-category)."
+      }
+    }
+  ],
+  "label": "AFRI Project Type, Grants.gov version 2.0."
+}

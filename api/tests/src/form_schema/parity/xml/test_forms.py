@@ -14,6 +14,7 @@ import pytest
 
 from tests.src.form_schema.parity.discrepancy import DiscrepancyKind
 from tests.src.form_schema.parity.xml.diffs import (
+    afri_project_type_generated,
     attachment_form,
     attachments_generated,
     budget_narrative_attachment,
@@ -90,6 +91,7 @@ DIFFS = [
     sf424_generated.DIFF,
     sf424_r_r_generated.DIFF,
     sf424_r_r_multi_project_cover_generated.DIFF,
+    afri_project_type_generated.DIFF,
 ]
 
 

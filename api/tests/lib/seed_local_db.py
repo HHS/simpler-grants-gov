@@ -813,6 +813,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "70a20140-6daf-4394-b795-e409f1a628f2",
         ),
         (
+            "AFRI_Project_Type_2_0_Generated",
+            "E2E-AFRIG",
+            "AFRI Project Type (Generated)",
+            "87a35aac-ee64-4019-aca1-fdc598e7c1c4",
+            "cf2ef4de-b800-420b-8a13-e881e2dc64b3",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",
