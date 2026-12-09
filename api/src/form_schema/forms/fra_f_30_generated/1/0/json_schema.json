@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "places_of_performance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PlaceOfPerformance"
+      },
+      "maxItems": 3,
+      "description": "Enter up to three places of performance, one per line.",
+      "title": "Place of Performance (Street address, city, county, state, zip code)"
+    },
+    "workplaces_not_identified": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "Check if there are workplaces on file that are not identified here.",
+      "title": "Check if there are workplaces on file that are not identified here."
+    },
+    "exceeds_lobbying_threshold": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000.",
+      "title": "Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000"
+    },
+    "signer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/FRAF30Signer"
+        }
+      ],
+      "properties": {
+        "signature": {
+          "readOnly": true
+        },
+        "date_signed": {
+          "readOnly": true
+        }
+      }
+    }
+  },
+  "required": [
+    "signer"
+  ],
+  "examples": [
+    {
+      "exceeds_lobbying_threshold": true,
+      "signer": {
+        "name_and_title": "Jordan Lee, Chief Financial Officer"
+      }
+    },
+    {
+      "places_of_performance": [
+        "1200 Union Station Way, Denver, Denver County, CO 80202",
+        "45 Rail Yard Road, Pueblo, Pueblo County, CO 81003"
+      ],
+      "workplaces_not_identified": true,
+      "exceeds_lobbying_threshold": false,
+      "signer": {
+        "name_and_title": "Morgan Patel, Executive Director"
+      }
+    }
+  ],
+  "description": "FRA F 30, Grants.gov version 1.0.",
+  "$defs": {
+    "PlaceOfPerformance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "One place of performance: a street address, city, county, state and zip code."
+    },
+    "FRAF30Signer": {
+      "type": "object",
+      "properties": {
+        "signature": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.signature"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Signature of Authorized Certifying Official",
+          "readOnly": true
+        },
+        "name_and_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Enter the name and title of the official certifying that the certifications in Parts A, B, and C (if C is applicable) are true. This field is required.",
+          "title": "Typed Name and Title"
+        },
+        "date_signed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.date-signed"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Date",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "name_and_title"
+      ]
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    },
+    "certification.signature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 144,
+      "description": "The signer's name, completed upon submission.",
+      "title": "Signature"
+    },
+    "certification.date-signed": {
+      "type": "string",
+      "format": "date",
+      "description": "The date signed, completed upon submission.",
+      "title": "Date Signed"
+    }
+  }
+}
