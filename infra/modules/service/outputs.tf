@@ -58,6 +58,11 @@ output "submission_consumer_role_arn" {
   value       = length(aws_iam_role.submission_consumer) > 0 ? aws_iam_role.submission_consumer[0].arn : null
 }
 
+output "api_key_backfill_role_arn" {
+  description = "ARN for role to use for the one-off backfill-api-gateway-keys task"
+  value       = length(aws_iam_role.api_key_backfill) > 0 ? aws_iam_role.api_key_backfill[0].arn : null
+}
+
 output "cluster_arn" {
   value = aws_ecs_cluster.cluster.arn
 }
