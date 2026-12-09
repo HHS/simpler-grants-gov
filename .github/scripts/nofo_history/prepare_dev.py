@@ -19,6 +19,12 @@ MODULE = "infra/nofos/service"
 ENVIRONMENT = "infra-dev"
 LABEL = "dev"
 SUCCESS = "Document audit index complete: 0 events missing."
+RESULT_VALIDATOR = None
+REQUIRE_ZERO_UNRESOLVED_OWNERSHIP = True
+COMPLETION_MESSAGE = (
+    "{label} backfill and completeness check passed. Constance is unchanged; you may "
+    "now enable DOCUMENT_HISTORY_INDEX_ENABLED in {environment} and test history."
+)
 TIMEOUT = 30 * 60
 VERIFICATION_FIELDS = {
     "first_page_ms",
@@ -172,7 +178,7 @@ def read_counts(log_options, container_name, task_arn, diagnose=False, verify=Fa
         ),
     }
     complete = False
-    ownership_resolved = False
+    ownership_resolved = not REQUIRE_ZERO_UNRESOLVED_OWNERSHIP
     diagnostic_received = False
     verification_received = False
     # Output only the application's known count messages, never arbitrary logs.
@@ -227,14 +233,19 @@ def read_counts(log_options, container_name, task_arn, diagnose=False, verify=Fa
             if message == SUCCESS:
                 complete = True
                 print(message, flush=True)
+            elif RESULT_VALIDATOR and RESULT_VALIDATOR(message):
+                complete = True
+                print(message, flush=True)
             elif re.fullmatch(
-                r"Document audit index: \d+ resolved, \d+ unresolved ownership\.",
+                r"Document audit index(?: since \d{4}-\d{2}-\d{2})?: "
+                r"\d+ resolved, \d+ unresolved ownership\.",
                 message,
             ):
                 ownership_resolved = message.endswith(", 0 unresolved ownership.")
                 print(message, flush=True)
             elif re.fullmatch(
-                r"Document audit index incomplete: \d+ events missing\. Keep indexed reads disabled\.",
+                r"Document audit index incomplete(?: since \d{4}-\d{2}-\d{2})?: "
+                r"\d+ events missing\. Keep indexed reads disabled\.",
                 message.removeprefix("CommandError: "),
             ):
                 print(message.removeprefix("CommandError: "), flush=True)
@@ -358,7 +369,9 @@ def prepare():
         message = (
             f"Read-only {LABEL} diagnosis complete. Constance is unchanged; this does not authorize enabling indexed history."
             if diagnose or verify
-            else f"{LABEL.capitalize()} backfill and completeness check passed. Constance is unchanged; you may now enable DOCUMENT_HISTORY_INDEX_ENABLED in {LABEL} and test history."
+            else COMPLETION_MESSAGE.format(
+                label=LABEL.capitalize(), environment=LABEL
+            )
         )
         print(message, flush=True)
         if os.environ.get("GITHUB_STEP_SUMMARY"):

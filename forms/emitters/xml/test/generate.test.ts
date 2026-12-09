@@ -155,6 +155,32 @@ describe("generateXml", () => {
   });
 
   // Project Narrative is representative of the three narrative attachment lists.
+  // The API's SF-424 Short snapshot only has the box checked, so these XML fixtures come from
+  // the API's XMLGenerationService for the generated form, with the box checked and not.
+  describe("SF-424 Short item 8, filled from item 7 when the box is checked", () => {
+    it("writes ContactPersonGroup as a $when over items 7 and 8", async () => {
+      const mapping = await mappingOf("sf424-short");
+      const root = mapping.root as Record<string, Record<string, unknown>>;
+      expect(root.SF424_Short_3_0.ContactPersonGroup).toEqual(
+        JSON.parse(
+          await fixture("sf424-short-contact-person.xml-mapping.json"),
+        ),
+      );
+    });
+
+    it.each([
+      { box: "unchecked", same: false, xml: "sf424-short.xml" },
+      { box: "checked", same: true, xml: "sf424-short-same-as-director.xml" },
+    ])("writes the API's XML with the box $box", async ({ same, xml }) => {
+      const response = JSON.parse(await fixture("sf424-short.response.json"));
+      response.contacts.point_of_contact.same_as_project_director = same;
+      // The fixture ends with a newline; the document doesn't.
+      expect(generateXml(await mappingOf("sf424-short"), response)).toEqual(
+        (await fixture(xml)).trimEnd(),
+      );
+    });
+  });
+
   describe("Project Narrative attachment list", () => {
     it("writes the API's Project Narrative snapshot", async () => {
       const id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";

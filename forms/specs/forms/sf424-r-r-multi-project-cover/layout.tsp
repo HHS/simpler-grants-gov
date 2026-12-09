@@ -129,12 +129,12 @@ model MultiProjectCoverLayout {
 
     @UI.flatten
     @UI.field(MultiProjectCover.application::type.revision)
+    @UI.enabledWhen(
+      MultiProjectCover.application::type.applicationType,
+      Forms.SF424Research.ResearchApplicationType.Revision
+    )
     revision: {
       @UI.label("If Revision, Type of Revision")
-      @UI.enabledWhen(
-        MultiProjectCover.application::type.applicationType,
-        Forms.SF424Research.ResearchApplicationType.Revision
-      )
       type: MultiProjectRevision.type;
 
       @UI.label("Other (specify)")

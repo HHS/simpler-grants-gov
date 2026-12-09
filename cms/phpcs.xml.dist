@@ -2,6 +2,8 @@
 <ruleset name="simpler_grants_cms">
   <description>Drupal coding standards for the Simpler.Grants.gov CMS.</description>
 
+  <file>src</file>
+  <file>tests</file>
   <file>web/modules/custom</file>
   <file>web/sites/default/settings.php</file>
 
