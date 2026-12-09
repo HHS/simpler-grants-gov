@@ -1,12 +1,6 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { REQUIRED_NOTE_HELP } from "./common.ts";
 
-const OPTIONS = [
-  "This application is the first submitted by the organization to NEH.",
-  "This application is the first submitted by the organization to this NEH program.",
-  "The organization has applied to this NEH program before.",
-];
-
 /** Question 6's two checkboxes, which the form asks as one choice. */
 const ONE_CHOICE: Recorded = {
   category: "intentional",
@@ -71,15 +65,6 @@ export const DIFF: FormDiff = {
       "NewToAgency/enumType": {
         plan: null,
         source: "YesNoDataType",
-        ...ONE_CHOICE,
-      },
-    },
-  },
-  jsonSchemaVsXsd: {
-    differingRules: {
-      "previous_applications/enum": {
-        plan: OPTIONS,
-        source: ["Y: Yes", "N: No"],
         ...ONE_CHOICE,
       },
     },
