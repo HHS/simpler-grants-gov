@@ -43,6 +43,7 @@ from src.form_schema.forms import (
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     NasaPIAndAORGenerated_v1_0,
+    NEHInstitutionalProfileGenerated_v1_0,
     NEHStateCouncilsGenerated_v1_0,
     NIFASupplementalInfoGenerated_v1_2,
     NSFCoverPageGenerated_v2_3,
@@ -863,6 +864,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "NSF Cover Page (Generated)",
                 NSFCoverPageGenerated_v2_3.form_id,
                 "5fd93971-e380-4eff-a833-037c8c1986e8",
+            ),
+            (
+                "E2E-NEHIPG",
+                "NEH Institutional Profile (Generated)",
+                NEHInstitutionalProfileGenerated_v1_0.form_id,
+                "e5a857cf-6514-40f6-919d-14a30be155db",
             ),
             (
                 "E2E-SF424",

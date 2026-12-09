@@ -29,6 +29,8 @@ import {
 import { KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/key-contacts-field-definitions";
 import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
+import { NEH_INSTITUTIONAL_PROFILE_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/neh-institutional-profile-data";
+import { NEH_INSTITUTIONAL_PROFILE_FORM_CONFIG } from "tests/e2e/apply/fixtures/neh-institutional-profile-field-definitions";
 import { NEH_STATE_COUNCILS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/neh-state-councils-cover-sheet-data";
 import { NEH_STATE_COUNCILS_FORM_CONFIG } from "tests/e2e/apply/fixtures/neh-state-councils-cover-sheet-field-definitions";
 import { NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nifa-supplemental-information-data";
@@ -162,6 +164,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   NEH_STATE_COUNCILS_GENERATED_OPPORTUNITY_DATA,
   NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA,
   NSF_COVER_PAGE_GENERATED_OPPORTUNITY_DATA,
+  NEH_INSTITUTIONAL_PROFILE_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
@@ -190,6 +193,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   nehStateCouncilsGenerated: NEH_STATE_COUNCILS_FORM_CONFIG,
   nifaSupplementalInfoGenerated: NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG,
   nsfCoverPageGenerated: NSF_COVER_PAGE_FORM_CONFIG,
+  nehInstitutionalProfileGenerated: NEH_INSTITUTIONAL_PROFILE_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,

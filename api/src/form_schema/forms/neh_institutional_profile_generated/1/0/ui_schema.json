@@ -1,0 +1,63 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/profile/properties/operating_budget",
+          "label": "1. Operating Budget: Indicate the size of the operating budget in the most recently completed fiscal year.",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/profile/properties/full_time_staff",
+          "label": "2. Full-Time Staff: Indicate the number of full-time paid staff members.",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/profile/properties/part_time_staff",
+          "label": "3. Part-Time Staff: Indicate the number of part-time paid staff members.",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/profile/properties/volunteers",
+          "label": "4. Volunteers: Indicate the number of volunteers.",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/profile/properties/days_open",
+          "label": "5. Days Open per Year",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/previous_applications",
+          "label": "6. Previous Applications: Indicate whether you have applied for NEH grants in the past.",
+          "options": {
+            "widget": "Radio"
+          }
+        }
+      ],
+      "label": "NEH Institutional Profile",
+      "options": {
+        "description": "The National Endowment for the Humanities collects basic descriptive information about all applicants and their projects. The information below will help the agency comply with the Government Performance and Results Act (GPRA) and will be used to develop statistical profiles of the projects that it funds to report to Congress and the public. The institutional profile you provide references the grant applicant. If you are a parent organization, your responses should relate to your organization, not the group on whose behalf you are applying. If you are part of a larger organization, provide information for your institutional unit."
+      }
+    }
+  ],
+  "label": "NEH Institutional Profile, Grants.gov version 1.0."
+}
