@@ -116,7 +116,7 @@ _DATA = {
         "agency_routing_number": "ROUTE-1",
         "previous_tracking_id": "GRANT12345678",
         "application_type": "Revision",
-        "revision": {"type": "E", "other_specify": "Change of scope"},
+        "revision": {"type": "E. Other", "other_specify": "Change of scope"},
         "other_agencies": {"submitted": True, "explanation": "Example Foundation"},
         "state_review": {"status": "Y: Yes", "date": "2026-11-02"},
     },
