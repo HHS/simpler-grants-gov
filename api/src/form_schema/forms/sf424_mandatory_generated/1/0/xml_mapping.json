@@ -15,7 +15,17 @@
         "$const": "3.0"
       },
       "TypeOfSubmission": {
-        "$field": "application.submission_type"
+        "$match": {
+          "value": {
+            "$field": "application.submission_type"
+          },
+          "case": {
+            "Funding Request": "FundingRequest"
+          },
+          "default": {
+            "$field": "application.submission_type"
+          }
+        }
       },
       "TypeOfSubmissionOtherDescription": {
         "$field": "application.submission_type_other"
@@ -189,7 +199,16 @@
         }
       },
       "SubmissionUnderReview": {
-        "$field": "application.state_review.status"
+        "$match": {
+          "value": {
+            "$field": "application.state_review.status"
+          },
+          "case": {
+            "a. This submission was made available to the State under Executive Order 12372 Process for review on": "StateReviewAvailable",
+            "b. Program is subject to E.O. 12372 but has not been selected by State for review.": "StateReviewNotSelected",
+            "c. Program is not covered by E.O. 12372.": "StateReviewNotNeeded"
+          }
+        }
       },
       "StateReviewAvailableDate": {
         "$field": "application.state_review.date"

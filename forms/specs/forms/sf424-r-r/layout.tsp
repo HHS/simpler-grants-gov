@@ -129,12 +129,12 @@ model ResearchCoverLayout {
 
     @UI.flatten
     @UI.field(ResearchCover.application::type.revision)
+    @UI.enabledWhen(
+      ResearchCover.application::type.applicationType,
+      ResearchApplicationType.Revision
+    )
     revision: {
       @UI.label("If Revision, Type of Revision")
-      @UI.enabledWhen(
-        ResearchCover.application::type.applicationType,
-        ResearchApplicationType.Revision
-      )
       type: ResearchRevision.type;
 
       @UI.label("Other (specify)")
