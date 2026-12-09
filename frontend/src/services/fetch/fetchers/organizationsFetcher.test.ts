@@ -1,5 +1,6 @@
 import { UnauthorizedError } from "src/errors";
 import {
+  getOrganizationApplications,
   getOrganizationDetails,
   getOrganizationLegacyUsers,
   getOrganizationPendingInvitations,
@@ -160,6 +161,33 @@ describe("getOrganizationRoles", () => {
   });
 });
 
+describe("getOrganizationApplications", () => {
+  afterEach(() => jest.resetAllMocks());
+
+  it("calls fetchOrganizationWithMethod as expected and returns json result", async () => {
+    mockGetSession.mockResolvedValue({ token: "faketoken" });
+
+    fetchOrganizationMock.mockReturnValue({
+      ok: true,
+      status: 200,
+      json: () => ({
+        data: [{ application_id: "app-1", application_name: "Application 1" }],
+      }),
+    });
+    fetchOrganizationWithMethodMock.mockReturnValue(fetchOrganizationMock);
+
+    const result = await getOrganizationApplications("org-123");
+
+    expect(result).toEqual([
+      { application_id: "app-1", application_name: "Application 1" },
+    ]);
+    expect(fetchOrganizationWithMethodMock).toHaveBeenCalledWith("POST");
+    expect(fetchOrganizationMock).toHaveBeenCalledWith({
+      subPath: "org-123/applications/list",
+    });
+  });
+});
+
 describe("inviteUserToOrganization", () => {
   afterEach(() => jest.resetAllMocks());
 
@@ -266,6 +294,27 @@ describe("updateOrganizationUserRoles", () => {
       subPath: "org-123/users/user-1",
       body: {
         role_ids: ["role-1", "role-2"],
+      },
+    });
+  });
+
+  it("sends is_external when it's provided", async () => {
+    mockGetSession.mockResolvedValue({ token: "faketoken" });
+
+    fetchOrganizationMock.mockReturnValue({
+      ok: true,
+      status: 200,
+      json: () => ({ data: { fake: "updated-user" } }),
+    });
+    fetchOrganizationWithMethodMock.mockReturnValue(fetchOrganizationMock);
+
+    await updateOrganizationUserRoles("org-123", "user-1", ["role-1"], false);
+
+    expect(fetchOrganizationMock).toHaveBeenCalledWith({
+      subPath: "org-123/users/user-1",
+      body: {
+        role_ids: ["role-1"],
+        is_external: false,
       },
     });
   });
