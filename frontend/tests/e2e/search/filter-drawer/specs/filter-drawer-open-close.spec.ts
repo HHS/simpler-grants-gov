@@ -5,6 +5,7 @@
  */
 
 import { expect, test } from "@playwright/test";
+import playwrightEnv from "tests/e2e/playwright-env";
 import { waitForURLContainsQueryParamValues } from "tests/e2e/playwrightUtils";
 import { VALID_TAGS } from "tests/e2e/tags";
 import {
@@ -33,6 +34,7 @@ import {
 } from "tests/e2e/utils/search/search-filter-utils";
 import { waitForSearchResultsInitialLoad } from "tests/e2e/utils/search/search-utils";
 
+const { targetEnv } = playwrightEnv;
 const { DISCOVERY, FULL_REGRESSION } = VALID_TAGS;
 
 const TEST_TIMEOUT = 180_000;
@@ -424,10 +426,13 @@ for (const loginState of LOGIN_STATES) {
 
         // Verify the filter is removed from the search state
         await expect
-          .poll(() => {
-            const url = new URL(page.url());
-            return url.searchParams.get("fundingInstrument");
-          })
+          .poll(
+            () => {
+              const url = new URL(page.url());
+              return url.searchParams.get("fundingInstrument");
+            },
+            { timeout: targetEnv !== "local" ? 120000 : 30000 },
+          )
           .toBeNull();
       },
     );
