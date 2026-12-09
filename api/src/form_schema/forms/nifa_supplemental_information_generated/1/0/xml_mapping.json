@@ -1,0 +1,158 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_2-V1.2",
+    "NIFA_Supplemental_Info_1_2": "http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_2-V1.2",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NIFA_Supplemental_Info_1_2-V1.2.xsd",
+  "root": {
+    "NIFA_Supplemental_Info_1_2": {
+      "@NIFA_Supplemental_Info_1_2:FormVersion": {
+        "$const": "1.2"
+      },
+      "FundingOpportunity": {
+        "FundingOpportunityTitle": {
+          "$field": "opportunity.title"
+        },
+        "FundingOpportunityNumber": {
+          "$field": "opportunity.number"
+        }
+      },
+      "ProgramGroup": {
+        "ProgramCodeName": {
+          "$field": "opportunity.program_name"
+        },
+        "ProgramCode": {
+          "$field": "opportunity.program_code"
+        }
+      },
+      "ApplicantTypeCode": {
+        "$field": "applicant.type"
+      },
+      "AdditionalApplicantTypes": {
+        "$field": "applicant.additional_type"
+      },
+      "SupplementalApplicantType": {
+        "AlaskaNativeServingInstitution": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.alaska_native_serving"
+            }
+          }
+        },
+        "CooperativeExtensionService": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.cooperative_extension_service"
+            }
+          }
+        },
+        "HispanicServingInstitution": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.hispanic_serving"
+            }
+          }
+        },
+        "HistoricallyBlackCollegeorUniversity": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.historically_black"
+            }
+          }
+        },
+        "MinorityServingInstitution": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.minority_serving"
+            }
+          }
+        },
+        "NativeHawaiianServingInstitution": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.native_hawaiian_serving"
+            }
+          }
+        },
+        "PublicNonprofitJuniororCommunityCollege": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.community_college"
+            }
+          }
+        },
+        "PublicSecondarySchool": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.public_secondary_school"
+            }
+          }
+        },
+        "SchoolofForestry": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.school_of_forestry"
+            }
+          }
+        },
+        "StateAgriculturalExperimentStation": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.agricultural_experiment_station"
+            }
+          }
+        },
+        "TribalCollege": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.tribal_college"
+            }
+          }
+        },
+        "VeterinarySchoolorCollege": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.supplemental_types.veterinary_school"
+            }
+          }
+        }
+      },
+      "ASAP_Recipient_Info": {
+        "ASAPID": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.has_asap_id"
+            }
+          }
+        },
+        "RecipientID": {
+          "$field": "applicant.asap_recipient_id"
+        }
+      },
+      "KeyWords": {
+        "$field": "keywords"
+      },
+      "ConflictofInterestList": {
+        "AttachedFile": {
+          "$attachment": "conflict_of_interest_list"
+        }
+      }
+    }
+  }
+}

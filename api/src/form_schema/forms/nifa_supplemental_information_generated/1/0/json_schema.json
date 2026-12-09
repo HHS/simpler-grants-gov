@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "opportunity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NIFAOpportunity"
+        }
+      ],
+      "properties": {
+        "title": {
+          "readOnly": true
+        },
+        "number": {
+          "readOnly": true
+        }
+      }
+    },
+    "applicant": {
+      "$ref": "#/$defs/NIFAApplicant"
+    },
+    "keywords": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Enter the most relevant key words which describe the proposed project. This field is required.",
+      "title": "7. Key Words"
+    },
+    "conflict_of_interest_list": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach a file with the conflict of interest list for each key person in this application.",
+      "title": "8. Conflict of Interest List"
+    }
+  },
+  "required": [
+    "opportunity",
+    "applicant",
+    "keywords"
+  ],
+  "examples": [
+    {
+      "opportunity": {
+        "title": "Community Food Projects Competitive Grants Program",
+        "number": "USDA-NIFA-CFP-011000",
+        "program_name": "Community Food Projects",
+        "program_code": "C1234"
+      },
+      "applicant": {
+        "type": "M: Nonprofit with 501C3 IRS Status (Other than Institution of Higher Education)",
+        "has_asap_id": false
+      },
+      "keywords": "food security, urban agriculture"
+    },
+    {
+      "opportunity": {
+        "title": "Agriculture and Food Research Initiative - Foundational and Applied Science",
+        "number": "USDA-NIFA-AFRI-010000",
+        "program_name": "Plant Health and Production",
+        "program_code": "A1101"
+      },
+      "applicant": {
+        "type": "H: Public/State Controlled Institution of Higher Education",
+        "additional_type": "1862 Land-Grant University",
+        "supplemental_types": {
+          "agricultural_experiment_station": true,
+          "cooperative_extension_service": true
+        },
+        "has_asap_id": true,
+        "asap_recipient_id": "1234567"
+      },
+      "keywords": "soil health, cover crops, nitrogen"
+    }
+  ],
+  "description": "NIFA Supplemental Information, Grants.gov version 1.2.",
+  "$defs": {
+    "NIFAOpportunity": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/opportunity.title"
+            }
+          ],
+          "description": "Pre-populated from the Application cover sheet. This field is required.",
+          "title": "Funding Opportunity Name",
+          "readOnly": true
+        },
+        "number": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/opportunity.number"
+            }
+          ],
+          "description": "Pre-populated from the Application cover sheet. This field is required.",
+          "title": "Funding Opportunity Number",
+          "readOnly": true
+        },
+        "program_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Enter the name of the program to which you are applying exactly as instructed in the full announcement. This field is required.",
+          "title": "Program Code Name"
+        },
+        "program_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5,
+          "description": "Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency. This field is required.",
+          "title": "Program Code"
+        }
+      },
+      "required": [
+        "title",
+        "number",
+        "program_name",
+        "program_code"
+      ]
+    },
+    "NIFAAdditionalApplicantType": {
+      "type": "string",
+      "enum": [
+        "USDA Agency",
+        "Other Federal Agency",
+        "1862 Land-Grant University",
+        "1890 Land-Grant University (including Tuskegee University & West Virginia State University)",
+        "1994 Land-Grant University",
+        "Other"
+      ]
+    },
+    "NIFASupplementalApplicantTypes": {
+      "type": "object",
+      "properties": {
+        "alaska_native_serving": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Alaska Native-Serving Institution"
+        },
+        "cooperative_extension_service": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Cooperative Extension Service"
+        },
+        "hispanic_serving": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Hispanic-Serving Institution"
+        },
+        "historically_black": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Historically Black College or University (other than 1890)"
+        },
+        "minority_serving": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Minority-Serving Institution"
+        },
+        "native_hawaiian_serving": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Native Hawaiian-Serving Institution"
+        },
+        "community_college": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Public Nonprofit Junior or Community College"
+        },
+        "public_secondary_school": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Public Secondary School"
+        },
+        "school_of_forestry": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "School of Forestry"
+        },
+        "agricultural_experiment_station": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "State Agricultural Experiment Station"
+        },
+        "tribal_college": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Tribal College (other than 1994)"
+        },
+        "veterinary_school": {
+          "type": "boolean",
+          "description": "Check to select.",
+          "title": "Veterinary School or College"
+        }
+      }
+    },
+    "NIFAApplicant": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/organization.applicant-type"
+            }
+          ],
+          "description": "Select the type of applicant.",
+          "title": "3. Type of Applicant"
+        },
+        "additional_type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NIFAAdditionalApplicantType"
+            }
+          ],
+          "description": "Select one of the following options if the type of applicant is H: Public/State Controlled Institution of Higher Education or X: Other (specify).",
+          "title": "4. Additional Applicant Types"
+        },
+        "supplemental_types": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/NIFASupplementalApplicantTypes"
+            }
+          ],
+          "title": "5. Supplemental Applicant Types (Check all that apply)"
+        },
+        "has_asap_id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "If the legal applicant has an ASAP ID select yes. If it does not select no. This field is required.",
+          "title": "Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards?"
+        },
+        "asap_recipient_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "Enter the ASAP ID to be used in the event of an award.",
+          "title": "What is the ASAP Recipient ID (which corresponds with this applications's DUNS and EIN) to be used in the event of an award?"
+        }
+      },
+      "required": [
+        "type",
+        "has_asap_id"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "X: Other (specify)"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "additional_type"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "H: Public/State Controlled Institution of Higher Education"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "additional_type"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "has_asap_id": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_asap_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "asap_recipient_id"
+            ]
+          }
+        }
+      ]
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    },
+    "opportunity.title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "The title of the funding opportunity.",
+      "title": "Funding Opportunity Title"
+    },
+    "opportunity.number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The number identifying the funding opportunity.",
+      "title": "Funding Opportunity Number"
+    },
+    "organization.applicant-type": {
+      "type": "string",
+      "enum": [
+        "A: State Government",
+        "B: County Government",
+        "C: City or Township Government",
+        "D: Special District Government",
+        "E: Regional Organization",
+        "F: U.S. Territory or Possession",
+        "G: Independent School District",
+        "H: Public/State Controlled Institution of Higher Education",
+        "I: Indian/Native American Tribal Government (Federally Recognized)",
+        "J: Indian/Native American Tribal Government (Other than Federally Recognized)",
+        "K: Indian/Native American Tribally Designated Organization",
+        "L: Public/Indian Housing Authority",
+        "M: Nonprofit with 501C3 IRS Status (Other than Institution of Higher Education)",
+        "N: Nonprofit without 501C3 IRS Status (Other than Institution of Higher Education)",
+        "O: Private Institution of Higher Education",
+        "P: Individual",
+        "Q: For-Profit Organization (Other than Small Business)",
+        "R: Small Business",
+        "S: Hispanic-serving Institution",
+        "T: Historically Black Colleges and Universities (HBCUs)",
+        "U: Tribally Controlled Colleges and Universities (TCCUs)",
+        "V: Alaska Native and Native Hawaiian Serving Institutions",
+        "W: Non-domestic (non-US) Entity",
+        "X: Other (specify)"
+      ],
+      "description": "Select the type of applicant.",
+      "title": "Type of Applicant"
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    }
+  }
+}

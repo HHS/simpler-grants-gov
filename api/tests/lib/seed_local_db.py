@@ -834,6 +834,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "9b998421-490b-4400-aadd-f073e1aa8d64",
         ),
         (
+            "NIFA_Supplemental_Info_1_2_Generated",
+            "E2E-NIFASIG",
+            "NIFA Supplemental Information (Generated)",
+            "9a155709-fb5b-4993-b46c-df800b4c4af8",
+            "b5c17edb-f578-4916-9dd1-43125ff43789",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",

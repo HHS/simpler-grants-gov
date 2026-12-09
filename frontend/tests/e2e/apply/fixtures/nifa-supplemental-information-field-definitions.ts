@@ -1,0 +1,73 @@
+import { FormFillFieldDefinitions } from "tests/e2e/utils/common/types";
+import { FORM_DEFAULTS } from "tests/e2e/utils/forms/form-defaults";
+import { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
+
+export const NIFA_SUPPLEMENTAL_INFO_FORM_MATCHER =
+  /NIFA Supplemental Information/i;
+
+const text = (testId: string, maxLength: number, field: string) => ({
+  testId,
+  type: "text" as const,
+  maxLength,
+  field,
+});
+
+const dropdown = (id: string, field: string) => ({
+  selector: `#${id}`,
+  printTestId: id,
+  type: "dropdown" as const,
+  field,
+});
+
+// Values sourced from:
+// api/src/form_schema/forms/nifa_supplemental_information_generated/1/0/json_schema.json
+export const fieldDefinitionsNIFASupplementalInfo: FormFillFieldDefinitions = {
+  programName: text("opportunity--program_name", 80, "Program Code Name"),
+  programCode: text("opportunity--program_code", 5, "Program Code"),
+  applicantType: dropdown("applicant--type", "3. Type of Applicant"),
+  additionalType: dropdown(
+    "applicant--additional_type",
+    "4. Additional Applicant Types",
+  ),
+  agriculturalExperimentStation: {
+    selector: "#applicant--supplemental_types--agricultural_experiment_station",
+    printTestId:
+      "applicant--supplemental_types--agricultural_experiment_station",
+    type: "checkbox",
+    field: "State Agricultural Experiment Station",
+  },
+  // A radio group renders one input per answer, named by the field. A configured selector
+  // wins over the fill value, so the definition names the answer to click.
+  hasAsapId: {
+    selector: 'input[name="applicant--has_asap_id"][value="true"]',
+    printTestId: "applicant--has_asap_id",
+    type: "radiobutton",
+    field: "ASAP ID",
+  },
+  asapRecipientId: {
+    ...text("applicant--asap_recipient_id", 8, "ASAP Recipient ID"),
+    dependsOn: { field: "hasAsapId", value: "Yes" },
+  },
+  keywords: text("keywords", 100, "7. Key Words"),
+};
+
+export const NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG = {
+  ...FORM_DEFAULTS,
+  formName: "NIFA Supplemental Information",
+  fields: fieldDefinitionsNIFASupplementalInfo,
+} as const;
+
+export const NIFA_SUPPLEMENTAL_INFO_REQUIRED_FIELD_ERRORS: FieldError[] = [
+  {
+    fieldId: "opportunity--program_name",
+    message: "Program Code Name is required",
+  },
+  { fieldId: "opportunity--program_code", message: "Program Code is required" },
+  { fieldId: "applicant--type", message: "3. Type of Applicant is required" },
+  {
+    fieldId: "applicant--has_asap_id",
+    message:
+      "Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards is required",
+  },
+  { fieldId: "keywords", message: "7. Key Words is required" },
+];

@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<NIFA_Supplemental_Info_1_2:NIFA_Supplemental_Info_1_2 xmlns:NIFA_Supplemental_Info_1_2="http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_2-V1.2" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:att="http://apply.grants.gov/system/Attachments-V1.0" NIFA_Supplemental_Info_1_2:FormVersion="1.2">
+  <NIFA_Supplemental_Info_1_2:FundingOpportunity>
+    <NIFA_Supplemental_Info_1_2:FundingOpportunityTitle>Agriculture and Food Research Initiative - Foundational and Applied Science</NIFA_Supplemental_Info_1_2:FundingOpportunityTitle>
+    <NIFA_Supplemental_Info_1_2:FundingOpportunityNumber>USDA-NIFA-AFRI-010000</NIFA_Supplemental_Info_1_2:FundingOpportunityNumber>
+  </NIFA_Supplemental_Info_1_2:FundingOpportunity>
+  <NIFA_Supplemental_Info_1_2:ProgramGroup>
+    <NIFA_Supplemental_Info_1_2:ProgramCodeName>Plant Health and Production</NIFA_Supplemental_Info_1_2:ProgramCodeName>
+    <NIFA_Supplemental_Info_1_2:ProgramCode>A1101</NIFA_Supplemental_Info_1_2:ProgramCode>
+  </NIFA_Supplemental_Info_1_2:ProgramGroup>
+  <NIFA_Supplemental_Info_1_2:ApplicantTypeCode>H: Public/State Controlled Institution of Higher Education</NIFA_Supplemental_Info_1_2:ApplicantTypeCode>
+  <NIFA_Supplemental_Info_1_2:AdditionalApplicantTypes>1862 Land-Grant University</NIFA_Supplemental_Info_1_2:AdditionalApplicantTypes>
+  <NIFA_Supplemental_Info_1_2:SupplementalApplicantType>
+    <NIFA_Supplemental_Info_1_2:CooperativeExtensionService>Y: Yes</NIFA_Supplemental_Info_1_2:CooperativeExtensionService>
+    <NIFA_Supplemental_Info_1_2:StateAgriculturalExperimentStation>Y: Yes</NIFA_Supplemental_Info_1_2:StateAgriculturalExperimentStation>
+  </NIFA_Supplemental_Info_1_2:SupplementalApplicantType>
+  <NIFA_Supplemental_Info_1_2:ASAP_Recipient_Info>
+    <NIFA_Supplemental_Info_1_2:ASAPID>Y: Yes</NIFA_Supplemental_Info_1_2:ASAPID>
+    <NIFA_Supplemental_Info_1_2:RecipientID>1234567</NIFA_Supplemental_Info_1_2:RecipientID>
+  </NIFA_Supplemental_Info_1_2:ASAP_Recipient_Info>
+  <NIFA_Supplemental_Info_1_2:KeyWords>soil health, cover crops, nitrogen</NIFA_Supplemental_Info_1_2:KeyWords>
+  <NIFA_Supplemental_Info_1_2:ConflictofInterestList>
+    <NIFA_Supplemental_Info_1_2:AttachedFile>
+      <att:FileName>conflicts.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="conflicts.pdf"/>
+      <ns0:HashValue xmlns:ns0="http://apply.grants.gov/system/Global-V1.0" ns0:hashAlgorithm="SHA-1">2jmj7l5rSw0yVb/vlWAYkK/YBwk=</ns0:HashValue>
+    </NIFA_Supplemental_Info_1_2:AttachedFile>
+  </NIFA_Supplemental_Info_1_2:ConflictofInterestList>
+</NIFA_Supplemental_Info_1_2:NIFA_Supplemental_Info_1_2>

@@ -1,0 +1,236 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/title",
+          "label": "Funding Opportunity Name",
+          "options": {
+            "readonly": true
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/number",
+          "label": "Funding Opportunity Number",
+          "options": {
+            "readonly": true
+          }
+        }
+      ],
+      "label": "1. Funding Opportunity",
+      "options": {
+        "description": "Please complete this form in conjunction with the SF-424 Application for Federal Financial Assistance."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/program_name",
+          "label": "Program Code Name"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/program_code",
+          "label": "Program Code"
+        }
+      ],
+      "label": "2. Program to which you are applying"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/type",
+          "label": "3. Type of Applicant",
+          "options": {
+            "widget": "Select"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/additional_type",
+          "label": "4. Additional Applicant Types",
+          "options": {
+            "widget": "Select"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/applicant/properties/type",
+              "schema": {
+                "enum": [
+                  "H: Public/State Controlled Institution of Higher Education",
+                  "X: Other (specify)"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/alaska_native_serving",
+              "label": "Alaska Native-Serving Institution",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/cooperative_extension_service",
+              "label": "Cooperative Extension Service",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/hispanic_serving",
+              "label": "Hispanic-Serving Institution",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/historically_black",
+              "label": "Historically Black College or University (other than 1890)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/minority_serving",
+              "label": "Minority-Serving Institution",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/native_hawaiian_serving",
+              "label": "Native Hawaiian-Serving Institution",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/community_college",
+              "label": "Public Nonprofit Junior or Community College",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/public_secondary_school",
+              "label": "Public Secondary School",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/school_of_forestry",
+              "label": "School of Forestry",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/agricultural_experiment_station",
+              "label": "State Agricultural Experiment Station",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/tribal_college",
+              "label": "Tribal College (other than 1994)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/applicant/properties/supplemental_types/properties/veterinary_school",
+              "label": "Veterinary School or College",
+              "options": {
+                "widget": "Checkbox"
+              }
+            }
+          ],
+          "label": "5. Supplemental Applicant Types (Check all that apply)"
+        }
+      ],
+      "label": "3-5. Type of Applicant"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/has_asap_id",
+          "label": "Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/asap_recipient_id",
+          "label": "What is the ASAP Recipient ID (which corresponds with this applications's DUNS and EIN) to be used in the event of an award?",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/applicant/properties/has_asap_id",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "6. ASAP Recipient Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/keywords",
+          "label": "7. Key Words"
+        }
+      ],
+      "label": "7. Key Words"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/conflict_of_interest_list",
+          "label": "8. Conflict of Interest List",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "8. Conflict of Interest List"
+    }
+  ],
+  "label": "NIFA Supplemental Information, Grants.gov version 1.2."
+}
