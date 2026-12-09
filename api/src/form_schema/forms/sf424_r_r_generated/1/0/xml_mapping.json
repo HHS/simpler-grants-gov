@@ -170,7 +170,22 @@
           "$field": "application.application_type"
         },
         "RevisionCode": {
-          "$field": "application.revision.type"
+          "$match": {
+            "value": {
+              "$field": "application.revision.type"
+            },
+            "case": {
+              "A. Increase Award": "A",
+              "B. Decrease Award": "B",
+              "C. Increase Duration": "C",
+              "D. Decrease Duration": "D",
+              "E. Other": "E",
+              "A. Increase Award and C. Increase Duration": "AC",
+              "A. Increase Award and D. Decrease Duration": "AD",
+              "B. Decrease Award and C. Increase Duration": "BC",
+              "B. Decrease Award and D. Decrease Duration": "BD"
+            }
+          }
         },
         "RevisionCodeOtherExplanation": {
           "$field": "application.revision.other_specify"

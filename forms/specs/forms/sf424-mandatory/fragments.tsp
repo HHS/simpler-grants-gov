@@ -143,7 +143,7 @@ model MandatoryStateReview {
 enum MandatorySubmissionType {
   Application,
   Plan,
-  FundingRequest,
+  FundingRequest: "Funding Request",
   Other,
 }
 
@@ -161,9 +161,9 @@ enum MandatorySubmissionVersion {
 }
 
 enum MandatoryStateReviewStatus {
-  Available: "StateReviewAvailable",
-  NotSelected: "StateReviewNotSelected",
-  NotNeeded: "StateReviewNotNeeded",
+  Available: "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+  NotSelected: "b. Program is subject to E.O. 12372 but has not been selected by State for review.",
+  NotNeeded: "c. Program is not covered by E.O. 12372.",
 }
 
 // =============================================================================
