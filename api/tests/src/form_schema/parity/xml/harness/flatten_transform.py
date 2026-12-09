@@ -121,6 +121,11 @@ def read(mapping: dict[str, Any]) -> tuple[dict[Path, str | None], dict[str, str
     return targets, unchecked
 
 
+def also_read(mapping: dict[str, Any]) -> frozenset[str]:
+    """Transform rules fill each element from one field, so `read()` lists every field."""
+    return frozenset()
+
+
 def root_of(mapping: dict[str, Any]) -> str:
     """Return the name of the XML document's root element."""
     return mapping.get("_xml_config", {}).get("xml_structure", {}).get("root_element", "")

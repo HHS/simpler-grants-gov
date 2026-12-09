@@ -44,37 +44,51 @@ describe("SF-424 (R&R)", () => {
     expect(validate(data), JSON.stringify(validate.errors)).toBe(true);
   });
 
-  it.each(["A", "B", "C", "D", "AC", "AD", "BC", "BD"])(
-    "accepts revision code %s",
-    (code) => {
-      const data = sample("Revision");
-      data.application.revision.type = code;
-      expect(validate(data), JSON.stringify(validate.errors)).toBe(true);
-    },
-  );
+  it.each([
+    "A. Increase Award",
+    "B. Decrease Award",
+    "C. Increase Duration",
+    "D. Decrease Duration",
+    "A. Increase Award and C. Increase Duration",
+    "A. Increase Award and D. Decrease Duration",
+    "B. Decrease Award and C. Increase Duration",
+    "B. Decrease Award and D. Decrease Duration",
+  ])("accepts revision type %s", (code) => {
+    const data = sample("Revision");
+    data.application.revision.type = code;
+    expect(validate(data), JSON.stringify(validate.errors)).toBe(true);
+  });
 
-  it.each(["AB", "CD", "AE", "AA", "CA", "", ["A", "C"]])(
-    "rejects revision code %j",
-    (code) => {
-      const data = sample("Revision");
-      data.application.revision.type = code;
-      expect(validate(data)).toBe(false);
-    },
-  );
+  it.each([
+    "A",
+    "AC",
+    "A. Increase Award and B. Decrease Award",
+    "",
+    ["A. Increase Award", "C. Increase Duration"],
+  ])("rejects revision type %j", (code) => {
+    const data = sample("Revision");
+    data.application.revision.type = code;
+    expect(validate(data)).toBe(false);
+  });
 
   it.each([undefined, "", "a".repeat(46)])(
     "rejects Other revision explanation %j",
     (text) => {
       const data = sample("Revision");
       data.application.revision =
-        text === undefined ? { type: "E" } : { type: "E", other_specify: text };
+        text === undefined
+          ? { type: "E. Other" }
+          : { type: "E. Other", other_specify: text };
       expect(validate(data)).toBe(false);
     },
   );
 
   it("accepts Other revision explanation up to 45 characters", () => {
     const data = sample("Revision");
-    data.application.revision = { type: "E", other_specify: "a".repeat(45) };
+    data.application.revision = {
+      type: "E. Other",
+      other_specify: "a".repeat(45),
+    };
     expect(validate(data), JSON.stringify(validate.errors)).toBe(true);
   });
 
