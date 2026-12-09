@@ -24,10 +24,7 @@ import {
 import { VALID_TAGS } from "tests/e2e/tags";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { gotoWithRetry } from "tests/e2e/utils/common/lifecycle-utils";
-import {
-  normalizeSavedSearchDefinition,
-  SAVE_SEARCH_CRITERIA_CASES,
-} from "tests/e2e/utils/search/save-search-criteria-utils";
+import { SAVE_SEARCH_CRITERIA_CASES } from "tests/e2e/utils/search/save-search-criteria-utils";
 import {
   createSavedSearchViaApi,
   deleteAllSavedSearches,
@@ -405,9 +402,7 @@ test.describe("Saved search - applied criteria appear in the workspace", () => {
             page,
             savedSearchName,
           );
-          expect(normalizeSavedSearchDefinition(savedDefinition)).toEqual(
-            normalizeSavedSearchDefinition(criteriaCase.expectedDefinition),
-          );
+          expect(savedDefinition).toEqual(criteriaCase.expectedDefinition);
 
           /**
            * @and other existing saved searches remain unchanged
