@@ -54,7 +54,7 @@ This table provides a list of existing SOAP implementations.
 | [Get Application List Expanded](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application-list-expanded) | DEPRECATED: Will return a mix of Simpler and Legacy Grants.gov submissions.  |
 | [Confirm Application Delivery](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/confirm-application-delivery) | Update status of submission. |
 | [Update Application Info](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/update-application-info) | Add Agency Notes or assign an Agency Tracking Number. |
-| [Get Application Zip](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application-zip) | One of the properties returned from this endpoint is a time-limited link to download the Zip file. The Zip file will contain the SOAP S2S backwards compatible XML file, attachments, and a new JSON file that mirrors the data returned by this endpoint |
+| [Get Application Zip](https://www.grants.gov/system-to-system/grantor-system-to-system/web-services/get-application-zip) |  Will return a zip file in MTOM format with xml application data in it.  |
 
 #### [Applicant](https://www.grants.gov/system-to-system/applicant-system-to-system/web-services/)
 
