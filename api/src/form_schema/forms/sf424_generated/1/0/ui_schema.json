@@ -46,10 +46,21 @@
           "rule": {
             "effect": "ENABLE",
             "condition": {
-              "scope": "#/properties/application/properties/revision/properties/type",
-              "schema": {
-                "const": "E: Other (specify)"
-              }
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/application/properties/revision/properties/type",
+                  "schema": {
+                    "const": "E: Other (specify)"
+                  }
+                },
+                {
+                  "scope": "#/properties/application/properties/application_type",
+                  "schema": {
+                    "const": "Revision"
+                  }
+                }
+              ]
             }
           },
           "label": "Other (specify)"
@@ -167,7 +178,46 @@
             {
               "type": "Control",
               "scope": "#/properties/applicant/properties/organization/properties/address/properties/state",
-              "label": "State"
+              "label": "State",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/applicant/properties/organization/properties/address/properties/country",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "not": {
+                              "type": [
+                                "null",
+                                "boolean",
+                                "object",
+                                "array",
+                                "number",
+                                "string"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "const": ""
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      },
+                      {
+                        "const": "USA: UNITED STATES"
+                      }
+                    ]
+                  }
+                }
+              }
             },
             {
               "type": "Control",

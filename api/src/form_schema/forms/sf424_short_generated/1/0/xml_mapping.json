@@ -162,60 +162,126 @@
         }
       },
       "ContactPersonGroup": {
-        "globLib:Name": {
-          "globLib:PrefixName": {
-            "$field": "contacts.point_of_contact.name.prefix"
+        "$when": {
+          "condition": {
+            "field": "contacts.point_of_contact.same_as_project_director",
+            "operator": "equals",
+            "value": true
           },
-          "globLib:FirstName": {
-            "$field": "contacts.point_of_contact.name.first_name"
+          "then": {
+            "globLib:Name": {
+              "globLib:PrefixName": {
+                "$field": "contacts.project_director.name.prefix"
+              },
+              "globLib:FirstName": {
+                "$field": "contacts.project_director.name.first_name"
+              },
+              "globLib:MiddleName": {
+                "$field": "contacts.project_director.name.middle_name"
+              },
+              "globLib:LastName": {
+                "$field": "contacts.project_director.name.last_name"
+              },
+              "globLib:SuffixName": {
+                "$field": "contacts.project_director.name.suffix"
+              }
+            },
+            "globLib:Title": {
+              "$field": "contacts.project_director.title"
+            },
+            "globLib:Address": {
+              "globLib:Street1": {
+                "$field": "contacts.project_director.address.street1"
+              },
+              "globLib:Street2": {
+                "$field": "contacts.project_director.address.street2"
+              },
+              "globLib:City": {
+                "$field": "contacts.project_director.address.city"
+              },
+              "globLib:County": {
+                "$field": "contacts.project_director.address.county"
+              },
+              "globLib:State": {
+                "$field": "contacts.project_director.address.state"
+              },
+              "globLib:Province": {
+                "$field": "contacts.project_director.address.province"
+              },
+              "globLib:ZipPostalCode": {
+                "$field": "contacts.project_director.address.zip_code"
+              },
+              "globLib:Country": {
+                "$field": "contacts.project_director.address.country"
+              }
+            },
+            "globLib:Phone": {
+              "$field": "contacts.project_director.phone"
+            },
+            "globLib:Fax": {
+              "$field": "contacts.project_director.fax"
+            },
+            "globLib:Email": {
+              "$field": "contacts.project_director.email"
+            }
           },
-          "globLib:MiddleName": {
-            "$field": "contacts.point_of_contact.name.middle_name"
-          },
-          "globLib:LastName": {
-            "$field": "contacts.point_of_contact.name.last_name"
-          },
-          "globLib:SuffixName": {
-            "$field": "contacts.point_of_contact.name.suffix"
+          "else": {
+            "globLib:Name": {
+              "globLib:PrefixName": {
+                "$field": "contacts.point_of_contact.name.prefix"
+              },
+              "globLib:FirstName": {
+                "$field": "contacts.point_of_contact.name.first_name"
+              },
+              "globLib:MiddleName": {
+                "$field": "contacts.point_of_contact.name.middle_name"
+              },
+              "globLib:LastName": {
+                "$field": "contacts.point_of_contact.name.last_name"
+              },
+              "globLib:SuffixName": {
+                "$field": "contacts.point_of_contact.name.suffix"
+              }
+            },
+            "globLib:Title": {
+              "$field": "contacts.point_of_contact.title"
+            },
+            "globLib:Address": {
+              "globLib:Street1": {
+                "$field": "contacts.point_of_contact.address.street1"
+              },
+              "globLib:Street2": {
+                "$field": "contacts.point_of_contact.address.street2"
+              },
+              "globLib:City": {
+                "$field": "contacts.point_of_contact.address.city"
+              },
+              "globLib:County": {
+                "$field": "contacts.point_of_contact.address.county"
+              },
+              "globLib:State": {
+                "$field": "contacts.point_of_contact.address.state"
+              },
+              "globLib:Province": {
+                "$field": "contacts.point_of_contact.address.province"
+              },
+              "globLib:ZipPostalCode": {
+                "$field": "contacts.point_of_contact.address.zip_code"
+              },
+              "globLib:Country": {
+                "$field": "contacts.point_of_contact.address.country"
+              }
+            },
+            "globLib:Phone": {
+              "$field": "contacts.point_of_contact.phone"
+            },
+            "globLib:Fax": {
+              "$field": "contacts.point_of_contact.fax"
+            },
+            "globLib:Email": {
+              "$field": "contacts.point_of_contact.email"
+            }
           }
-        },
-        "globLib:Title": {
-          "$field": "contacts.point_of_contact.title"
-        },
-        "globLib:Address": {
-          "globLib:Street1": {
-            "$field": "contacts.point_of_contact.address.street1"
-          },
-          "globLib:Street2": {
-            "$field": "contacts.point_of_contact.address.street2"
-          },
-          "globLib:City": {
-            "$field": "contacts.point_of_contact.address.city"
-          },
-          "globLib:County": {
-            "$field": "contacts.point_of_contact.address.county"
-          },
-          "globLib:State": {
-            "$field": "contacts.point_of_contact.address.state"
-          },
-          "globLib:Province": {
-            "$field": "contacts.point_of_contact.address.province"
-          },
-          "globLib:ZipPostalCode": {
-            "$field": "contacts.point_of_contact.address.zip_code"
-          },
-          "globLib:Country": {
-            "$field": "contacts.point_of_contact.address.country"
-          }
-        },
-        "globLib:Phone": {
-          "$field": "contacts.point_of_contact.phone"
-        },
-        "globLib:Fax": {
-          "$field": "contacts.point_of_contact.fax"
-        },
-        "globLib:Email": {
-          "$field": "contacts.point_of_contact.email"
         }
       },
       "ApplicationCertification": {
