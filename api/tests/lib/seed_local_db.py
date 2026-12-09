@@ -813,6 +813,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "70a20140-6daf-4394-b795-e409f1a628f2",
         ),
         (
+            "NEH_Labor_Standards_Generated",
+            "E2E-LABSTDG",
+            "Assurances as to Labor Standards (Generated)",
+            "aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79",
+            "704ab6a0-4464-4412-82d0-19e3195bceb0",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",
