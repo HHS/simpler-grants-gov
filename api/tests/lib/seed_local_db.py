@@ -848,6 +848,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "846ad1d5-e1d0-4134-af49-59b6ccaac611",
         ),
         (
+            "CD511_Generated",
+            "E2E-CD511G",
+            "CD511 Form (Generated)",
+            "0d3a155f-9fc4-41d5-85a9-c930377e9f57",
+            "4d315fd2-10a4-42dc-8ef2-dde4127f814a",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",

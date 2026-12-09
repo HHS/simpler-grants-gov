@@ -609,6 +609,18 @@ def test_grants_gov_lobbying_generated_v1_1(grants_gov_lobbying_generated_v1_1):
     assert form.form_instruction_id is not None
 
 
+def test_cd511_generated_v1_1(cd511_generated_v1_1):
+    form = cd511_generated_v1_1
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    # Use the DAT's name; the hand-written form shortens it to "CD511".
+    assert form.form_name == "CD511 Form"
+    assert form.omb_number == expected_values["omb_number"]
+    assert form.expiration_date is None
+    assert expected_values["expiration_date"] is None
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
 def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
     form = nsf_suggested_reviewers_v1_1
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)

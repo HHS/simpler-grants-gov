@@ -11,6 +11,7 @@ from src.form_schema.forms import (
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
+    CD511Generated_v1_1,
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
@@ -352,6 +353,11 @@ def fra_f_30_generated_v1_0():
 @pytest.fixture(scope="session")
 def grants_gov_lobbying_generated_v1_1():
     return setup_resolved_form(GGLobbyingGenerated_v1_1)
+
+
+@pytest.fixture(scope="session")
+def cd511_generated_v1_1():
+    return setup_resolved_form(CD511Generated_v1_1)
 
 
 @pytest.fixture(scope="session")

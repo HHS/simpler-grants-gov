@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "organization_name": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/organization.name"
+        }
+      ],
+      "description": "Enter legal name of applicant, which will undertake the assistance activity.",
+      "title": "Name of Applicant"
+    },
+    "award_number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the project award number. Required if Project Name is blank.",
+      "title": "Award Number"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the name of the project. Required if Award Number is blank.",
+      "title": "Project Name"
+    },
+    "signer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/certification.signer"
+        }
+      ],
+      "properties": {
+        "signature": {
+          "readOnly": true
+        },
+        "date_signed": {
+          "readOnly": true
+        }
+      }
+    }
+  },
+  "required": [
+    "organization_name",
+    "signer"
+  ],
+  "examples": [
+    {
+      "organization_name": "Coastal Fisheries Institute",
+      "project_name": "Estuary Habitat Restoration",
+      "signer": {
+        "name": {
+          "prefix": "Ms.",
+          "first_name": "Avery",
+          "middle_name": "Rae",
+          "last_name": "Pine"
+        },
+        "title": "Executive Director"
+      }
+    },
+    {
+      "organization_name": "Coastal Fisheries Institute",
+      "award_number": "NA26NOS4200123",
+      "signer": {
+        "name": {
+          "first_name": "Jonah",
+          "last_name": "Reed"
+        },
+        "title": "Certifying Official"
+      }
+    }
+  ],
+  "description": "CD511 Form, Grants.gov version 1.1.",
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "award_number"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "project_name"
+        ]
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "project_name"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "award_number"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "organization.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the legal name of the organization.",
+      "title": "Organization Name"
+    },
+    "certification.signer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/person.name"
+        },
+        "title": {
+          "$ref": "#/$defs/person.title"
+        },
+        "signature": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.signature"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Signature",
+          "readOnly": true
+        },
+        "date_signed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/certification.date-signed"
+            }
+          ],
+          "description": "Completed by Grants.gov upon submission.",
+          "title": "Date Signed",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "name",
+        "title"
+      ],
+      "description": "The authorized representative who signs the form.",
+      "title": "Signer"
+    },
+    "person.name": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.prefix"
+            }
+          ],
+          "title": "Prefix"
+        },
+        "first_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.first-name"
+            }
+          ],
+          "title": "First Name"
+        },
+        "middle_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.middle-name"
+            }
+          ],
+          "title": "Middle Name"
+        },
+        "last_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.last-name"
+            }
+          ],
+          "title": "Last Name"
+        },
+        "suffix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.suffix"
+            }
+          ],
+          "title": "Suffix"
+        }
+      },
+      "required": [
+        "first_name",
+        "last_name"
+      ],
+      "description": "A person's name, in five parts. First and last name are required.",
+      "title": "Name"
+    },
+    "person.name.prefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the prefix."
+    },
+    "person.name.first-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 35,
+      "description": "Enter the first name."
+    },
+    "person.name.middle-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the middle name."
+    },
+    "person.name.last-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the last name."
+    },
+    "person.name.suffix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the suffix."
+    },
+    "person.title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 45,
+      "description": "Enter the position title.",
+      "title": "Title"
+    },
+    "certification.signature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 144,
+      "description": "The signer's name, completed upon submission.",
+      "title": "Signature"
+    },
+    "certification.date-signed": {
+      "type": "string",
+      "format": "date",
+      "description": "The date signed, completed upon submission.",
+      "title": "Date Signed"
+    }
+  }
+}

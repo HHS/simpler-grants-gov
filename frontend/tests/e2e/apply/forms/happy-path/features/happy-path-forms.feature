@@ -71,6 +71,7 @@ Feature: Apply - Application Form Happy Path
       | USDA AD-1047 (Generated)           |
       | FRA F 30 (Generated)               |
       | Grants.gov Lobbying Form (Generated) |
+      | CD511 Form (Generated)             |
       | SF-424 Short                       |
       | SF424 Mandatory (Generated)        |
       | SF-424 (R&R) (Generated)           |
