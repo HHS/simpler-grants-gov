@@ -347,7 +347,7 @@ test.describe("Saved search - applied criteria appear in the workspace", () => {
 
         // Unique per run so parallel projects/workers using the same user never collide,
         // and so cleanup removes only what this test created.
-        const runId = `${Date.now()}-${testInfo.parallelIndex}`;
+        const runId = crypto.randomUUID();
         const savedSearchName = `E2E Save Search - Unique ${runId}`;
         const existingSearchName = `E2E Save Search - Existing ${runId}`;
 
