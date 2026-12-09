@@ -13,6 +13,10 @@ namespace Forms.NSFCoverPage;
 
 // The data only: how an applicant is shown it is `NSFCoverPageLayout`, in layout.tsp.
 /** NSF Grant Application Cover Page, Grants.gov version 2.3. */
+@Sgg.sync(#{
+  instructions: "96d44a6b-3c07-4b1a-8ce9-e823c4f4bfae",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "nsf-cover-page", formName: "NSF Cover Page" })
 @GrantsGov.form(#{
   legacyFormId: 827,

@@ -1,0 +1,294 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/number",
+          "label": "Funding Opportunity Number",
+          "options": {
+            "readonly": true
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/closing_date",
+          "label": "Opportunity closing date",
+          "options": {
+            "readonly": true
+          }
+        }
+      ],
+      "label": "1. Funding Opportunity Number",
+      "options": {
+        "description": "Please complete the following NSF forms in conjunction with the relevant Research and Related forms."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/unit/properties/division_code",
+          "label": "Division Code"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/unit/properties/division_name",
+          "label": "Division Name"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/unit/properties/program_code",
+          "label": "Program Code"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/unit/properties/program_name",
+          "label": "Program Name"
+        }
+      ],
+      "label": "2. NSF Unit Consideration",
+      "options": {
+        "description": "Go to [https://www.fastlane.nsf.gov/pgmannounce.jsp](https://www.fastlane.nsf.gov/pgmannounce.jsp) and follow the instructions to find the Division and Program Information for this funding opportunity."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/current_or_previous_pi",
+          "label": "Check here if you are currently serving (or have previously served) as a PI, co-PI or Program Director (PD) on any Federally funded project.",
+          "options": {
+            "widget": "Checkbox"
+          }
+        }
+      ],
+      "label": "3. Principal Investigator (PI) Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/beginning_investigator",
+              "label": "Beginning Investigator (Proposal & Award Policies & Procedures Guide (PAPPG II.E.2))",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/lobbying_disclosure",
+              "label": "Disclosure of Lobbying Activities (PAPPG II.D.1.d)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/accomplishment_based_renewal",
+              "label": "Accomplishment-Based Renewal (PAPPG Chapter V.B)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/international_branch_campus",
+              "label": "Funding of an International Branch Campus of a U.S. IHE (PAPPG Chapter I.E.1)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/foreign_organization",
+              "label": "Funding of a Foreign Organization or Foreign Individual (PAPPG I.E.2.c)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/dual_use_research",
+              "label": "Potential Life Sciences Dual Use Research of Concern (PAPPG II.E.6 & XI.B.5)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/off_site_research",
+              "label": "Off-Campus or Off-Site Research (PAPPG II.D.1.d (viii) & II.E.9)",
+              "options": {
+                "widget": "Checkbox"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_information/properties/tribal_impacts",
+              "label": "Potential Impacts on Tribal Nations",
+              "options": {
+                "widget": "Checkbox"
+              }
+            }
+          ],
+          "label": "Check Appropriate Box (es) if this proposal includes any of the items listed below."
+        }
+      ],
+      "label": "4. Other Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/single_copy_documents",
+          "label": "5. Additional Single-Copy Documents",
+          "options": {
+            "widget": "AttachmentArray"
+          }
+        }
+      ],
+      "label": "5. Additional Single-Copy Documents",
+      "options": {
+        "description": "Attach PDF files only for any attachments below."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/data_management_plan",
+          "label": "6. Data Management and Sharing Plan",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "6. Data Management and Sharing Plan"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/mentoring_plan",
+          "label": "7. Mentoring Plan",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "7. Mentoring Plan",
+      "options": {
+        "description": "The Mentoring Plan, required for proposals that request funding to support postdoctoral researchers, and Graduate students (PAPPG Chapter II.D.2.i)"
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/goali_letter",
+          "label": "8. GOALI - Industrial PI Confirmation Letter",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "8. GOALI - Industrial PI Confirmation Letter"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/concurrence_email",
+          "label": "9. RAPID, EAGER or RAISE - Program Officer Concurrence Email",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "9. RAPID, EAGER or RAISE - Program Officer Concurrence Email"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/tribal_impacts1",
+          "label": "10. Potential Impacts on Tribal Nations - Attachment 1",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/other_information/properties/tribal_impacts",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/attachments/properties/tribal_impacts2",
+          "label": "10. Potential Impacts on Tribal Nations - Attachment 2",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/other_information/properties/tribal_impacts",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "10. Potential Impacts on Tribal Nations"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/proposal_type",
+          "label": "11. Type of Proposal (select one)",
+          "options": {
+            "widget": "Select"
+          }
+        }
+      ],
+      "label": "11. Type of Proposal"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/aor_nsf_id",
+          "label": "NSF ID"
+        }
+      ],
+      "label": "12. Authorized Representative (AOR)",
+      "options": {
+        "description": "Provide the NSF ID associated with the AOR for this application:"
+      }
+    }
+  ],
+  "label": "NSF Grant Application Cover Page, Grants.gov version 2.3."
+}

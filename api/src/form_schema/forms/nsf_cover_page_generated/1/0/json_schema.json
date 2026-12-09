@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "opportunity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NSFOpportunity"
+        }
+      ],
+      "properties": {
+        "number": {
+          "readOnly": true
+        },
+        "closing_date": {
+          "readOnly": true
+        }
+      }
+    },
+    "unit": {
+      "$ref": "#/$defs/NSFUnit"
+    },
+    "current_or_previous_pi": {
+      "type": "boolean",
+      "description": "Check here if you are currently serving (or have previously served) as PI, co-PI or Program Director (PD) on any federally funded project.",
+      "title": "Check here if you are currently serving (or have previously served) as a PI, co-PI or Program Director (PD) on any Federally funded project."
+    },
+    "other_information": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NSFOtherInformation"
+        }
+      ],
+      "title": "Check Appropriate Box (es) if this proposal includes any of the items listed below."
+    },
+    "attachments": {
+      "$ref": "#/$defs/NSFAttachments"
+    },
+    "proposal_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NSFProposalType"
+        }
+      ],
+      "description": "Select one. This field is required.",
+      "title": "11. Type of Proposal (select one)"
+    },
+    "aor_nsf_id": {
+      "type": "string",
+      "pattern": "^[0-9A-Z]{9}$",
+      "description": "Provide the 9 character NSF ID associated with the AOR for this application. This field is required.",
+      "title": "NSF ID"
+    }
+  },
+  "required": [
+    "opportunity",
+    "unit",
+    "attachments",
+    "proposal_type",
+    "aor_nsf_id"
+  ],
+  "examples": [
+    {
+      "opportunity": {
+        "number": "PD-24-5678",
+        "closing_date": "2027-03-01"
+      },
+      "unit": {
+        "division_code": "EAR",
+        "program_code": "157Y00"
+      },
+      "other_information": {
+        "beginning_investigator": true,
+        "tribal_impacts": true
+      },
+      "attachments": {
+        "single_copy_documents": [
+          "44444444-4444-4444-8444-444444444444"
+        ],
+        "data_management_plan": "55555555-5555-4555-8555-555555555555",
+        "concurrence_email": "66666666-6666-4666-8666-666666666666",
+        "tribal_impacts1": "77777777-7777-4777-8777-777777777777"
+      },
+      "proposal_type": "EAGER",
+      "aor_nsf_id": "A1B2C3D4E"
+    },
+    {
+      "opportunity": {
+        "number": "PD-24-1234",
+        "closing_date": "2027-02-15"
+      },
+      "unit": {
+        "division_code": "CMMI",
+        "division_name": "Civil, Mechanical & Mfg",
+        "program_code": "1504",
+        "program_name": "GOALI"
+      },
+      "current_or_previous_pi": true,
+      "other_information": {
+        "off_site_research": true
+      },
+      "attachments": {
+        "data_management_plan": "11111111-1111-4111-8111-111111111111",
+        "mentoring_plan": "22222222-2222-4222-8222-222222222222",
+        "goali_letter": "33333333-3333-4333-8333-333333333333"
+      },
+      "proposal_type": "GOALI",
+      "aor_nsf_id": "000123456"
+    }
+  ],
+  "description": "NSF Grant Application Cover Page, Grants.gov version 2.3.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "other_information": {
+            "properties": {
+              "tribal_impacts": {
+                "const": true
+              }
+            },
+            "required": [
+              "tribal_impacts"
+            ]
+          }
+        },
+        "required": [
+          "other_information"
+        ]
+      },
+      "then": {
+        "required": [
+          "attachments"
+        ],
+        "properties": {
+          "attachments": {
+            "required": [
+              "tribal_impacts1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proposal_type": {
+            "const": "RAISE"
+          }
+        },
+        "required": [
+          "proposal_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "attachments"
+        ],
+        "properties": {
+          "attachments": {
+            "required": [
+              "concurrence_email"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proposal_type": {
+            "const": "EAGER"
+          }
+        },
+        "required": [
+          "proposal_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "attachments"
+        ],
+        "properties": {
+          "attachments": {
+            "required": [
+              "concurrence_email"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proposal_type": {
+            "const": "RAPID"
+          }
+        },
+        "required": [
+          "proposal_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "attachments"
+        ],
+        "properties": {
+          "attachments": {
+            "required": [
+              "concurrence_email"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proposal_type": {
+            "const": "GOALI"
+          }
+        },
+        "required": [
+          "proposal_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "attachments"
+        ],
+        "properties": {
+          "attachments": {
+            "required": [
+              "goali_letter"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "NSFOpportunity": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/opportunity.number"
+            }
+          ],
+          "description": "Pre-populated by Grants.gov. This field is required.",
+          "title": "Funding Opportunity Number",
+          "readOnly": true
+        },
+        "closing_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Closing date for this proposal, pre-populated by Grants.gov. This field is required.",
+          "title": "Opportunity closing date",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "number",
+        "closing_date"
+      ]
+    },
+    "NSFUnit": {
+      "type": "object",
+      "properties": {
+        "division_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "Enter the NSF division code for this funding opportunity. This is a required field.",
+          "title": "Division Code"
+        },
+        "division_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Enter the NSF division name for this funding opportunity.",
+          "title": "Division Name"
+        },
+        "program_code": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Za-z]{4}|[0-9A-Za-z]{6})$",
+          "description": "Enter the NSF program code for this funding opportunity. This is a required field.",
+          "title": "Program Code"
+        },
+        "program_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Enter the NSF program name for this program announcement.",
+          "title": "Program Name"
+        }
+      },
+      "required": [
+        "division_code",
+        "program_code"
+      ]
+    },
+    "NSFOtherInformation": {
+      "type": "object",
+      "properties": {
+        "beginning_investigator": {
+          "type": "boolean",
+          "description": "Check box if Beginning investigator. PIs who are beginning investigators are individuals who have not been a principal investigator (PI) or co-principal investigator (co-PI) on a federally funded award with the exception of doctoral dissertation, postdoctoral fellowship or research planning grants.",
+          "title": "Beginning Investigator (Proposal & Award Policies & Procedures Guide (PAPPG II.E.2))"
+        },
+        "lobbying_disclosure": {
+          "type": "boolean",
+          "description": "Check box for Disclosure of Lobbying Activities. This certification is required for an award of a Federal contract, grant or cooperative agreement exceeding $100,000 and for an award of a Federal loan or a commitment providing for the United States to insure or guarantee a loan exceeding $150,000. For more information on Disclosure of Lobbying Activities, go to: https://www.nsf.gov/publications/pub_summ.jsp?ods_key=papp",
+          "title": "Disclosure of Lobbying Activities (PAPPG II.D.1.d)"
+        },
+        "accomplishment_based_renewal": {
+          "type": "boolean",
+          "description": "Check box if this is an Accomplishment-Based Renewal. For more information on Accomplishment-Based Renewals, go to: https://www.nsf.gov/publications/pub_summ.jsp?ods_key=papp",
+          "title": "Accomplishment-Based Renewal (PAPPG Chapter V.B)"
+        },
+        "international_branch_campus": {
+          "type": "boolean",
+          "description": "Check box if Funding of an International Branch Campus of a U.S. IHE.",
+          "title": "Funding of an International Branch Campus of a U.S. IHE (PAPPG Chapter I.E.1)"
+        },
+        "foreign_organization": {
+          "type": "boolean",
+          "description": "Check box if Funding of a Foreign Organization or Foreign Individual.",
+          "title": "Funding of a Foreign Organization or Foreign Individual (PAPPG I.E.2.c)"
+        },
+        "dual_use_research": {
+          "type": "boolean",
+          "description": "Check box if Potential Life Sciences Dual Use Research of Concern.",
+          "title": "Potential Life Sciences Dual Use Research of Concern (PAPPG II.E.6 & XI.B.5)"
+        },
+        "off_site_research": {
+          "type": "boolean",
+          "description": "Check box if Off-Campus or Off-Site Research.",
+          "title": "Off-Campus or Off-Site Research (PAPPG II.D.1.d (viii) & II.E.9)"
+        },
+        "tribal_impacts": {
+          "type": "boolean",
+          "description": "Potential Impacts on Tribal Nations' must be checked if Tribal resources or interests may be impacted by proposed research.",
+          "title": "Potential Impacts on Tribal Nations"
+        }
+      }
+    },
+    "NSFAttachments": {
+      "type": "object",
+      "properties": {
+        "single_copy_documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/types.attachment"
+          },
+          "maxItems": 100,
+          "description": "Attach PDF files for Additional Single-Copy Documents. For more information on Additional Single-Copy Documents, go to: https://www.nsf.gov/publications/pub_summ.jsp?ods_key=papp",
+          "title": "5. Additional Single-Copy Documents"
+        },
+        "data_management_plan": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF file for the Data Management and Sharing Plan. For more information on the Data Management and Sharing Plan, go to: https://new.nsf.gov/policies/pappg/24-1",
+          "title": "6. Data Management and Sharing Plan"
+        },
+        "mentoring_plan": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Per the NSF Proposal & Award Policies & Procedures Guide (PAPPG) Chapter II.D.2.i , each proposal that requests funding to support postdoctoral researchers and graduate students must include a mentoring plan of up to one page. Unless otherwise specified in the solicitation, the mentoring plan may not exceed the one page limitation. Proposals containing mentoring plans that exceed one page may be returned without review if this issue is not corrected prior to proposal submission.",
+          "title": "7. Mentoring Plan"
+        },
+        "goali_letter": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF file for the GOALI - Industrial PI Confirmation Letter.",
+          "title": "8. GOALI - Industrial PI Confirmation Letter"
+        },
+        "concurrence_email": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF file for the RAPID, EAGER or RAISE - Program Officer Concurrence Email.",
+          "title": "9. RAPID, EAGER or RAISE - Program Officer Concurrence Email"
+        },
+        "tribal_impacts1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF file for the Potential Impacts on Tribal Nations - Attachment 1. This field is required.",
+          "title": "10. Potential Impacts on Tribal Nations - Attachment 1"
+        },
+        "tribal_impacts2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF file for the Potential Impacts on Tribal Nations - Attachment 2.",
+          "title": "10. Potential Impacts on Tribal Nations - Attachment 2"
+        }
+      },
+      "required": [
+        "data_management_plan"
+      ]
+    },
+    "NSFProposalType": {
+      "type": "string",
+      "enum": [
+        "Research",
+        "RAPID",
+        "EAGER",
+        "RAISE",
+        "GOALI",
+        "Ideas Lab",
+        "FASED",
+        "Conference",
+        "Equipment",
+        "Travel",
+        "Center",
+        "Research Infrastructure",
+        "Fellowship"
+      ]
+    },
+    "opportunity.number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The number identifying the funding opportunity.",
+      "title": "Funding Opportunity Number"
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    }
+  }
+}

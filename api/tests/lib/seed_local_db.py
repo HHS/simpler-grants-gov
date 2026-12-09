@@ -841,6 +841,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "b5c17edb-f578-4916-9dd1-43125ff43789",
         ),
         (
+            "NSF_CoverPage_2_3_Generated",
+            "E2E-NSFCPG",
+            "NSF Cover Page (Generated)",
+            "5fd93971-e380-4eff-a833-037c8c1986e8",
+            "1a94d224-8d30-4886-b7be-9d2826f08615",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",
