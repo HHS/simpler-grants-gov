@@ -138,7 +138,9 @@ model Root {
   @name("SameAsProjectDirector")
   sameAsProjectDirector?: string;
 
-  @Mapping.from(grantsGovXml, Contacts.pointOfContact)
+  @Mapping.from(grantsGovXml, Contacts.projectDirector)
+  @Mapping.when(PointOfContact.sameAsProjectDirector, Operator.equals, true)
+  @Mapping.otherwise(grantsGovXml, Contacts.pointOfContact)
   @name("ContactPersonGroup")
   contactPerson?: ContactPerson;
 
