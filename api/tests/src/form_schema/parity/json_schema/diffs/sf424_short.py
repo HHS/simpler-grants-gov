@@ -139,6 +139,15 @@ DIFF = FormDiff(
             "DAT 5g-1's format, as for minLength. CongressionalDistrictDataType has no pattern, "
             "so the hand-written form accepts any one to six characters."
         ),
+        **{
+            f"contacts.point_of_contact.{field}/required": (
+                "DAT item 8 tells the applicant to skip to item 9 when Same as Project Director "
+                "is checked, so the generated form requires item 8 only while it isn't, with an "
+                "if/else this comparison doesn't read. The XML then fills ContactPersonGroup "
+                "from item 7. The hand-written form always requires item 8."
+            )
+            for field in ("title", "phone", "email")
+        },
         "certification.agree/enum": (
             "DAT 9-02 requires checking I Agree, so the generated form accepts only true. The "
             "hand-written form also accepts false, which the XSD's YesNoDataType would write "
