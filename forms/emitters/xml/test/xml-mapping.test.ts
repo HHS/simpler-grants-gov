@@ -572,3 +572,119 @@ describe("Literal-typed elements", () => {
     );
   });
 });
+
+describe("@Mapping.otherwise()", () => {
+  const contacts = async () =>
+    mappingOf(
+      "sameAsDirector?: boolean; director?: Race; contact?: Race; title?: string; altTitle?: string;",
+      `@Mapping.from(xml, Forms.Example.director)
+       @Mapping.when(Forms.Example.sameAsDirector, Operator.equals, true)
+       @Mapping.otherwise(xml, Forms.Example.contact)
+       @name("Contact") contact?: Contact;
+       @Mapping.from(xml, Forms.Example.title)
+       @Mapping.when(Forms.Example.sameAsDirector, Operator.equals, true)
+       @Mapping.otherwise(xml, Forms.Example.altTitle)
+       @name("Title") title?: string;`,
+      `@ns(Ns.Form)
+       model Contact {
+         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+       }`,
+    );
+
+  it("fills an element from a second field while its conditions are false", async () => {
+    const { mapping, diagnostics } = await contacts();
+    expect(errors(diagnostics)).toEqual([]);
+    const condition = {
+      field: "same_as_director",
+      operator: "equals",
+      value: true,
+    };
+    expect(mapping?.root.FormRoot.Contact).toEqual({
+      $when: {
+        condition,
+        then: { Name: { $field: "director.name" } },
+        else: { Name: { $field: "contact.name" } },
+      },
+    });
+    expect(mapping?.root.FormRoot.Title).toEqual({
+      $when: {
+        condition,
+        then: { $field: "title" },
+        else: { $field: "alt_title" },
+      },
+    });
+  });
+
+  it("fills an element from an item of a list while its conditions are false", async () => {
+    const { mapping, diagnostics } = await mappingOf(
+      "same?: boolean; title?: string; titles?: string[];",
+      `@Mapping.from(xml, Forms.Example.title)
+       @Mapping.when(Forms.Example.same, Operator.equals, true)
+       @Mapping.otherwise(xml, Mapping.Item<Forms.Example.titles, 0>)
+       @name("Title") title?: string;`,
+    );
+    expect(errors(diagnostics)).toEqual([]);
+    expect(mapping?.root.FormRoot.Title).toMatchObject({
+      $when: { else: { $field: "titles[0]" } },
+    });
+  });
+
+  it("reports an element the second field has no field for", async () => {
+    const { diagnostics } = await mappingOf(
+      "same?: boolean; director?: Race; contact?: { nickname?: string };",
+      `@Mapping.from(xml, Forms.Example.director)
+       @Mapping.when(Forms.Example.same, Operator.equals, true)
+       @Mapping.otherwise(xml, Forms.Example.contact)
+       @name("Contact") contact?: Contact;`,
+      `@ns(Ns.Form)
+       model Contact {
+         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+       }`,
+    );
+    expectDiagnostics(diagnostics, {
+      code: "form-library-xml/xml-mapping-otherwise-missing-field",
+    });
+  });
+
+  it("writes the first field's answers while the condition is true, even if the second field is answered", async () => {
+    const { mapping } = await contacts();
+    const response = {
+      director: { name: "Director" },
+      contact: { name: "Contact" },
+    };
+    const contact = (answers: object) =>
+      generateXml(mapping!, { ...response, ...answers }).match(
+        /<Form:Contact>\s*<Form:Name>(.*?)<\/Form:Name>/,
+      )?.[1];
+
+    expect(contact({ same_as_director: true })).toBe("Director");
+    expect(contact({ same_as_director: false })).toBe("Contact");
+    expect(contact({})).toBe("Contact");
+  });
+
+  it("fills an attribute from a second field while its conditions are false", async () => {
+    const { mapping, diagnostics } = await mappingOf(
+      "flag?: boolean; code?: string; altCode?: string; value?: string;",
+      `@name("Entry") entry?: Entry;`,
+      `@ns(Ns.Form)
+       model Entry {
+         @attribute
+         @Mapping.from(xml, Forms.Example.code)
+         @Mapping.when(Forms.Example.flag, Operator.equals, true)
+         @Mapping.otherwise(xml, Forms.Example.altCode)
+         @name("Code") code?: string;
+         @Mapping.from(xml, Forms.Example.value) @name("Value") value?: string;
+       }`,
+    );
+    expect(errors(diagnostics)).toEqual([]);
+    expect(mapping?.root.FormRoot.Entry).toMatchObject({
+      "@Form:Code": {
+        $when: {
+          condition: { field: "flag", operator: "equals", value: true },
+          then: { $field: "code" },
+          else: { $field: "alt_code" },
+        },
+      },
+    });
+  });
+});

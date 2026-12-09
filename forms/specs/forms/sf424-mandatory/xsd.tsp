@@ -34,6 +34,10 @@ enum Namespaces {
 @Mapping.from(grantsGovXml, F.SF424Mandatory)
 model Root {
   @Mapping.from(grantsGovXml, F.MandatoryApplication.submissionType)
+  @Mapping.match(
+    #{ `Funding Request`: "FundingRequest" },
+    F.MandatoryApplication.submissionType
+  )
   @name("TypeOfSubmission")
   typeOfSubmission: string;
 
@@ -180,6 +184,11 @@ model Root {
   estimatedFundingMatch?: string;
 
   @Mapping.from(grantsGovXml, F.MandatoryStateReview.status)
+  @Mapping.match(#{
+    `a. This submission was made available to the State under Executive Order 12372 Process for review on`: "StateReviewAvailable",
+    `b. Program is subject to E.O. 12372 but has not been selected by State for review.`: "StateReviewNotSelected",
+    `c. Program is not covered by E.O. 12372.`: "StateReviewNotNeeded",
+  })
   @name("SubmissionUnderReview")
   submissionUnderReview: string;
 
