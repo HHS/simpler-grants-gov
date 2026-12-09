@@ -25,6 +25,8 @@ from src.services.applications import application_audit
 from src.services.organizations_v1.get_organization import get_organization
 from src.services.organizations_v1.organization_audit import add_audit_event
 from src.services.organizations_v1.organization_user_roles_audit import (
+    APPLICATION_SCOPE,
+    ORGANIZATION_SCOPE,
     build_api_external_change_metadata,
     build_api_role_change_metadata,
     get_role_names,
@@ -161,11 +163,11 @@ def update_user_organization_roles(
         application_id: {role.role_id for role in roles}
         for application_id, roles in get_individual_application_roles(db_session, org_user).items()
     }
+    all_application_role_ids = set().union(
+        *previous_application_roles.values(), *new_application_roles.values()
+    )
     role_names = get_role_names(
-        db_session,
-        existing_role_ids
-        | new_role_ids
-        | set().union(*previous_application_roles.values(), *new_application_roles.values()),
+        db_session, existing_role_ids | new_role_ids | all_application_role_ids
     )
 
     if existing_role_ids != new_role_ids:
@@ -189,7 +191,7 @@ def update_user_organization_roles(
             audit_event=OrganizationAuditEvent.USER_UPDATED,
             target_user=org_user.user,
             audit_metadata=build_api_role_change_metadata(
-                scope="organization",
+                scope=ORGANIZATION_SCOPE,
                 previous_role_ids=existing_role_ids,
                 new_role_ids=new_role_ids,
                 role_names=role_names,
@@ -199,7 +201,7 @@ def update_user_organization_roles(
             organization_id=organization.organization_id,
             target_user_id=org_user.user_id,
             acting_user_id=user.user_id,
-            scope="organization",
+            scope=ORGANIZATION_SCOPE,
             field="role_ids",
             roles_added=new_role_ids - existing_role_ids,
             roles_removed=existing_role_ids - new_role_ids,
@@ -225,7 +227,7 @@ def update_user_organization_roles(
             ),
             target_user_id=org_user.user_id,
             audit_metadata=build_api_role_change_metadata(
-                scope="application",
+                scope=APPLICATION_SCOPE,
                 previous_role_ids=previous_ids,
                 new_role_ids=new_ids,
                 role_names=role_names,
@@ -236,7 +238,7 @@ def update_user_organization_roles(
             organization_id=organization.organization_id,
             target_user_id=org_user.user_id,
             acting_user_id=user.user_id,
-            scope="application",
+            scope=APPLICATION_SCOPE,
             field="role_ids",
             application_id=application_id,
             roles_added=new_ids - previous_ids,
@@ -262,7 +264,7 @@ def update_user_organization_roles(
             organization_id=organization.organization_id,
             target_user_id=org_user.user_id,
             acting_user_id=user.user_id,
-            scope="organization",
+            scope=ORGANIZATION_SCOPE,
             field="is_external",
         )
 

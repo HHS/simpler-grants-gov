@@ -18,6 +18,9 @@ from src.services.organizations_v1.organization_audit import (
 PERMISSION_UPDATE_EVENT = "permission_update"
 AUDIT_SOURCE_API = "api"
 
+ORGANIZATION_SCOPE: AuditMetadataScope = "organization"
+APPLICATION_SCOPE: AuditMetadataScope = "application"
+
 
 def get_role_names(db_session: db.Session, role_ids: Iterable[UUID]) -> dict[UUID, str]:
     """Look up the names of all the given roles in one query."""
@@ -52,7 +55,7 @@ def build_api_role_change_metadata(
 
 def build_api_external_change_metadata(previous_is_external: bool, new_is_external: bool) -> dict:
     return build_scalar_change_metadata(
-        scope="organization",
+        scope=ORGANIZATION_SCOPE,
         application_id=None,
         field="is_external",
         previous_value=previous_is_external,
