@@ -1,12 +1,427 @@
 {
   "title": "NSF Cover Page",
   "slug": "nsf-cover-page",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["R&R"],
   "category": "Uncategorized",
   "apps_count": 2082,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/827",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/NSF_CoverPage_2_3-V2.3_F827.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NSF_CoverPage_2_3-V2.3.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NSF_CoverPage_2_3-V2.3_F827.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NSF_CoverPage_2_3-V2.3_F827.xls",
+  "spec_id": "nsf-cover-page",
+  "omb_number": "3145-0058",
+  "expiration_date": "11/30/2026",
+  "widgets": [
+    "TextWidget",
+    "CheckboxWidget",
+    "AttachmentWidget",
+    "AttachmentArrayWidget",
+    "SelectWidget"
+  ],
+  "description": "NSF's cover page asks for the NSF division and program, the PI's history, other items the proposal includes, the type of proposal, the AOR's NSF ID, and the NSF-specific attachments.",
+  "notes": [
+    "Funding Opportunity Number is filled before the applicant opens the form (`gg_pre_population` rule `opportunity_number`), so the form shows it read-only.",
+    "The Data Management and Sharing Plan is optional for a pre-application on the SF-424 (R&R) and required otherwise. Until forms can read each other's answers (#13669), the form requires it for every submission.",
+    "The GOALI letter is required for a GOALI proposal, and the Program Officer Concurrence Email for a RAPID, EAGER or RAISE proposal. Tribal Impacts Attachment 1 is required, and both tribal attachments are enabled, only when Potential Impacts on Tribal Nations is checked.",
+    "Each Other Information item is a checkbox written as its own Yes/No element.",
+    "NSF 2.4 reaches production on 2027-01-22. Diff this version against it before the install PR."
+  ],
+  "risks": [
+    "Opportunity Closing Date is required and read-only, filled from the competition's closing date. SGG competitions can have no closing date, and then the field stays empty and the applicant cannot complete the form. The form keeps it required to match the DAT and the XSD, which requires DueDate."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "1. Funding Opportunity Number",
+      "children": [
+        {
+          "kind": "field",
+          "id": "opportunity-number",
+          "label": "Funding Opportunity Number",
+          "dat_field": "01-1",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Pre-populated by Grants.gov. This field is required.",
+          "constraints": "minLength 1, maxLength 40",
+          "pre_populated": "From the opportunity or competition; read-only.",
+          "json_path": "opportunity.number",
+          "xml_path": "NSF_CoverPage_2_3:FundingOpportunityNumber"
+        },
+        {
+          "kind": "field",
+          "id": "closing-date",
+          "label": "Opportunity closing date",
+          "dat_field": "01-2",
+          "required": true,
+          "type": "Date",
+          "widget": "DateWidget",
+          "help_text": "Closing date for this proposal, pre-populated by Grants.gov. This field is required.",
+          "constraints": "format date",
+          "pre_populated": "From the opportunity or competition; read-only.",
+          "json_path": "opportunity.closing_date",
+          "xml_path": "NSF_CoverPage_2_3:DueDate"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "2. NSF Unit Consideration",
+      "json_path": "unit",
+      "xml_path": "NSF_CoverPage_2_3:NSFUnitConsideration",
+      "children": [
+        {
+          "kind": "field",
+          "id": "division-code",
+          "label": "Division Code",
+          "dat_field": "02-2",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the NSF division code for this funding opportunity. This is a required field.",
+          "constraints": "minLength 1, maxLength 8",
+          "json_path": "unit.division_code",
+          "xml_path": "NSFUnitConsideration/NSF_CoverPage_2_3:DivisionCode"
+        },
+        {
+          "kind": "field",
+          "id": "division-name",
+          "label": "Division Name",
+          "dat_field": "02-3",
+          "required": false,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the NSF division name for this funding opportunity.",
+          "constraints": "minLength 1, maxLength 30",
+          "json_path": "unit.division_name",
+          "xml_path": "NSFUnitConsideration/NSF_CoverPage_2_3:DivisionName"
+        },
+        {
+          "kind": "field",
+          "id": "program-code",
+          "label": "Program Code",
+          "dat_field": "02-4",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the NSF program code for this funding opportunity. This is a required field.",
+          "constraints": "pattern ^(?:[0-9A-Za-z]{4}|[0-9A-Za-z]{6})$",
+          "json_path": "unit.program_code",
+          "xml_path": "NSFUnitConsideration/NSF_CoverPage_2_3:ProgramCode"
+        },
+        {
+          "kind": "field",
+          "id": "program-name",
+          "label": "Program Name",
+          "dat_field": "02-5",
+          "required": false,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the NSF program name for this program announcement.",
+          "constraints": "minLength 1, maxLength 30",
+          "json_path": "unit.program_name",
+          "xml_path": "NSFUnitConsideration/NSF_CoverPage_2_3:ProgramName"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "3. Principal Investigator (PI) Information",
+      "children": [
+        {
+          "kind": "field",
+          "id": "current-or-previous-pi",
+          "label": "Check here if you are currently serving (or have previously served) as a PI, co-PI or Program Director (PD) on any Federally funded project.",
+          "dat_field": "03-1",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check here if you are currently serving (or have previously served) as PI, co-PI or Program Director (PD) on any federally funded project.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "current_or_previous_pi",
+          "xml_path": "PIInfo/NSF_CoverPage_2_3:isCurrentPI"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "4. Other Information",
+      "json_path": "other_information",
+      "xml_path": "NSF_CoverPage_2_3:OtherInfo",
+      "children": [
+        {
+          "kind": "field",
+          "id": "beginning-investigator",
+          "label": "Beginning Investigator (Proposal & Award Policies & Procedures Guide (PAPPG II.E.2))",
+          "dat_field": "04-2",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box if Beginning investigator. PIs who are beginning investigators are individuals who have not been a principal investigator (PI) or co-principal investigator (co-PI) on a federally funded award with the exception of doctoral dissertation, postdoctoral fellowship or research planning grants.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.beginning_investigator",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isBeginInvestigator"
+        },
+        {
+          "kind": "field",
+          "id": "lobbying-disclosure",
+          "label": "Disclosure of Lobbying Activities (PAPPG II.D.1.d)",
+          "dat_field": "04-3",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box for Disclosure of Lobbying Activities. This certification is required for an award of a Federal contract, grant or cooperative agreement exceeding $100,000 and for an award of a Federal loan or a commitment providing for the United States to insure or guarantee a loan exceeding $150,000. For more information on Disclosure of Lobbying Activities, go to: https://www.nsf.gov/publications/pub_summ.jsp?ods_key=papp",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.lobbying_disclosure",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isDisclosureLobbyingActivities"
+        },
+        {
+          "kind": "field",
+          "id": "accomplishment-based-renewal",
+          "label": "Accomplishment-Based Renewal (PAPPG Chapter V.B)",
+          "dat_field": "04-4",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box if this is an Accomplishment-Based Renewal. For more information on Accomplishment-Based Renewals, go to: https://www.nsf.gov/publications/pub_summ.jsp?ods_key=papp",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.accomplishment_based_renewal",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isAccomplishmentRenewal"
+        },
+        {
+          "kind": "field",
+          "id": "international-branch-campus",
+          "label": "Funding of an International Branch Campus of a U.S. IHE (PAPPG Chapter I.E.1)",
+          "dat_field": "04-5",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box if Funding of an International Branch Campus of a U.S. IHE.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.international_branch_campus",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isFundingInternationalBranch"
+        },
+        {
+          "kind": "field",
+          "id": "foreign-organization",
+          "label": "Funding of a Foreign Organization or Foreign Individual (PAPPG I.E.2.c)",
+          "dat_field": "04-6",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box if Funding of a Foreign Organization or Foreign Individual.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.foreign_organization",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isFundingForeignOrganization"
+        },
+        {
+          "kind": "field",
+          "id": "dual-use-research",
+          "label": "Potential Life Sciences Dual Use Research of Concern (PAPPG II.E.6 & XI.B.5)",
+          "dat_field": "04-7",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box if Potential Life Sciences Dual Use Research of Concern.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.dual_use_research",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isPotentialLifeSciences"
+        },
+        {
+          "kind": "field",
+          "id": "off-site-research",
+          "label": "Off-Campus or Off-Site Research (PAPPG II.D.1.d (viii) & II.E.9)",
+          "dat_field": "04-8",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Check box if Off-Campus or Off-Site Research.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.off_site_research",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:isOffSiteResearch"
+        },
+        {
+          "kind": "field",
+          "id": "tribal-impacts",
+          "label": "Potential Impacts on Tribal Nations",
+          "dat_field": "04-9",
+          "required": false,
+          "type": "Checkbox (boolean; XML YesNoDataType)",
+          "widget": "CheckboxWidget",
+          "help_text": "Potential Impacts on Tribal Nations' must be checked if Tribal resources or interests may be impacted by proposed research.",
+          "constraints": "YesNoDataType enumeration",
+          "json_path": "other_information.tribal_impacts",
+          "xml_path": "OtherInfo/NSF_CoverPage_2_3:potentialImpacts"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "5. Additional Single-Copy Documents",
+      "children": [
+        {
+          "kind": "field",
+          "id": "single-copy-documents",
+          "label": "5. Additional Single-Copy Documents",
+          "dat_field": "05-1",
+          "required": false,
+          "type": "Multiple file upload",
+          "widget": "AttachmentArrayWidget",
+          "help_text": "Attach PDF files for Additional Single-Copy Documents. For more information on Additional Single-Copy Documents, go to: https://www.nsf.gov/publications/pub_summ.jsp?ods_key=papp",
+          "constraints": "format uuid",
+          "json_path": "attachments.single_copy_documents[]",
+          "xml_path": "Single-CopyDocuments/att:AttachedFile",
+          "min_items": 1,
+          "max_items": 100
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "6. Data Management and Sharing Plan",
+      "children": [
+        {
+          "kind": "field",
+          "id": "data-management-plan",
+          "label": "6. Data Management and Sharing Plan",
+          "dat_field": "06-0",
+          "required": true,
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach PDF file for the Data Management and Sharing Plan. For more information on the Data Management and Sharing Plan, go to: https://new.nsf.gov/policies/pappg/24-1",
+          "constraints": "format uuid",
+          "json_path": "attachments.data_management_plan",
+          "xml_path": "NSF_CoverPage_2_3:Data-Management-Plan"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "7. Mentoring Plan",
+      "children": [
+        {
+          "kind": "field",
+          "id": "mentoring-plan",
+          "label": "7. Mentoring Plan",
+          "dat_field": "07-2",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Per the NSF Proposal & Award Policies & Procedures Guide (PAPPG) Chapter II.D.2.i , each proposal that requests funding to support postdoctoral researchers and graduate students must include a mentoring plan of up to one page. Unless otherwise specified in the solicitation, the mentoring plan may not exceed the one page limitation. Proposals containing mentoring plans that exceed one page may be returned without review if this issue is not corrected prior to proposal submission.",
+          "constraints": "format uuid",
+          "json_path": "attachments.mentoring_plan",
+          "xml_path": "NSF_CoverPage_2_3:Mentoring-Plan"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "8. GOALI - Industrial PI Confirmation Letter",
+      "children": [
+        {
+          "kind": "field",
+          "id": "goali-letter",
+          "label": "8. GOALI - Industrial PI Confirmation Letter",
+          "dat_field": "08-1",
+          "required": "Conditional (when Type of Proposal = 'GOALI')",
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach PDF file for the GOALI - Industrial PI Confirmation Letter.",
+          "constraints": "format uuid",
+          "json_path": "attachments.goali_letter",
+          "xml_path": "NSF_CoverPage_2_3:GOALILetter"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "9. RAPID, EAGER or RAISE - Program Officer Concurrence Email",
+      "children": [
+        {
+          "kind": "field",
+          "id": "concurrence-email",
+          "label": "9. RAPID, EAGER or RAISE - Program Officer Concurrence Email",
+          "dat_field": "09-1",
+          "required": "Conditional (when Type of Proposal = 'RAPID', 'EAGER' or 'RAISE')",
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach PDF file for the RAPID, EAGER or RAISE - Program Officer Concurrence Email.",
+          "constraints": "format uuid",
+          "json_path": "attachments.concurrence_email",
+          "xml_path": "NSF_CoverPage_2_3:RAISEEmail"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "10. Potential Impacts on Tribal Nations",
+      "children": [
+        {
+          "kind": "field",
+          "id": "tribal-impacts-1",
+          "label": "10. Potential Impacts on Tribal Nations - Attachment 1",
+          "dat_field": "10-1",
+          "required": "Conditional (when Potential Impacts on Tribal Nations is checked)",
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach PDF file for the Potential Impacts on Tribal Nations - Attachment 1. This field is required.",
+          "constraints": "format uuid",
+          "json_path": "attachments.tribal_impacts1",
+          "xml_path": "NSF_CoverPage_2_3:PotentialImpacts1"
+        },
+        {
+          "kind": "field",
+          "id": "tribal-impacts-2",
+          "label": "10. Potential Impacts on Tribal Nations - Attachment 2",
+          "dat_field": "10-2",
+          "required": false,
+          "type": "File upload",
+          "widget": "AttachmentWidget",
+          "help_text": "Attach PDF file for the Potential Impacts on Tribal Nations - Attachment 2.",
+          "constraints": "format uuid",
+          "json_path": "attachments.tribal_impacts2",
+          "xml_path": "NSF_CoverPage_2_3:PotentialImpacts2"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "11. Type of Proposal",
+      "children": [
+        {
+          "kind": "field",
+          "id": "proposal-type",
+          "label": "11. Type of Proposal (select one)",
+          "dat_field": "11-0",
+          "required": true,
+          "type": "Dropdown",
+          "widget": "SelectWidget",
+          "help_text": "Select one. This field is required.",
+          "constraints": "enum [\"Research\", \"RAPID\", \"EAGER\", \"RAISE\", \"GOALI\", \"Ideas Lab\", \"FASED\", \"Conference\", \"Equipment\", \"Travel\", \"Center\", \"Research Infrastructure\", \"Fellowship\"]",
+          "json_path": "proposal_type",
+          "xml_path": "NSF_CoverPage_2_3:FundingMechanism"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "12. Authorized Representative (AOR)",
+      "children": [
+        {
+          "kind": "field",
+          "id": "aor-nsf-id",
+          "label": "NSF ID",
+          "dat_field": "12-2",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Provide the 9 character NSF ID associated with the AOR for this application. This field is required.",
+          "constraints": "pattern ^[0-9A-Z]{9}$",
+          "json_path": "aor_nsf_id",
+          "xml_path": "NSF_CoverPage_2_3:NSFID"
+        }
+      ]
+    }
+  ]
 }

@@ -1,12 +1,109 @@
 {
   "title": "NEH Institutional Profile",
   "slug": "neh-institutional-profile",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["SF-424", "SF-424 Short"],
   "category": "Agency-Specific Supplement Forms",
   "apps_count": 210,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/417",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/NEHInstitutionalProfile-V1.0_F417.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NEHInstitutionalProfile-V1.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NEHInstitutionalProfile-V1.0_F417.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/NEHInstitutionalProfile-V1.0_F417.xls",
+  "spec_id": "neh-institutional-profile",
+  "omb_number": "3136-0134",
+  "expiration_date": "10/31/2027",
+  "widgets": ["RadioWidget"],
+  "description": "NEH asks each applicant organization for its operating budget, staff, volunteers, and days open per year, and whether this is its first application to NEH or to the NEH program.",
+  "notes": [
+    "The profile's five answers are grouped under `profile`, the applicant organization's profile in the common model.",
+    "Question 6 asks two checkboxes, and the DAT checks the second (first to this NEH program) whenever the first (first to NEH) is checked. The form asks one optional choice with three answers instead, so the rule always holds: the XML mapping writes `NewToAgency` and `NewToProgram` from that one answer with `$match`.",
+    "Each option's help text from the DAT isn't shown: the form's radio groups have one help text per question, not per option."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "NEH Institutional Profile",
+      "children": [
+        {
+          "kind": "field",
+          "id": "operating-budget",
+          "label": "1. Operating Budget: Indicate the size of the operating budget in the most recently completed fiscal year.",
+          "dat_field": "1-05",
+          "required": true,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "Select one option for your organization's operating budget. One selection is required.",
+          "constraints": "enum [\"below $250,000\", \"$250,000 - $749,999\", \"$750,000 - $2,000,000\", \"above $2,000,000\"]",
+          "json_path": "profile.operating_budget",
+          "xml_path": "NEHInstitutionalProfile:OperatingBudget"
+        },
+        {
+          "kind": "field",
+          "id": "full-time-staff",
+          "label": "2. Full-Time Staff: Indicate the number of full-time paid staff members.",
+          "dat_field": "1-06",
+          "required": true,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "Select one option for your organization's number of full time staff members. One selection is required.",
+          "constraints": "NEHInstitutionalProfile_Staff_DataType enumeration",
+          "json_path": "profile.full_time_staff",
+          "xml_path": "NEHInstitutionalProfile:FullTimeStaff"
+        },
+        {
+          "kind": "field",
+          "id": "part-time-staff",
+          "label": "3. Part-Time Staff: Indicate the number of part-time paid staff members.",
+          "dat_field": "1-07",
+          "required": true,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "Select one option for your organization's number of part time staff members. One selection is required.",
+          "constraints": "NEHInstitutionalProfile_Staff_DataType enumeration",
+          "json_path": "profile.part_time_staff",
+          "xml_path": "NEHInstitutionalProfile:PartTimeStaff"
+        },
+        {
+          "kind": "field",
+          "id": "volunteers",
+          "label": "4. Volunteers: Indicate the number of volunteers.",
+          "dat_field": "1-08",
+          "required": true,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "Select one option for your organization's number of volunteers. One selection is required.",
+          "constraints": "NEHInstitutionalProfile_Staff_DataType enumeration",
+          "json_path": "profile.volunteers",
+          "xml_path": "NEHInstitutionalProfile:Volunteers"
+        },
+        {
+          "kind": "field",
+          "id": "days-open",
+          "label": "5. Days Open per Year",
+          "dat_field": "1-09",
+          "required": true,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "Select one option for the number of days your organization is open each year. One selection is required.",
+          "constraints": "enum [\"Less than 119\", \"120 or more\"]",
+          "json_path": "profile.days_open",
+          "xml_path": "NEHInstitutionalProfile:DaysOpen"
+        },
+        {
+          "kind": "field",
+          "id": "previous-applications",
+          "label": "6. Previous Applications: Indicate whether you have applied for NEH grants in the past.",
+          "dat_field": "1-11",
+          "required": false,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "Indicate whether this application is the organization's first to NEH, or to this NEH program.",
+          "constraints": "enum [\"This application is the first submitted by the organization to NEH.\", \"This application is the first submitted by the organization to this NEH program.\", \"The organization has applied to this NEH program before.\"]",
+          "json_path": "previous_applications",
+          "xml_path": "NEHInstitutionalProfile:NewToAgency",
+          "also_writes": ["NEHInstitutionalProfile:NewToProgram"]
+        }
+      ]
+    }
+  ]
 }

@@ -1,12 +1,104 @@
 {
   "title": "AFRI PROJECT TYPE",
   "slug": "afri-project-type",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["SF-424", "R&R"],
   "category": "Project Details & Work Plan Forms",
   "apps_count": 13276,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/796",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/AFRI_Project_Type_2_0-V2.0_F796.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/AFRI_Project_Type_2_0-V2.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/AFRI_Project_Type_2_0-V2.0_F796.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/AFRI_Project_Type_2_0-V2.0_F796.xls",
+  "spec_id": "afri-project-type",
+  "omb_number": "0524-0039",
+  "expiration_date": "08/31/2025",
+  "widgets": ["RadioWidget", "TextWidget"],
+  "description": "NIFA's Agriculture and Food Research Initiative asks each project director for the project type and the grant type, with a sub-type for FASE and Strengthening grants.",
+  "notes": [
+    "Each choice's help text from the DAT isn't shown: the form's radio groups have one help text per question, not per option.",
+    "The FASE and Strengthening sub-types and the Other description show only after their parent choice is selected, as the DAT grays them out until then. Other's description is required once shown, as the DAT asks. A sub-type left from an earlier choice still passes the XSD, so the XML keeps it.",
+    "The DAT gives the two sub-type groups and the Other description no label. The form labels them \"FASE Grant Type\", \"Strengthening Grant Type\" and \"Other Grant Type\".",
+    "Grant Type's elements are nested under the XSD's `GrantType_Group`, so the form groups them under `grant`."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "Project and Grant Type",
+      "children": [
+        {
+          "kind": "field",
+          "id": "project-type",
+          "label": "Project Type",
+          "dat_field": "05",
+          "required": true,
+          "type": "Radio group",
+          "widget": "RadioWidget",
+          "help_text": "One selection is required.",
+          "constraints": "enum [\"Research\", \"Education\", \"Extension\", \"Integrated\"]",
+          "json_path": "project_type",
+          "xml_path": "AFRI_Project_Type_2_0:ProjectType"
+        },
+        {
+          "kind": "section",
+          "label": "Grant Type",
+          "json_path": "grant",
+          "xml_path": "AFRI_Project_Type_2_0:GrantType_Group",
+          "children": [
+            {
+              "kind": "field",
+              "id": "grant-type",
+              "label": "Grant Type",
+              "dat_field": "10",
+              "required": true,
+              "type": "Radio group",
+              "widget": "RadioWidget",
+              "help_text": "One selection is required.",
+              "constraints": "enum [\"Standard\", \"Coordinated Agricultural Project (CAP)\", \"Planning / Coordination\", \"Conference\", \"Food and Agriculture Science Enhancement (FASE)\", \"Other\"]",
+              "json_path": "grant.type",
+              "xml_path": "AFRI_Project_Type_2_0:GrantType_Group/AFRI_Project_Type_2_0:GrantType"
+            },
+            {
+              "kind": "field",
+              "id": "fase-type",
+              "label": "FASE Grant Type",
+              "dat_field": "16",
+              "required": false,
+              "type": "Radio group",
+              "widget": "RadioWidget",
+              "help_text": "Select one option.",
+              "constraints": "enum [\"Predoctoral Fellowship\", \"Postdoctoral Fellowship\", \"New Investigator Seed\", \"New Investigator Standard\", \"Strengthening\"]",
+              "json_path": "grant.fase_type",
+              "xml_path": "AFRI_Project_Type_2_0:GrantType_Group/AFRI_Project_Type_2_0:FASEType"
+            },
+            {
+              "kind": "field",
+              "id": "strengthening-type",
+              "label": "Strengthening Grant Type",
+              "dat_field": "22",
+              "required": false,
+              "type": "Radio group",
+              "widget": "RadioWidget",
+              "help_text": "Select one option.",
+              "constraints": "enum [\"Sabbatical\", \"Equipment\", \"New Investigator Strengthening Seed\", \"New Investigator Strengthening Standard\", \"Strengthening Seed\", \"Strengthening Standard\", \"Strengthening CAP\", \"Strengthening Conference\"]",
+              "json_path": "grant.strengthening_type",
+              "xml_path": "AFRI_Project_Type_2_0:GrantType_Group/AFRI_Project_Type_2_0:StrengtheningType"
+            },
+            {
+              "kind": "field",
+              "id": "other-description",
+              "label": "Other Grant Type",
+              "dat_field": "32",
+              "required": "Conditional (when Grant Type = 'Other')",
+              "type": "Text input",
+              "widget": "TextWidget",
+              "help_text": "Insert the name of the \"Other\" Grant Type. (Refer to the funding opportunity for available options to this field.)",
+              "constraints": "minLength 1, maxLength 60",
+              "json_path": "grant.other_description",
+              "xml_path": "AFRI_Project_Type_2_0:GrantType_Group/AFRI_Project_Type_2_0:OtherDescription"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
