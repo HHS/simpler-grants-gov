@@ -1,18 +1,24 @@
+import type { JsonSchema } from "@jsonforms/core";
 import type { RJSFSchema } from "@rjsf/utils";
+import {
+  convertJsonFormsUiSchema,
+  defaultRenderers,
+  HeadingLevel,
+  JsonFormsFields,
+} from "@sgg/frontend/components/apply-form/jsonforms";
 import {
   buildWarningTree,
   processFormSchema,
   shapeFormData,
 } from "@sgg/frontend/utils/applyForm/applyFormUtils";
-import { useEffect, useMemo, useRef, type FormEvent } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import {
   createAjv,
   toValidationWarnings,
   uniqueWarnings,
 } from "../../../lib/validation";
-import { JsonFormsFields } from "../../../vendor/sgg/JsonFormsFields";
-import { jsonFormsToUiSchema } from "../../../vendor/sgg/jsonFormsUiSchema";
+import { PreviewWarnings } from "./PreviewWarnings";
 import { previewRenderers } from "./renderers";
 import type { FormRendererProps } from "./types";
 
@@ -20,10 +26,10 @@ import type { FormRendererProps } from "./types";
  * The SGG apply form's own widgets, laid out by JSON Forms the way the frontend's JSON Forms
  * renderer does it.
  *
- * Those widgets are uncontrolled: like the apply form, values live in the native `<form>`
- * and are shaped into JSON from its FormData. So the form is remounted only when the data
- * changes from outside (loading the sample, clearing, checking for errors); typing just
- * reports the shaped data back up.
+ * Like the apply form's save, the answers are read from the native `<form>`'s FormData, which
+ * also holds the collapsible list's entries. So the form is remounted only when the data
+ * changes from outside (loading the sample, clearing, checking for errors); typing, and
+ * adding or deleting a list entry, just reports the shaped data back up.
  */
 export const SggFormRenderer = ({
   schema,
@@ -37,7 +43,7 @@ export const SggFormRenderer = ({
     [schema],
   );
   const sggUiSchema = useMemo(
-    () => jsonFormsToUiSchema(uischema, formSchema),
+    () => convertJsonFormsUiSchema(uischema, formSchema).uiSchema,
     [uischema, formSchema],
   );
   const validate = useMemo(() => createAjv().compile(schema), [schema]);
@@ -79,27 +85,41 @@ export const SggFormRenderer = ({
   // Data replaced from outside still needs its warnings reported.
   useEffect(() => report(data), [generation.current, formSchema]);
 
-  const handleInput = (event: FormEvent<HTMLFormElement>) => {
-    const next = shapeFormData(new FormData(event.currentTarget), formSchema);
+  const form = useRef<HTMLFormElement>(null);
+  const readForm = () => {
+    if (!form.current) return;
+    const next = shapeFormData(new FormData(form.current), formSchema);
     reported.current = next;
     report(next);
   };
+  const renderers = useMemo(
+    () => [...defaultRenderers, ...previewRenderers],
+    [],
+  );
 
   return (
     <form
+      ref={form}
       className="flex-1 margin-top-2 simpler-apply-form"
-      onChange={handleInput}
+      onChange={readForm}
       onSubmit={(event) => event.preventDefault()}
       noValidate
     >
-      <JsonFormsFields
-        key={`${generation.current}-${showErrors}`}
-        errors={errors}
-        formData={data as object}
-        schema={formSchema}
-        uiSchema={uischema}
-        extraRenderers={previewRenderers}
-      />
+      {/* Start the frontend's headings below an h2, since the preview's top sections are h3. */}
+      <HeadingLevel level={2}>
+        <PreviewWarnings.Provider value={errors ?? []}>
+          <JsonFormsFields
+            key={`${generation.current}-${showErrors}`}
+            schema={formSchema as JsonSchema}
+            uischema={uischema}
+            data={data as object}
+            warnings={errors ?? []}
+            renderers={renderers}
+            // Adding or deleting a list entry changes no input, so read the form on every change.
+            onChange={readForm}
+          />
+        </PreviewWarnings.Provider>
+      </HeadingLevel>
     </form>
   );
 };

@@ -67,6 +67,8 @@ module "infra_staging_config" {
     PDF_GENERATION_USE_MOCKS = "false"
 
     ENABLE_JOB_LOCK = "true"
+
+    PENDING_FILE_UPLOAD_RATE_LIMIT = 1000
   }
 
   enable_submission_consumer = true

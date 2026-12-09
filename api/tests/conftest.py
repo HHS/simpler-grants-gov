@@ -40,6 +40,7 @@ from src.db.models.user_models import User, UserApiKey
 from src.form_schema.forms import get_active_forms, init_form_registry
 from src.form_schema.registry.form_template_registry import FormTemplateKey, form_template_registry
 from src.search.backend.load_agencies_to_index import AGENCY_INDEX_ANALYSIS, AGENCY_INDEX_MAPPINGS
+from src.search.backend.load_opportunities_to_index import OPPORTUNITY_INDEX_MAPPINGS
 from src.task.service_background_task import _init_newrelic_app
 from src.util.local import load_local_env_vars
 from tests.lib import db_testing
@@ -307,7 +308,7 @@ def opportunity_index(search_client):
     # with an actual one, similar to how we create schemas for database tests
     index_name = f"test-opportunity-index-{uuid.uuid4().int}"
 
-    search_client.create_index(index_name)
+    search_client.create_index(index_name, mappings=OPPORTUNITY_INDEX_MAPPINGS)
 
     try:
         yield index_name

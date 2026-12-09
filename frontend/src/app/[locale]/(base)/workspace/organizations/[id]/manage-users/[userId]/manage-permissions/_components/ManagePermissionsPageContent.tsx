@@ -1,24 +1,67 @@
-import { AuthorizedData } from "src/types/authTypes";
+import TopLevelError from "src/app/[locale]/(base)/error/page";
+import { logger } from "src/services/logger/simplerLogger";
+import { AuthorizedData, FetchedResource } from "src/types/authTypes";
+import {
+  OrganizationApplicationListItem,
+  OrganizationUserRoles,
+} from "src/types/organizationTypes";
 import { hasConfirmedPrivilege } from "src/utils/hasConfirmedPrivilege";
 
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 import { CurrentPermissions } from "./CurrentPermissions";
-import {
-  mockManagedUserPermissions,
-  mockOrganizationApplications,
-} from "./mockPermissionsData";
+import { mockManagedUserDisplay } from "./mockPermissionsData";
 import { PermissionsPageNav } from "./PermissionsPageNav";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
+import { toManagedUserPermissions } from "./userPermissions";
+
+// Returns the resource's data, calls notFound() on a 404, or returns
+// undefined after logging any other failure so the caller can show an error.
+const getResourceData = <T,>(
+  resource: FetchedResource | undefined,
+  resourceLabel: string,
+  logContext: Record<string, string>,
+): T | undefined => {
+  if (resource?.statusCode === 404) {
+    logger.error(
+      {
+        ...logContext,
+        resource: resourceLabel,
+        statusCode: resource.statusCode,
+        error: resource.error,
+      },
+      "Not found while retrieving manage permissions resource",
+    );
+    notFound();
+  }
+
+  if (!resource?.data || resource.error || resource.statusCode !== 200) {
+    logger.error(
+      {
+        ...logContext,
+        resource: resourceLabel,
+        statusCode: resource?.statusCode,
+        error: resource?.error,
+      },
+      "Error retrieving manage permissions resource",
+    );
+    return undefined;
+  }
+
+  return resource.data as T;
+};
 
 export async function ManagePermissionsPageContent({
   organizationId,
+  userId,
   authorizedData,
 }: {
   organizationId: string;
+  userId: string;
   authorizedData?: AuthorizedData;
 }) {
   if (!authorizedData) {
@@ -27,8 +70,8 @@ export async function ManagePermissionsPageContent({
     );
   }
 
-  // The gate only blocks on a 403 from a fetched resource, and this page has
-  // none yet, so the privilege check result has to be enforced here.
+  // The gate only blocks on a 403 from a fetched resource, so the privilege
+  // check result has to be enforced here.
   const canManageMembers = hasConfirmedPrivilege(
     authorizedData.confirmedPrivileges,
     organizationId,
@@ -38,9 +81,43 @@ export async function ManagePermissionsPageContent({
     return <UnauthorizedMessage />;
   }
 
+  // 403s are already handled by AuthorizationGate's onUnauthorized, so only
+  // other failure statuses need to be checked here. Both resources must load
+  // so the form is never shown with partial data.
+  const { organizationApplicationsList, organizationUserRoles } =
+    authorizedData.fetchedResources as {
+      organizationApplicationsList?: FetchedResource;
+      organizationUserRoles?: FetchedResource;
+    };
+
+  const applicationsData = getResourceData<OrganizationApplicationListItem[]>(
+    organizationApplicationsList,
+    "organization applications list",
+    { organizationId },
+  );
+  const userRolesData = getResourceData<OrganizationUserRoles>(
+    organizationUserRoles,
+    "organization user roles",
+    { organizationId, userId },
+  );
+
+  if (!applicationsData || !userRolesData) {
+    return <TopLevelError />;
+  }
+
+  const applications = applicationsData.map(
+    ({ application_id, application_name }) => ({
+      applicationId: application_id,
+      applicationName: application_name,
+    }),
+  );
+
   const t = await getTranslations("ManagePermissions");
   const tManageUsers = await getTranslations("ManageUsers");
-  const user = mockManagedUserPermissions;
+  const user = {
+    ...mockManagedUserDisplay,
+    ...toManagedUserPermissions(userRolesData),
+  };
 
   return (
     <GridContainer className="padding-bottom-6">
@@ -88,7 +165,7 @@ export async function ManagePermissionsPageContent({
               selectedApplicationIds: user.selectedApplicationIds,
               isExternal: user.isExternal,
             }}
-            applications={mockOrganizationApplications}
+            applications={applications}
           />
         </div>
         <PermissionsPageNav

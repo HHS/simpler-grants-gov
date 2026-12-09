@@ -1,6 +1,34 @@
 import { ARRAY, render, type Json } from "../model.ts";
 import { link, type XmlTransformFields } from "./xmlTransform.ts";
 
+// An index (`types[0]`) reads one entry of a list, so it stands for any item; a range
+// (`sites[1:]`) is still the list.
+const steps = (path: string) =>
+  path === "."
+    ? []
+    : path.split(".").flatMap((segment) => {
+        const [name, ...brackets] = segment.split("[");
+        return [
+          ...(name ? [name] : []),
+          ...brackets.filter((b) => !b.includes(":")).map(() => ARRAY),
+        ];
+      });
+const json = (item: string[], path: string) =>
+  render([...item, ...steps(path)]);
+
+/** The field a value reads, if it reads one: through a transform, match or when. */
+const fieldOf = (value: unknown): string | undefined => {
+  if (!value || typeof value !== "object") return undefined;
+  const v = value as Json;
+  if (typeof v.$field === "string") return v.$field;
+  if (v.$transform) return fieldOf((v.$transform as Json).value);
+  if (v.$required) return fieldOf(v.$required);
+  if (v.$match) return fieldOf((v.$match as Json).value);
+  if (v.$when)
+    return fieldOf((v.$when as Json).then) ?? fieldOf((v.$when as Json).else);
+  return undefined;
+};
+
 /**
  * The fields an XML mapping (`xml-mapping.json`) maps, keyed as `xmlTransformFields` keys an
  * XML transform's, so the same comparisons read either.
@@ -23,34 +51,6 @@ export function xmlMappingFields(mapping: Json): XmlTransformFields {
     fields.byJsonPath.set(jsonPath, field);
     fields.byXmlPath.set(xmlPath, field);
     fields.byLink.set(link(jsonPath, xmlPath), field);
-  };
-
-  // An index (`types[0]`) reads one entry of a list, so it stands for any item; a range
-  // (`sites[1:]`) is still the list.
-  const steps = (path: string) =>
-    path === "."
-      ? []
-      : path.split(".").flatMap((segment) => {
-          const [name, ...brackets] = segment.split("[");
-          return [
-            ...(name ? [name] : []),
-            ...brackets.filter((b) => !b.includes(":")).map(() => ARRAY),
-          ];
-        });
-  const json = (item: string[], path: string) =>
-    render([...item, ...steps(path)]);
-
-  /** The field a value reads, if it reads one: through a transform, match or when. */
-  const fieldOf = (value: unknown): string | undefined => {
-    if (!value || typeof value !== "object") return undefined;
-    const v = value as Json;
-    if (typeof v.$field === "string") return v.$field;
-    if (v.$transform) return fieldOf((v.$transform as Json).value);
-    if (v.$required) return fieldOf(v.$required);
-    if (v.$match) return fieldOf((v.$match as Json).value);
-    if (v.$when)
-      return fieldOf((v.$when as Json).then) ?? fieldOf((v.$when as Json).else);
-    return undefined;
   };
 
   /** `value`, written as the element at `xml`, inside the list item at `item`. */
@@ -96,4 +96,41 @@ export function xmlMappingFields(mapping: Json): XmlTransformFields {
   const [content] = Object.values(mapping.root as Json);
   visit(content as Json, [], []);
   return fields;
+}
+
+/** An answer's code in the XML, or undefined for an answer the match has no case for. */
+export type Code = (answer: string) => unknown;
+
+/**
+ * The code a `$match` writes for each answer, keyed by the matched field's JSON path as
+ * `xmlMappingFields` keys it. An answer `case` doesn't list is written as the default: the
+ * answer itself when the default is the same field, or the default's fixed value.
+ */
+export function xmlMappingCodes(mapping: Json): Map<string, Code> {
+  const codes = new Map<string, Code>();
+  const visit = (value: unknown, item: string[]): void => {
+    if (!value || typeof value !== "object") return;
+    const v = value as Json;
+    if (v.$match) {
+      const match = v.$match as Json;
+      const field = (match.value as Json | undefined)?.$field;
+      const cases = match.case as Record<string, unknown>;
+      const fallback = match.default;
+      const passes =
+        typeof fallback === "object" && (fallback as Json)?.$field === field;
+      if (typeof field === "string")
+        codes.set(json(item, field), (answer) =>
+          answer in cases ? cases[answer] : passes ? answer : fallback,
+        );
+      return;
+    }
+    if (v.$each) {
+      const each = v.$each as Json;
+      const items = fieldOf(each.items) ?? "";
+      return visit(each.map, [...item, ...steps(items), ARRAY]);
+    }
+    for (const child of Object.values(v)) visit(child, item);
+  };
+  visit(mapping.root, []);
+  return codes;
 }

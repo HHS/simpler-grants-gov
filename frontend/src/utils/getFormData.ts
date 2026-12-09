@@ -15,8 +15,8 @@ import { FormValidationWarning, UiSchema } from "src/types/applyForm/types";
 import { Attachment } from "src/types/attachmentTypes";
 import { FormDetail, FormRenderer } from "src/types/formResponseTypes";
 
-import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms/convertUiSchema";
-import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/prepareUiSchema";
+import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms";
+import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/server";
 import { processFormSchema } from "./applyForm/applyFormUtils";
 import { unimplementedRuleKeys } from "./applyForm/unimplementedRuleKeys";
 import { validateUiSchema } from "./applyForm/validateUiSchema";

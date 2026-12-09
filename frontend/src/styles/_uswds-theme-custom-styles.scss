@@ -1688,3 +1688,12 @@ $simpler-switch-transition-easing: ease;
     }
   }
 }
+
+// Application names can contain long unbroken tokens (e.g. generated form
+// names with underscores) that the browser can't wrap on its own
+.simpler-application-picker {
+  .usa-checkbox__label,
+  .usa-list li {
+    overflow-wrap: anywhere;
+  }
+}
