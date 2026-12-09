@@ -47,6 +47,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     sf424_r_r_generated,
     sf424_r_r_multi_project_cover_generated,
     sf424_short_generated,
+    sf424b_mandatory_generated,
     sf424b_r_r_generated,
 )
 from tests.src.form_schema.parity.xml.harness import flatten_form
@@ -92,6 +93,7 @@ DIFFS = [
     sf424_r_r_generated.DIFF,
     sf424_r_r_multi_project_cover_generated.DIFF,
     sf424b_r_r_generated.DIFF,
+    sf424b_mandatory_generated.DIFF,
 ]
 
 
