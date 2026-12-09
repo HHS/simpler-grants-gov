@@ -499,6 +499,80 @@ describe("@Mapping.when()", () => {
   });
 });
 
+/**
+ * The fixed-elements fixture: the issue's example, with a fixed element in another namespace
+ * as `glob:FormVersionIdentifier` is.
+ */
+describe("Literal-typed elements", () => {
+  it("writes a literal-typed element, and a wrapper of them, as fixed values", async () => {
+    const [{ program }] = await Tester.compileAndDiagnose(
+      spec(
+        "name?: string;",
+        `@ns(Ns.Glob)
+         @name("FormVersionIdentifier")
+         formVersionIdentifier: "1.0";
+
+         @name("Fixed")
+         fixed: "bar";
+
+         @name("FixedGroup")
+         fixedGroup: FixedGroup;
+
+         @Mapping.from(xml, Forms.Example.name)
+         @name("Name")
+         name?: string;`,
+        `@ns(Ns.Form)
+         model FixedGroup {
+           @name("Foo") foo: "bar";
+           @name("Baz") baz: 0;
+         }`,
+      ).replace(
+        'enum Ns { Form: "http://example.gov/form" }',
+        'enum Ns { Form: "http://example.gov/form", Glob: "http://example.gov/global" }',
+      ),
+    );
+    expect(program.diagnostics.filter((d) => d.severity === "error")).toEqual(
+      [],
+    );
+    const form = lookup<Model>(program, "Forms.Example");
+    const target = lookup<EnumMember>(program, "Mappings.Target.xml");
+    const mapping = xmlMapping(program, form, target, "snake")!;
+
+    await expect(JSON.stringify(mapping, null, 2) + "\n").toMatchFileSnapshot(
+      "fixtures/fixed-elements.xml-mapping.json",
+    );
+    await expect(generateXml(mapping, { name: "Example" })).toMatchFileSnapshot(
+      "fixtures/fixed-elements.xml",
+    );
+  });
+
+  it("leaves out an optional element with a fixed value when its field isn't answered", async () => {
+    const { mapping, diagnostics } = await mappingOf(
+      "contact?: Race;",
+      `@Mapping.from(xml, Forms.Example.contact)
+       @name("Contact") contact?: Contact;`,
+      `@ns(Ns.Form)
+       model Contact {
+         @name("Kind") kind: "A";
+         @Mapping.from(xml, Forms.Race.name) @name("Name") name: string;
+       }`,
+    );
+    expect(errors(diagnostics)).toEqual([]);
+    expect(mapping?.root.FormRoot).toEqual({
+      Contact: {
+        $when: {
+          condition: { field: "contact", operator: "exists" },
+          then: { Kind: { $const: "A" }, Name: { $field: "contact.name" } },
+        },
+      },
+    });
+    expect(generateXml(mapping!, {})).not.toContain("Contact");
+    expect(generateXml(mapping!, { contact: { name: "Ada" } })).toContain(
+      "<Form:Kind>A</Form:Kind>",
+    );
+  });
+});
+
 describe("@Mapping.otherwise()", () => {
   const contacts = async () =>
     mappingOf(

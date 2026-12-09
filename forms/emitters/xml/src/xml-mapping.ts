@@ -58,7 +58,8 @@ import { declaredNamespaces } from "./xml-transform.js";
  *     with its elements under it, reading from the same field as its parent;
  *   - an element whose type is a `@GrantsGov.attachment` scalar is an `$attachment`;
  *   - `@Mapping.transform` wraps the value in a `$transform`, with its `params`;
- *   - a literal-typed `@Xml.attribute` is a `$const`.
+ *   - a literal-typed `@Xml.attribute` or element is a `$const`, and an element whose own
+ *     elements are all fixed is a wrapper of them.
  *
  * Unlike `xmlTransform`'s rules, nothing is left out: every element the form fills is in the
  * mapping, wherever it sits.
@@ -163,6 +164,16 @@ function mapElements(
   for (const prop of props.filter((p) => !isAttribute(program, p))) {
     const to = typeShape(prop.type);
     const found = findMappedSource(program, prop, mapping, scope.from);
+    const fixed = literalValue(prop.type);
+    if (fixed !== undefined) {
+      elements[elementKey(ctx, prop)] = applyMappingDecorators(
+        ctx,
+        prop,
+        { $const: fixed },
+        scope,
+      );
+      continue;
+    }
     if (!found) {
       if (propMappedFrom(program, prop, mapping).length) {
         // simpler-forms reports a field missing from the @Mapping.from side only.
