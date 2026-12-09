@@ -23,6 +23,19 @@ alias ContactPerson = Forms.SF424Research.ResearchContactPerson;
 alias PersonOrganization = Forms.SF424Research.ResearchPersonOrganization;
 alias yesNo = Mappings.Transforms.Transformation.booleanToYesNo;
 
+// The XSD's code for each revision type the form stores. The Multi-Project Cover uses it too.
+const revisionCodes = #{
+  `A. Increase Award`: "A",
+  `B. Decrease Award`: "B",
+  `C. Increase Duration`: "C",
+  `D. Decrease Duration`: "D",
+  `E. Other`: "E",
+  `A. Increase Award and C. Increase Duration`: "AC",
+  `A. Increase Award and D. Decrease Duration`: "AD",
+  `B. Decrease Award and C. Increase Duration`: "BC",
+  `B. Decrease Award and D. Decrease Duration`: "BD",
+};
+
 // =============================================================================
 // ROOT ELEMENT
 // =============================================================================
@@ -266,6 +279,7 @@ model ApplicationType {
   applicationTypeCode: string;
 
   @Mapping.from(xml, F.ResearchRevision.type)
+  @Mapping.match(revisionCodes)
   @name("RevisionCode")
   revisionCode?: string;
 

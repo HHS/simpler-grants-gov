@@ -217,3 +217,12 @@ export const attachmentListMax = (max: number): Pinned => ({
   category: "intentional",
   reason: `The DAT's 1 is for the required-file control. The list holds that file and any additional files, up to the XSD's limit of ${max}.`,
 });
+
+/** The R&R revision type, which stores the DAT's wording and writes the XSD's code. */
+export const REVISION_TYPE_WORDING: Pinned = {
+  plan: null,
+  source: "RevisionTypeCodeDataType",
+  category: "intentional",
+  reason:
+    "The form stores the DAT's wording for each revision type, and the XML mapping writes the XSD's code. The DAT lists A to E as separate checkboxes, so the form spells out each combination the XSD allows, such as \"A. Increase Award and C. Increase Duration\".",
+};

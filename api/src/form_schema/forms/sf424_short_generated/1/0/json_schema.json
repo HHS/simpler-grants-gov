@@ -656,12 +656,28 @@
           "description": "Enter the email address."
         }
       },
-      "required": [
-        "name",
-        "title",
-        "address",
-        "phone",
-        "email"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "same_as_project_director": {
+                "const": true
+              }
+            },
+            "required": [
+              "same_as_project_director"
+            ]
+          },
+          "else": {
+            "required": [
+              "name",
+              "title",
+              "address",
+              "phone",
+              "email"
+            ]
+          }
+        }
       ]
     },
     "ShortContacts": {

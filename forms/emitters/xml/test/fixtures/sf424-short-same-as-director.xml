@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<SF424_Short_3_0:SF424_Short_3_0 xmlns:SF424_Short_3_0="http://apply.grants.gov/forms/SF424_Short_3_0-V3.0" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:glob="http://apply.grants.gov/system/Global-V1.0" xmlns:att="http://apply.grants.gov/system/Attachments-V1.0" SF424_Short_3_0:FormVersion="3.0">
+  <SF424_Short_3_0:AgencyName>Department of Community Programs</SF424_Short_3_0:AgencyName>
+  <SF424_Short_3_0:CFDANumber>99.999</SF424_Short_3_0:CFDANumber>
+  <SF424_Short_3_0:CFDAProgramTitle>Community Research Demonstration</SF424_Short_3_0:CFDAProgramTitle>
+  <SF424_Short_3_0:DateReceived>2026-12-02</SF424_Short_3_0:DateReceived>
+  <SF424_Short_3_0:FundingOpportunityNumber>DEMO-2027-001</SF424_Short_3_0:FundingOpportunityNumber>
+  <SF424_Short_3_0:FundingOpportunityTitle>Community Research Demonstration</SF424_Short_3_0:FundingOpportunityTitle>
+  <SF424_Short_3_0:OrganizationName>Maple Community Research Centre</SF424_Short_3_0:OrganizationName>
+  <SF424_Short_3_0:Address>
+    <globLib:Street1>240 Maple Street</globLib:Street1>
+    <globLib:Street2>Suite 210</globLib:Street2>
+    <globLib:City>Ottawa</globLib:City>
+    <globLib:Province>Ontario</globLib:Province>
+    <globLib:ZipPostalCode>K1P 1J1</globLib:ZipPostalCode>
+    <globLib:Country>CAN: CANADA</globLib:Country>
+  </SF424_Short_3_0:Address>
+  <SF424_Short_3_0:ApplicantWebAddress>https://maple.example.org</SF424_Short_3_0:ApplicantWebAddress>
+  <SF424_Short_3_0:ApplicantTypeCode1>W: Non-domestic (non-US) Entity</SF424_Short_3_0:ApplicantTypeCode1>
+  <SF424_Short_3_0:ApplicantTypeCode2>X: Other (specify)</SF424_Short_3_0:ApplicantTypeCode2>
+  <SF424_Short_3_0:ApplicantTypeOtherSpecify>Community research partnership</SF424_Short_3_0:ApplicantTypeOtherSpecify>
+  <SF424_Short_3_0:EmployerTaxpayerIdentificationNumber>44-4444444</SF424_Short_3_0:EmployerTaxpayerIdentificationNumber>
+  <SF424_Short_3_0:SAMUEI>MCRC12345678</SF424_Short_3_0:SAMUEI>
+  <SF424_Short_3_0:CongressionalDistrictApplicant>00-000</SF424_Short_3_0:CongressionalDistrictApplicant>
+  <SF424_Short_3_0:ProjectTitle>Neighborhood Heat Resilience Study</SF424_Short_3_0:ProjectTitle>
+  <SF424_Short_3_0:ProjectDescription>Survey neighborhood residents and map shaded gathering spaces to guide community heat-resilience planning. The project will share findings through public workshops and a plain-language report.</SF424_Short_3_0:ProjectDescription>
+  <SF424_Short_3_0:ProjectStartDate>2027-01-01</SF424_Short_3_0:ProjectStartDate>
+  <SF424_Short_3_0:ProjectEndDate>2027-12-31</SF424_Short_3_0:ProjectEndDate>
+  <SF424_Short_3_0:ProjectDirectorGroup>
+    <globLib:Name>
+      <globLib:FirstName>Avery</globLib:FirstName>
+      <globLib:LastName>Patel</globLib:LastName>
+    </globLib:Name>
+    <globLib:Title>Research Director</globLib:Title>
+    <globLib:Address>
+      <globLib:Street1>240 Maple Street</globLib:Street1>
+      <globLib:Street2>Suite 210</globLib:Street2>
+      <globLib:City>Ottawa</globLib:City>
+      <globLib:Province>Ontario</globLib:Province>
+      <globLib:ZipPostalCode>K1P 1J1</globLib:ZipPostalCode>
+      <globLib:Country>CAN: CANADA</globLib:Country>
+    </globLib:Address>
+    <globLib:Phone>613-555-0101</globLib:Phone>
+    <globLib:Email>avery.patel@example.org</globLib:Email>
+  </SF424_Short_3_0:ProjectDirectorGroup>
+  <SF424_Short_3_0:SameAsProjectDirector>Y: Yes</SF424_Short_3_0:SameAsProjectDirector>
+  <SF424_Short_3_0:ContactPersonGroup>
+    <globLib:Name>
+      <globLib:FirstName>Avery</globLib:FirstName>
+      <globLib:LastName>Patel</globLib:LastName>
+    </globLib:Name>
+    <globLib:Title>Research Director</globLib:Title>
+    <globLib:Address>
+      <globLib:Street1>240 Maple Street</globLib:Street1>
+      <globLib:Street2>Suite 210</globLib:Street2>
+      <globLib:City>Ottawa</globLib:City>
+      <globLib:Province>Ontario</globLib:Province>
+      <globLib:ZipPostalCode>K1P 1J1</globLib:ZipPostalCode>
+      <globLib:Country>CAN: CANADA</globLib:Country>
+    </globLib:Address>
+    <globLib:Phone>613-555-0101</globLib:Phone>
+    <globLib:Email>avery.patel@example.org</globLib:Email>
+  </SF424_Short_3_0:ContactPersonGroup>
+  <SF424_Short_3_0:ApplicationCertification>Y: Yes</SF424_Short_3_0:ApplicationCertification>
+  <SF424_Short_3_0:AuthorizedRepresentative>
+    <globLib:FirstName>Morgan</globLib:FirstName>
+    <globLib:LastName>Chen</globLib:LastName>
+  </SF424_Short_3_0:AuthorizedRepresentative>
+  <SF424_Short_3_0:AuthorizedRepresentativeTitle>Executive Director</SF424_Short_3_0:AuthorizedRepresentativeTitle>
+  <SF424_Short_3_0:AuthorizedRepresentativeEmail>morgan.chen@example.org</SF424_Short_3_0:AuthorizedRepresentativeEmail>
+  <SF424_Short_3_0:AuthorizedRepresentativePhoneNumber>613-555-0103</SF424_Short_3_0:AuthorizedRepresentativePhoneNumber>
+  <SF424_Short_3_0:AuthorizedRepresentativeSignature>Test Signer</SF424_Short_3_0:AuthorizedRepresentativeSignature>
+  <SF424_Short_3_0:AuthorizedRepresentativeDateSigned>2026-12-02</SF424_Short_3_0:AuthorizedRepresentativeDateSigned>
+</SF424_Short_3_0:SF424_Short_3_0>
