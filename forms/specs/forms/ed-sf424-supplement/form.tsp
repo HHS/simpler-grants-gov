@@ -22,6 +22,10 @@ namespace Forms.EDSF424Supplement;
   ombNumber: "1894-0007",
   expirationDate: "2026-04-30",
 })
+@Sgg.sync(#{
+  instructions: "917cee14-5a14-49fb-b5b6-bcba0757f188",
+  xml: "mapping",
+})
 @example(Examples.exemptResearch, #{ title: "Exempt human subjects research" })
 @example(Examples.minimal, #{ title: "No human subjects research" })
 model EDSF424Supplement {

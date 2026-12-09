@@ -1,0 +1,11 @@
+{
+  "compliance": {
+    "human_subjects": {
+      "narrative": {
+        "gg_validation": {
+          "rule": "attachment"
+        }
+      }
+    }
+  }
+}

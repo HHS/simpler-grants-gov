@@ -20,6 +20,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     budget_narrative_attachment,
     budget_narrative_generated,
     ed_abstract_form_generated,
+    ed_sf424_supplement_generated,
     epa_key_contacts,
     epa_key_contacts_generated,
     key_contacts,
@@ -102,6 +103,7 @@ DIFFS = [
     nifa_supplemental_information_generated.DIFF,
     nsf_cover_page_generated.DIFF,
     neh_institutional_profile_generated.DIFF,
+    ed_sf424_supplement_generated.DIFF,
 ]
 
 
