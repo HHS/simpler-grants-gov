@@ -153,7 +153,46 @@
             {
               "type": "Control",
               "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/state",
-              "label": "State"
+              "label": "State",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/country",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "not": {
+                              "type": [
+                                "null",
+                                "boolean",
+                                "object",
+                                "array",
+                                "number",
+                                "string"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "const": ""
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      },
+                      {
+                        "const": "USA: UNITED STATES"
+                      }
+                    ]
+                  }
+                }
+              }
             },
             {
               "type": "Control",
