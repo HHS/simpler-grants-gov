@@ -52,7 +52,46 @@
         {
           "type": "Control",
           "scope": "#/properties/authorized_representative/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/authorized_representative/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -136,7 +175,46 @@
         {
           "type": "Control",
           "scope": "#/properties/payee/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/payee/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -220,7 +298,46 @@
         {
           "type": "Control",
           "scope": "#/properties/administrative_contact/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/administrative_contact/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -304,7 +421,46 @@
         {
           "type": "Control",
           "scope": "#/properties/project_manager/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/project_manager/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",

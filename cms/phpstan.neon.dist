@@ -3,4 +3,6 @@
 parameters:
   level: 6
   paths:
+    - src
+    - tests
     - web/modules/custom
