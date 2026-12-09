@@ -30,6 +30,11 @@ export interface MappingContext {
 export interface ReadScope {
   from: Model;
   prefix: string[];
+  /**
+   * While an element's `else` branch is built: the element, and the field its
+   * `@Mapping.otherwise` names.
+   */
+  otherwise?: { element: ModelProperty; field: string };
 }
 
 /**

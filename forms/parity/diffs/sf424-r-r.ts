@@ -6,6 +6,7 @@ import {
   fullItemNumber,
   MUST_AGREE,
   numberInSection,
+  REVISION_TYPE_WORDING,
 } from "./common.ts";
 
 const revisionRows = {
@@ -116,6 +117,7 @@ export const DIFF: FormDiff = {
   xsd: {
     absentFromPlan: ein,
     differingRules: {
+      "ApplicationType/RevisionCode/enumType": REVISION_TYPE_WORDING,
       "TrustAgree/enumType": {
         ...MUST_AGREE,
         plan: null,
