@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AD_3030_2_0:AD_3030_2_0 xmlns:AD_3030_2_0="http://apply.grants.gov/forms/AD_3030_2_0-V2.0" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:codes="http://apply.grants.gov/system/UniversalCodes-V2.0" AD_3030_2_0:FormVersion="2.0">
+  <AD_3030_2_0:ApplicantName>Prairie Grain Cooperative, Inc.</AD_3030_2_0:ApplicantName>
+  <AD_3030_2_0:ApplicantAddress>100 Elevator Road, Ames, IA 50011</AD_3030_2_0:ApplicantAddress>
+  <AD_3030_2_0:TaxIDNumber>6789</AD_3030_2_0:TaxIDNumber>
+  <AD_3030_2_0:ApplicantFelony>N: No</AD_3030_2_0:ApplicantFelony>
+  <AD_3030_2_0:UnpaidFederalTax>Y: Yes</AD_3030_2_0:UnpaidFederalTax>
+  <AD_3030_2_0:AORSignature>Jordan Park</AD_3030_2_0:AORSignature>
+  <AD_3030_2_0:Title>Chief Financial Officer</AD_3030_2_0:Title>
+  <AD_3030_2_0:DateSigned>2026-11-02</AD_3030_2_0:DateSigned>
+</AD_3030_2_0:AD_3030_2_0>
