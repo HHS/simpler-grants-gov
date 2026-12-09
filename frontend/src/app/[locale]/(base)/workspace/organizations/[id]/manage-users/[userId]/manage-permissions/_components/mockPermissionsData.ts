@@ -1,5 +1,5 @@
-// Placeholder data for the manage-permissions UI. Replace with data from the
-// API once the page is wired up to live endpoints.
+// Types for the manage-permissions UI, plus placeholder display data the API
+// doesn't provide yet.
 
 export type ApplicationAccessScope = "all" | "selected";
 
@@ -19,12 +19,12 @@ export interface ManagedUserPermissions {
   selectedApplicationIds: string[];
 }
 
-export const mockManagedUserPermissions: ManagedUserPermissions = {
+// The user roles endpoint doesn't return the user's name or role history yet
+export const mockManagedUserDisplay: Pick<
+  ManagedUserPermissions,
+  "name" | "roleLastUpdatedBy" | "roleLastUpdatedAt"
+> = {
   name: "Susie Sales",
-  roleName: "Collaborator",
   roleLastUpdatedBy: "Jane Doe",
   roleLastUpdatedAt: "November 10, 2026 at 3:15 PM",
-  isExternal: false,
-  accessScope: "all",
-  selectedApplicationIds: [],
 };

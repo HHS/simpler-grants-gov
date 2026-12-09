@@ -721,6 +721,22 @@ class TestOpportunityRouteSearch(BaseTestClass):
             ),
             (get_search_request(agency_one_of=["LOC"]), [LOC_TEACHING, LOC_HIGHER_EDUCATION]),
             (get_search_request(agency_one_of=["DOS-ECA"]), [DOS_DIGITAL_LITERACY]),
+            # Agency code (replaces the deprecated agency filter)
+            (get_search_request(agency_code_one_of=["not an agency"]), []),
+            (
+                get_search_request(agency_code_one_of=["NASA"]),
+                [NASA_SPACE_FELLOWSHIP, NASA_INNOVATIONS, NASA_SUPERSONIC, NASA_K12_DIVERSITY],
+            ),
+            (get_search_request(agency_code_one_of=["DOS-ECA"]), [DOS_DIGITAL_LITERACY]),
+            # agency and agency_code are combined if both are sent
+            (
+                get_search_request(agency_one_of=["LOC"], agency_code_one_of=["DOS-ECA"]),
+                [LOC_TEACHING, LOC_HIGHER_EDUCATION, DOS_DIGITAL_LITERACY],
+            ),
+            (
+                get_search_request(agency_one_of=["LOC"], agency_code_one_of=["LOC"]),
+                [LOC_TEACHING, LOC_HIGHER_EDUCATION],
+            ),
             (get_search_request(agency_one_of=["DOC-EDA"]), [DOC_SPACE_COAST, DOC_MANUFACTURING]),
             (
                 get_search_request(
@@ -1818,6 +1834,21 @@ class TestOpportunityRouteSearch(BaseTestClass):
         data = resp.json["data"]
 
         assert len(data) == 3
+        assert [opp["opportunity_id"] for opp in data] == [
+            opp.opportunity_id for opp in [DOS_DIGITAL_LITERACY, DOC_SPACE_COAST, DOC_MANUFACTURING]
+        ]
+
+    def test_search_top_level_agency_and_agency_code_200(self, client, db_session, user_api_key_id):
+        resp = client.post(
+            "/v1/opportunities/search",
+            json=get_search_request(
+                top_level_agency_one_of=["DOS"], agency_code_one_of=["DOC-EDA"]
+            ),
+            headers={"X-API-Key": user_api_key_id},
+        )
+        assert resp.status_code == 200
+        data = resp.json["data"]
+
         assert [opp["opportunity_id"] for opp in data] == [
             opp.opportunity_id for opp in [DOS_DIGITAL_LITERACY, DOC_SPACE_COAST, DOC_MANUFACTURING]
         ]
