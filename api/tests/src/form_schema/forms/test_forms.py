@@ -596,6 +596,19 @@ def test_fra_f_30_generated_v1_0(fra_f_30_generated_v1_0):
     assert form.form_instruction_id is not None
 
 
+def test_grants_gov_lobbying_generated_v1_1(grants_gov_lobbying_generated_v1_1):
+    form = grants_gov_lobbying_generated_v1_1
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
+
+
 def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
     form = nsf_suggested_reviewers_v1_1
     expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)

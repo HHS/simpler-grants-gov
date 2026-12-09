@@ -16,6 +16,7 @@ from src.form_schema.forms import (
     EPAKeyContactsGenerated_v2_0,
     FRAF30Generated_v1_0,
     GG_LobbyingForm_v1_1,
+    GGLobbyingGenerated_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     LaborStandardsGenerated_v1_0,
@@ -346,6 +347,11 @@ def usda_ad_1047_generated_v1_0():
 @pytest.fixture(scope="session")
 def fra_f_30_generated_v1_0():
     return setup_resolved_form(FRAF30Generated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def grants_gov_lobbying_generated_v1_1():
+    return setup_resolved_form(GGLobbyingGenerated_v1_1)
 
 
 @pytest.fixture(scope="session")
