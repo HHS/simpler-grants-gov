@@ -17,6 +17,7 @@ from src.form_schema.forms import (
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     NasaPIAndAORGenerated_v1_0,
+    NEHStateCouncilsGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
@@ -334,6 +335,11 @@ def afri_project_type_generated_v2_0():
 @pytest.fixture(scope="session")
 def phs_assignment_request_generated_v4_0():
     return setup_resolved_form(PHSAssignmentRequestGenerated_v4_0)
+
+
+@pytest.fixture(scope="session")
+def neh_state_councils_cover_sheet_generated_v1_0():
+    return setup_resolved_form(NEHStateCouncilsGenerated_v1_0)
 
 
 @pytest.fixture(scope="session")

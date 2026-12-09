@@ -72,6 +72,7 @@ Feature: Apply - Application Form Happy Path
       | SF-424 R&R Multi-Project Cover (Generated)|
       | AFRI Project Type (Generated)      |
       | PHS Assignment Request Form (Generated)|
+      | Supplementary Cover Sheet for NEH State Councils (Generated)|
  
   # Expected happy path form status on the application landing page:
   # "complete"   -> displays "No issues detected"

@@ -827,6 +827,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "497011c5-f3ac-4313-8bef-8fe518c94b62",
         ),
         (
+            "SupplementaryCoverSheetforNEHStateCouncils_Generated",
+            "E2E-NEHSCG",
+            "Supplementary Cover Sheet for NEH State Councils (Generated)",
+            "739b71d0-fa82-428d-a449-b9f183482e3a",
+            "9b998421-490b-4400-aadd-f073e1aa8d64",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",
