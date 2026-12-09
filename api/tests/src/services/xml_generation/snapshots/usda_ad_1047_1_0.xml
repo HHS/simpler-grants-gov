@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AD_1047:AD_1047 xmlns:AD_1047="http://apply.grants.gov/forms/AD_1047-V1.0" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:codes="http://apply.grants.gov/system/UniversalCodes-V2.0" AD_1047:FormVersion="1.0">
+  <AD_1047:OrganizationName>Lakeside State University</AD_1047:OrganizationName>
+  <AD_1047:ProjectName>Soil Health Monitoring Network</AD_1047:ProjectName>
+  <AD_1047:AuthorizedRepresentative>
+    <globLib:PrefixName>Dr.</globLib:PrefixName>
+    <globLib:FirstName>Renee</globLib:FirstName>
+    <globLib:MiddleName>Ann</globLib:MiddleName>
+    <globLib:LastName>Alvarez</globLib:LastName>
+    <globLib:SuffixName>PhD</globLib:SuffixName>
+  </AD_1047:AuthorizedRepresentative>
+  <AD_1047:Title>Director, Sponsored Programs</AD_1047:Title>
+  <AD_1047:AORSignature>Renee Alvarez</AD_1047:AORSignature>
+  <AD_1047:DateSigned>2026-11-02</AD_1047:DateSigned>
+</AD_1047:AD_1047>

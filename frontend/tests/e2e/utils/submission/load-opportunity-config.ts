@@ -102,6 +102,8 @@ import { SFLLL_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sfLLL-data";
 import { SFLLL_FORM_CONFIG } from "tests/e2e/apply/fixtures/sfLLL-field-definitions";
 import { SUPP_COVER_SHEET_NEH_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/supp-cover-sheet-neh-grantsprogram-data";
 import { SUPP_COVER_SHEET_NEH_FORM_CONFIG } from "tests/e2e/apply/fixtures/supp-cover-sheet-neh-grantsprogram-field-definitions";
+import { USDA_AD_1047_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/usda-ad-1047-data";
+import { USDA_AD_1047_FORM_CONFIG } from "tests/e2e/apply/fixtures/usda-ad-1047-field-definitions";
 import { USDA_AD_3030_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/usda-ad-3030-data";
 import { USDA_AD_3030_FORM_CONFIG } from "tests/e2e/apply/fixtures/usda-ad-3030-field-definitions";
 import type { FillFormConfig } from "tests/e2e/utils/common/types";
@@ -161,6 +163,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SUPP_COVER_SHEET_NEH_OPPORTUNITY_DATA,
   LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA,
   USDA_AD_3030_GENERATED_OPPORTUNITY_DATA,
+  USDA_AD_1047_GENERATED_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -211,6 +214,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   suppCoverSheetNEH: SUPP_COVER_SHEET_NEH_FORM_CONFIG,
   laborStandardsGenerated: LABOR_STANDARDS_FORM_CONFIG,
   usdaAd3030Generated: USDA_AD_3030_FORM_CONFIG,
+  usdaAd1047Generated: USDA_AD_1047_FORM_CONFIG,
 };
 
 /**
