@@ -6,6 +6,7 @@ import "#mapping/targets.tsp";
 import "#mapping/transforms.tsp";
 import "#xsd/attachments.tsp";
 
+import "../sf424-r-r/xsd.tsp";
 import "./form.tsp";
 
 using TypeSpec.Xml;
@@ -332,6 +333,7 @@ model ApplicationType {
   applicationTypeCode?: string;
 
   @Mapping.from(xml, F.MultiProjectRevision.type)
+  @Mapping.match(XSD.SF424Research50.revisionCodes)
   @name("RevisionCode")
   revisionCode?: string;
 

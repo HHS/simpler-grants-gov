@@ -95,7 +95,9 @@ variable "schema_name" {
 }
 
 variable "grants_gov_oracle_cidr_block" {
-  type = string
+  type        = string
+  description = "Grants.gov Oracle network allowed to reach the database on port 1521. Null opens no Oracle access."
+  default     = null
 }
 
 variable "vpc_id" {
