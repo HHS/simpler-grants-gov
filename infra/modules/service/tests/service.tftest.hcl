@@ -357,3 +357,51 @@ run "no_usage_plan_id_env_var_when_api_gateway_disabled" {
     error_message = "API_GATEWAY_DEFAULT_USAGE_PLAN_ID must not be set when API Gateway is disabled"
   }
 }
+
+run "api_key_backfill_role_created_when_api_gateway_and_database_enabled" {
+  command = plan
+
+  variables {
+    load_balancer_mode = "secure"
+    enable_api_gateway = true
+    domain_name        = "api.staging.example.gov"
+    db_vars = {
+      security_group_ids         = ["sg-0123456789abcdef0"]
+      app_access_policy_arn      = "arn:aws:iam::123456789012:policy/app-access"
+      migrator_access_policy_arn = "arn:aws:iam::123456789012:policy/migrator-access"
+      connection_info = {
+        host        = "db.example.gov"
+        port        = "5432"
+        user        = "app"
+        db_name     = "app"
+        schema_name = "app"
+      }
+    }
+  }
+
+  override_data {
+    target = data.aws_vpc.internal_alb[0]
+    values = {
+      cidr_block = "10.0.0.0/20"
+    }
+  }
+
+  assert {
+    condition     = length(aws_iam_role.api_key_backfill) == 1 && aws_iam_role.api_key_backfill[0].name == "test-service-api-key-backfill"
+    error_message = "The backfill task needs its own role when API Gateway and a database are enabled"
+  }
+
+  assert {
+    condition     = aws_iam_role_policy_attachment.api_key_backfill_db_access[0].policy_arn == "arn:aws:iam::123456789012:policy/app-access"
+    error_message = "The backfill role must have app database access"
+  }
+}
+
+run "no_api_key_backfill_role_when_api_gateway_disabled" {
+  command = plan
+
+  assert {
+    condition     = length(aws_iam_role.api_key_backfill) == 0
+    error_message = "The backfill role must not be created when API Gateway is disabled"
+  }
+}

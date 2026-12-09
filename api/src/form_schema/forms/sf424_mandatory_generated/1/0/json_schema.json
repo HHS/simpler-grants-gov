@@ -104,7 +104,7 @@
         },
         "version": "Initial",
         "state_review": {
-          "status": "StateReviewNotNeeded"
+          "status": "c. Program is not covered by E.O. 12372."
         }
       },
       "applicant": {
@@ -192,7 +192,7 @@
           "application_id": "SYN-STATE-01"
         },
         "state_review": {
-          "status": "StateReviewAvailable",
+          "status": "a. This submission was made available to the State under Executive Order 12372 Process for review on",
           "date": "2026-10-28"
         }
       },
@@ -324,7 +324,7 @@
       "enum": [
         "Application",
         "Plan",
-        "FundingRequest",
+        "Funding Request",
         "Other"
       ]
     },
@@ -448,9 +448,9 @@
     "MandatoryStateReviewStatus": {
       "type": "string",
       "enum": [
-        "StateReviewAvailable",
-        "StateReviewNotSelected",
-        "StateReviewNotNeeded"
+        "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+        "b. Program is subject to E.O. 12372 but has not been selected by State for review.",
+        "c. Program is not covered by E.O. 12372."
       ]
     },
     "MandatoryStateReview": {
@@ -478,7 +478,7 @@
           "if": {
             "properties": {
               "status": {
-                "const": "StateReviewAvailable"
+                "const": "a. This submission was made available to the State under Executive Order 12372 Process for review on"
               }
             },
             "required": [

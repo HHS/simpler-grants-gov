@@ -685,7 +685,12 @@ export const SF424_SHORT_GENERATED_REQUIRED_FIELD_ERRORS: FieldError[] = [
   required("project--timeline--start_date", "Start Date"),
   required("project--timeline--end_date", "End Date"),
   ...requiredContact("contacts--project_director", true),
-  ...requiredContact("contacts--point_of_contact", true),
+  // Item 8 is required unless "Same as Project Director" is checked, with a JSON Schema
+  // if/else. The error list expands a missing item 8 into the fields its `required` lists,
+  // and doesn't read if/else, so it shows only the name and address fields' own errors.
+  ...requiredContact("contacts--point_of_contact", true).filter(
+    ({ fieldId }) => !/--(title|phone|email)$/.test(fieldId),
+  ),
   required("certification--agree", "Certification I Agree"),
   ...requiredContact("contacts--authorized_representative", false),
 ];

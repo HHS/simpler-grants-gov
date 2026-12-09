@@ -75,7 +75,8 @@ export const buildSF424MandatoryHappyPathTestData = (
     "budget--funding_period--end_date": "2031-09-30",
     "budget--funding_sources--federal": "1000000.00",
     "budget--funding_sources--match": "250000.00",
-    "application--state_review--status": "StateReviewNotNeeded",
+    "application--state_review--status":
+      "c. Program is not covered by E.O. 12372.",
     "applicant--delinquent_federal_debt--answer": "No",
     "certification--agree": "true",
     ...personAnswers("contacts--authorized_representative", "AR", shortSuffix),

@@ -182,7 +182,7 @@ export const fieldDefinitionsSF424Mandatory: FormFillFieldDefinitions = {
   "application--state_review--date": after(
     text("application--state_review--date"),
     "application--state_review--status",
-    "StateReviewAvailable",
+    "a. This submission was made available to the State under Executive Order 12372 Process for review on",
   ),
   "applicant--delinquent_federal_debt--answer": yesNo(
     "applicant--delinquent_federal_debt--answer",
