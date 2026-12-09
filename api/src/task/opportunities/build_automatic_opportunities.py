@@ -63,6 +63,7 @@ from src.form_schema.forms import (
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
+    SF424BRRGenerated_v1_1,
     SF424c_v2_0,
     SF424d_v1_1,
     SF424Generated_v4_0,
@@ -858,6 +859,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "SF424 Mandatory Form (Generated)",
                 SF424MandatoryGenerated_v3_0.form_id,
                 "a8350acc-77b5-448e-b78b-2fc0002a9c88",
+            ),
+            (
+                "E2E-SF424BRRG",
+                "Assurances for Non-Construction Programs (SF-424B - R & R) (Generated)",
+                SF424BRRGenerated_v1_1.form_id,
+                "44d8ef23-f7bb-4628-8f0a-77c2751a8aea",
             ),
             (
                 "E2E-SF424A",
