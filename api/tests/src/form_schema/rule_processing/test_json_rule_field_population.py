@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from src.form_schema.rule_processing.json_rule_context import JsonRule
@@ -150,6 +152,29 @@ def test_handle_field_population_pre_population_with_null_value(
     )
     # Because the value is null, we don't populate it, and actually remove the field by default
     assert context.json_data == {}
+
+
+# setup_context has no closing date parameter, so set it on the competition directly.
+@pytest.mark.parametrize(
+    "closing_date,expected_json",
+    [
+        (date(2027, 3, 15), {"my_field": "2027-03-15"}),
+        # A competition with no closing date leaves the field out
+        (None, {}),
+    ],
+)
+def test_handle_field_population_competition_closing_date(
+    closing_date, expected_json, enable_factory_create
+):
+    rule = {"rule": "competition_closing_date"}
+    context = setup_context({"my_field": "this-will-be-replaced"}, {"my_field": rule})
+    context.application_form.application.competition.closing_date = closing_date
+    handle_field_population(
+        context,
+        JsonRule(handler="gg_pre_population", rule=rule, path=["my_field"]),
+        PRE_POPULATION_MAPPER,
+    )
+    assert context.json_data == expected_json
 
 
 @pytest.mark.parametrize(
