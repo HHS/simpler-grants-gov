@@ -224,16 +224,25 @@ def test_empty_group_requires_its_fields(path, expected, sf424_short_generated_v
     validate_required(data, [f"$.{path}.{field}" for field in expected], sf424_short_generated_v3_0)
 
 
-def test_point_of_contact_is_required_when_same_as_project_director(
-    sf424_short_generated_v3_0,
+@pytest.mark.parametrize(
+    "point_of_contact,required",
+    [
+        ({"same_as_project_director": True}, False),
+        ({"same_as_project_director": False}, True),
+        ({}, True),
+    ],
+    ids=["checked", "unchecked", "unanswered"],
+)
+def test_point_of_contact_is_required_unless_same_as_project_director(
+    point_of_contact, required, sf424_short_generated_v3_0
 ):
-    # Product chose to have the applicant fill in the contact even when it matches (#10820).
-    data = _set(_full_form(), "contacts.point_of_contact", {"same_as_project_director": True})
+    # The XML fills item 8 from item 7 while the box is checked.
+    data = _set(_full_form(), "contacts.point_of_contact", point_of_contact)
     expected = [
         f"$.contacts.point_of_contact.{field}"
         for field in ("name", "title", "address", "phone", "email")
     ]
-    validate_required(data, expected, sf424_short_generated_v3_0)
+    validate_required(data, expected if required else [], sf424_short_generated_v3_0)
 
 
 def test_other_specify_is_required_when_applicant_type_is_other(sf424_short_generated_v3_0):

@@ -70,6 +70,12 @@ export const $lib = createTypeSpecLibrary({
         default: paramMessage`${"element"} is a single value, but its @Mapping.from reads ${"field"}, which is a ${"model"} object. Name a field of ${"model"} instead.`,
       },
     },
+    "xml-mapping-otherwise-missing-field": {
+      severity: "error",
+      messages: {
+        default: paramMessage`The @Mapping.otherwise on ${"element"} names ${"field"}, which has no field for ${"child"}, so the element would be left out while its conditions fail. Name a field whose model has every field ${"element"}'s elements are filled from.`,
+      },
+    },
     "xml-mapping-field-out-of-scope": {
       severity: "error",
       messages: {

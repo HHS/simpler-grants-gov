@@ -43,7 +43,10 @@ _DATA = {
         "federal_entity_identifier": "ENTITY-01",
         "federal_award_identifier": "AWARD-01",
         "state": {"received_date": "2026-10-29", "application_id": "STATE-01"},
-        "state_review": {"status": "StateReviewAvailable", "date": "2026-10-28"},
+        "state_review": {
+            "status": "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+            "date": "2026-10-28",
+        },
     },
     "applicant": {
         "organization": {
@@ -120,7 +123,7 @@ _REQUIRED_ONLY = {
         "frequency": {"code": "Annual"},
         "version": "Initial",
         "date_received": "2026-11-03",
-        "state_review": {"status": "StateReviewNotNeeded"},
+        "state_review": {"status": "c. Program is not covered by E.O. 12372."},
     },
     "applicant": {
         "organization": {
