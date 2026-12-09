@@ -16,6 +16,7 @@ import { datFields } from "./flatten/dat.ts";
 import { indexLeaves, jsonSchemaFields } from "./flatten/jsonSchema.ts";
 import { planFields, walkFields, type Plan } from "./flatten/plan.ts";
 import { uiSchemaFields } from "./flatten/uiSchema.ts";
+import { xmlMappingCodes, type Code } from "./flatten/xmlMapping.ts";
 import { link } from "./flatten/xmlTransform.ts";
 import { xsdFields } from "./flatten/xsd.ts";
 import {
@@ -196,6 +197,28 @@ function withPopupLengths(plan: Fields, dat: Fields): Fields {
             { ...field, rules: { ...field.rules, maxLength: field.popupMax } },
           ]
         : [path, field];
+    }),
+  );
+}
+
+/**
+ * Fields with each listed value replaced by the code the XML mapping writes for it, so a
+ * field that stores readable answers is compared with the XSD's codes. An answer with no
+ * code is listed as one, which the XSD's list won't contain.
+ */
+function asCodes(fields: Fields, codes: Map<string, Code>): Fields {
+  return new Map(
+    [...fields].map(([path, field]) => {
+      const code = codes.get(path);
+      const values = field.rules.enum;
+      if (!code || !Array.isArray(values)) return [path, field];
+      const rules = {
+        ...field.rules,
+        enum: values.map((value) =>
+          String(code(String(value)) ?? `no code for ${value}`),
+        ),
+      };
+      return [path, { ...field, rules }];
     }),
   );
 }
@@ -394,6 +417,8 @@ export async function formPairs(
   );
   const joined = joinThroughPlan(diff, plan, schema, xsdSource);
   const mapped = xmlFields(specId, options.xml ?? diff.xml);
+  const mapping = loadXmlMapping(specId);
+  const codes = mapping ? xmlMappingCodes(mapping) : new Map<string, Code>();
   return {
     plan,
     planProblems,
@@ -410,18 +435,20 @@ export async function formPairs(
       jsonSchemaVsXsd: {
         ...pair(
           diff.jsonSchemaVsXsd,
-          asAmounts(joined.left, joined.right),
+          asAmounts(asCodes(joined.left, codes), joined.right),
           joined.right,
         ),
         recordedElsewhere: (d) => {
           const key = d.recordAs?.key ?? "";
           const at = key.lastIndexOf("/");
           const xmlPath = joined.xmlPaths.get(key.slice(0, at));
-          // Plan vs XSD compares a code list by its type's name, not its values.
-          const keyword =
-            key.slice(at + 1) === "enum" ? "enumType" : key.slice(at + 1);
+          // Compare a code list by the codes the mapping writes, not by a record of its type.
           return xmlPath && d.recordAs
-            ? xsdRecord(diff, d.recordAs.register, `${xmlPath}/${keyword}`)
+            ? xsdRecord(
+                diff,
+                d.recordAs.register,
+                `${xmlPath}/${key.slice(at + 1)}`,
+              )
             : undefined;
         },
       },

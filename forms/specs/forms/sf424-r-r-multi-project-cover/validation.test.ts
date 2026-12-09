@@ -113,7 +113,7 @@ describe("SF-424 R&R Multi-Project Cover", () => {
       [
         "Other revision type",
         "application.revision.type",
-        "E",
+        "E. Other",
         "application.revision.other_specify",
       ],
       [

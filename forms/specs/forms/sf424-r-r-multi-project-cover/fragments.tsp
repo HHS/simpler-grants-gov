@@ -219,6 +219,13 @@ model MultiProjectAddress {
 
   /** Select the state. */
   @UI.label("State")
+  // Name the question's Country: this model's copy comes from the spread below. The rule
+  // reads the sibling of that name.
+  @UI.enabledWhen(
+    Questions.Types.AddressZipPlusFour.country,
+    Questions.Types.CountryCode.USA,
+    #{ whileUnanswered: true }
+  )
   state?: Questions.Types.StateCode;
 
   ...OptionalProperties<PickProperties<

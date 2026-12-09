@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { xmlMappingFields } from "./xmlMapping.ts";
+import { xmlMappingCodes, xmlMappingFields } from "./xmlMapping.ts";
 import { xmlTransformFields } from "./xmlTransform.ts";
 
 describe("xmlMappingFields", () => {
@@ -153,5 +153,55 @@ describe("xmlMappingFields", () => {
     expect([...xmlMappingFields(flat).byLink.keys()]).toEqual([
       ...xmlTransformFields(rules).byLink.keys(),
     ]);
+  });
+});
+
+describe("xmlMappingCodes", () => {
+  const mapping = {
+    format: "xml-mapping",
+    namespaces: { default: "urn:f", f: "urn:f" },
+    root: {
+      Form: {
+        Review: {
+          $match: {
+            value: { $field: "review" },
+            case: { "a. Available": "Available" },
+          },
+        },
+        Kind: {
+          $match: {
+            value: { $field: "kind" },
+            case: { "Funding Request": "FundingRequest" },
+            default: { $field: "kind" },
+          },
+        },
+        Site: {
+          $each: {
+            items: { $field: "sites" },
+            map: {
+              Size: {
+                $match: {
+                  value: { $field: "size" },
+                  case: { Large: "L" },
+                  default: "M",
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+  const codes = xmlMappingCodes(mapping);
+
+  it.each([
+    ["review", "a. Available", "Available"],
+    ["review", "b. Other", undefined],
+    ["kind", "Funding Request", "FundingRequest"],
+    ["kind", "Plan", "Plan"],
+    ["sites[].size", "Large", "L"],
+    ["sites[].size", "Small", "M"],
+  ])("writes %s answer %j as %j", (path, answer, code) => {
+    expect(codes.get(path)?.(answer)).toBe(code);
   });
 });
