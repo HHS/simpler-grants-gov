@@ -24,9 +24,15 @@ Constance switch.
 3. The workflow first runs a lock-free active-time dry run to verify the
    History index and active-time invariants before any write. It then writes
    first-download timestamps and runs the active-time backfill in that order.
-4. Wait for the aggregate `NOFO_METRICS_WRITE` report. Stop if the run fails,
-   the History index is incomplete, or invariants fail. Do not use
-   `--allow-incomplete-index`.
+4. Wait for the aggregate `NOFO_METRICS_WRITE` report. Record the full-history
+   count of Bloomworks or staging download events excluded, and the
+   reporting-window candidates for correcting stored first-download endpoints.
+   The excluded-event count is not limited to the September--December backfill
+   cohort. Candidates are not completed corrections: a candidate can be skipped
+   if its row is missing or the timestamp changes during the command's recheck.
+   Also record active-time outcomes, missed triggers and invariant failures.
+   Stop if the run fails, the History index is incomplete, or invariants fail.
+   Do not use `--allow-incomplete-index`.
 
 The result is a data backfill only. Review its aggregate report before a
 separate decision to enable `BUILDER_METRICS_ACTIVE_TIME_ENABLED`. Keep

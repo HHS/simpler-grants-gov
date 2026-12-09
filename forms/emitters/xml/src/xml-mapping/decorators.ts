@@ -3,11 +3,17 @@ import type { ModelProperty } from "@typespec/compiler";
 import type { Condition, Elements, Value } from "../runtime/format.js";
 import {
   propMappingConditions,
+  propMappingOtherwiseLinks,
   propMappingRequired,
   propMatch,
 } from "../simpler-forms.js";
-import type { MappingContext, ReadScope } from "./context.js";
-import { fieldReference, findMappedSource } from "./fields.js";
+import { type MappingContext, type ReadScope } from "./context.js";
+import {
+  fieldReference,
+  findFieldPath,
+  findMappedSource,
+  type MappedSource,
+} from "./fields.js";
 
 /** Map simpler-forms' `Operator` members to the operator names `$when` uses. */
 const OPERATOR_NAMES = {
@@ -21,14 +27,16 @@ const OPERATOR_NAMES = {
 /**
  * Apply `prop`'s mapping decorators to the `value` it writes. Apply them from the inside
  * out: `@Mapping.match` looks the value up, `@Mapping.when` writes it only while its
- * conditions are true, and `@Mapping.required` writes the element empty when there's no
- * value. `scope` is where the fields these decorators name are read.
+ * conditions are true (and `otherwise` while they aren't), and `@Mapping.required` writes the
+ * element empty when there's no value. `scope` is where the fields these decorators name are
+ * read. `otherwise` is the value from `prop`'s `@Mapping.otherwise` source, if it has one.
  */
 export function applyMappingDecorators(
   ctx: MappingContext,
   prop: ModelProperty,
   value: Value,
   scope: ReadScope,
+  otherwise?: Value,
 ): Value {
   let out = matchValue(ctx, prop, value, scope);
   const conditions = whenConditions(ctx, prop, scope);
@@ -38,10 +46,40 @@ export function applyMappingDecorators(
         condition:
           conditions.length === 1 ? conditions[0] : { all: conditions },
         then: out,
+        ...(otherwise === undefined
+          ? {}
+          : { else: matchValue(ctx, prop, otherwise, scope) }),
       },
     };
   if (propMappingRequired(ctx.program, prop)) out = { $required: out };
   return out;
+}
+
+/**
+ * Find the field `prop`'s `@Mapping.otherwise` names for the mapping being built, in
+ * `scope`, and the items `Item` or `Slice` selects from it. Try each field it names in order,
+ * since an element shared by several forms names one field per form. `found` is the field
+ * its `@Mapping.from` names, if any. simpler-forms reports a `@Mapping.otherwise` with no
+ * field in `scope`, or one that isn't the same kind of field as `found`.
+ */
+export function otherwiseSource(
+  ctx: MappingContext,
+  prop: ModelProperty,
+  scope: ReadScope,
+  found: MappedSource | undefined,
+): MappedSource | undefined {
+  const links = propMappingOtherwiseLinks(ctx.program, prop, ctx.mapping);
+  if (
+    !links.length ||
+    !found ||
+    !propMappingConditions(ctx.program, prop).length
+  )
+    return undefined;
+  for (const link of links) {
+    const path = findFieldPath(scope.from, link.source);
+    if (path) return { path, ...(link.select ? { select: link.select } : {}) };
+  }
+  return undefined;
 }
 
 /**

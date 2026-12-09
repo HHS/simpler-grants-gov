@@ -33,12 +33,17 @@ class ProductionMetricsWriteTests(unittest.TestCase):
         self.assertFalse(production.shared.REQUIRE_ZERO_UNRESOLVED_OWNERSHIP)
 
     def test_validated_report_requires_the_full_aggregate_schema(self):
-        message = source.MARKER + '{"active_time":{"invariant_failures":0,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0},"write_scope":"first_download_then_active_time"},"first_download":{"first_download_at":0,"imported_at":0}}'
+        message = source.MARKER + '{"active_time":{"invariant_failures":0,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0},"write_scope":"first_download_then_active_time"},"first_download":{"candidate_excluded_first_download_corrections":0,"excluded_download_events_full_history":0,"first_download_at":0,"imported_at":0}}'
         self.assertTrue(production.validated_report(message))
+        self.assertFalse(
+            production.validated_report(
+                message.replace(',"excluded_download_events_full_history":0', "")
+            )
+        )
         self.assertFalse(production.validated_report(source.MARKER + "{}"))
 
     def test_validated_report_rejects_final_invariant_failures(self):
-        message = source.MARKER + '{"active_time":{"invariant_failures":1,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0},"write_scope":"first_download_then_active_time"},"first_download":{"first_download_at":0,"imported_at":0}}'
+        message = source.MARKER + '{"active_time":{"invariant_failures":1,"missed_triggers":0,"no_eligible_saves":0,"outcomes":{"filled":0,"kept after source loss":0,"recalculated after source loss":0,"skipped":0,"unchanged":0,"updated":0},"write_scope":"first_download_then_active_time"},"first_download":{"candidate_excluded_first_download_corrections":0,"excluded_download_events_full_history":0,"first_download_at":0,"imported_at":0}}'
         self.assertFalse(production.validated_report(message))
 
     def test_main_rejects_a_non_apply_confirmation_before_aws_access(self):

@@ -107,7 +107,7 @@ _FULL_FORM = {
         "agency_routing_number": "ROUTE-1",
         "previous_tracking_id": "GRANT12345678",
         "application_type": "Revision",
-        "revision": {"type": "E", "other_specify": "Change of scope"},
+        "revision": {"type": "E. Other", "other_specify": "Change of scope"},
         "other_agencies": {"submitted": True, "explanation": "Example Foundation"},
         "state_review": {"status": "Y: Yes", "date": "2026-11-02"},
     },
@@ -329,7 +329,7 @@ def test_answer_requires_its_follow_up(path, answer, required, sf424_r_r_generat
 
 def test_other_revision_requires_explanation(sf424_r_r_generated_v5_0):
     data = _full_form()
-    data["application"]["revision"] = {"type": "E"}
+    data["application"]["revision"] = {"type": "E. Other"}
     validate_required(data, ["$.application.revision.other_specify"], sf424_r_r_generated_v5_0)
 
 
