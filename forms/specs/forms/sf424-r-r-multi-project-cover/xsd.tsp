@@ -224,10 +224,12 @@ model OptionalAddress {
   county?: string;
 
   @Mapping.from(xml, Address.state)
+  @Mapping.when(Address.country, Operator.equals, "USA: UNITED STATES")
   @name("State")
   state?: string;
 
   @Mapping.from(xml, Address.province)
+  @Mapping.when(Address.country, Operator.notEquals, "USA: UNITED STATES")
   @name("Province")
   province?: string;
 
