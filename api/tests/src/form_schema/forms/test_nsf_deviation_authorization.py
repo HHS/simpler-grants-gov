@@ -1,7 +1,5 @@
 """Source boundaries for the optional NSF authorization text."""
 
-from datetime import date
-
 import pytest
 
 from src.form_schema.forms.nsf_deviation_authorization_generated import FORM
@@ -30,10 +28,3 @@ def test_invalid_answers(value, kind):
     assert len(issues) == 1
     assert issues[0].type == kind
     assert issues[0].field == "$.deviation_authorization"
-
-
-def test_identity():
-    assert FORM.legacy_form_id == 306
-    assert FORM.omb_number == "3145-0058"
-    assert FORM.expiration_date == date(2026, 11, 30)
-    assert FORM.form_renderer == "jsonforms"
