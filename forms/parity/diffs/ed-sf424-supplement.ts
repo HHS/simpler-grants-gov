@@ -5,10 +5,6 @@ const NOVICE_LABEL =
   "a. Are you either a new potential grantee or novice applicant as defined in the program competition's NIA?";
 const NOT_APPLICABLE =
   "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”";
-const BABAA = [
-  "This application does not include any infrastructure projects or activities and therefore IS NOT subject the BABAA domestic sourcing requirements.",
-  "This application IS subject to the BABAA domestic sourcing requirements, because the proposed grant project described in this application includes the following infrastructure projects or activities:",
-];
 const YES_NO = ["Y: Yes", "N: No"];
 
 /** Item 2's N/A checkbox, which the form asks as a third answer to 2a. */
@@ -118,14 +114,9 @@ export const DIFF: FormDiff = {
         "contacts.project_director.alternate_email",
       ]),
       "novice_applicant.answer/enum": {
-        plan: ["Yes", "No", NOT_APPLICABLE],
+        plan: ["Y: Yes", "N: No", `no code for ${NOT_APPLICABLE}`],
         source: YES_NO,
         ...ONE_ANSWER,
-      },
-      "babaa.applicability/enum": {
-        plan: BABAA,
-        source: YES_NO,
-        ...LABEL_FOR_YES_NO,
       },
     },
   },
