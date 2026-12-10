@@ -2,7 +2,11 @@ from src.api.schemas.extension import Schema, fields
 from src.api.schemas.extension.field_validators import Email, Length, validators
 from src.api.schemas.response_schema import AbstractResponseSchema, PaginationMixinSchema
 from src.api.schemas.search_schema import StrSearchSchemaBuilder
-from src.api.schemas.shared_schema import OrganizationApplicationSchema, RoleSchema
+from src.api.schemas.shared_schema import (
+    OrganizationApplicationSchema,
+    RoleSchema,
+    SimpleUserSchema,
+)
 from src.constants.lookup_constants import LegacyUserStatus, OrganizationInvitationStatus
 from src.pagination.pagination_schema import generate_pagination_schema
 
@@ -188,7 +192,31 @@ class ApplicationRoleAssignmentSchema(Schema):
     )
 
 
+class OrganizationUserSummaryProfile(SimpleUserSchema):
+    middle_name = fields.String(
+        allow_none=True, metadata={"description": "Users middle name", "example": "Danger"}
+    )
+
+    class Meta:
+        exclude = ("email", "user_id")
+
+
+class OrganizationUserSummarySchema(Schema):
+    profile = fields.Nested(OrganizationUserSummaryProfile, allow_none=True)
+    user_id = fields.UUID(
+        metadata={
+            "description": "Inviter user unique identifier",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+        }
+    )
+    email = fields.String(
+        metadata={"description": "Email address of the user", "example": "user@example.com"},
+        allow_none=True,
+    )
+
+
 class OrganizationUpdateUserRolesDataSchema(Schema):
+    user = fields.Nested(OrganizationUserSummarySchema, metadata={"description": "User summary"})
     roles = fields.List(
         fields.Nested(RoleSchema),
         metadata={"description": "User roles in this organization"},
