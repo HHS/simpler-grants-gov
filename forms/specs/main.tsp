@@ -24,3 +24,6 @@ import "./forms/sf424-short/index.tsp";
 import "./forms/sf424/index.tsp";
 import "./forms/sf424-r-r/index.tsp";
 import "./forms/sf424-r-r-multi-project-cover/index.tsp";
+import "./forms/research-related-personal-data/index.tsp";
+import "./forms/research-and-related-other-project-information/index.tsp";
+import "./forms/sbir-sttr-information/index.tsp";
