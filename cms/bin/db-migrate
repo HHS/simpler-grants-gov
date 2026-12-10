@@ -7,8 +7,15 @@
 set -euo pipefail
 
 cd /app
-if [ "$(drush status --field=bootstrap)" != "Successful" ]; then
-  echo "Drupal isn't installed. Installing from config/sync."
+
+# Drush reports "Connected" when it can reach the database and Drupal's tables
+# exist. Only then is the site deployed; anything else is an empty database and
+# gets installed. If Drush can't check at all, for example because the new code
+# fails to boot, the script stops with that error and never installs over an
+# existing site.
+db_status="$(drush status --field=db-status)"
+if [ "${db_status}" != "Connected" ]; then
+  echo "The database is empty. Installing Drupal from config/sync."
   # Drush prints a generated admin password, which would end up in the task and
   # CI logs. Set a random one instead. Nobody signs in as the admin account;
   # reset it with `drush user:password` if it's ever needed.

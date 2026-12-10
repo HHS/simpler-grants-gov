@@ -88,18 +88,11 @@ module "account_guard" {
   context             = "the ${var.environment_name} cms service"
 }
 
-# Each environment pulls the image from the build repository in its own
-# account. For prod that's the shared account. infra-staging has its own
-# repository in account 317380566348, like the other apps.
-data "external" "account_ids_by_name" {
-  program = ["${path.module}/../../../bin/account-ids-by-name"]
-}
-
+# Pull from the build repository in this environment's own account.
 locals {
-  build_repository_config     = module.app_config.build_repository_config
-  image_repository_account_id = data.external.account_ids_by_name.result[local.network_config.account_name]
-  image_repository_url        = "${local.image_repository_account_id}.dkr.ecr.${local.build_repository_config.region}.amazonaws.com/${local.build_repository_config.name}"
-  image_repository_arn        = "arn:aws:ecr:${local.build_repository_config.region}:${local.image_repository_account_id}:repository/${local.build_repository_config.name}"
+  build_repository_config = module.app_config.build_repository_config
+  image_repository_url    = "${module.expected_account.account_id}.dkr.ecr.${local.build_repository_config.region}.amazonaws.com/${local.build_repository_config.name}"
+  image_repository_arn    = "arn:aws:ecr:${local.build_repository_config.region}:${module.expected_account.account_id}:repository/${local.build_repository_config.name}"
 }
 
 data "aws_acm_certificate" "certificate" {
