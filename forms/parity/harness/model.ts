@@ -115,6 +115,11 @@ export interface FlatField {
    * limit where the field also takes free text, as a prefix does.
    */
   popupMax?: number;
+  /**
+   * An element a plan field's answer also fills (`also_writes`). It counts as present, but
+   * its order, wording, and rules aren't compared, since the plan states them for the field.
+   */
+  presenceOnly?: boolean;
   rules: Rules;
 }
 
