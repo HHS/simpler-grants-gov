@@ -35,7 +35,7 @@ To change configuration:
 2. Run `make config-export` to write it to `config/sync`.
 3. Commit the changed YAML files with the code that uses them.
 
-On deploy, `cms/bin/db-migrate` runs `drush deploy`, which applies database updates and imports `config/sync`. CI fails if the installed site differs from `config/sync` (`make config-check`).
+On deploy, `cms/bin/db-migrate` runs `drush deploy`, which applies database updates and imports `config/sync`. On the first deploy to an empty database, it installs Drupal from `config/sync` instead. CI fails if the installed site differs from `config/sync` (`make config-check`).
 
 `make site-install` reinstalls from `config/sync`, which is the quickest way to confirm a fresh environment comes up correctly.
 
