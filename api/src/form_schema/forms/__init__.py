@@ -42,6 +42,7 @@ from .research_and_related_other_project_information_generated import (
 from .research_related_personal_data_generated import FORM as RRPersonalDataGenerated_v1_2
 from .rr_key_person_expanded_generated import FORM as RRKeyPersonExpandedGenerated_v4_0
 from .rr_key_person_generated import FORM as RRKeyPersonGenerated_v3_0
+from .sbir_sttr_information_generated import FORM as SbirSttrInformationGenerated_v3_0
 from .sf424 import SF424_v4_0
 from .sf424_generated import FORM as SF424Generated_v4_0
 from .sf424_individual_generated import FORM as SF424IndividualGenerated_v2_0
@@ -106,6 +107,7 @@ _ALL_FORMS: list[Form] = [
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
     RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
 ]
 
@@ -141,6 +143,7 @@ GENERATED_FORMS: list[Form] = [
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
     RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
 ]
 

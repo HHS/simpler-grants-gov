@@ -43,6 +43,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     research_related_personal_data_generated,
     rr_key_person_expanded_generated,
     rr_key_person_generated,
+    sbir_sttr_information_generated,
     sf424_generated,
     sf424_individual_generated,
     sf424_mandatory_generated,
@@ -93,6 +94,7 @@ DIFFS = [
     sf424_r_r_generated.DIFF,
     sf424_r_r_multi_project_cover_generated.DIFF,
     research_and_related_other_project_information_generated.DIFF,
+    sbir_sttr_information_generated.DIFF,
     research_related_personal_data_generated.DIFF,
 ]
 
