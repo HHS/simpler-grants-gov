@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
-# Applies pending database updates, imports configuration from config/sync,
-# rebuilds caches and runs deploy hooks.
+# Installs Drupal from config/sync on the first deploy to an empty database.
+# Otherwise applies pending database updates, imports configuration from
+# config/sync, rebuilds caches and runs deploy hooks.
 #
 # bin/run-database-migrations runs this as a one-off ECS task during deploys.
 set -euo pipefail
 
 cd /app
+if [ "$(drush status --field=bootstrap)" != "Successful" ]; then
+  echo "Drupal isn't installed. Installing from config/sync."
+  # Drush prints a generated admin password, which would end up in the task and
+  # CI logs. Set a random one instead. Nobody signs in as the admin account;
+  # reset it with `drush user:password` if it's ever needed.
+  exec drush site:install --existing-config --yes \
+    --account-pass="$(head -c 32 /dev/urandom | base64)"
+fi
 exec drush deploy --yes
