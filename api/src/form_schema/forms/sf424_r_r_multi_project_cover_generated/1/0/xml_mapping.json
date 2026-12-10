@@ -68,8 +68,11 @@
               "$when": {
                 "condition": {
                   "field": "applicant.organization.address.country",
-                  "operator": "equals",
-                  "value": "USA: UNITED STATES"
+                  "operator": "in",
+                  "value": [
+                    "USA: UNITED STATES",
+                    null
+                  ]
                 },
                 "then": {
                   "$field": "applicant.organization.address.state"
@@ -79,9 +82,17 @@
             "Province": {
               "$when": {
                 "condition": {
-                  "field": "applicant.organization.address.country",
-                  "operator": "not_equals",
-                  "value": "USA: UNITED STATES"
+                  "all": [
+                    {
+                      "field": "applicant.organization.address.country",
+                      "operator": "not_equals",
+                      "value": "USA: UNITED STATES"
+                    },
+                    {
+                      "field": "applicant.organization.address.country",
+                      "operator": "exists"
+                    }
+                  ]
                 },
                 "then": {
                   "$field": "applicant.organization.address.province"
@@ -134,8 +145,11 @@
               "$when": {
                 "condition": {
                   "field": "contacts.point_of_contact.address.country",
-                  "operator": "equals",
-                  "value": "USA: UNITED STATES"
+                  "operator": "in",
+                  "value": [
+                    "USA: UNITED STATES",
+                    null
+                  ]
                 },
                 "then": {
                   "$field": "contacts.point_of_contact.address.state"
@@ -145,9 +159,17 @@
             "Province": {
               "$when": {
                 "condition": {
-                  "field": "contacts.point_of_contact.address.country",
-                  "operator": "not_equals",
-                  "value": "USA: UNITED STATES"
+                  "all": [
+                    {
+                      "field": "contacts.point_of_contact.address.country",
+                      "operator": "not_equals",
+                      "value": "USA: UNITED STATES"
+                    },
+                    {
+                      "field": "contacts.point_of_contact.address.country",
+                      "operator": "exists"
+                    }
+                  ]
                 },
                 "then": {
                   "$field": "contacts.point_of_contact.address.province"
@@ -301,8 +323,11 @@
             "$when": {
               "condition": {
                 "field": "contacts.project_director.address.country",
-                "operator": "equals",
-                "value": "USA: UNITED STATES"
+                "operator": "in",
+                "value": [
+                  "USA: UNITED STATES",
+                  null
+                ]
               },
               "then": {
                 "$field": "contacts.project_director.address.state"
@@ -312,9 +337,17 @@
           "Province": {
             "$when": {
               "condition": {
-                "field": "contacts.project_director.address.country",
-                "operator": "not_equals",
-                "value": "USA: UNITED STATES"
+                "all": [
+                  {
+                    "field": "contacts.project_director.address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  {
+                    "field": "contacts.project_director.address.country",
+                    "operator": "exists"
+                  }
+                ]
               },
               "then": {
                 "$field": "contacts.project_director.address.province"
@@ -438,8 +471,11 @@
             "$when": {
               "condition": {
                 "field": "contacts.authorized_representative.address.country",
-                "operator": "equals",
-                "value": "USA: UNITED STATES"
+                "operator": "in",
+                "value": [
+                  "USA: UNITED STATES",
+                  null
+                ]
               },
               "then": {
                 "$field": "contacts.authorized_representative.address.state"
@@ -449,9 +485,17 @@
           "Province": {
             "$when": {
               "condition": {
-                "field": "contacts.authorized_representative.address.country",
-                "operator": "not_equals",
-                "value": "USA: UNITED STATES"
+                "all": [
+                  {
+                    "field": "contacts.authorized_representative.address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  {
+                    "field": "contacts.authorized_representative.address.country",
+                    "operator": "exists"
+                  }
+                ]
               },
               "then": {
                 "$field": "contacts.authorized_representative.address.province"

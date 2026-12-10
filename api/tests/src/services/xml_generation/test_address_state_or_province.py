@@ -1,7 +1,8 @@
 """Generated forms write State only for a US address and Province only for any other country.
 
 GlobalLibrary's `AddressDataTypeV3` (and R&R Multi-Project Cover's `OptionalAddressType`) put
-State and Province in an `xs:choice`, so an address with both fails XSD validation.
+State and Province in an `xs:choice`, so an address with both fails XSD validation. Multi-Project
+Cover's Country is optional: an address without one writes State, never Province.
 """
 
 import importlib
@@ -10,9 +11,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from lxml import etree as lxml_etree
 
 import src.form_schema.forms as forms_pkg
-from src.form_schema.forms import key_contacts_generated
+from src.form_schema.forms import key_contacts_generated, sf424_r_r_multi_project_cover_generated
 from src.services.xml_generation.mapping import is_xml_mapping
 from src.services.xml_generation.models import XMLGenerationRequest
 from src.services.xml_generation.service import XMLGenerationService
@@ -20,6 +22,7 @@ from src.services.xml_generation.validation.xsd_validator import XSDValidator
 
 XSD_DIR = Path(__file__).parents[4] / "src/services/xml_generation/xsds"
 USA = "USA: UNITED STATES"
+COUNTRY_OPTIONAL = {"sf424_r_r_multi_project_cover_generated"}
 
 
 def _address_elements(node: Any) -> list[tuple[str, Any]]:
@@ -45,21 +48,34 @@ def _forms_with_addresses() -> list:
         package = importlib.import_module(f"{forms_pkg.__name__}.{module_info.name}")
         mapping = getattr(package, "FORM_XML_TRANSFORM_RULES", None)
         if isinstance(mapping, dict) and is_xml_mapping(mapping) and _address_elements(mapping):
-            params.append(pytest.param(mapping, id=module_info.name))
+            params.append(pytest.param(module_info.name, mapping, id=module_info.name))
     return params
 
 
-@pytest.mark.parametrize("mapping", _forms_with_addresses())
-def test_state_and_province_depend_on_their_own_address_country(mapping: dict) -> None:
+def _condition(element: str, country: str, country_optional: bool) -> dict:
+    """The condition that writes `element`, for an address whose Country is `country`."""
+    if not country_optional:
+        operator = "equals" if element == "State" else "not_equals"
+        return {"field": country, "operator": operator, "value": USA}
+    if element == "State":
+        return {"field": country, "operator": "in", "value": [USA, None]}
+    return {
+        "all": [
+            {"field": country, "operator": "not_equals", "value": USA},
+            {"field": country, "operator": "exists"},
+        ]
+    }
+
+
+@pytest.mark.parametrize(("form", "mapping"), _forms_with_addresses())
+def test_state_and_province_depend_on_their_own_address_country(form: str, mapping: dict) -> None:
     for element, value in _address_elements(mapping):
         when = value["$when"]
         source = when["then"]["$field"]
         address = source.rsplit(".", 1)[0] + "." if "." in source else ""
-        assert when["condition"] == {
-            "field": f"{address}country",
-            "operator": "equals" if element == "State" else "not_equals",
-            "value": USA,
-        }
+        assert when["condition"] == _condition(
+            element, f"{address}country", form in COUNTRY_OPTIONAL
+        )
 
 
 def _contact(**address: str) -> dict:
@@ -98,4 +114,45 @@ def test_key_contacts_with_stale_state_and_province_validates_against_xsd() -> N
     assert "<globLib:Province>" not in usa
 
     result = XSDValidator(XSD_DIR).validate_xml(xml, XSD_DIR / "Key_Contacts_2_0-V2.0.xsd")
+    assert result["valid"], result.get("errors")
+
+
+@pytest.mark.parametrize(
+    ("address", "state"),
+    [
+        ({"state": "MA: Massachusetts"}, ["MA: Massachusetts"]),
+        ({"province": "Ontario"}, []),
+        ({"state": "MA: Massachusetts", "province": "Ontario"}, ["MA: Massachusetts"]),
+    ],
+    ids=["state", "province", "state-and-province"],
+)
+def test_multi_project_cover_without_country_writes_only_state_and_validates_against_xsd(
+    address: dict, state: list[str]
+) -> None:
+    response = XMLGenerationService().generate_xml(
+        XMLGenerationRequest(
+            transform_config=sf424_r_r_multi_project_cover_generated.FORM_XML_TRANSFORM_RULES,
+            application_data={
+                "contacts": {
+                    "point_of_contact": {
+                        "name": {"first_name": "Quinn", "last_name": "Bennett"},
+                        "address": {"street1": "15 Orchard Street", "city": "Boston", **address},
+                    }
+                }
+            },
+        )
+    )
+    assert response.success, response.error_message
+    xml = response.xml_data
+    assert xml is not None
+
+    root = lxml_etree.fromstring(xml.encode())
+    written = {
+        element: [node.text for node in root.xpath(f"//*[local-name()='{element}']")]
+        for element in ("State", "Province")
+    }
+    assert written == {"State": state, "Province": []}
+
+    xsd = XSD_DIR / "RR_SF424_Multi_Project_Cover_4_0-V4.0.xsd"
+    result = XSDValidator(XSD_DIR).validate_xml(xml, xsd)
     assert result["valid"], result.get("errors")
