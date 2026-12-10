@@ -194,10 +194,7 @@ RUN dnf install -y \
       rpm-build-libs-4.16.1.3-29.amzn2023.0.10 \
       rpm-sign-libs-4.16.1.3-29.amzn2023.0.10 \
       python3-rpm-4.16.1.3-29.amzn2023.0.10 && \
-    # Late-November ALAS batch: kernel6.18-headers (3541)
-    dnf update -y --releasever=2023.12.20261127 \
-      kernel6.18-headers-6.18.62-127.181.amzn2023 && \
-    # Early-December ALAS batch: krb5-libs (3525), gpgme (3527), openssl (3560), rust-toolset-srpm-macros (3570), glibc (3571), libzstd (3572), sqlite (3573)
+    # Early-December ALAS batch: krb5-libs (3525), gpgme (3527), openssl (3560), rust-toolset-srpm-macros (3570), libzstd (3572), sqlite (3573)
     dnf update -y --releasever=2023.12.20261204 \
       krb5-libs-1.21.3-8.amzn2023.0.3 \
       gpgme-1.23.2-183.amzn2023 \
@@ -207,15 +204,19 @@ RUN dnf install -y \
       openssl-devel-3.5.8-1.amzn2023.0.5 \
       openssl-fips-provider-latest-3.5.8-1.amzn2023.0.5 \
       rust-toolset-srpm-macros-1.100.0-1.amzn2023 \
-      glibc-2.34-231.amzn2023.0.7 \
-      glibc-common-2.34-231.amzn2023.0.7 \
-      glibc-devel-2.34-231.amzn2023.0.7 \
-      glibc-gconv-extra-2.34-231.amzn2023.0.7 \
-      glibc-headers-x86-2.34-231.amzn2023.0.7 \
-      glibc-minimal-langpack-2.34-231.amzn2023.0.7 \
       libzstd-1.5.7-2.amzn2023.0.1 \
       sqlite-3.40.0-1.amzn2023.0.10 \
       sqlite-libs-3.40.0-1.amzn2023.0.10 && \
+    # Dec 9 ALAS batch: glibc (3597), libyaml (3601), kernel6.18-headers (3608)
+    dnf update -y --releasever=2023.12.20261209 \
+      glibc-2.34-231.amzn2023.0.8 \
+      glibc-common-2.34-231.amzn2023.0.8 \
+      glibc-devel-2.34-231.amzn2023.0.8 \
+      glibc-gconv-extra-2.34-231.amzn2023.0.8 \
+      glibc-headers-x86-2.34-231.amzn2023.0.8 \
+      glibc-minimal-langpack-2.34-231.amzn2023.0.8 \
+      libyaml-0.2.5-5.amzn2023.0.3 \
+      kernel6.18-headers-6.18.65-133.194.amzn2023 && \
     dnf clean all && \
     # Remove the system Python RPMs
     (dnf remove -y python3 python3-libs || rpm -e --nodeps python3 python3-libs || true) && \

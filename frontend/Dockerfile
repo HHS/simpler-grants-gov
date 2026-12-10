@@ -78,6 +78,14 @@ RUN apt-get update \
   wget=1.21.3-1+deb12u1 \
   libzstd1=1.5.4+dfsg2-5+deb12u1 \
   zlib1g=1:1.2.13.dfsg-1+deb12u1 \
+  bsdutils=1:2.38.1-5+deb12u4 \
+  libblkid1=2.38.1-5+deb12u4 \
+  libmount1=2.38.1-5+deb12u4 \
+  libsmartcols1=2.38.1-5+deb12u4 \
+  libuuid1=2.38.1-5+deb12u4 \
+  mount=2.38.1-5+deb12u4 \
+  util-linux=2.38.1-5+deb12u4 \
+  util-linux-extra=2.38.1-5+deb12u4 \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
