@@ -23,7 +23,7 @@ The decisions behind this setup are in the [CMS sign-in and network access ADR](
 
 ## Certificates
 
-Each environment has its own certificate authority (CA), created with [easy-rsa](https://github.com/OpenVPN/easy-rsa). A client certificate issued by the infra-staging CA can't connect to the prod VPN, so giving someone infra-staging access doesn't give them prod access.
+Each environment has its own certificate authority (CA), created with [easy-rsa](https://github.com/OpenVPN/easy-rsa) 3.2. A client certificate issued by the infra-staging CA can't connect to the prod VPN, so giving someone infra-staging access doesn't give them prod access.
 
 The CA issues two certificates that are imported into ACM in the environment's account. `infra/cms/service` looks them up by domain, so they must exist before it can be applied:
 
@@ -35,45 +35,70 @@ The CA issues two certificates that are imported into ACM in the environment's a
 - The **server certificate** is what the VPN endpoint presents to clients.
 - The **client CA certificate** is a client certificate issued by the CA and imported with the CA certificate as its chain. The VPN trusts any client certificate issued by the same CA. This follows the AWS guide [Mutual authentication](https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/mutual.html), and means the CA's private key never goes into ACM.
 
+### Expiry
+
+| What | Lasts | Renew with |
+| --- | --- | --- |
+| Certificate revocation list | 180 days | `bin/cms-vpn-access renew-crl <environment>` |
+| Server and client CA certificates | 825 days | `bin/cms-vpn-access renew-certs <environment>` |
+| CA | 10 years | Set up a new CA and reissue everyone's access |
+
+**When the revocation list expires, the VPN rejects every client.** Renew it at least every 180 days. Each run of `bin/cms-vpn-access` prints the new list's expiry date.
+
 ### Where the CA lives
 
-Each environment's whole easy-rsa PKI directory (the CA key, the issued certificates, and the index used for revocation) is stored as a gzipped tar, base64-encoded, in AWS Secrets Manager in that environment's account:
+Each environment's easy-rsa PKI directory is stored as a gzipped tar, base64-encoded, in AWS Secrets Manager in that environment's account:
 
 | Environment | Secret |
 | --- | --- |
 | infra-staging | `cms-infra-staging-vpn-ca` |
 | prod | `cms-prod-vpn-ca` |
 
-Whoever can read this secret can issue VPN access to that environment. Never commit the PKI or keep a copy after you're done with it.
+The secret holds the CA key, the server and client CA keys (needed to renew those certificates), everyone's certificates, and the index used for revocation. It doesn't hold anyone's private key: those only exist in the VPN profile sent to that person. Whoever can read the secret can issue VPN access to that environment.
 
-To work with the CA, restore the PKI to a new, private directory:
+Each person adds about 1 KB, so a secret has room for about 40 people. Past that, `bin/cms-vpn-access` refuses to save and the CA needs to move to a KMS-encrypted S3 object.
+
+Always change the CA through `bin/cms-vpn-access`. It restores the CA into a temporary directory, saves it back, and deletes the directory when it exits. Only one person should run it at a time per environment, because a second, concurrent run would overwrite the first one's save.
+
+## Before you start
+
+- Sign in to the environment's AWS account, for example `export AWS_PROFILE=<profile for account 317380566348>` for infra-staging.
+- Install easy-rsa 3.2 (`brew install easy-rsa`) and make sure `easyrsa` is on your `PATH`.
+- Run the commands from the repository root.
+
+## Give someone VPN access
+
+Give VPN access at the same time as the person's Drupal account, after their access request is approved. Each person gets their own certificate. Never share one.
 
 ```bash
-mkdir -m 700 cms-vpn && cd cms-vpn
-aws secretsmanager get-secret-value --secret-id cms-<environment>-vpn-ca \
-  --query SecretString --output text | base64 -d | tar xz
-export EASYRSA_PKI="$PWD/pki"
+bin/cms-vpn-access issue <environment> <email>
 ```
 
-Issuing or revoking a certificate changes the PKI, so after either one, save it back and delete the local copy:
+This writes `cms-<environment>-<email>.ovpn` to the current directory. It contains the person's certificate and private key. Send it to them through a secure channel, point them to the [AWS VPN Client](https://aws.amazon.com/vpn/client-vpn-download/), and then delete it.
+
+## Remove someone's VPN access
+
+Remove VPN access at the same time as the person's Drupal account.
 
 ```bash
-tar czf - pki | base64 | aws secretsmanager put-secret-value \
-  --secret-id cms-<environment>-vpn-ca --secret-string file:///dev/stdin
-cd .. && rm -rf cms-vpn
+bin/cms-vpn-access revoke <environment> <email>
 ```
 
-### Set up a new environment
+This revokes the person's certificate, imports the new revocation list into the VPN endpoint, and ends their open sessions.
+
+The revocation list isn't managed in Terraform, so running Terraform doesn't change it.
+
+## Set up a new environment
 
 1. Create the CA and the two certificates in a new, private directory:
 
    ```bash
-   export EASYRSA_PKI="$PWD/pki" EASYRSA_BATCH=1
+   mkdir -m 700 cms-vpn-setup && cd cms-vpn-setup
+   export EASYRSA_PKI="$PWD/pki" EASYRSA_BATCH=1 EASYRSA_NO_TEXT=1
    easyrsa init-pki
    EASYRSA_REQ_CN="Simpler Grants CMS <environment> VPN CA" easyrsa build-ca nopass
    easyrsa --san=DNS:vpn-server.<domain> build-server-full vpn-server.<domain> nopass
    easyrsa build-client-full vpn-client-ca.<domain> nopass
-   easyrsa gen-crl
    ```
 
 2. Import both certificates into ACM:
@@ -90,55 +115,16 @@ cd .. && rm -rf cms-vpn
 3. Store the PKI in a new secret, then delete the local copy:
 
    ```bash
-   tar czf - pki | base64 | aws secretsmanager create-secret --name cms-<environment>-vpn-ca \
+   rm -rf pki/inline pki/vars.example
+   tar czf - pki | base64 > ca.b64
+   aws secretsmanager create-secret --name cms-<environment>-vpn-ca \
      --description "easy-rsa PKI for the CMS <environment> VPN. Grants VPN access. See documentation/infra/cms-vpn.md" \
-     --secret-string file:///dev/stdin
+     --secret-string file://ca.b64
+   cd .. && rm -rf cms-vpn-setup
    ```
 
-The certificates expire after 825 days and the CA after 10 years. Renew a certificate with `easyrsa renew`, then re-import it into ACM with `--certificate-arn` so the ARN stays the same.
-
-## Give someone VPN access
-
-Give VPN access at the same time as the person's Drupal account, after their access request is approved.
-
-1. Restore the PKI (see [Where the CA lives](#where-the-ca-lives)) and issue a client certificate for the person, using their email as the common name. Each person gets their own certificate. Never share one.
+4. Apply `infra/cms/service`, which creates the VPN endpoint. Then import the first revocation list:
 
    ```bash
-   easyrsa build-client-full <email> nopass
+   bin/cms-vpn-access renew-crl <environment>
    ```
-
-2. Save the PKI back to Secrets Manager.
-3. Download the VPN client configuration:
-
-   ```bash
-   aws ec2 export-client-vpn-client-configuration \
-     --client-vpn-endpoint-id "$(terraform -chdir=infra/cms/service output -raw vpn_endpoint_id)" \
-     --output text > cms-<environment>.ovpn
-   ```
-
-4. Add the person's certificate (`pki/issued/<email>.crt`) and private key (`pki/private/<email>.key`) to the file, in `<cert>` and `<key>` blocks.
-5. Send them the file through a secure channel, point them to the [AWS VPN Client](https://aws.amazon.com/vpn/client-vpn-download/), and delete your local copies.
-
-## Remove someone's VPN access
-
-Remove VPN access at the same time as the person's Drupal account.
-
-1. Restore the PKI, revoke the person's certificate, and generate a new certificate revocation list:
-
-   ```bash
-   easyrsa revoke <email>
-   easyrsa gen-crl
-   ```
-
-2. Save the PKI back to Secrets Manager.
-3. Import the list into the VPN endpoint:
-
-   ```bash
-   aws ec2 import-client-vpn-client-certificate-revocation-list \
-     --client-vpn-endpoint-id <endpoint id> \
-     --certificate-revocation-list file://pki/crl.pem
-   ```
-
-4. End any open sessions for that person with `aws ec2 terminate-client-vpn-connections`.
-
-The revocation list isn't managed in Terraform, so running Terraform doesn't change it. A revocation list expires after 180 days by default, and the VPN then rejects every client, so generate and import a new one before then.

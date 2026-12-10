@@ -1,0 +1,145 @@
+#!/bin/bash
+# -----------------------------------------------------------------------------
+# Give and remove CMS VPN access. See documentation/infra/cms-vpn.md.
+#
+#   bin/cms-vpn-access issue <environment> <email>
+#       Issues a client certificate and writes cms-<environment>-<email>.ovpn
+#       to the current directory.
+#   bin/cms-vpn-access revoke <environment> <email>
+#       Revokes the person's certificate, imports the new revocation list and
+#       ends their open sessions.
+#   bin/cms-vpn-access renew-crl <environment>
+#       Imports a fresh revocation list. Run at least every 180 days.
+#   bin/cms-vpn-access renew-certs <environment>
+#       Renews the VPN server and client CA certificates and re-imports them
+#       into ACM under the same ARNs. Run before they expire (825 days).
+#
+# Run it with credentials for the environment's AWS account. Needs easy-rsa
+# 3.2 (`brew install easy-rsa`), openssl, and the AWS CLI.
+#
+# Each run restores the environment's CA from Secrets Manager into a temporary
+# directory, saves it back, and deletes the directory on exit. Only one person
+# should run it at a time, since a concurrent run's save would be overwritten.
+# -----------------------------------------------------------------------------
+set -euo pipefail
+
+usage() {
+  sed -n '3,15p' "$0" >&2
+  exit 1
+}
+
+action="${1:-}"
+environment="${2:-}"
+email="${3:-}"
+[ -n "${environment}" ] || usage
+case "${action}" in
+  issue | revoke) [ -n "${email}" ] || usage ;;
+  renew-crl | renew-certs) ;;
+  *) usage ;;
+esac
+
+secret_id="cms-${environment}-vpn-ca"
+
+endpoint_id="$(aws ec2 describe-client-vpn-endpoints \
+  --query "ClientVpnEndpoints[?Description=='cms-${environment}-vpn'].ClientVpnEndpointId" \
+  --output text)"
+if [ -z "${endpoint_id}" ] || [ "${endpoint_id}" = "None" ]; then
+  echo "No VPN endpoint named cms-${environment}-vpn in this account. Apply infra/cms/service first." >&2
+  exit 1
+fi
+
+work_dir="$(mktemp -d)"
+trap 'rm -rf "${work_dir}"' EXIT
+
+aws secretsmanager get-secret-value --secret-id "${secret_id}" --query SecretString --output text \
+  | base64 -d | tar xzf - -C "${work_dir}"
+
+export EASYRSA_PKI="${work_dir}/pki" EASYRSA_BATCH=1 EASYRSA_NO_TEXT=1 EASYRSA_CRL_DAYS=180
+
+save_ca() {
+  # easy-rsa 3.2 also writes inline/ copies of each private key and an example
+  # vars file. Neither is needed, and the secret has a 64 KB limit.
+  rm -rf "${EASYRSA_PKI}/inline" "${EASYRSA_PKI}/vars.example"
+
+  tar czf - -C "${work_dir}" pki | base64 > "${work_dir}/ca.b64"
+  size="$(wc -c < "${work_dir}/ca.b64")"
+  if [ "${size}" -gt 60000 ]; then
+    echo "The CA is ${size} bytes, close to the 64 KB Secrets Manager limit. Nothing was saved. Move it to S3 (see documentation/infra/cms-vpn.md)." >&2
+    exit 1
+  fi
+  aws secretsmanager put-secret-value --secret-id "${secret_id}" \
+    --secret-string "file://${work_dir}/ca.b64" > /dev/null
+}
+
+import_crl() {
+  easyrsa gen-crl
+  aws ec2 import-client-vpn-client-certificate-revocation-list \
+    --client-vpn-endpoint-id "${endpoint_id}" \
+    --certificate-revocation-list "file://${EASYRSA_PKI}/crl.pem" > /dev/null
+  echo "Imported a revocation list that expires $(openssl crl -in "${EASYRSA_PKI}/crl.pem" -noout -nextupdate | cut -d= -f2)."
+}
+
+case "${action}" in
+  issue)
+    easyrsa build-client-full "${email}" nopass
+
+    profile="cms-${environment}-${email}.ovpn"
+    (
+      umask 077
+      {
+        aws ec2 export-client-vpn-client-configuration --client-vpn-endpoint-id "${endpoint_id}" --output text
+        echo "<cert>"
+        openssl x509 -in "${EASYRSA_PKI}/issued/${email}.crt"
+        echo "</cert>"
+        echo "<key>"
+        cat "${EASYRSA_PKI}/private/${email}.key"
+        echo "</key>"
+      } > "${profile}"
+    )
+
+    # The CA keeps only the person's certificate in issued/, which is all
+    # revocation needs. Their private key exists only in the profile.
+    serial="$(openssl x509 -in "${EASYRSA_PKI}/issued/${email}.crt" -noout -serial | cut -d= -f2)"
+    rm -f "${EASYRSA_PKI}/private/${email}.key" "${EASYRSA_PKI}/reqs/${email}.req" \
+      "${EASYRSA_PKI}/certs_by_serial/${serial}.pem"
+    save_ca
+    echo "Wrote ${profile}. Send it to ${email} through a secure channel, then delete it."
+    ;;
+
+  revoke)
+    easyrsa revoke "${email}"
+    # Save before importing, so the revocation is kept even if the import fails
+    save_ca
+    import_crl
+    aws ec2 terminate-client-vpn-connections --client-vpn-endpoint-id "${endpoint_id}" --username "${email}" > /dev/null
+    echo "Revoked ${email} and ended their open sessions."
+    ;;
+
+  renew-crl)
+    import_crl
+    save_ca
+    ;;
+
+  renew-certs)
+    for cert in "${EASYRSA_PKI}"/issued/vpn-server.*.crt "${EASYRSA_PKI}"/issued/vpn-client-ca.*.crt; do
+      name="$(basename "${cert}" .crt)"
+      arn="$(aws acm list-certificates --includes keyTypes=RSA_2048 \
+        --query "CertificateSummaryList[?DomainName=='${name}'].CertificateArn | [0]" --output text)"
+      if [ -z "${arn}" ] || [ "${arn}" = "None" ]; then
+        echo "No ACM certificate for ${name} in this account." >&2
+        exit 1
+      fi
+
+      easyrsa renew "${name}"
+      save_ca
+      aws acm import-certificate --certificate-arn "${arn}" \
+        --certificate "fileb://${EASYRSA_PKI}/issued/${name}.crt" \
+        --private-key "fileb://${EASYRSA_PKI}/private/${name}.key" \
+        --certificate-chain "fileb://${EASYRSA_PKI}/ca.crt" > /dev/null
+      easyrsa revoke-renewed "${name}"
+      echo "Renewed ${name} until $(openssl x509 -in "${EASYRSA_PKI}/issued/${name}.crt" -noout -enddate | cut -d= -f2)."
+    done
+    import_crl
+    save_ca
+    ;;
+esac
