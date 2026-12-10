@@ -36,7 +36,8 @@
     "The DAT's prefix list omits \"Prof.\" and its suffix list is \"Jr.; Sr.; MD; PhD; JD\". Both are comboboxes; the form uses the shared free-text prefix and suffix questions, up to 10 characters.",
     "The definition preview presents the nine legal revision codes in a dropdown. The DAT specifies five checkboxes. The dropdown is a review candidate; its scalar answer already matches the XSD.",
     "Funding line 15c is applicant-entered, following the DAT instruction to enter the total.",
-    "State is disabled once Country is set to anything other than the US, on all four addresses. The DAT states this for the applicant, contact person, and authorized representative (05-5e, 05-6j, 19-10e) but leaves it off the PD/PI's State (14-10e), even though the PD/PI's Province has the matching rule. The PD/PI's address follows the other three."
+    "State is disabled once Country is set to anything other than the US, on all four addresses. The DAT states this for the applicant, contact person, and authorized representative (05-5e, 05-6j, 19-10e) but leaves it off the PD/PI's State (14-10e), even though the PD/PI's Province has the matching rule. The PD/PI's address follows the other three.",
+    "Burden Statement: the DAT's burden statement (DAT 00-0) says only that the text is in the Grants.gov forms repository, and the read-only PDF shows only the OMB number. The form quotes the statement from the fillable PDF's View Burden Statement button, which is the SF-424 (R&R) statement for the same OMB number (4040-0001), word for word."
   ],
   "risks": [
     "This form does not yet exist in SGG, so it will be built from scratch",

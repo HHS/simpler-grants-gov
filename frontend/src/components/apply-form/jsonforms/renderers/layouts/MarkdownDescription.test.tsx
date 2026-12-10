@@ -83,6 +83,17 @@ describe("MarkdownDescription", () => {
     expect(screen.getByText("entire").tagName).toBe("STRONG");
   });
 
+  it("renders a table as a table", () => {
+    renderText(
+      "| Agency | Total Responses |\n| --- | --- |\n| DOC | 2300 |\n| Total |  |",
+    );
+
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+    expect(screen.getAllByRole("cell")).toHaveLength(4);
+    expect(screen.queryByText(/\|/)).not.toBeInTheDocument();
+  });
+
   it("opens links in a new tab", () => {
     renderText("See [the instructions](https://www.grants.gov/forms).");
 

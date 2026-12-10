@@ -327,4 +327,31 @@ model SF424Layout {
       dateSigned: SF424.certification::type.dateSigned;
     };
   };
+
+  /**
+   * **SF-424 Form (4040-0004)**
+   *
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0004. The time required to complete this information collection is estimated to average 1.1 hours per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.
+   *
+   * | Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |
+   * | --- | --- | --- | --- |
+   * | DOC | 17327 | 30/60 | 8664 |
+   * | DOE | 9850 | 60/60 | 9850 |
+   * | ED | 10235 | 60/60 | 10235 |
+   * | EPA | 9098 | 4 | 36392 |
+   * | HHS | 11690 | 4.386 | 51275 |
+   * | SSA | 2000 | 20/60 | 667 |
+   * | USAID | 400 | 15/60 | 100 |
+   * | USDA | 253563 | 60/60 | 253563 |
+   * | DOI | 22012 | 27/60 | 10010 |
+   * | DOD | 206 | 60/60 | 206 |
+   * | DOL | 2620 | 30/60 | 1310 |
+   * | DOJ | 17900 | 30/60 | 8950 |
+   * | DHS | 223 | 60/60 | 223 |
+   * | Total | 357124 |  | 391445 |
+   *
+   * 391445 total hrs. / 357124 = 1.1 hours per response.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }
