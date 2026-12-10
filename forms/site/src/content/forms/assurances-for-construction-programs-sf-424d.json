@@ -1,12 +1,95 @@
 {
   "title": "Assurances for Construction Programs (SF-424D)",
   "slug": "assurances-for-construction-programs-sf-424d",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["SF-424", "SF-424 Short"],
   "category": "Certification & Assurance Forms",
   "apps_count": 8359,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/238",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/SF424D-V1.1_F238.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/SF424D-V1.1.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/SF424D-V1.1_F238.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/SF424D-V1.1_F238.xls",
+  "sgg_form_id": "sf424d",
+  "spec_id": "sf424d",
+  "omb_number": "4040-0009",
+  "expiration_date": "06/30/2028",
+  "widgets": ["TextWidget"],
+  "description": "The standard assurances for construction programs: about 20 numbered commitments the applicant organization makes by signing. The applicant names its organization and the signer's title; Grants.gov fills in the signature and date.",
+  "notes": [
+    "SGG already has this form (`sf424d`). The definition follows its three sections, checked against the PDF, but its JSON follows the batch's shared model (`organizationName` and `signer`), so the generated form has its own fixtures.",
+    "The assurances are quoted exactly from the DAT, which matches the PDF, typos and broken hyphens included. The paper-only lines (\"PLEASE DO NOT RETURN…\", the footers) and the burden button's agency table are left out.",
+    "Grants.gov copies the title and organization from the SF-424 cover form. The API can't read another form's answers yet, so the applicant enters them; #13729 adds the copy.",
+    "Signature and Date Submitted are filled in by the API on submission (`gg_post_population` rules `signature` and `current_date`), so the form shows them read-only.",
+    "Labels are the DAT's, in title case."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
+    },
+    {
+      "kind": "section",
+      "label": "Acknowledgement and Assurances",
+      "children": []
+    },
+    {
+      "kind": "section",
+      "label": "Signature",
+      "children": [
+        {
+          "kind": "field",
+          "id": "signature",
+          "label": "Signature of Authorized Certifying Official",
+          "dat_field": "20-0",
+          "required": "No (completed by Grants.gov upon submission)",
+          "type": "Text (read-only)",
+          "help_text": "Completed by Grants.gov upon submission.",
+          "constraints": "minLength 1, maxLength 144",
+          "post_populated": "signature",
+          "json_path": "signer.signature",
+          "xml_path": "SF424D:AuthorizedRepresentative/SF424D:RepresentativeName"
+        },
+        {
+          "kind": "field",
+          "id": "title",
+          "label": "Title",
+          "dat_field": "21-0",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the position title.",
+          "constraints": "minLength 1, maxLength 45",
+          "json_path": "signer.title",
+          "xml_path": "SF424D:AuthorizedRepresentative/SF424D:RepresentativeTitle"
+        },
+        {
+          "kind": "field",
+          "id": "applicant-organization",
+          "label": "Applicant Organization",
+          "dat_field": "22-0",
+          "required": true,
+          "type": "Text input",
+          "widget": "TextWidget",
+          "help_text": "Enter the legal name of the organization.",
+          "constraints": "minLength 1, maxLength 60",
+          "json_path": "organization_name",
+          "xml_path": "SF424D:ApplicantOrganizationName"
+        },
+        {
+          "kind": "field",
+          "id": "date-submitted",
+          "label": "Date Submitted",
+          "dat_field": "23-0",
+          "required": "No (completed by Grants.gov upon submission)",
+          "type": "Date (read-only)",
+          "help_text": "Completed by Grants.gov upon submission.",
+          "constraints": "format date",
+          "post_populated": "current_date",
+          "json_path": "signer.date_signed",
+          "xml_path": "SF424D:SubmittedDate"
+        }
+      ]
+    }
+  ]
 }
