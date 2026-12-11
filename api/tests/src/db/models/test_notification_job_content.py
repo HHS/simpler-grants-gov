@@ -21,8 +21,7 @@ class TestNotificationJobContent:
         NotificationJobContentFactory.create_batch(3, job=job)
 
         rows = (
-            db_session
-            .execute(
+            db_session.execute(
                 select(NotificationJobContent).where(NotificationJobContent.job_id == job.job_id)
             )
             .scalars()
