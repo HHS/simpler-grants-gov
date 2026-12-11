@@ -2,6 +2,7 @@ import { MissingAuthError } from "src/errors";
 import { getOrganizationUsers } from "src/services/fetch/fetchers/organizationsFetcher";
 import { logger } from "src/services/logger/simplerLogger";
 import { UserDetail } from "src/types/userTypes";
+import { findBaseRole } from "src/utils/formatRoleName";
 
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -31,7 +32,7 @@ export const OrganizationRosterSkeleton = ({
               {t("headings.name")}
             </th>
             <th scope="col" className="bg-base-lightest padding-y-205">
-              {t("headings.roles")}
+              {t("headings.role")}
             </th>
             {showExternal && (
               <th scope="col" className="bg-base-lightest padding-y-205">
@@ -70,16 +71,12 @@ const OrganizationUserRow = ({
   externalLabel,
 }: OrganizationUserRowProps) => {
   const fullName = first_name && last_name ? `${first_name} ${last_name}` : "";
-  const roleNames = roles?.reduce(
-    (joined, { role_name }, index) =>
-      joined + `${index > 0 ? ", " : ""}${role_name}`,
-    "",
-  );
+  const baseRoleName = findBaseRole(roles)?.role_name;
   return (
     <tr>
       <td>{email}</td>
       <td>{fullName}</td>
-      <td>{roleNames}</td>
+      <td>{baseRoleName}</td>
       {showExternal && <td>{is_external && externalLabel}</td>}
     </tr>
   );
@@ -126,7 +123,7 @@ export const OrganizationRoster = async ({
                 {t("headings.name")}
               </th>
               <th scope="col" className="bg-base-lightest padding-y-205">
-                {t("headings.roles")}
+                {t("headings.role")}
               </th>
               {showExternal && (
                 <th scope="col" className="bg-base-lightest padding-y-205">

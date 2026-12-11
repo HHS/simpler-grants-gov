@@ -1,8 +1,6 @@
-import {
-  COLLABORATOR_GRANULAR_ROLE_IDS,
-  ORGANIZATION_BASE_ROLE_IDS,
-} from "src/constants/roles";
+import { COLLABORATOR_GRANULAR_ROLE_IDS } from "src/constants/roles";
 import { OrganizationUserRoles } from "src/types/organizationTypes";
+import { findBaseRole } from "src/utils/formatRoleName";
 
 import { ManagedUserPermissions } from "./mockPermissionsData";
 
@@ -20,9 +18,7 @@ export const toManagedUserPermissions = ({
   individual_application_roles,
   is_external,
 }: OrganizationUserRoles): LoadedPermissions => {
-  const baseRole = roles.find(({ role_id }) =>
-    ORGANIZATION_BASE_ROLE_IDS.includes(role_id),
-  );
+  const baseRole = findBaseRole(roles);
   const hasOrganizationWideAccess = roles.some(({ role_id }) =>
     COLLABORATOR_GRANULAR_ROLE_IDS.includes(role_id),
   );

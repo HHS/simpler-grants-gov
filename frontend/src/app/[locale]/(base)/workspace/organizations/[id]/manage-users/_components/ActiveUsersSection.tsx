@@ -1,11 +1,9 @@
 import { RemoveUserButton } from "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/RemoveUserButton";
 import { RoleManager } from "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/RoleManager";
-import {
-  ORG_COLLABORATOR_ROLE_ID,
-  ORGANIZATION_BASE_ROLE_IDS,
-} from "src/constants/roles";
+import { ORG_COLLABORATOR_ROLE_ID } from "src/constants/roles";
 import type { FetchedResource } from "src/types/authTypes";
 import type { UserDetail, UserRole } from "src/types/userTypes";
+import { findBaseRole } from "src/utils/formatRoleName";
 import { formatFullName } from "src/utils/userNameUtils";
 
 import { getTranslations } from "next-intl/server";
@@ -79,13 +77,9 @@ export async function ActiveUsersSection({
       const isEbizPoc =
         (user as UserDetail & { is_ebiz_poc?: boolean }).is_ebiz_poc === true;
 
-      // Collaborators also hold granular application roles, so the first role
-      // isn't always the base role. Pick the Admin, Member or Collaborator role.
       // If the user has no base role, fall back to the first available org role,
       // otherwise leave it empty so we render read-only text.
-      const baseRoleId = user.roles?.find((role) =>
-        ORGANIZATION_BASE_ROLE_IDS.includes(role.role_id),
-      )?.role_id;
+      const baseRoleId = findBaseRole(user.roles)?.role_id;
       const currentRoleId = baseRoleId ?? availableRoles[0]?.role_id ?? "";
 
       // We only allow editing when:

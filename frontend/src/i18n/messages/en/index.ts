@@ -1755,7 +1755,7 @@ export const messages = {
       headings: {
         email: "Email",
         name: "Name",
-        roles: "Roles",
+        role: "Role",
         external: "Label",
       },
       externalLabel: "External",
