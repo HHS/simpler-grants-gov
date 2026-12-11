@@ -4,16 +4,23 @@ import { openMobileNav, waitForURLChange } from "tests/e2e/playwrightUtils";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { gotoWithRetry } from "tests/e2e/utils/common/lifecycle-utils";
 import { ensureOpportunityIsSaved } from "tests/e2e/utils/saved-opportunities/save-opportunity-utils";
 
 const { DISCOVERY, FULL_REGRESSION } = VALID_TAGS;
 
-const { targetEnv } = playwrightEnv;
+const { baseUrl, targetEnv } = playwrightEnv;
 
 const SAVED_OPPORTUNITY = {
   title: "TEST-APPLY-ORG-IND-OT01",
   opportunityNumber: "TEST-APPLY-ORG-IND-ON01",
 } as const;
+
+// Empty-state copy (SavedOpportunities.noSavedCTAParagraphOne / noSavedCTAParagraphTwo)
+const EMPTY_STATE_COPY = [
+  "To add an opportunity to your list, use the Save button next to its title on the listing's page.",
+  "Saved opportunities will be starred in your search results, but you can only save and un-save from the specific opportunity page",
+] as const;
 
 // Field label prefixes that must appear on the card regardless of environment-specific values
 const CARD_FIELD_LABELS = [
@@ -205,6 +212,78 @@ test.describe("Saved Opportunities", () => {
       // And the opportunity description content should be present
       await expect(page.getByTestId("opportunity-description")).toContainText(
         "Summary",
+      );
+    },
+  );
+
+  /**
+   * @scenario Empty state when no saved opportunities exist
+   *
+   * Uses "noAgencyUser" rather than "primaryOrgAdmin" (used above), because the tests above
+   * save an opportunity for primaryOrgAdmin. No other test saves opportunities for
+   * noAgencyUser, so its Saved Opportunities list is empty.
+   */
+  test(
+    "Saved opportunities page shows the empty state when the user has no saved opportunities",
+    { tag: [DISCOVERY, FULL_REGRESSION] },
+    async ({ page, context }, { project }) => {
+      const isMobile = !!project.name.match(/[Mm]obile/);
+      const timeout = targetEnv !== "local" ? 30000 : 5000;
+
+      // Given the user is logged in
+      // And the user has no saved opportunities
+      await authenticateE2eUser(page, context, isMobile, "noAgencyUser");
+
+      // When the user navigates directly to the "/saved-opportunities" URL
+      await gotoWithRetry(page, `${baseUrl}/saved-opportunities`, {
+        timeout: targetEnv !== "local" ? 300000 : 60000,
+      });
+
+      // Then the page title should be "Saved opportunities | Simpler.Grants.gov"
+      await expect(page).toHaveTitle(
+        "Saved opportunities | Simpler.Grants.gov",
+        {
+          timeout,
+        },
+      );
+
+      // And the page should display the "Saved opportunities" heading
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Saved opportunities" }),
+      ).toBeVisible({ timeout });
+
+      // And the page should display the empty state message explaining how to save an opportunity
+      for (const copy of EMPTY_STATE_COPY) {
+        await expect(
+          page.getByText(copy),
+          "Expected the empty state copy. If the saved opportunities list is shown instead, " +
+            "something saved an opportunity for the noAgencyUser test user",
+        ).toBeVisible({ timeout });
+      }
+
+      // And the page should display a "Start a new search" button linking to "/search"
+      const startSearchCta = page.getByRole("link", {
+        name: "Start a new search",
+      });
+      await expect(startSearchCta).toBeVisible();
+      await expect(startSearchCta).toHaveAttribute("href", "/search");
+
+      // And no saved opportunity list items should be displayed
+      await expect(page.getByRole("article")).toHaveCount(0);
+      await expect(page.getByText("Filter by status")).not.toBeVisible();
+      await expect(
+        page.getByText(
+          "No saved opportunities match the selected status filter.",
+        ),
+      ).not.toBeVisible();
+
+      // And no error should be displayed
+      await expect(page.getByText("Not signed in")).not.toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: /500|Internal Server Error/i }),
+      ).not.toBeVisible();
+      await expect(page.locator("body")).not.toContainText(
+        "Something went wrong",
       );
     },
   );
