@@ -331,6 +331,7 @@ JOB_TYPE_CONFIG: LookupConfig[JobType] = LookupConfig(
 NOTIFICATION_TYPE_CONFIG: LookupConfig[NotificationType] = LookupConfig(
     [
         LookupStr(NotificationType.ALL_NEW_OPPORTUNITIES, 1),
+        LookupStr(NotificationType.SEARCH_UPDATES, 2),
     ]
 )
 

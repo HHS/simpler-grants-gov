@@ -15,3 +15,8 @@ def test_every_notification_reason_has_an_email_type(notification_reason):
 def test_every_notification_type_has_an_email_type(notification_type):
     """The notification queue processor tags each email with the EmailType matching its notification type"""
     assert EmailType(notification_type) == notification_type
+
+
+def test_search_updates_notification_type_maps_to_search_updates_email_type():
+    """Saved search content keeps the existing search_updates SES tag and metrics"""
+    assert EmailType(NotificationType.SEARCH_UPDATES) == EmailType.SEARCH_UPDATES
