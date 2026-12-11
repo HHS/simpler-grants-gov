@@ -71,11 +71,21 @@ To add seed content:
 | `make test`                   | PHPUnit unit tests in `web/modules/custom/*/tests/src/Unit`  |
 | `make composer-audit`         | Composer security advisories                                 |
 
-### Dependency updates
+`make check` runs all four. `composer audit` reads advisories published to Packagist, so it can start failing on a branch that hasn't changed when a new advisory lands. Fix it with `make composer args="update <package> --with-dependencies"` and commit `composer.lock`.
 
-Renovate groups updates to `cms/composer.json`, `cms/Dockerfile` and `cms/docker-compose.yml` into one "CMS" pull request. It doesn't upgrade PHP or the local Postgres image. Upgrade PHP by hand, and keep Postgres at the version the AWS database runs.
+### Checks on pull requests
 
-No CI runs for `cms/` yet. Before approving a CMS update, check out its branch and run `make build composer-install check` and `make release-smoke-test`.
+Pull requests that change `cms/` run these GitHub Actions workflows:
+
+| Workflow                                                                                    | What it checks                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`ci-cms.yml`](../../.github/workflows/ci-cms.yml) (`lint-test`)                            | `make lint`, `make analyze`, `make test` and `make composer-audit`                                                                                              |
+| [`ci-cms.yml`](../../.github/workflows/ci-cms.yml) (`config-check`)                         | Installs Drupal from `config/sync` (`make site-install`), then fails if the installed site differs from `config/sync` (`make config-check`). Also applies seed content. |
+| [`ci-cms-vulnerability-scans.yml`](../../.github/workflows/ci-cms-vulnerability-scans.yml) | Builds the release image and scans it with Hadolint, Trivy, Anchore (Grype) and Dockle through the shared [`vulnerability-scans.yml`](../../.github/workflows/vulnerability-scans.yml) |
+
+If `config-check` fails, the change was made without exporting it. Run `make config-export` locally and commit the changed files in `config/sync`.
+
+The vulnerability scans run only when the image inputs change (`cms/Dockerfile`, `composer.json`, `composer.lock`, or the shared scan ignore files). They don't run on a schedule yet, and nothing deploys the CMS.
 
 ## Release image
 
