@@ -64,6 +64,7 @@ Feature: Apply - Application Form Happy Path
       | PHS 398 Research Plan              |
       | PHS 398 Research Training Program Plan |
       | PHS 398 Career Development Award Supplemental Form |
+      | Research & Related Personal Data |
       | Attachments                        |
       | SF-424 Individual (Generated)      |
       | SF-424 Short                       |
