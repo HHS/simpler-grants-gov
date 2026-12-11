@@ -339,6 +339,10 @@ export async function toggleCheckbox(page: Page, idWithoutHash: string) {
  * Unchecks a checkbox that is currently checked. toggleCheckbox only ever checks (it returns
  * early when the box is already checked), so it can't deselect a filter or clear a default one
  * such as Forecasted.
+ *
+ * USWDS visually hides the checkbox input, so click the visible label.
+ * Avoid uncheck(), which performs an immediate state check and can fail
+ * when the checkbox state is slow to update.
  */
 export async function uncheckCheckbox(page: Page, idWithoutHash: string) {
   const checkBox = page.locator(`input[id="${idWithoutHash}"]`).first();
