@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { type RefObject } from "react";
 
@@ -42,6 +42,9 @@ describe("RemoveUserModal", () => {
         onCancel={cancelHandler}
       />,
     );
+    act(() => {
+      modalReference.current?.toggleModal(undefined, true);
+    });
 
     expect(screen.getByText("header")).toBeVisible();
     expect(screen.getByText("description for Ada Lovelace")).toBeVisible();
@@ -72,6 +75,9 @@ describe("RemoveUserModal", () => {
         onCancel={jest.fn()}
       />,
     );
+    act(() => {
+      modalReference.current?.toggleModal(undefined, true);
+    });
 
     expect(screen.getByRole("button", { name: "removeUser" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "cancel" })).toBeEnabled();
@@ -93,7 +99,7 @@ describe("RemoveUserModal", () => {
       name: "cancel",
     });
 
-    expect(submittingButton).toBeDisabled();
+    expect(submittingButton).toHaveAttribute("aria-disabled", "true");
     expect(cancelButton).toBeDisabled();
   });
 });

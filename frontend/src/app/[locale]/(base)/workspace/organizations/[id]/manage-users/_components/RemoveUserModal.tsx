@@ -4,14 +4,14 @@ import { useTranslations } from "next-intl";
 import React, { RefObject } from "react";
 import {
   Alert,
-  Button,
+  AlertText,
   ButtonGroup,
   ModalFooter,
   ModalRef,
   ModalToggleButton,
 } from "@trussworks/react-uswds";
 
-import { LoadingButton } from "src/components/core/LoadingButton";
+import { PendingActionButton } from "src/components/core/PendingActionButton";
 import { SimplerModal } from "src/components/core/SimplerModal";
 
 export interface RemoveUserModalProps {
@@ -50,27 +50,23 @@ export function RemoveUserModal({
             slim
             type="error"
             noIcon
-            headingLevel="h6"
             role="alert"
             data-testid="remove-user-error"
           >
-            {errorMessage}
+            <AlertText>{errorMessage}</AlertText>
           </Alert>
         </div>
       )}
 
       <ModalFooter>
         <ButtonGroup>
-          {isSubmitting ? (
-            <LoadingButton
-              id="role-change-confirm-button"
-              message={t("removing")}
-            />
-          ) : (
-            <Button type="button" onClick={onConfirm}>
-              {t("removeUser")}
-            </Button>
-          )}
+          <PendingActionButton
+            isPending={isSubmitting}
+            pendingText={t("removing")}
+            onClick={onConfirm}
+          >
+            {t("removeUser")}
+          </PendingActionButton>
           <ModalToggleButton
             modalRef={modalRef}
             closer
@@ -79,6 +75,7 @@ export function RemoveUserModal({
             onClick={onCancel}
             disabled={isSubmitting}
             aria-busy={isSubmitting}
+            data-focus
           >
             {t("cancel")}
           </ModalToggleButton>

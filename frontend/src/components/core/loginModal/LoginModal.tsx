@@ -75,7 +75,7 @@ export const LoginModalBody = ({
       <ModalFooter>
         <div className="usa-button-group">
           <div className="usa-button-group__item">
-            <LoginLink className="usa-button">
+            <LoginLink className="usa-button" data-focus>
               {buttonText}
               <USWDSIcon
                 className="usa-icon margin-right-05 margin-left-neg-05"

@@ -4,7 +4,7 @@ import { ParsedError } from "src/types/generalTypes";
 import { ErrorProps } from "src/types/uiTypes";
 
 import { useTranslations } from "next-intl";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading, AlertText } from "@trussworks/react-uswds";
 
 import GeneralErrorAlert from "src/components/core/GeneralErrorAlert";
 
@@ -28,8 +28,9 @@ export function SearchError({ error }: ErrorProps) {
   // and will only appear in development, prod builds will not include user facing error details
   const ErrorAlert =
     parsedErrorData.details && parsedErrorData.type === "ValidationError" ? (
-      <Alert type="error" heading={t("validationError")} headingLevel="h4">
-        {`Error in ${parsedErrorData.details.field || "a search field"}: ${parsedErrorData.details.message || "adjust your search and try again"}`}
+      <Alert type="error">
+        <AlertHeading level="h4">{t("validationError")}</AlertHeading>
+        <AlertText>{`Error in ${parsedErrorData.details.field || "a search field"}: ${parsedErrorData.details.message || "adjust your search and try again"}`}</AlertText>
       </Alert>
     ) : (
       <GeneralErrorAlert callToAction={t("genericErrorCta")} />

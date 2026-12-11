@@ -2,7 +2,7 @@ import { ApplicationHistory } from "src/types/applicationResponseTypes";
 import { formatTimestamp } from "src/utils/generalUtils";
 
 import { useTranslations } from "next-intl";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertText } from "@trussworks/react-uswds";
 
 import {
   TableCellData,
@@ -77,8 +77,8 @@ const ApplicationTable = ({
 
   if (!applicationHistory.length) {
     return (
-      <Alert type="error" headingLevel="h4" noIcon>
-        {t("error")}
+      <Alert type="error" noIcon>
+        <AlertText>{t("error")}</AlertText>
       </Alert>
     );
   }

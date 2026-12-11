@@ -48,6 +48,7 @@ export function ConfirmPermissionsModal({
             closer
             unstyled
             className="padding-105 text-center"
+            data-focus
           >
             {t("cancel")}
           </ModalToggleButton>

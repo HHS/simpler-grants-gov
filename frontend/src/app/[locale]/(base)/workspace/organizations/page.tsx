@@ -9,7 +9,7 @@ import { UserPrivilegesResponse } from "src/types/userTypes";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { PropsWithChildren } from "react";
-import { Alert, GridContainer } from "@trussworks/react-uswds";
+import { Alert, AlertText, GridContainer } from "@trussworks/react-uswds";
 
 import { AuthenticationGate } from "src/components/core/AuthenticationGate";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
@@ -42,8 +42,8 @@ const OrganizationsErrorPage = () => {
   return (
     <OrganizationsPageWrapper>
       <div className="margin-bottom-15">
-        <Alert slim={true} headingLevel="h6" noIcon={true} type="error">
-          {t("errorMessage")}
+        <Alert slim={true} noIcon={true} type="error">
+          <AlertText>{t("errorMessage")}</AlertText>
         </Alert>
       </div>
     </OrganizationsPageWrapper>

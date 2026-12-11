@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading } from "@trussworks/react-uswds";
 
 export const StartApplicationInfoBanner = () => {
   const t = useTranslations(
@@ -10,13 +10,12 @@ export const StartApplicationInfoBanner = () => {
   return (
     <Alert
       type="info"
-      headingLevel="h4"
-      heading={t("title")}
       noIcon={true}
       slim={false}
       validation={true}
       data-testid="helpful-tips-banner"
     >
+      <AlertHeading level="h4">{t("title")}</AlertHeading>
       <ul
         className="usa-list margin-top-0 font-sans-2xs"
         style={{ marginBottom: 0 }}

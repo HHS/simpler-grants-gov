@@ -45,7 +45,9 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
 
     const toggle = await screen.findByTestId(
       "open-edit-saved-search-modal-button-1",
@@ -95,7 +97,9 @@ describe("EditSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
   });
   it("displays validation error if submitted without a name", async () => {
     const { rerender } = render(
@@ -222,6 +226,9 @@ describe("EditSavedSearchModal", () => {
         savedSearchId="1"
         editText="edit"
       />,
+    );
+    fireEvent.click(
+      screen.getByTestId("open-edit-saved-search-modal-button-1"),
     );
     expect(screen.getByRole("textbox")).toHaveValue("excellent query");
   });

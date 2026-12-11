@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, type RefObject } from "react";
 import {
   Alert,
+  AlertHeading,
+  AlertText,
   Button,
   ModalFooter,
   ModalHeading,
@@ -149,17 +151,18 @@ export const TransferOwnershipModal = ({
     >
       <div aria-live="polite" style={{ minHeight: "3rem" }}>
         <Alert
-          headingLevel="h2"
           type="error"
           noIcon
           slim
           className={shouldShowErrorAlert ? "" : "display-none"}
         >
-          {submitErrorMessage.trim().length > 0
-            ? submitErrorMessage
-            : t("failedFetchingOrganizationErrorMessage")}
-          <br />
-          {contactSupportText}
+          <AlertText>
+            {submitErrorMessage.trim().length > 0
+              ? submitErrorMessage
+              : t("failedFetchingOrganizationErrorMessage")}
+            <br />
+            {contactSupportText}
+          </AlertText>
         </Alert>
       </div>
 
@@ -173,14 +176,9 @@ export const TransferOwnershipModal = ({
         isDisabled={isLoading || isSubmittingTransfer}
       />
 
-      <Alert
-        className="margin-top-4"
-        heading={t("warningTitle")}
-        headingLevel="h2"
-        type="warning"
-        noIcon
-      >
-        {t("warningBody")}
+      <Alert className="margin-top-4" type="warning" noIcon>
+        <AlertHeading level="h2">{t("warningTitle")}</AlertHeading>
+        <AlertText>{t("warningBody")}</AlertText>
       </Alert>
 
       <ModalFooter className="margin-top-4">

@@ -4,14 +4,14 @@ import { useTranslations } from "next-intl";
 import React, { RefObject } from "react";
 import {
   Alert,
-  Button,
+  AlertText,
   ButtonGroup,
   ModalFooter,
   ModalRef,
   ModalToggleButton,
 } from "@trussworks/react-uswds";
 
-import { LoadingButton } from "src/components/core/LoadingButton";
+import { PendingActionButton } from "src/components/core/PendingActionButton";
 import { SimplerModal } from "src/components/core/SimplerModal";
 
 export interface RoleChangeModalProps {
@@ -51,27 +51,23 @@ export function RoleChangeModal({
             slim
             type="error"
             noIcon
-            headingLevel="h6"
             role="alert"
             data-testid="role-change-error"
           >
-            {errorMessage}
+            <AlertText>{errorMessage}</AlertText>
           </Alert>
         </div>
       )}
 
       <ModalFooter>
         <ButtonGroup>
-          {isSubmitting ? (
-            <LoadingButton
-              id="role-change-confirm-button"
-              message={t("saving")}
-            />
-          ) : (
-            <Button type="button" onClick={onConfirm}>
-              {t("confirm")}
-            </Button>
-          )}
+          <PendingActionButton
+            isPending={isSubmitting}
+            pendingText={t("saving")}
+            onClick={onConfirm}
+          >
+            {t("confirm")}
+          </PendingActionButton>
           <ModalToggleButton
             modalRef={modalRef}
             closer
@@ -80,6 +76,7 @@ export function RoleChangeModal({
             onClick={onCancel}
             disabled={isSubmitting}
             aria-busy={isSubmitting}
+            data-focus
           >
             {t("cancel")}
           </ModalToggleButton>
