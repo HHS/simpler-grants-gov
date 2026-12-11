@@ -1,0 +1,29 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://example.gov/form",
+    "Form": "http://example.gov/form",
+    "Glob": "http://example.gov/global"
+  },
+  "root": {
+    "FormRoot": {
+      "Glob:FormVersionIdentifier": {
+        "$const": "1.0"
+      },
+      "Fixed": {
+        "$const": "bar"
+      },
+      "FixedGroup": {
+        "Foo": {
+          "$const": "bar"
+        },
+        "Baz": {
+          "$const": 0
+        }
+      },
+      "Name": {
+        "$field": "name"
+      }
+    }
+  }
+}

@@ -32,7 +32,6 @@ import src.db.models.sam_extract_models as sam_extract_models
 import src.db.models.staging as staging
 import src.db.models.task_models as task_models
 import src.db.models.user_models as user_models
-import src.db.models.workflow_models as workflow_models
 import src.util.datetime_util as datetime_util
 import tests.lib.db_test_models.db_test_models as db_test_models
 from src.api.opportunities_v1.opportunity_schemas import OpportunityVersionSchema
@@ -43,8 +42,6 @@ from src.constants.lookup_constants import (
     ApplicantType,
     ApplicationAuditEvent,
     ApplicationStatus,
-    ApprovalResponseType,
-    ApprovalType,
     CompetitionOpenToApplicant,
     ExternalUserType,
     ExtractType,
@@ -65,8 +62,6 @@ from src.constants.lookup_constants import (
     SamGovImportType,
     SamGovProcessingStatus,
     UserType,
-    WorkflowEntityType,
-    WorkflowType,
 )
 from src.constants.static_role_values import (
     APPLICATION_CONTRIBUTOR,
@@ -81,7 +76,6 @@ from src.db.models.lookup_models import LkCompetitionOpenToApplicant
 from src.form_schema.forms import SF424_v4_0, init_form_registry
 from src.util import file_util
 from src.util.api_key_gen import generate_api_key_id, hash_api_key_id
-from src.workflow.registry.workflow_registry import WorkflowRegistry
 
 # Needed for generating Opportunity Json Blob for OpportunityVersion
 SCHEMA = OpportunityVersionSchema()
@@ -486,6 +480,48 @@ class OpportunityFactory(BaseFactory):
         # and all of these will be set for you on the relevant models
         # See: https://factoryboy.readthedocs.io/en/stable/reference.html#traits
 
+        # Values for testing case- and ASCII-folding for opportunity title sorting. The entropy
+        # ("410982c3") at the end allows a search with just these values in an end-to-end test. Run
+        # `git grep 410982c3` to match this up with tests.
+        has_lower_a_title = factory.Trait(opportunity_title="a1 title prefix — 410982c3")
+        has_upper_a_title = factory.Trait(opportunity_title="A2 title prefix — 410982c3")
+        has_lower_z_title = factory.Trait(opportunity_title="z1 title prefix — 410982c3")
+        has_upper_z_title = factory.Trait(opportunity_title="Z2 title prefix — 410982c3")
+        has_lower_accented_a_title = factory.Trait(opportunity_title="á3 title prefix — 410982c3")
+        has_upper_accented_a_title = factory.Trait(opportunity_title="Á4 title prefix — 410982c3")
+
+        # Values for testing sorting of award floor. The entropy ("9371979c") at the end of the
+        # title allows a search with just these values in an end-to-end test.
+        # Run `git grep 9371979c` to match this up with tests.
+        has_nonzero_award_floor = factory.Trait(
+            current_opportunity_summary__has_nonzero_award_floor=True,
+            opportunity_title="nonzero award floor — 9371979c",
+        )
+        has_zero_award_floor = factory.Trait(
+            current_opportunity_summary__has_zero_award_floor=True,
+            opportunity_title="zero award floor — 9371979c",
+        )
+        has_null_award_floor = factory.Trait(
+            current_opportunity_summary__has_null_award_floor=True,
+            opportunity_title="null award floor — 9371979c",
+        )
+
+        # Values for testing sorting of award ceiling. The entropy ("ebaf8aa1") at the end of the
+        # title allows a search with just these values in an end-to-end test.
+        # Run `git grep ebaf8aa1` to match this up with tests.
+        has_nonzero_award_ceiling = factory.Trait(
+            current_opportunity_summary__has_nonzero_award_ceiling=True,
+            opportunity_title="nonzero award ceiling — ebaf8aa1",
+        )
+        has_zero_award_ceiling = factory.Trait(
+            current_opportunity_summary__has_zero_award_ceiling=True,
+            opportunity_title="zero award ceiling — ebaf8aa1",
+        )
+        has_null_award_ceiling = factory.Trait(
+            current_opportunity_summary__has_null_award_ceiling=True,
+            opportunity_title="null award ceiling — ebaf8aa1",
+        )
+
         no_current_summary = factory.Trait(current_opportunity_summary=None)
 
         # We set a trait for the OpportunitySummaryFactory for each of these as well as set the opportunity status
@@ -783,6 +819,14 @@ class OpportunitySummaryFactory(BaseFactory):
             close_date_description=factory.Faker("paragraph", nb_sentences=30),
         )
 
+        has_nonzero_award_floor = factory.Trait(award_floor=1000)
+        has_zero_award_floor = factory.Trait(award_floor=0)
+        has_null_award_floor = factory.Trait(award_floor=None)
+
+        has_nonzero_award_ceiling = factory.Trait(award_ceiling=1000)
+        has_zero_award_ceiling = factory.Trait(award_ceiling=0)
+        has_null_award_ceiling = factory.Trait(award_ceiling=None)
+
 
 class CurrentOpportunitySummaryFactory(BaseFactory):
     class Meta:
@@ -823,6 +867,16 @@ class CurrentOpportunitySummaryFactory(BaseFactory):
         has_long_descriptions = factory.Trait(
             opportunity_summary__has_long_descriptions=True,
         )
+
+        has_nonzero_award_floor = factory.Trait(opportunity_summary__has_nonzero_award_floor=True)
+        has_zero_award_floor = factory.Trait(opportunity_summary__has_zero_award_floor=True)
+        has_null_award_floor = factory.Trait(opportunity_summary__has_null_award_floor=True)
+
+        has_nonzero_award_ceiling = factory.Trait(
+            opportunity_summary__has_nonzero_award_ceiling=True
+        )
+        has_zero_award_ceiling = factory.Trait(opportunity_summary__has_zero_award_ceiling=True)
+        has_null_award_ceiling = factory.Trait(opportunity_summary__has_null_award_ceiling=True)
 
 
 class AssistanceListingFactory(BaseFactory):
@@ -2585,6 +2639,23 @@ class ForeignTcertificatesFactory(BaseFactory):
     is_selfsigned = "Y"
 
 
+class ForeignVAllApplicationsFactory(BaseFactory):
+    class Meta:
+        model = foreign.application.VAllApplications
+
+    processid = factory.Sequence(lambda n: str(1000 + n))
+    workspace_id = factory.Sequence(lambda n: str(2000 + n))
+    submission_method = "Workspace"
+    status = "Validated"
+    datereceived = factory.LazyFunction(
+        lambda: datetime_util.get_now_us_eastern_datetime().strftime("%Y%m%d%H%M%S")
+    )
+    org_duns = factory.Faker("numerify", text="##########")
+    competitionid = factory.Sequence(lambda n: str(3000 + n))
+    org_exclusion_flag = "No"
+    org_delinq_flag = "No"
+
+
 class VuserAccountFactory(BaseFactory):
     class Meta:
         abstract = True
@@ -3119,108 +3190,6 @@ class LegacyOrganizationCertificateFactory(BaseLegacyCertificateFactory):
 
     organization_id = factory.LazyAttribute(lambda o: o.organization.organization_id)
     organization = factory.SubFactory(OrganizationFactory)
-
-
-class WorkflowFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.Workflow
-
-    workflow_id = Generators.UuidObj
-    workflow_type = WorkflowType.BASIC_TEST_WORKFLOW
-    current_workflow_state = "start"
-    is_active = True
-
-    opportunity = None
-    application = None
-    application_submission = None
-
-    @classmethod
-    def _create(cls, model_class, *args, **kwargs):
-        workflow_type = kwargs.get(
-            "workflow_type",
-            WorkflowType.BASIC_TEST_WORKFLOW,
-        )
-
-        entity_fields = {
-            WorkflowEntityType.OPPORTUNITY: "opportunity",
-            WorkflowEntityType.APPLICATION: "application",
-            WorkflowEntityType.APPLICATION_SUBMISSION: "application_submission",
-        }
-
-        supplied_entities = [
-            field_name
-            for field_name in entity_fields.values()
-            if kwargs.get(field_name) is not None
-        ]
-
-        if len(supplied_entities) > 1:
-            raise ValueError(
-                "WorkflowFactory requires exactly one workflow entity; "
-                f"received: {', '.join(sorted(supplied_entities))}"
-            )
-
-        if not supplied_entities:
-            config, _ = WorkflowRegistry.get_state_machine_for_workflow_type(workflow_type)
-
-            factory_by_entity_type = {
-                WorkflowEntityType.OPPORTUNITY: OpportunityFactory,
-                WorkflowEntityType.APPLICATION: ApplicationFactory,
-                WorkflowEntityType.APPLICATION_SUBMISSION: (ApplicationSubmissionFactory),
-            }
-
-            entity_factory = factory_by_entity_type.get(config.entity_type)
-            entity_field = entity_fields.get(config.entity_type)
-
-            if entity_factory is None or entity_field is None:
-                raise ValueError(
-                    "WorkflowFactory does not have a factory configured for "
-                    f"workflow entity type {config.entity_type}"
-                )
-
-            kwargs[entity_field] = entity_factory.create()
-
-        return super()._create(model_class, *args, **kwargs)
-
-
-class WorkflowEventHistoryFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.WorkflowEventHistory
-
-    event_id = Generators.UuidObj
-    event_data = {}
-    sent_at = Generators.UtcNow
-    is_successfully_processed = True
-
-
-class WorkflowAuditFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.WorkflowAudit
-
-    workflow_audit_id = Generators.UuidObj
-    acting_user = factory.SubFactory(UserFactory)
-    acting_user_id = factory.LazyAttribute(lambda o: o.acting_user.user_id)
-    transition_event = "process"
-    source_state = "start"
-    target_state = "end"
-
-
-class WorkflowApprovalFactory(BaseFactory):
-    class Meta:
-        model = workflow_models.WorkflowApproval
-
-    workflow_approval_id = Generators.UuidObj
-
-    workflow = factory.SubFactory(WorkflowFactory)
-    workflow_id = factory.LazyAttribute(lambda a: a.workflow.workflow_id)
-
-    approving_user = factory.SubFactory(UserFactory)
-    approving_user_id = factory.LazyAttribute(lambda a: a.approving_user.user_id)
-    approval_type = factory.fuzzy.FuzzyChoice(ApprovalType)
-    is_still_valid = True
-    approval_response_type = ApprovalResponseType.APPROVED
-
-    event = factory.SubFactory(WorkflowEventHistoryFactory)
-    event_id = factory.LazyAttribute(lambda a: a.event.event_id)
 
 
 class ApplicationSubmissionRetrievedFactory(BaseFactory):

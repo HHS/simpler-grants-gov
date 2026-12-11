@@ -155,7 +155,7 @@
           "kind": "field",
           "id": "primary-site-address-zip-code",
           "label": "Zip / Postal Code",
-          "help_text": "Enter the zip / postal code. This field is required if the country is the United States.",
+          "help_text": "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
           "required": "Conditional (when the site country is USA: UNITED STATES; if US, minLength 9)",
           "type": "Text input",
           "widget": "TextWidget",
@@ -319,7 +319,7 @@
           "kind": "field",
           "id": "additional-sites-address-zip-code",
           "label": "Zip / Postal Code",
-          "help_text": "Enter the zip / postal code. This field is required if the country is the United States.",
+          "help_text": "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
           "required": "Conditional (when this additional site exists and its country is USA: UNITED STATES; if US, minLength 9)",
           "type": "Text input",
           "widget": "TextWidget",
@@ -372,7 +372,6 @@
   ],
   "notes": [
     "This definition reuses the prior source reconciliation and SGG-compatible candidate on the consolidated library foundation. It compiles the answer schema and UI, with representative examples and scoped entry tests. Source-policy, authenticated service, XML and production acceptance remain separate.",
-    "DAT 0-0 burden statement: Clicking displays burden statement: \nSF-424 PROJECT/PERFORMANCE SITE LOCATION(S) FORM (4040-0010)\n\nAccording to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0010. The time required to complete this information collection is estimated to average 14 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.\n\nAgency   Total  Average     Burden               Total Burden\n              Responses         per response in    Hours\n                                       Hours\n\nNSF       34000                10/60                    5667\nVA         750                    20/60                    250\nUSAID    300                    5/60                      25\nIMLS      420                    5/60                      35\nDOD      12210                 4/60                      814\nHHS      122339                11/60                    22429\nDOI        76132                 19/60                    24108\nSSA       2000                   2/60                     67\nNEA 5    345                     5/60                    445\nDOJ 3    4471                    15/60                  8618\nUSDA    7150                    10/60                  1192\nEPA      15264                   5/60                   1272\nHUD      9100                     30/60                 4550\nNASA    9435                    15/60                  2359\nNARA    150                      10/60                  25\nNEH      3750                     15/60                  938\nDOT      3400                     53/60                  3003\nED        14191                   10/60                  2365\nDOE      7150                     20/60                  2383\nDHS      23                        30/60                  12\nTotal      357580                                           80557\n\n80557 total hrs. x 60 minutes = 4833420 total minutes.\n4833420 / 357580 total responses = 14 minutes per response.",
     "The primary site is present. Other sites are optional; Street1, City and Country become required when an other-site entry exists. Their conditional requiredness is recorded in field text, not proven as executable behavior by parity.",
     "DAT 1-07/2-08: State is active and required for a US country and inactive otherwise. DAT 1-08/2-08a: Province is inactive for US and active otherwise. DAT 1-10/2-10: ZIP is required with minimum nine characters for US; optional otherwise. Field constraints retain the general XSD bounds of 1..30.",
     "DAT 1-11/2-11 requires congressional-district format **-***: six characters, hyphen third. The XSD provides bounds but omits this pattern. The plan preserves the DAT rule and records that source-layer difference.",
@@ -380,7 +379,8 @@
     "DAT 3-1 Delete Entry removes the current other-site entry and is enabled only when more than one exists. DAT 3-2 Next Site requires a valid current entry and is disabled on the 299th entry. The current shared list supplies add/edit/remove capture, not the legacy current-entry-validity/Next Site workflow. These source interaction obligations remain explicit; navigation controls are not answer fields.",
     "DAT 3-3 overflow attachment becomes active only after 299 other-site entries. Its help and source document purpose are retained; UUID upload-ID versus XML file-descriptor representation remains a later integration choice.",
     "Proposed answer paths retain the existing SGG primary_site, additional_sites, submitting_as_individual, uei and additional_locations_attachment names at 1858f9a6f7052b101346eada88c9fba95b1ef208. Boolean checkboxes require the existing Yes/No XML projection; source enumeration is not a JSON boolean enum. Attachment value is omitted until a real uploaded-attachment UUID is available; no transport object is invented.",
-    "Demonstration answers are fictional, internally coherent examples rather than production identities. Realistic examples omit inapplicable Province from US addresses and do not contain attachment UUIDs without uploaded files. State-plus-Province and five-digit US ZIP probes remain separate negative/policy cases."
+    "Demonstration answers are fictional, internally coherent examples rather than production identities. Realistic examples omit inapplicable Province from US addresses and do not contain attachment UUIDs without uploaded files. State-plus-Province and five-digit US ZIP probes remain separate negative/policy cases.",
+    "Burden Statement: the DAT's agency table (DAT 0-0) splits two response counts with a space (\"NEA 5 345\" and \"DOJ 3 4471\"). The form shows them as 5345 and 34471, which match the table's totals."
   ],
   "description": "Project/performance site location definition and source plan for the primary site, up to 299 additional sites and the overflow attachment reference (FID723 v4.0). Reuses existing address, organization and attachment questions. The native preview is a library-side proof; SGG service and XML integration remain separate.",
   "omb_number": "4040-0010",

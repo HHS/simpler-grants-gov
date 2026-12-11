@@ -87,6 +87,11 @@ model Address {
 
   /** Select the state. This field is required if the country is the United States. */
   @UI.label("State")
+  @UI.enabledWhen(
+    Address.country,
+    Questions.Types.CountryCode.USA,
+    #{ whileUnanswered: true }
+  )
   state?: Questions.Types.StateCode;
 
   /** Enter the province. */
@@ -113,4 +118,9 @@ model AddressZipPlusFour is Questions.Types.Address;
   AddressZipPlusFour.country,
   Questions.Types.CountryCode.USA,
   #{ minLength: 9 }
+);
+
+@@doc(
+  AddressZipPlusFour.zipCode,
+  "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required."
 );

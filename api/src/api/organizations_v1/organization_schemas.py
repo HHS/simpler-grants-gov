@@ -2,7 +2,7 @@ from src.api.schemas.extension import Schema, fields
 from src.api.schemas.extension.field_validators import Email, Length, validators
 from src.api.schemas.response_schema import AbstractResponseSchema, PaginationMixinSchema
 from src.api.schemas.search_schema import StrSearchSchemaBuilder
-from src.api.schemas.shared_schema import RoleSchema
+from src.api.schemas.shared_schema import OrganizationApplicationSchema, RoleSchema
 from src.constants.lookup_constants import LegacyUserStatus, OrganizationInvitationStatus
 from src.pagination.pagination_schema import generate_pagination_schema
 
@@ -133,14 +133,82 @@ class OrganizationListRolesResponseSchema(AbstractResponseSchema):
     data = fields.List(fields.Nested(RoleSchema), metadata={"description": "Role information"})
 
 
+class OrganizationListApplicationsResponseSchema(AbstractResponseSchema):
+    """Schema for POST /organizations/:organization_id/applications/list response"""
+
+    data = fields.List(
+        fields.Nested(OrganizationApplicationSchema),
+        metadata={"description": "List of the organization's applications"},
+    )
+
+
+class ApplicationRoleGrantSchema(Schema):
+    application_id = fields.UUID(
+        required=True,
+        metadata={"description": "ID of an application owned by the organization"},
+    )
+    role_ids = fields.List(
+        fields.UUID(required=True),
+        required=True,
+        validate=Length(min=1),
+        metadata={"description": "Granular application role IDs for this application"},
+    )
+
+
 class OrganizationUpdateUserRolesRequestSchema(Schema):
-    role_ids = fields.List(fields.UUID(required=True), validate=Length(min=1))
+    role_ids = fields.List(
+        fields.UUID(required=True),
+        required=True,
+        validate=Length(min=1),
+        metadata={
+            "description": "Exactly one base role (Admin, Collaborator, or Member), plus any granular application roles granted organization-wide"
+        },
+    )
+    individual_application_roles = fields.List(
+        fields.Nested(ApplicationRoleGrantSchema),
+        load_default=list,
+        metadata={
+            "description": "Full replacement of the user's per-application roles in the organization. Defaults to an empty list."
+        },
+    )
+    is_external = fields.Boolean(
+        allow_none=True,
+        load_default=None,
+        metadata={
+            "description": "Whether the user is external to the organization. Null or omitted leaves it unchanged."
+        },
+    )
+
+
+class ApplicationRoleAssignmentSchema(Schema):
+    application_id = fields.UUID(metadata={"description": "Application unique identifier"})
+    roles = fields.List(
+        fields.Nested(RoleSchema),
+        metadata={"description": "Granular application roles for this application"},
+    )
+
+
+class OrganizationUpdateUserRolesDataSchema(Schema):
+    roles = fields.List(
+        fields.Nested(RoleSchema),
+        metadata={"description": "User roles in this organization"},
+    )
+    individual_application_roles = fields.List(
+        fields.Nested(ApplicationRoleAssignmentSchema),
+        metadata={"description": "User roles on individual applications in this organization"},
+    )
+    is_external = fields.Boolean(
+        metadata={"description": "Whether the user is external to the organization"},
+    )
 
 
 class OrganizationUpdateUserRolesResponseSchema(AbstractResponseSchema):
     """Schema for PUT /organizations/:organization_id/users/:user_id"""
 
-    data = fields.List(fields.Nested(RoleSchema), metadata={"description": "Role information"})
+    data = fields.Nested(
+        OrganizationUpdateUserRolesDataSchema,
+        metadata={"description": "The user's updated roles"},
+    )
 
 
 class OrganizationRemoveUserResponseSchema(AbstractResponseSchema):

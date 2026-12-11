@@ -14,6 +14,7 @@ import pytest
 
 from tests.src.form_schema.parity.discrepancy import DiscrepancyKind
 from tests.src.form_schema.parity.json_schema.diffs import (
+    attachments,
     budget_narrative,
     epa_key_contacts,
     key_contacts,
@@ -22,6 +23,8 @@ from tests.src.form_schema.parity.json_schema.diffs import (
     project_abstract,
     project_abstract_summary,
     project_narrative,
+    sf424,
+    sf424_short,
 )
 from tests.src.form_schema.parity.json_schema.harness import flatten_schema, flatten_ui
 from tests.src.form_schema.parity.json_schema.harness.compare import (
@@ -33,6 +36,7 @@ from tests.src.form_schema.parity.json_schema.harness.form_diff import FormDiff
 
 # One `FormDiff` per generated form, from `diffs/`.
 DIFFS: list[FormDiff] = [
+    attachments.DIFF,
     key_contacts.DIFF,
     epa_key_contacts.DIFF,
     performance_sites.DIFF,
@@ -41,6 +45,8 @@ DIFFS: list[FormDiff] = [
     other_narrative.DIFF,
     project_abstract.DIFF,
     project_abstract_summary.DIFF,
+    sf424_short.DIFF,
+    sf424.DIFF,
 ]
 
 

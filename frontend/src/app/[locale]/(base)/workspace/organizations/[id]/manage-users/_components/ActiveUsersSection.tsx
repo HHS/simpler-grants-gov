@@ -1,27 +1,39 @@
 import { RemoveUserButton } from "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/RemoveUserButton";
 import { RoleManager } from "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/RoleManager";
+import {
+  ORG_COLLABORATOR_ROLE_ID,
+  ORGANIZATION_BASE_ROLE_IDS,
+} from "src/constants/roles";
 import type { FetchedResource } from "src/types/authTypes";
 import type { UserDetail, UserRole } from "src/types/userTypes";
 import { formatFullName } from "src/utils/userNameUtils";
 
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { ErrorMessage, GridContainer } from "@trussworks/react-uswds";
 
 import {
   TableCellData,
   TableWithResponsiveHeader,
 } from "src/components/core/TableWithResponsiveHeader";
+import { USWDSIcon } from "src/components/core/USWDSIcon";
 
 interface ActiveUsersSectionProps {
   organizationId: string;
   activeUsers: FetchedResource;
   roles: FetchedResource;
+  // Feature flag is on and the current user can manage organization members
+  showManagePermissions?: boolean;
+  // Feature flag is on
+  showExternal?: boolean;
 }
 
 export async function ActiveUsersSection({
   organizationId,
   activeUsers,
   roles,
+  showManagePermissions = false,
+  showExternal = false,
 }: ActiveUsersSectionProps) {
   const t = await getTranslations("ManageUsers");
 
@@ -51,9 +63,13 @@ export async function ActiveUsersSection({
   const rolesFetchFailed = Boolean(rolesError);
 
   const tableHeaders: TableCellData[] = [
-    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.emailHeading") },
+    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.roleHeading") },
+    ...(showExternal ? [{ cellData: t("usersTable.externalHeading") }] : []),
+    ...(showManagePermissions
+      ? [{ cellData: t("usersTable.managePermissionsHeading") }]
+      : []),
     { cellData: t("usersTable.actionsHeading") },
   ];
 
@@ -63,14 +79,14 @@ export async function ActiveUsersSection({
       const isEbizPoc =
         (user as UserDetail & { is_ebiz_poc?: boolean }).is_ebiz_poc === true;
 
-      // Note: This does not take into account the case where a user has multiple roles
-      // I assume the user's first role as their "current" role.
-      // If the user has no roles, fall back to the first available org role,
+      // Collaborators also hold granular application roles, so the first role
+      // isn't always the base role. Pick the Admin, Member or Collaborator role.
+      // If the user has no base role, fall back to the first available org role,
       // otherwise leave it empty so we render read-only text.
-      const currentRoleId =
-        user.roles && user.roles.length > 0
-          ? user.roles[0].role_id
-          : (availableRoles[0]?.role_id ?? "");
+      const baseRoleId = user.roles?.find((role) =>
+        ORGANIZATION_BASE_ROLE_IDS.includes(role.role_id),
+      )?.role_id;
+      const currentRoleId = baseRoleId ?? availableRoles[0]?.role_id ?? "";
 
       // We only allow editing when:
       // - the roles fetch succeeded
@@ -88,9 +104,36 @@ export async function ActiveUsersSection({
 
       const rowClassName = isEbizPoc ? "text-base-dark" : undefined;
 
+      // Only Collaborator rows link to manage-permissions. Admin rows get no link.
+      const isCollaborator = baseRoleId === ORG_COLLABORATOR_ROLE_ID;
+
+      // On mobile the long column label sits right next to the link, so the
+      // link gets a small left margin there.
+      const managePermissionsCell = {
+        cellData: isCollaborator ? (
+          <Link
+            href={`/workspace/organizations/${organizationId}/manage-users/${user.user_id}/manage-permissions`}
+            className="display-inline-flex flex-align-center margin-left-1 tablet-lg:margin-left-0"
+            data-testid={`manage-permissions-link-${user.user_id}`}
+          >
+            <USWDSIcon name="edit" className="usa-icon margin-right-05" />
+            {t("usersTable.editPermissions")}{" "}
+            {/* every row has the same visible label, so name the user for screen readers */}
+            <span className="usa-sr-only">
+              {t("usersTable.editPermissionsFor", {
+                name: name || user.email,
+              })}
+            </span>
+          </Link>
+        ) : (
+          ""
+        ),
+        className: rowClassName,
+      };
+
       return [
-        { cellData: name, className: rowClassName },
         { cellData: user.email, className: rowClassName },
+        { cellData: name, className: rowClassName },
         {
           cellData: (
             <RoleManager
@@ -103,6 +146,15 @@ export async function ActiveUsersSection({
           ),
           className: rowClassName,
         },
+        ...(showExternal
+          ? [
+              {
+                cellData: user.is_external ? t("usersTable.externalLabel") : "",
+                className: rowClassName,
+              },
+            ]
+          : []),
+        ...(showManagePermissions ? [managePermissionsCell] : []),
         {
           cellData: (
             <RemoveUserButton

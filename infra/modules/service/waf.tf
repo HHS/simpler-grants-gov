@@ -3,7 +3,9 @@
 # /nofos/readability* paths only redirect and need no coverage. Use anchored
 # alternatives without captures for AWS WAF regex compatibility.
 locals {
-  pdf_readability_managed_priority_offset = var.pdf_readability_waf == null ? 0 : 2
+  # Priority 0 is the IP block rule.
+  pdf_readability_priority_base           = 1
+  pdf_readability_managed_priority_offset = local.pdf_readability_priority_base + (var.pdf_readability_waf == null ? 0 : 2)
   # Bot rules sit before managed groups, whose Allow overrides would otherwise terminate evaluation.
   bot_priority_base       = local.pdf_readability_managed_priority_offset
   managed_priority_offset = local.bot_priority_base + (var.bot_protection_waf == null ? 0 : 2)
@@ -11,7 +13,7 @@ locals {
 }
 
 resource "aws_wafv2_web_acl" "waf" {
-  count = var.enable_load_balancer ? 1 : 0
+  count = local.has_public_alb ? 1 : 0
   name  = "${var.service_name}-wafv2-web-acl"
   scope = "REGIONAL"
 
@@ -25,13 +27,50 @@ resource "aws_wafv2_web_acl" "waf" {
     sampled_requests_enabled   = true
   }
 
+  # First so no managed-group Allow override can admit a listed IP.
+  rule {
+    name     = "Block-ThreatIntelIPs"
+    priority = 0
+
+    action {
+      block {}
+    }
+
+    statement {
+      or_statement {
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.blocked_ips[0].arn
+          }
+        }
+        # Behind CloudFront/API Gateway the source IP is the proxy; the client is in X-Forwarded-For.
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.blocked_ips[0].arn
+            ip_set_forwarded_ip_config {
+              header_name       = "X-Forwarded-For"
+              fallback_behavior = "NO_MATCH"
+              position          = "ANY"
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "Block-ThreatIntelIPs"
+      sampled_requests_enabled   = true
+    }
+  }
+
   # These controls must precede terminating Allow overrides in managed groups.
   # Null leaves every existing managed priority unchanged for other services.
   dynamic "rule" {
     for_each = var.pdf_readability_waf == null ? [] : [var.pdf_readability_waf]
     content {
       name     = "NOFO-PDFReadability-EmergencyBlock"
-      priority = 0
+      priority = local.pdf_readability_priority_base
 
       action {
         dynamic "block" {
@@ -85,7 +124,7 @@ resource "aws_wafv2_web_acl" "waf" {
     for_each = var.pdf_readability_waf == null ? [] : [var.pdf_readability_waf]
     content {
       name     = "NOFO-PDFReadability-UploadRate"
-      priority = 1
+      priority = local.pdf_readability_priority_base + 1
 
       action {
         dynamic "block" {
@@ -462,14 +501,14 @@ resource "aws_wafv2_web_acl" "waf" {
 
 resource "aws_cloudwatch_log_group" "WafWebAclLoggroup" {
   # checkov:skip=CKV_AWS_158: The KMS key triggered an operation error
-  count             = var.enable_load_balancer ? 1 : 0
+  count             = local.has_public_alb ? 1 : 0
   name              = "aws-waf-logs-wafv2-web-acl-${var.service_name}"
   retention_in_days = 1827 # 5 years
 }
 
 # Associate WAF with the cloudwatch logging group
 resource "aws_wafv2_web_acl_logging_configuration" "WafWebAclLogging" {
-  count                   = var.enable_load_balancer ? 1 : 0
+  count                   = local.has_public_alb ? 1 : 0
   log_destination_configs = [aws_cloudwatch_log_group.WafWebAclLoggroup[0].arn]
   resource_arn            = aws_wafv2_web_acl.waf[0].arn
   depends_on = [
@@ -481,7 +520,7 @@ resource "aws_wafv2_web_acl_logging_configuration" "WafWebAclLogging" {
 # Policy from terraform docs
 # Associate WAF with load balancer
 resource "aws_wafv2_web_acl_association" "WafWebAclAssociation" {
-  count        = var.enable_load_balancer ? 1 : 0
+  count        = local.has_public_alb ? 1 : 0
   resource_arn = aws_lb.alb[0].arn
   web_acl_arn  = aws_wafv2_web_acl.waf[0].arn
   depends_on = [

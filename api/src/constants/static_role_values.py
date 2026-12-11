@@ -20,7 +20,7 @@ def get_link_privileges(role_id: uuid.UUID, privilege: list[Privilege]) -> list[
 ORG_ADMIN_ID = uuid.UUID("446bafb9-41ee-46ac-8584-889aedcd5142")
 ORG_ADMIN = Role(
     role_id=ORG_ADMIN_ID,
-    role_name="Organization Admin",
+    role_name="Admin",
     is_core=True,
     link_privileges=get_link_privileges(
         ORG_ADMIN_ID,
@@ -40,10 +40,13 @@ ORG_ADMIN = Role(
 )
 
 ORG_MEMBER_ID = uuid.UUID("336a530f-a356-4fbd-85ef-bc0ce18f89c8")
+# is_core=False: Member is retired in favor of Collaborator. Existing Member
+# assignments are backfilled to Collaborator by the
+# migrate_members_to_collaborator_role migration;
 ORG_MEMBER = Role(
     role_id=ORG_MEMBER_ID,
     role_name="Organization Member",
-    is_core=True,
+    is_core=False,
     link_privileges=get_link_privileges(
         ORG_MEMBER_ID,
         [
@@ -62,15 +65,13 @@ ORG_MEMBER = Role(
 
 # Role for collaborators within an organization.
 # Grants no application privileges - those are granted separately via the
-# granular application roles below. is_core=False initially so it does not
-# appear in the organization role-management endpoint's selectable list.
-# This role's is_core will be set to True when it becomes a core role in
-# the future, replacing Member.
+# granular application roles below. is_core=True so it appears in the
+# organization role-management endpoint's selectable list, replacing Member.
 ORG_COLLABORATOR_ID = uuid.UUID("1850d6f8-588d-4d0e-a65a-753d4ca005b1")
 ORG_COLLABORATOR = Role(
     role_id=ORG_COLLABORATOR_ID,
     role_name="Collaborator",
-    is_core=False,
+    is_core=True,
     link_privileges=get_link_privileges(
         ORG_COLLABORATOR_ID,
         [
@@ -145,6 +146,13 @@ SUBMIT_APPLICATIONS = Role(
     ],
 )
 
+# Every organization user has exactly one of these base roles
+ORGANIZATION_BASE_ROLE_IDS = frozenset({ORG_ADMIN_ID, ORG_MEMBER_ID, ORG_COLLABORATOR_ID})
+
+GRANULAR_APPLICATION_ROLE_IDS = frozenset(
+    {VIEW_APPLICATIONS_ID, MODIFY_APPLICATIONS_ID, SUBMIT_APPLICATIONS_ID}
+)
+
 ############################
 # Core Application Roles
 ############################
@@ -210,38 +218,6 @@ LEGACY_AGENCY_S2S_ROLE = Role(
 )
 
 ############################
-# Core Opportunity Roles
-############################
-
-GRANTOR_PROGRAM_OFFICER_ID = uuid.UUID("66b4238b-8f22-4996-b6ba-712958fd5631")
-GRANTOR_PROGRAM_OFFICER = Role(
-    role_id=GRANTOR_PROGRAM_OFFICER_ID,
-    role_name="Grantor Program Officer",
-    is_core=True,
-    link_privileges=get_link_privileges(
-        GRANTOR_PROGRAM_OFFICER_ID,
-        [Privilege.PROGRAM_OFFICER_APPROVAL],
-    ),
-    link_role_types=[
-        LinkRoleRoleType(role_id=GRANTOR_PROGRAM_OFFICER_ID, role_type=RoleType.AGENCY)
-    ],
-)
-
-GRANTOR_BUDGET_OFFICER_ID = uuid.UUID("4d00cb3c-0cc5-4876-8e09-7067ae0530a2")
-GRANTOR_BUDGET_OFFICER = Role(
-    role_id=GRANTOR_BUDGET_OFFICER_ID,
-    role_name="Grantor Budget Officer",
-    is_core=True,
-    link_privileges=get_link_privileges(
-        GRANTOR_BUDGET_OFFICER_ID,
-        [Privilege.BUDGET_OFFICER_APPROVAL],
-    ),
-    link_role_types=[
-        LinkRoleRoleType(role_id=GRANTOR_BUDGET_OFFICER_ID, role_type=RoleType.AGENCY)
-    ],
-)
-
-############################
 # Core Internal Roles
 ############################
 
@@ -271,34 +247,6 @@ E2E_TEST_USER_ROLE = Role(
     link_role_types=[LinkRoleRoleType(role_id=E2E_TEST_USER_ROLE_ID, role_type=RoleType.INTERNAL)],
 )
 
-SYSTEM_WORKFLOW_USER_ROLE_ID = uuid.UUID("18258804-a281-41cd-9afb-06061fa7593c")
-SYSTEM_WORKFLOW_USER_ROLE = Role(
-    role_id=SYSTEM_WORKFLOW_USER_ROLE_ID,
-    role_name="System Workflow Role",
-    is_core=True,
-    link_privileges=get_link_privileges(
-        SYSTEM_WORKFLOW_USER_ROLE_ID, [Privilege.INTERNAL_WORKFLOW_ACCESS]
-    ),
-    link_role_types=[
-        LinkRoleRoleType(role_id=SYSTEM_WORKFLOW_USER_ROLE_ID, role_type=RoleType.INTERNAL),
-    ],
-)
-
-# Role for us to give our own users for testing workflows
-# Allowed to send any event to the event API
-INTERNAL_WORKFLOW_USER_ROLE_ID = uuid.UUID("df17eaaf-701b-4b9f-9a88-0406beabc68e")
-INTERNAL_WORKFLOW_USER_ROLE = Role(
-    role_id=INTERNAL_WORKFLOW_USER_ROLE_ID,
-    role_name="Internal Workflow User",
-    is_core=True,
-    link_privileges=get_link_privileges(
-        INTERNAL_WORKFLOW_USER_ROLE_ID, [Privilege.INTERNAL_WORKFLOW_EVENT_SEND]
-    ),
-    link_role_types=[
-        LinkRoleRoleType(role_id=INTERNAL_WORKFLOW_USER_ROLE_ID, role_type=RoleType.INTERNAL),
-    ],
-)
-
 INTERNAL_S3_SCANNER_ROLE_ID = uuid.UUID("49388bd7-c36a-4977-b8e7-bac32c7a8f77")
 INTERNAL_S3_SCANNER_ROLE = Role(
     role_id=INTERNAL_S3_SCANNER_ROLE_ID,
@@ -326,22 +274,18 @@ E2E_TEST_USER_MANAGER_ROLE = Role(
 
 CORE_ROLES = [
     ORG_ADMIN,
-    ORG_MEMBER,
+    ORG_COLLABORATOR,
     APPLICATION_OWNER,
     APPLICATION_CONTRIBUTOR,
     E2E_TEST_USER_ROLE,
     LEGACY_AGENCY_S2S_ROLE,
     NAVA_INTERNAL_ROLE,
-    SYSTEM_WORKFLOW_USER_ROLE,
-    INTERNAL_WORKFLOW_USER_ROLE,
-    GRANTOR_PROGRAM_OFFICER,
-    GRANTOR_BUDGET_OFFICER,
     INTERNAL_S3_SCANNER_ROLE,
     E2E_TEST_USER_MANAGER_ROLE,
 ]
 
 NON_CORE_ROLES = [
-    ORG_COLLABORATOR,
+    ORG_MEMBER,
     VIEW_APPLICATIONS,
     MODIFY_APPLICATIONS,
     SUBMIT_APPLICATIONS,

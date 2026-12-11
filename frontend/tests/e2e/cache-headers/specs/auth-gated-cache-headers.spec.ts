@@ -6,6 +6,7 @@
  * @scenario Signed-in public pages are not stored
  * @scenario Old saved and applications paths land on private workspace pages
  * @scenario Print pages are not stored
+ * @scenario Signed-out post-sign-in redirect page is not stored
  */
 
 import { APIResponse, expect, test } from "@playwright/test";
@@ -115,6 +116,25 @@ test.describe("public pages", () => {
         });
         expect(response.headers()["cache-control"], path).toBe(
           "no-store, max-age=0",
+        );
+        expect(response.headers()["x-robots-tag"], path).toBeUndefined();
+      }
+    },
+  );
+});
+
+test.describe("post-sign-in redirect page", () => {
+  test(
+    "is not stored when signed out with a saved sign-in destination",
+    { tag: [FULL_REGRESSION] },
+    async ({ request }) => {
+      for (const path of ["/login", "/es/login"]) {
+        const response = await request.get(path, {
+          headers: { Cookie: "login-redirect-fallback=%2Fworkspace" },
+        });
+        expect(response.status(), path).toBe(200);
+        expect(response.headers()["cache-control"], path).toBe(
+          "no-store, must-revalidate",
         );
         expect(response.headers()["x-robots-tag"], path).toBeUndefined();
       }
