@@ -323,6 +323,7 @@ class OrganizationAuditEvent(StrEnum):
     USER_ADDED = "user_added"
     USER_UPDATED = "user_updated"
     USER_REMOVED = "user_removed"
+    USER_EXTERNAL_STATUS_UPDATED = "user_external_status_updated"
 
 
 class FileScanStatus(StrEnum):
