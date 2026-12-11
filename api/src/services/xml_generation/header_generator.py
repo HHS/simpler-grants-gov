@@ -1,7 +1,5 @@
 """Submission XML generation."""
 
-import base64
-import hashlib
 import logging
 from datetime import date
 
@@ -24,16 +22,20 @@ class SubmissionXMLGenerator:
         self.opportunity = self.competition.opportunity
 
     def _create_root_element_with_hash(
-        self, root_name: str, nsmap: dict, global_namespace: str, hash_value: str | None
+        self, root_name: str, nsmap: dict, global_namespace: str
     ) -> lxml_etree.Element:
-        """Create root element with schemaVersion and optional HashValue."""
+        """Create root element with schemaVersion and HashValue.
+
+        We set hashAlgorithm="none" and HashValue="0" because the legacy Grants.gov hashing
+        algorithm is unknown and cannot be reproduced. This makes it explicit to any consumer
+        that no hash is being computed.
+        """
         root = lxml_etree.Element(root_name, nsmap=nsmap)
         root.set(f"{{{global_namespace}}}schemaVersion", "1.0")
 
-        if hash_value:
-            hash_element = lxml_etree.SubElement(root, f"{{{global_namespace}}}HashValue")
-            hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "SHA-1")
-            hash_element.text = hash_value
+        hash_element = lxml_etree.SubElement(root, f"{{{global_namespace}}}HashValue")
+        hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "none")
+        hash_element.text = "AA=="
 
         return root
 
@@ -58,7 +60,6 @@ class SubmissionXMLGenerator:
             f"{{{HEADER_NAMESPACES['header']}}}GrantSubmissionHeader",
             nsmap,
             HEADER_NAMESPACES["glob"],
-            self._calculate_hash_value(),
         )
 
         # Namespace redeclarations are handled via nsmap in lxml
@@ -83,7 +84,9 @@ class SubmissionXMLGenerator:
         return self._generate_xml_string(root, pretty_print)
 
     def generate_footer_xml(
-        self, application_submission: ApplicationSubmission, pretty_print: bool = True
+        self,
+        application_submission: ApplicationSubmission,
+        pretty_print: bool = True,
     ) -> str:
         nsmap = {
             None: FOOTER_NAMESPACES["footer"],
@@ -100,9 +103,6 @@ class SubmissionXMLGenerator:
             f"{{{FOOTER_NAMESPACES['footer']}}}GrantSubmissionFooter",
             nsmap,
             FOOTER_NAMESPACES["glob"],
-            self._calculate_footer_hash_value(
-                received_datetime, submitter_name, application_submission.legacy_tracking_number
-            ),
         )
 
         footer_ns = FOOTER_NAMESPACES["footer"]
@@ -170,33 +170,6 @@ class SubmissionXMLGenerator:
     def _format_tracking_number(self, tracking_number: int) -> str:
         return f"GRANT{tracking_number:08d}"
 
-    def _calculate_sha1_hash(self, *data_parts: str) -> str:
-        hash_data = "|".join(data_parts)
-        sha1_hash = hashlib.sha1(hash_data.encode("utf-8"), usedforsecurity=False)
-        return base64.b64encode(sha1_hash.digest()).decode("utf-8")
-
-    def _calculate_footer_hash_value(
-        self, received_datetime: str, submitter_name: str, tracking_number: int
-    ) -> str:
-        hash_data_parts = [
-            str(self.application.application_id) if self.application.application_id else "",
-            received_datetime,
-            submitter_name,
-            str(tracking_number),
-        ]
-
-        return self._calculate_sha1_hash(*hash_data_parts)
-
-    def _calculate_hash_value(self) -> str | None:
-        hash_data_parts = [
-            str(self.application.application_id) if self.application.application_id else "",
-            self.application.application_name or "",
-            self.opportunity.opportunity_number or "",
-            str(self.competition.competition_id) if self.competition.competition_id else "",
-        ]
-
-        return self._calculate_sha1_hash(*hash_data_parts)
-
 
 def generate_application_header_xml(application: Application, pretty_print: bool = True) -> str:
     generator = SubmissionXMLGenerator(application)
@@ -210,5 +183,6 @@ def generate_application_footer_xml(
 ) -> str:
     generator = SubmissionXMLGenerator(application)
     return generator.generate_footer_xml(
-        application_submission=application_submission, pretty_print=pretty_print
+        application_submission=application_submission,
+        pretty_print=pretty_print,
     )
