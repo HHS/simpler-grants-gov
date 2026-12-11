@@ -36,4 +36,8 @@ module "infra_dev_config" {
   }
 
   service_override_extra_environment_variables = {}
+
+  # Machine role for automated AS Word retrieval (#13590). Bucket, prefix and
+  # KMS key are added once agreed with GrantSolutions.
+  announcement_services_exchange = {}
 }

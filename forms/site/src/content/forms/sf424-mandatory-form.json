@@ -31,12 +31,12 @@
     "Department and division reuse the bank questions with the XSD's 30-character limit. The project title (250 characters), areas affected (250 characters), and funding period dates are local to the form: the bank's project title allows 200 characters, and the funding period is the period the funds cover, not the project's start and end.",
     "Supporting documents are an optional list of up to 100 uploaded files. The additional congressional districts attachment is a single file.",
     "Estimated funding reuses the bank's budget amount: a string of up to 12 digits with optional cents, so no amount is rounded. The XML mapping writes it with two decimal places.",
-    "The layout asks for the applicant type with the applicant organization and asks for the received dates together. The XML order doesn't change."
+    "The layout asks for the applicant type with the applicant organization and asks for the received dates together. The XML order doesn't change.",
+    "Burden Statement: the DAT's burden statement (DAT 00-0) cites OMB 4040-0002, but its form information and OMB Number field (DAT 00-1) say 4040-0020. The form's OMB number is 4040-0020, and the Burden Statement section quotes the statement as the DAT has it."
   ],
   "risks": [
     "Changing Country can leave both State and Province in an answer. The XSD allows only one, so that answer fails XSD validation. The fix belongs in the shared address question, for every form that uses it.",
     "The attachment IDs in the preview's sample data aren't real uploaded files.",
-    "The DAT's burden statement cites OMB 4040-0002, but the form information and the PDF header say 4040-0020. The form uses 4040-0020.",
     "The definition declares the DAT 14a/14b not-before rule on the funding period end date, but the SGG emitter does not emit it yet, so the API accepts an end date before the start date (#13582)."
   ],
   "children": [

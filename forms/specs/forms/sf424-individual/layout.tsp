@@ -155,4 +155,24 @@ model SF424IndividualLayout {
     @UI.label("Date Signed")
     dateSigned: Questions.Certifications.Certification.dateSigned;
   };
+
+  /**
+   * **SF-424 Individual Form (4040-0005)**
+   *
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0005. The time required to complete this information collection is estimated to average 27 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.
+   *
+   * | Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |
+   * | --- | --- | --- | --- |
+   * | NEA | 1150 | 10/60 | 192 |
+   * | NEH | 2593 | 30/60 | 1297 |
+   * | USDA | 4069 | 30/60 | 2035 |
+   * | HHS | 600 | 30/60 | 300 |
+   * | Total | 412 |  | 3824 |
+   *
+   * 3824 total hrs. x 60 minutes = 229,440 total minutes.
+   *
+   * 229,440 / 8412 total responses = 27 minutes per response.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

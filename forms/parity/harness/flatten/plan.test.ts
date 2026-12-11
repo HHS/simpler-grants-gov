@@ -171,6 +171,37 @@ describe("planFields", () => {
     });
   });
 
+  describe("also_writes", () => {
+    const named: Plan = {
+      slug: "test",
+      children: [
+        {
+          kind: "field",
+          label: "Assistance Listing Number",
+          required: true,
+          json_path: "assistanceListing",
+          xml_path: "Form:CFDANumber",
+          also_writes: ["Form:ProgramTitle"],
+        },
+      ],
+    };
+
+    it("lists each element the answer also fills as present only", () => {
+      const fields = planFields(named, "xml_path");
+      expect([...fields.keys()]).toEqual(["ProgramTitle", "CFDANumber"]);
+      expect(fields.get("ProgramTitle")).toEqual({
+        presenceOnly: true,
+        rules: {},
+      });
+    });
+
+    it("keys the field once by JSON path", () => {
+      expect([...planFields(named, "json_path").keys()]).toEqual([
+        "assistanceListing",
+      ]);
+    });
+  });
+
   describe("max_items", () => {
     const repeating: Plan = {
       slug: "test",

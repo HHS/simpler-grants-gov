@@ -106,6 +106,11 @@ The DAT, XSD and XML mapping comparisons check each bound row or element as a fi
 own, with the list's label, help and rules. The first `min_items` are required when the list
 is, and the rest are optional.
 
+A plan field whose answer fills more than one XSD element (a code and its name, for example)
+names the others in `also_writes`, with `xml_path` for the one that holds the answer. Plan vs
+XSD and the XML mapping comparisons count those elements as present, but don't compare their
+order, labels, help, requiredness, or rules: the plan states those once, for `xml_path`.
+
 Occurrences are how many times a field can appear in one form: `max_items` on a plan
 node (a field's own, else its nearest repeating section's; 1 by default), the DAT's Maximum
 Occurrences, the product of `maxOccurs` above an XSD element, and the product of `maxItems`
