@@ -21,7 +21,22 @@ class IndividualApplicationRoles:
 
 
 @dataclass
+class OrganizationUserSummaryProfile:
+    first_name: str | None
+    middle_name: str | None
+    last_name: str | None
+
+
+@dataclass
+class OrganizationUserSummary:
+    user_id: UUID
+    email: str | None
+    profile: OrganizationUserSummaryProfile | None
+
+
+@dataclass
 class OrganizationUserRoles:
+    user: OrganizationUserSummary
     roles: list[Role]
     individual_application_roles: list[IndividualApplicationRoles]
     is_external: bool
@@ -128,7 +143,24 @@ def build_organization_user_roles(
     db_session: db.Session, org_user: OrganizationUser
 ) -> OrganizationUserRoles:
     """Get the user's organization roles, per-application roles, and External label."""
+    user = org_user.user
+    user_summary = OrganizationUserSummary(
+        user_id=user.user_id,
+        profile=(
+            OrganizationUserSummaryProfile(
+                user.profile.first_name, user.profile.middle_name, user.profile.last_name
+            )
+            if user.profile
+            else None
+        ),
+        email=(
+            user.linked_login_gov_external_user.email
+            if user.linked_login_gov_external_user
+            else None
+        ),
+    )
     return OrganizationUserRoles(
+        user=user_summary,
         roles=org_user.roles,
         individual_application_roles=[
             IndividualApplicationRoles(application_id=application_id, roles=roles)
