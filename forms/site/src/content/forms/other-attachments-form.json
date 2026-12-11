@@ -25,7 +25,7 @@
   "children": [
     {
       "kind": "section",
-      "label": "1. Other Narrative File(s)",
+      "label": "Other Narrative File(s)",
       "children": [
         {
           "kind": "field",
