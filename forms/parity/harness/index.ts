@@ -293,6 +293,11 @@ function planLinks(plan: Plan): Fields {
         order,
         rules: {},
       });
+    for (const element of field.also_writes ?? [])
+      links.set(link(field.json_path, fromXmlPath(element)), {
+        presenceOnly: true,
+        rules: {},
+      });
   });
   return links;
 }
@@ -384,6 +389,7 @@ export async function formPairs(
   const xsdSource = xsdFields(
     required(plan.xsd_url, `xsd_url in plan ${diff.slug}`),
     (url) => readSource(url).toString("utf8"),
+    plan.spec_id ? xmlRoot(plan.spec_id) : undefined,
   );
   const dat = {
     ...pair(
@@ -542,3 +548,10 @@ export {
   type FlatField,
   type FormDiff,
 } from "./model.ts";
+
+/** The root element the form's XML mapping writes, or undefined for a form not mapped. */
+function xmlRoot(specId: string): string | undefined {
+  const root = (loadXmlMapping(specId) as { root?: Record<string, unknown> })
+    ?.root;
+  return root ? Object.keys(root)[0] : undefined;
+}
