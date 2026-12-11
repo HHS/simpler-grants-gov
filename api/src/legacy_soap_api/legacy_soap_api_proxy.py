@@ -1,11 +1,13 @@
 import base64
 import logging
+import re
 from datetime import timedelta
 from os.path import join
 from tempfile import NamedTemporaryFile, _TemporaryFileWrapper
 
 from requests import Request, Session
 
+from src.legacy_soap_api.grantors.filters import SUBMISSION_METHOD_MAP
 from src.legacy_soap_api.legacy_soap_api_auth import (
     LOG_LOCAL_RESPONSE_HEADER_KEY,
     MTLS_CERT_HEADER_KEY,
@@ -35,6 +37,32 @@ logger = logging.getLogger(__name__)
 
 # Default proxy request timeout to 1hr
 PROXY_TIMEOUT = 3600
+
+# Matches FilterValue immediately following FilterType=SubmissionMethod.
+# Groups: (1) everything up to and including the opening > of FilterValue,
+#         (2) the value itself,
+#         (3) the closing <
+_SUBMISSION_METHOD_FILTER_RE = re.compile(
+    rb"(>SubmissionMethod</[^>]+>\s*<[^>]+>)([^<]+)(<)",
+    re.IGNORECASE,
+)
+
+
+def translate_submission_method_for_legacy(head_bytes: bytes) -> bytes:
+    """Rewrite SubmissionMethod FilterValue in the request body for legacy Grants.gov.
+
+    Legacy does not understand "Web" as a SubmissionMethod — it uses "Workspace".
+    This translates the FilterValue using SUBMISSION_METHOD_MAP before forwarding.
+    """
+
+    def _replace(m: re.Match) -> bytes:
+        value = m.group(2).decode("utf-8", errors="replace").lower()
+        translated = SUBMISSION_METHOD_MAP.get(value)
+        if translated:
+            return m.group(1) + translated.encode() + m.group(3)
+        return m.group(0)
+
+    return _SUBMISSION_METHOD_FILTER_RE.sub(_replace, head_bytes)
 
 
 def get_proxy_headers(
@@ -83,6 +111,13 @@ def get_proxy_response(soap_request: SOAPRequest, timeout: int = PROXY_TIMEOUT) 
     logger.info(
         "soap_client_certificate: sending request to proxy_url",
         extra={"proxy_url": proxy_url},
+    )
+    # Translate SubmissionMethod filter values before forwarding to legacy.
+    # e.g. "Web" (Simpler's term) → "Workspace" (legacy's term).
+    # head() populates head_bytes if not already done; we rewrite in place before streaming.
+    soap_request.data.head()
+    soap_request.data.head_bytes = translate_submission_method_for_legacy(
+        soap_request.data.head_bytes
     )
     _request = Request(method="POST", url=proxy_url, headers=proxy_headers, data=soap_request.data)
 
