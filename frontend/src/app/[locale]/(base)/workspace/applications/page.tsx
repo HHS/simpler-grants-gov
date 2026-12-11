@@ -1,9 +1,13 @@
 import { UnauthorizedError } from "src/errors";
-import { fetchApplications } from "src/services/fetch/fetchers/userApplicationsFetcher";
+import {
+  ApplicationsPage,
+  fetchApplicationsPage,
+} from "src/services/fetch/fetchers/userApplicationsFetcher";
 import {
   ApplicationDetail,
   ApplicationStatus,
 } from "src/types/applicationResponseTypes";
+import { OptionalStringDict } from "src/types/generalTypes";
 import { LocalizedPageProps, TFn } from "src/types/intl";
 import { formatDate } from "src/utils/dateUtil";
 
@@ -13,10 +17,15 @@ import { PropsWithChildren } from "react";
 import { Alert, GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
+import { ClientSideUrlUpdater } from "src/components/core/ClientSideUrlUpdater";
 import {
-  TableCellData,
-  TableWithResponsiveHeader,
-} from "src/components/core/TableWithResponsiveHeader";
+  isPageOutOfRange,
+  LAST_PAGE_MESSAGE,
+  PAGE_QUERY_PARAM,
+  PaginatedTable,
+  resolvePageNumber,
+} from "src/components/core/PaginatedTable";
+import { TableCellData } from "src/components/core/TableWithResponsiveHeader";
 
 const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   const t = useTranslations("Applications");
@@ -114,8 +123,16 @@ const transformTableRowData = (
 
 const ApplicationsTable = ({
   userApplications,
+  totalApplications,
+  page,
+  totalPages,
+  lastPageMessage,
 }: {
   userApplications: ApplicationDetail[];
+  totalApplications: number;
+  page: number;
+  totalPages: number;
+  lastPageMessage?: string;
 }) => {
   const t = useTranslations();
 
@@ -130,24 +147,36 @@ const ApplicationsTable = ({
   return (
     <div>
       <span className="font-sans-lg text-bold">
-        {t("Applications.numApplications", { num: userApplications.length })}
+        {t("Applications.numApplications", { num: totalApplications })}
       </span>
 
-      <TableWithResponsiveHeader
+      <PaginatedTable
         headerContent={headerTitles}
         tableRowData={transformTableRowData(userApplications, t)}
+        page={page}
+        totalPages={totalPages}
+        lastPageMessage={lastPageMessage}
       />
     </div>
   );
 };
 
-export default async function Applications({ params }: LocalizedPageProps) {
+type ApplicationsPageProps = LocalizedPageProps & {
+  searchParams: Promise<OptionalStringDict>;
+};
+
+export default async function Applications({
+  params,
+  searchParams,
+}: ApplicationsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  let userApplications: ApplicationDetail[];
+  const page = resolvePageNumber((await searchParams)?.[PAGE_QUERY_PARAM]);
+
+  let applicationsPage: ApplicationsPage;
   try {
-    userApplications = await fetchApplications();
+    applicationsPage = await fetchApplicationsPage(page);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       throw error;
@@ -155,10 +184,50 @@ export default async function Applications({ params }: LocalizedPageProps) {
     return <ApplicationsErrorPage />;
   }
 
+  const totalPages = applicationsPage.paginationInfo?.total_pages ?? 1;
+  const totalApplications =
+    applicationsPage.paginationInfo?.total_records ??
+    applicationsPage.applications.length;
+
+  let { applications: userApplications } = applicationsPage;
+  let currentPage = page;
+  let wentToLastPage = false;
+
+  // the requested page is past the end of the data (e.g. a link created when
+  // there were more applications) - fetch the last available page instead
+  // and let the user know, per #8335
+  if (isPageOutOfRange(page, totalPages)) {
+    try {
+      const lastPage = await fetchApplicationsPage(totalPages);
+      userApplications = lastPage.applications;
+      currentPage = totalPages;
+      wentToLastPage = true;
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        throw error;
+      }
+      return <ApplicationsErrorPage />;
+    }
+  }
+
   return (
     <ApplicationsPageWrapper>
       {userApplications?.length ? (
-        <ApplicationsTable userApplications={userApplications} />
+        <>
+          {wentToLastPage && (
+            <ClientSideUrlUpdater
+              param={PAGE_QUERY_PARAM}
+              value={String(totalPages)}
+            />
+          )}
+          <ApplicationsTable
+            userApplications={userApplications}
+            totalApplications={totalApplications}
+            page={currentPage}
+            totalPages={totalPages}
+            lastPageMessage={wentToLastPage ? LAST_PAGE_MESSAGE : undefined}
+          />
+        </>
       ) : (
         <NoStartedApplications />
       )}
