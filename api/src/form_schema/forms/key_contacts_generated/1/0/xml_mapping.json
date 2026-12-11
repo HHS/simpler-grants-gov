@@ -61,10 +61,28 @@
                 "$field": "address.county"
               },
               "globLib:State": {
-                "$field": "address.state"
+                "$when": {
+                  "condition": {
+                    "field": "address.country",
+                    "operator": "equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "address.state"
+                  }
+                }
               },
               "globLib:Province": {
-                "$field": "address.province"
+                "$when": {
+                  "condition": {
+                    "field": "address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "address.province"
+                  }
+                }
               },
               "globLib:ZipPostalCode": {
                 "$field": "address.zip_code"

@@ -18,4 +18,12 @@ model ProjectAbstractSummaryLayout {
     projectTitle: ProjectAbstractSummary.projectTitle;
     projectAbstract: ProjectAbstractSummary.projectAbstract;
   };
+
+  /**
+   * The Paperwork Reduction Act of 1995:
+   *
+   * Public reporting burden for this collection of information is estimated to average 0.5 hours per response, including the time for reviewing instructions, gathering and maintaining the data needed, and reviewing the collection of information. An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB number.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

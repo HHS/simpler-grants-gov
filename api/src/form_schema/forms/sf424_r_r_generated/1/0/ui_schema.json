@@ -117,7 +117,46 @@
         {
           "type": "Control",
           "scope": "#/properties/applicant/properties/organization/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/applicant/properties/organization/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -222,7 +261,46 @@
             {
               "type": "Control",
               "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/state",
-              "label": "State"
+              "label": "State",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/country",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "not": {
+                              "type": [
+                                "null",
+                                "boolean",
+                                "object",
+                                "array",
+                                "number",
+                                "string"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "const": ""
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      },
+                      {
+                        "const": "USA: UNITED STATES"
+                      }
+                    ]
+                  }
+                }
+              }
             },
             {
               "type": "Control",
@@ -394,10 +472,21 @@
           "rule": {
             "effect": "ENABLE",
             "condition": {
-              "scope": "#/properties/application/properties/revision/properties/type",
-              "schema": {
-                "const": "E"
-              }
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/application/properties/revision/properties/type",
+                  "schema": {
+                    "const": "E. Other"
+                  }
+                },
+                {
+                  "scope": "#/properties/application/properties/application_type",
+                  "schema": {
+                    "const": "Revision"
+                  }
+                }
+              ]
             }
           }
         },
@@ -573,7 +662,46 @@
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/project_director/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/project_director/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -797,7 +925,46 @@
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/authorized_representative/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/authorized_representative/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -907,6 +1074,14 @@
         }
       ],
       "label": "21. Cover Letter Attachment"
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "**SF-424 Research and Related Form (4040-0001)**\n\nAccording to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0001. The time required to complete this information collection is estimated to average 58 hours per response (depending on the combination of 4040-0001 components that are used by the agency), including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.\n\n| Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |\n| --- | --- | --- | --- |\n| DOC | 2300 | 25/60 | 958 |\n| DOE | 15150 | 1.5 | 22725 |\n| ED | 1200 | 40 | 48000 |\n| HHS | 92250 | 58.73 | 5,418,000 |\n| DOD | 12500 | 1.07 | 13345 |\n| NASA | 10000 | 1.5 | 15000 |\n| USDA | 6000 | 1.25 | 7500 |\n| NSF | 40000 | 120 | 4,800,000 |\n| DHS | 350 | 120 | 42000 |\n| Total | 179,750 |  | 10,367,528 |\n\n10367528 / 179750 total responses = 58 hrs."
+      }
     }
   ]
 }

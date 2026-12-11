@@ -46,10 +46,21 @@
           "rule": {
             "effect": "ENABLE",
             "condition": {
-              "scope": "#/properties/application/properties/revision/properties/type",
-              "schema": {
-                "const": "E: Other (specify)"
-              }
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/application/properties/revision/properties/type",
+                  "schema": {
+                    "const": "E: Other (specify)"
+                  }
+                },
+                {
+                  "scope": "#/properties/application/properties/application_type",
+                  "schema": {
+                    "const": "Revision"
+                  }
+                }
+              ]
             }
           },
           "label": "Other (specify)"
@@ -167,7 +178,46 @@
             {
               "type": "Control",
               "scope": "#/properties/applicant/properties/organization/properties/address/properties/state",
-              "label": "State"
+              "label": "State",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/applicant/properties/organization/properties/address/properties/country",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "not": {
+                              "type": [
+                                "null",
+                                "boolean",
+                                "object",
+                                "array",
+                                "number",
+                                "string"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "const": ""
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      },
+                      {
+                        "const": "USA: UNITED STATES"
+                      }
+                    ]
+                  }
+                }
+              }
             },
             {
               "type": "Control",
@@ -658,6 +708,14 @@
       "label": "21. Certification",
       "options": {
         "description": "\\*By signing this application, I certify (1) to the statements contained in the list of certifications\\*\\* and (2) that the statements herein are true, complete and accurate to the best of my knowledge. I also provide the required assurances\\*\\* and agree to comply with any resulting terms if I accept an award. I am aware that any false, fictitious, or fraudulent statements or claims may subject me to criminal, civil, or administrative penalties. (U.S. Code, Title 18, Section 1001)\n\n\\*\\* The list of certifications and assurances, or an internet site where you may obtain this list, is contained in the announcement or agency specific instructions."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "**SF-424 Form (4040-0004)**\n\nAccording to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0004. The time required to complete this information collection is estimated to average 1.1 hours per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.\n\n| Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |\n| --- | --- | --- | --- |\n| DOC | 17327 | 30/60 | 8664 |\n| DOE | 9850 | 60/60 | 9850 |\n| ED | 10235 | 60/60 | 10235 |\n| EPA | 9098 | 4 | 36392 |\n| HHS | 11690 | 4.386 | 51275 |\n| SSA | 2000 | 20/60 | 667 |\n| USAID | 400 | 15/60 | 100 |\n| USDA | 253563 | 60/60 | 253563 |\n| DOI | 22012 | 27/60 | 10010 |\n| DOD | 206 | 60/60 | 206 |\n| DOL | 2620 | 30/60 | 1310 |\n| DOJ | 17900 | 30/60 | 8950 |\n| DHS | 223 | 60/60 | 223 |\n| Total | 357124 |  | 391445 |\n\n391445 total hrs. / 357124 = 1.1 hours per response."
       }
     }
   ]

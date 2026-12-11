@@ -35,7 +35,9 @@
     "The XSD places AOR_Signature and AOR_SignedDate after the attachments, unlike R&R. The XML mapping follows the XSD order.",
     "The DAT's prefix list omits \"Prof.\" and its suffix list is \"Jr.; Sr.; MD; PhD; JD\". Both are comboboxes; the form uses the shared free-text prefix and suffix questions, up to 10 characters.",
     "The definition preview presents the nine legal revision codes in a dropdown. The DAT specifies five checkboxes. The dropdown is a review candidate; its scalar answer already matches the XSD.",
-    "Funding line 15c is applicant-entered, following the DAT instruction to enter the total."
+    "Funding line 15c is applicant-entered, following the DAT instruction to enter the total.",
+    "State is disabled once Country is set to anything other than the US, on all four addresses. The DAT states this for the applicant, contact person, and authorized representative (05-5e, 05-6j, 19-10e) but leaves it off the PD/PI's State (14-10e), even though the PD/PI's Province has the matching rule. The PD/PI's address follows the other three.",
+    "Burden Statement: the DAT's burden statement (DAT 00-0) says only that the text is in the Grants.gov forms repository, and the read-only PDF shows only the OMB number. The form quotes the statement from the fillable PDF's View Burden Statement button, which is the SF-424 (R&R) statement for the same OMB number (4040-0001), word for word."
   ],
   "risks": [
     "This form does not yet exist in SGG, so it will be built from scratch",
@@ -668,10 +670,10 @@
           "label": "If Revision, Type of Revision",
           "dat_field": "08-1-1 through 08-1-5",
           "required": "Conditional (enabled when ApplicationTypeCode = Revision)",
-          "type": "Single selection (A, B, C, D, E, AC, AD, BC, BD)",
+          "type": "Single selection",
           "widget": "SelectWidget",
-          "help_text": "A increases the award, B decreases the award, C increases the duration, and D decreases the duration. Choose AC, AD, BC, or BD if both change. Choose E for Other.",
-          "constraints": "RevisionTypeCodeDataType enumeration",
+          "help_text": "Choose the change to the award or the duration. If both change, choose the option that lists both.",
+          "constraints": "enum [\"A. Increase Award\", \"B. Decrease Award\", \"C. Increase Duration\", \"D. Decrease Duration\", \"E. Other\", \"A. Increase Award and C. Increase Duration\", \"A. Increase Award and D. Decrease Duration\", \"B. Decrease Award and C. Increase Duration\", \"B. Decrease Award and D. Decrease Duration\"]",
           "json_path": "application.revision.type",
           "xml_path": "RR_SF424_Multi_Project_Cover_4_0:ApplicationType/RR_SF424_Multi_Project_Cover_4_0:RevisionCode"
         },

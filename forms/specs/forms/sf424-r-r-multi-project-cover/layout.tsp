@@ -129,12 +129,12 @@ model MultiProjectCoverLayout {
 
     @UI.flatten
     @UI.field(MultiProjectCover.application::type.revision)
+    @UI.enabledWhen(
+      MultiProjectCover.application::type.applicationType,
+      Forms.SF424Research.ResearchApplicationType.Revision
+    )
     revision: {
       @UI.label("If Revision, Type of Revision")
-      @UI.enabledWhen(
-        MultiProjectCover.application::type.applicationType,
-        Forms.SF424Research.ResearchApplicationType.Revision
-      )
       type: MultiProjectRevision.type;
 
       @UI.label("Other (specify)")
@@ -321,4 +321,27 @@ model MultiProjectCoverLayout {
     @UI.label("Cover Letter Attachment")
     coverLetter: MultiProjectCover.attachments::type.coverLetter;
   };
+
+  /**
+   * **SF-424 Research and Related Form (4040-0001)**
+   *
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0001. The time required to complete this information collection is estimated to average 58 hours per response (depending on the combination of 4040-0001 components that are used by the agency), including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.
+   *
+   * | Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |
+   * | --- | --- | --- | --- |
+   * | DOC | 2300 | 25/60 | 958 |
+   * | DOE | 15150 | 1.5 | 22725 |
+   * | ED | 1200 | 40 | 48000 |
+   * | HHS | 92250 | 58.73 | 5,418,000 |
+   * | DOD | 12500 | 1.07 | 13345 |
+   * | NASA | 10000 | 1.5 | 15000 |
+   * | USDA | 6000 | 1.25 | 7500 |
+   * | NSF | 40000 | 120 | 4,800,000 |
+   * | DHS | 350 | 120 | 42000 |
+   * | Total | 179,750 |  | 10,367,528 |
+   *
+   * 10367528 / 179750 total responses = 58 hrs.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

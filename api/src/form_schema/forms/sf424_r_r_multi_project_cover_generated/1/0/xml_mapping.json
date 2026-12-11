@@ -65,10 +65,39 @@
               "$field": "applicant.organization.address.county"
             },
             "State": {
-              "$field": "applicant.organization.address.state"
+              "$when": {
+                "condition": {
+                  "field": "applicant.organization.address.country",
+                  "operator": "in",
+                  "value": [
+                    "USA: UNITED STATES",
+                    null
+                  ]
+                },
+                "then": {
+                  "$field": "applicant.organization.address.state"
+                }
+              }
             },
             "Province": {
-              "$field": "applicant.organization.address.province"
+              "$when": {
+                "condition": {
+                  "all": [
+                    {
+                      "field": "applicant.organization.address.country",
+                      "operator": "not_equals",
+                      "value": "USA: UNITED STATES"
+                    },
+                    {
+                      "field": "applicant.organization.address.country",
+                      "operator": "exists"
+                    }
+                  ]
+                },
+                "then": {
+                  "$field": "applicant.organization.address.province"
+                }
+              }
             },
             "ZipPostalCode": {
               "$field": "applicant.organization.address.zip_code"
@@ -113,10 +142,39 @@
               "$field": "contacts.point_of_contact.address.county"
             },
             "State": {
-              "$field": "contacts.point_of_contact.address.state"
+              "$when": {
+                "condition": {
+                  "field": "contacts.point_of_contact.address.country",
+                  "operator": "in",
+                  "value": [
+                    "USA: UNITED STATES",
+                    null
+                  ]
+                },
+                "then": {
+                  "$field": "contacts.point_of_contact.address.state"
+                }
+              }
             },
             "Province": {
-              "$field": "contacts.point_of_contact.address.province"
+              "$when": {
+                "condition": {
+                  "all": [
+                    {
+                      "field": "contacts.point_of_contact.address.country",
+                      "operator": "not_equals",
+                      "value": "USA: UNITED STATES"
+                    },
+                    {
+                      "field": "contacts.point_of_contact.address.country",
+                      "operator": "exists"
+                    }
+                  ]
+                },
+                "then": {
+                  "$field": "contacts.point_of_contact.address.province"
+                }
+              }
             },
             "ZipPostalCode": {
               "$field": "contacts.point_of_contact.address.zip_code"
@@ -170,7 +228,22 @@
           "$field": "application.application_type"
         },
         "RevisionCode": {
-          "$field": "application.revision.type"
+          "$match": {
+            "value": {
+              "$field": "application.revision.type"
+            },
+            "case": {
+              "A. Increase Award": "A",
+              "B. Decrease Award": "B",
+              "C. Increase Duration": "C",
+              "D. Decrease Duration": "D",
+              "E. Other": "E",
+              "A. Increase Award and C. Increase Duration": "AC",
+              "A. Increase Award and D. Decrease Duration": "AD",
+              "B. Decrease Award and C. Increase Duration": "BC",
+              "B. Decrease Award and D. Decrease Duration": "BD"
+            }
+          }
         },
         "RevisionCodeOtherExplanation": {
           "$field": "application.revision.other_specify"
@@ -247,10 +320,39 @@
             "$field": "contacts.project_director.address.county"
           },
           "State": {
-            "$field": "contacts.project_director.address.state"
+            "$when": {
+              "condition": {
+                "field": "contacts.project_director.address.country",
+                "operator": "in",
+                "value": [
+                  "USA: UNITED STATES",
+                  null
+                ]
+              },
+              "then": {
+                "$field": "contacts.project_director.address.state"
+              }
+            }
           },
           "Province": {
-            "$field": "contacts.project_director.address.province"
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "contacts.project_director.address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  {
+                    "field": "contacts.project_director.address.country",
+                    "operator": "exists"
+                  }
+                ]
+              },
+              "then": {
+                "$field": "contacts.project_director.address.province"
+              }
+            }
           },
           "ZipPostalCode": {
             "$field": "contacts.project_director.address.zip_code"
@@ -366,10 +468,39 @@
             "$field": "contacts.authorized_representative.address.county"
           },
           "State": {
-            "$field": "contacts.authorized_representative.address.state"
+            "$when": {
+              "condition": {
+                "field": "contacts.authorized_representative.address.country",
+                "operator": "in",
+                "value": [
+                  "USA: UNITED STATES",
+                  null
+                ]
+              },
+              "then": {
+                "$field": "contacts.authorized_representative.address.state"
+              }
+            }
           },
           "Province": {
-            "$field": "contacts.authorized_representative.address.province"
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "contacts.authorized_representative.address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  {
+                    "field": "contacts.authorized_representative.address.country",
+                    "operator": "exists"
+                  }
+                ]
+              },
+              "then": {
+                "$field": "contacts.authorized_representative.address.province"
+              }
+            }
           },
           "ZipPostalCode": {
             "$field": "contacts.authorized_representative.address.zip_code"
