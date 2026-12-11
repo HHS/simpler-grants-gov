@@ -437,7 +437,7 @@ class UserApplicationListItemSchema(Schema):
     )
 
 
-class UserApplicationListResponseSchema(AbstractResponseSchema):
+class UserApplicationListResponseSchema(AbstractResponseSchema, PaginationMixinSchema):
     data = fields.List(
         fields.Nested(UserApplicationListItemSchema),
         metadata={"description": "List of applications for the user"},

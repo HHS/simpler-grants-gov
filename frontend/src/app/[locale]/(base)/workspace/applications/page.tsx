@@ -1,22 +1,21 @@
+import { ApplicationsPaginatedTable } from "src/app/[locale]/(base)/workspace/applications/_components/ApplicationsPaginatedTable";
 import { UnauthorizedError } from "src/errors";
-import { fetchApplications } from "src/services/fetch/fetchers/userApplicationsFetcher";
-import {
-  ApplicationDetail,
-  ApplicationStatus,
-} from "src/types/applicationResponseTypes";
-import { LocalizedPageProps, TFn } from "src/types/intl";
-import { formatDate } from "src/utils/dateUtil";
+import { fetchApplicationsPaginated } from "src/services/fetch/fetchers/userApplicationsFetcher";
+import { ApplicationDetail } from "src/types/applicationResponseTypes";
+import { LocalizedPageProps } from "src/types/intl";
 
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, Suspense } from "react";
 import { Alert, GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import {
-  TableCellData,
-  TableWithResponsiveHeader,
-} from "src/components/core/TableWithResponsiveHeader";
+  PaginatedTableResponse,
+  parsePageParam,
+} from "src/components/core/PaginatedTable";
+
+export const dynamic = "force-dynamic";
 
 const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   const t = useTranslations("Applications");
@@ -39,19 +38,6 @@ const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   );
 };
 
-const NoStartedApplications = () => {
-  const t = useTranslations("Applications.noApplicationsMessage");
-
-  return (
-    <div className="margin-bottom-15">
-      <div className="font-sans-xl text-bold margin-bottom-3">
-        {t("primary")}
-      </div>
-      <div>{t("secondary")}</div>
-    </div>
-  );
-};
-
 const ApplicationsErrorPage = () => {
   const t = useTranslations("Applications");
 
@@ -66,88 +52,23 @@ const ApplicationsErrorPage = () => {
   );
 };
 
-const transformTableRowData = (
-  userApplications: ApplicationDetail[],
-  t: TFn,
-) => {
-  return userApplications.map((application: ApplicationDetail) => {
-    return [
-      { cellData: formatDate(application.competition.closing_date) },
-      {
-        cellData:
-          application.application_status === ApplicationStatus.IN_PROGRESS
-            ? t("Applications.tableContents.draft")
-            : t("Applications.tableContents.submitted"),
-      },
-      {
-        cellData: (
-          <a href={`/workspace/applications/${application.application_id}`}>
-            {application.application_name}
-          </a>
-        ),
-      },
-      {
-        cellData: application.organization
-          ? application.organization.sam_gov_entity.legal_business_name
-          : t("Applications.tableContents.individual"),
-      },
-      {
-        cellData: (
-          <div>
-            <a
-              href={`/opportunity/${application.competition.opportunity.opportunity_id}`}
-            >
-              {application.competition.opportunity.opportunity_title}
-            </a>
-            <div className="font-sans-3xs">
-              <span className="text-bold">
-                {t("Applications.tableContents.agency")}{" "}
-              </span>
-              {application.competition.opportunity.agency_name}
-            </div>
-          </div>
-        ),
-      },
-    ];
-  });
+type ApplicationsPageProps = LocalizedPageProps & {
+  searchParams?: Promise<{ page?: string }>;
 };
 
-const ApplicationsTable = ({
-  userApplications,
-}: {
-  userApplications: ApplicationDetail[];
-}) => {
-  const t = useTranslations();
-
-  const headerTitles: TableCellData[] = [
-    { cellData: t("Applications.tableHeadings.closeDate") },
-    { cellData: t("Applications.tableHeadings.status") },
-    { cellData: t("Applications.tableHeadings.applicationName") },
-    { cellData: t("Applications.tableHeadings.type") },
-    { cellData: t("Applications.tableHeadings.opportunity") },
-  ];
-
-  return (
-    <div>
-      <span className="font-sans-lg text-bold">
-        {t("Applications.numApplications", { num: userApplications.length })}
-      </span>
-
-      <TableWithResponsiveHeader
-        headerContent={headerTitles}
-        tableRowData={transformTableRowData(userApplications, t)}
-      />
-    </div>
-  );
-};
-
-export default async function Applications({ params }: LocalizedPageProps) {
+export default async function Applications({
+  params,
+  searchParams,
+}: ApplicationsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  let userApplications: ApplicationDetail[];
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const initialPage = parsePageParam(resolvedSearchParams?.page, 1);
+
+  let initialData: PaginatedTableResponse<ApplicationDetail>;
   try {
-    userApplications = await fetchApplications();
+    initialData = await fetchApplicationsPaginated(initialPage);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       throw error;
@@ -157,11 +78,12 @@ export default async function Applications({ params }: LocalizedPageProps) {
 
   return (
     <ApplicationsPageWrapper>
-      {userApplications?.length ? (
-        <ApplicationsTable userApplications={userApplications} />
-      ) : (
-        <NoStartedApplications />
-      )}
+      <Suspense>
+        <ApplicationsPaginatedTable
+          initialPage={initialPage}
+          initialData={initialData}
+        />
+      </Suspense>
     </ApplicationsPageWrapper>
   );
 }
