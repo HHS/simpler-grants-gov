@@ -10,6 +10,8 @@ import {
 import { DeepPartial } from "src/utils/testing/commonTestUtils";
 import { localeParams } from "src/utils/testing/intlMocks";
 
+import { PaginatedTableResponse } from "src/components/core/PaginatedTable";
+
 jest.mock("react", () => ({
   ...jest.requireActual<typeof import("react")>("react"),
   use: jest.fn(() => ({
@@ -22,10 +24,25 @@ jest.mock("next-intl/server", () => ({
   setRequestLocale: identity,
 }));
 
-const applications = jest.fn().mockResolvedValue([]);
+// The applications list now renders through the client-side PaginatedTable,
+// which drives pagination with next/navigation.
+const mockRouterReplace = jest.fn();
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mockRouterReplace, push: jest.fn() }),
+  usePathname: () => "/workspace/applications",
+  useSearchParams: () => ({
+    get: (key: string) => (key === "page" ? null : null),
+    toString: () => "",
+  }),
+}));
+
+const fetchApplicationsPaginated = jest.fn();
 
 jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
-  fetchApplications: () => applications() as Promise<ApplicationDetail[]>,
+  fetchApplicationsPaginated: () =>
+    fetchApplicationsPaginated() as Promise<
+      PaginatedTableResponse<ApplicationDetail>
+    >,
 }));
 
 const mockBreadcrumbs = jest.fn();
@@ -38,6 +55,25 @@ jest.mock("src/components/core/Breadcrumbs", () => ({
   },
 }));
 
+const searchParams = Promise.resolve({});
+
+/** Build a one-page response for the mocked fetcher. */
+const pageResponse = (
+  data: ApplicationDetail[],
+  overrides: Partial<
+    PaginatedTableResponse<ApplicationDetail>["paginationInfo"]
+  > = {},
+): PaginatedTableResponse<ApplicationDetail> => ({
+  data,
+  paginationInfo: {
+    page_offset: 1,
+    page_size: 25,
+    total_pages: data.length > 0 ? 1 : 0,
+    total_records: data.length,
+    ...overrides,
+  },
+});
+
 describe("Applications", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -45,11 +81,14 @@ describe("Applications", () => {
 
   describe("no applications have been saved", () => {
     beforeEach(() => {
-      applications.mockResolvedValue([]);
+      fetchApplicationsPaginated.mockResolvedValue(pageResponse([]));
     });
 
     it("passes the correct breadcrumbs", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(screen.getByTestId("mock-breadcrumbs")).toBeInTheDocument();
@@ -68,7 +107,10 @@ describe("Applications", () => {
     });
 
     it("renders correct text", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(await screen.findByText("primary")).toBeVisible();
@@ -76,7 +118,10 @@ describe("Applications", () => {
     });
 
     it("passes accessibility scan", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -86,27 +131,35 @@ describe("Applications", () => {
 
   describe("there was error fetching applications", () => {
     beforeEach(() => {
-      applications.mockRejectedValue(new Error("failure"));
+      fetchApplicationsPaginated.mockRejectedValue(new Error("failure"));
     });
 
     it("general errors render an alert", async () => {
-      applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockRejectedValue(new Error("failure"));
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(await screen.findByTestId("alert")).toBeVisible();
     });
 
     it("unauthorized errors continue up the stack", async () => {
-      applications.mockRejectedValue(
+      fetchApplicationsPaginated.mockRejectedValue(
         new UnauthorizedError("No active session"),
       );
-      await expect(Applications({ params: localeParams })).rejects.toThrow();
+      await expect(
+        Applications({ params: localeParams, searchParams }),
+      ).rejects.toThrow();
     });
 
     it("passes accessibility scan", async () => {
-      applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockRejectedValue(new Error("failure"));
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -137,17 +190,42 @@ describe("Applications", () => {
     });
 
     it("passes accessibility scan", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockResolvedValue(
+        pageResponse([basicApplication as ApplicationDetail]),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
       expect(results).toHaveNoViolations();
     });
 
+    it("renders the application count", async () => {
+      fetchApplicationsPaginated.mockResolvedValue(
+        pageResponse([basicApplication as ApplicationDetail]),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
+      render(component);
+
+      expect(
+        await screen.findByText("Applications.numApplications"),
+      ).toBeVisible();
+    });
+
     it("renders headings", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockResolvedValue(
+        pageResponse([basicApplication as ApplicationDetail]),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(
@@ -168,24 +246,39 @@ describe("Applications", () => {
     });
 
     it("renders close date", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockResolvedValue(
+        pageResponse([basicApplication as ApplicationDetail]),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(await screen.findByText("November 11, 2025")).toBeVisible();
     });
 
     it("renders application filing name", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockResolvedValue(
+        pageResponse([basicApplication as ApplicationDetail]),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(await screen.findByText("first!!!")).toBeVisible();
     });
 
     it("renders opportunity name and agency", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      fetchApplicationsPaginated.mockResolvedValue(
+        pageResponse([basicApplication as ApplicationDetail]),
+      );
+      const component = await Applications({
+        params: localeParams,
+        searchParams,
+      });
       render(component);
 
       expect(
@@ -198,8 +291,13 @@ describe("Applications", () => {
 
     describe("renders status", () => {
       it("if in draft", async () => {
-        applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
+        fetchApplicationsPaginated.mockResolvedValue(
+          pageResponse([basicApplication as ApplicationDetail]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams,
+        });
         render(component);
 
         expect(
@@ -208,13 +306,18 @@ describe("Applications", () => {
       });
 
       it("if submitted", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            application_status: ApplicationStatus.SUBMITTED,
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        fetchApplicationsPaginated.mockResolvedValue(
+          pageResponse([
+            {
+              ...basicApplication,
+              application_status: ApplicationStatus.SUBMITTED,
+            } as ApplicationDetail,
+          ]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams,
+        });
         render(component);
 
         expect(
@@ -223,13 +326,18 @@ describe("Applications", () => {
       });
 
       it("if approved", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            application_status: ApplicationStatus.ACCEPTED,
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        fetchApplicationsPaginated.mockResolvedValue(
+          pageResponse([
+            {
+              ...basicApplication,
+              application_status: ApplicationStatus.ACCEPTED,
+            } as ApplicationDetail,
+          ]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams,
+        });
         render(component);
 
         expect(
@@ -240,8 +348,13 @@ describe("Applications", () => {
 
     describe("renders type", () => {
       it("if started as an individual", async () => {
-        applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
+        fetchApplicationsPaginated.mockResolvedValue(
+          pageResponse([basicApplication as ApplicationDetail]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams,
+        });
         render(component);
 
         expect(
@@ -250,15 +363,20 @@ describe("Applications", () => {
       });
 
       it("if started as an organization", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            organization: {
-              sam_gov_entity: { legal_business_name: "Great Organization" },
-            },
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        fetchApplicationsPaginated.mockResolvedValue(
+          pageResponse([
+            {
+              ...basicApplication,
+              organization: {
+                sam_gov_entity: { legal_business_name: "Great Organization" },
+              },
+            } as ApplicationDetail,
+          ]),
+        );
+        const component = await Applications({
+          params: localeParams,
+          searchParams,
+        });
         render(component);
 
         expect(await screen.findByText("Great Organization")).toBeVisible();
