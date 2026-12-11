@@ -1,5 +1,6 @@
 import { Organization } from "src/types/applicationResponseTypes";
 import {
+  IndividualApplicationRoleGrant,
   OrganizationApplicationListItem,
   OrganizationInviteRecord,
   OrganizationUserRoles,
@@ -145,13 +146,18 @@ export const updateOrganizationUserRoles = async (
   userId: string,
   roleIds: string[],
   isExternal?: boolean,
+  individualApplicationRoles?: IndividualApplicationRoleGrant[],
 ): Promise<UserDetail> => {
   const resp = await fetchOrganizationWithMethod("PUT")({
     subPath: `${organizationId}/users/${userId}`,
-    // is_external is left out when it isn't changing
+    // is_external is left out when it isn't changing. The API replaces the
+    // per-application roles with an empty list when they're left out.
     body: {
       role_ids: roleIds,
       ...(isExternal !== undefined && { is_external: isExternal }),
+      ...(individualApplicationRoles !== undefined && {
+        individual_application_roles: individualApplicationRoles,
+      }),
     },
   });
 

@@ -160,6 +160,9 @@ export async function ManagePermissionsPageContent({
           <CurrentPermissions roleName={user.roleName} />
           <hr className="border-base-lighter margin-y-5" />
           <UpdatePermissionsForm
+            organizationId={organizationId}
+            userId={userId}
+            baseRoleId={user.baseRoleId}
             initialValues={{
               accessScope: user.accessScope,
               selectedApplicationIds: user.selectedApplicationIds,

@@ -1,11 +1,13 @@
 "use client";
 
-import { isEqual } from "lodash";
+import { useClientFetch } from "src/hooks/useClientFetch";
 
 import { useTranslations } from "next-intl";
 import { useNavigationGuard } from "next-navigation-guard";
-import { createRef, FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createRef, FormEvent, useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Button,
   Checkbox,
   Fieldset,
@@ -18,51 +20,54 @@ import { ApplicationPicker } from "./ApplicationPicker";
 import { ConfirmPermissionsModal } from "./ConfirmPermissionsModal";
 import {
   ApplicationAccessScope,
-  ManagedUserPermissions,
+  PermissionFormValues,
   PermissionsApplication,
 } from "./mockPermissionsData";
-
-type PermissionFormValues = Pick<
-  ManagedUserPermissions,
-  "accessScope" | "selectedApplicationIds" | "isExternal"
->;
+import { toUpdateUserPermissionsRequest } from "./userPermissions";
 
 interface UpdatePermissionsFormProps {
+  organizationId: string;
+  userId: string;
+  baseRoleId: string;
   initialValues: PermissionFormValues;
   applications: PermissionsApplication[];
 }
 
 // Selections are kept while "all" is chosen so they come back if the user
-// switches to "selected" again, but they don't count as a change and are
-// cleared on save.
-const normalizeValues = (
+// switches to "selected" again, and are cleared once the save goes through.
+const clearHiddenSelections = (
   values: PermissionFormValues,
 ): PermissionFormValues => ({
   ...values,
   selectedApplicationIds:
-    values.accessScope === "selected"
-      ? [...values.selectedApplicationIds].sort()
-      : [],
+    values.accessScope === "selected" ? values.selectedApplicationIds : [],
 });
 
 export const UpdatePermissionsForm = ({
+  organizationId,
+  userId,
+  baseRoleId,
   initialValues,
   applications,
 }: UpdatePermissionsFormProps) => {
   const t = useTranslations("ManagePermissions.updatePermissions");
+  const router = useRouter();
+  const { clientFetch } = useClientFetch<unknown>(
+    "Error updating user permissions",
+  );
 
-  const [savedValues, setSavedValues] =
-    useState<PermissionFormValues>(initialValues);
   const [values, setValues] = useState<PermissionFormValues>(initialValues);
+  // Any change marks the page dirty, even one that ends up matching the
+  // saved values. Only a successful save clears it.
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   // SimplerModal is opened through a ref object. Created once with useState so
   // it stays the same across renders.
   const [confirmModalRef] = useState(() => createRef<ModalRef>());
   const [showSelectionError, setShowSelectionError] = useState(false);
-
-  const hasUnsavedChanges = !isEqual(
-    normalizeValues(values),
-    normalizeValues(savedValues),
-  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSaveError, setShowSaveError] = useState(false);
+  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+  const refreshAfterSaveRef = useRef(false);
 
   // Limiting access needs at least one application, unless the organization
   // has none to choose from. Only IDs that are still in the list count.
@@ -78,11 +83,27 @@ export const UpdatePermissionsForm = ({
     confirm: () => window.confirm(t("unsavedChangesWarning")),
   });
 
+  // The navigation guard also intercepts router.refresh, so Current
+  // Permissions is reloaded only after the render that turns the guard off.
+  useEffect(() => {
+    if (!refreshAfterSaveRef.current || hasUnsavedChanges) return;
+    refreshAfterSaveRef.current = false;
+    router.refresh();
+  }, [hasUnsavedChanges, router]);
+
+  const updateValues = (
+    update: (current: PermissionFormValues) => PermissionFormValues,
+  ) => {
+    setValues(update);
+    setHasUnsavedChanges(true);
+    setShowSaveSuccess(false);
+  };
+
   const setAccessScope = (accessScope: ApplicationAccessScope) =>
-    setValues((current) => ({ ...current, accessScope }));
+    updateValues((current) => ({ ...current, accessScope }));
 
   const toggleApplication = (applicationId: string, checked: boolean) =>
-    setValues((current) => ({
+    updateValues((current) => ({
       ...current,
       selectedApplicationIds: checked
         ? [...current.selectedApplicationIds, applicationId]
@@ -101,13 +122,36 @@ export const UpdatePermissionsForm = ({
     confirmModalRef.current?.toggleModal(undefined, true);
   };
 
-  // No API call yet. Confirming only marks the current values as saved so the
-  // unsaved changes warning stops showing.
-  const confirmSave = () => {
-    const saved = normalizeValues(values);
-    setSavedValues(saved);
-    setValues(saved);
-    confirmModalRef.current?.toggleModal(undefined, false);
+  // One PUT per save. The edits stay in the form until the API confirms the
+  // update, so a failed save can be retried or cancelled without losing them.
+  const confirmSave = async () => {
+    setIsSaving(true);
+    setShowSaveError(false);
+    try {
+      await clientFetch(
+        `/api/user/organizations/${organizationId}/users/${userId}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(
+            toUpdateUserPermissionsRequest(
+              baseRoleId,
+              values,
+              applications.map(({ applicationId }) => applicationId),
+            ),
+          ),
+        },
+      );
+      setValues(clearHiddenSelections(values));
+      setHasUnsavedChanges(false);
+      setShowSaveSuccess(true);
+      refreshAfterSaveRef.current = true;
+      confirmModalRef.current?.toggleModal(undefined, false);
+    } catch (error) {
+      console.error("Failed to update user permissions", error);
+      setShowSaveError(true);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -169,7 +213,7 @@ export const UpdatePermissionsForm = ({
           label={t("externalCheckbox")}
           checked={values.isExternal}
           onChange={(event) =>
-            setValues((current) => ({
+            updateValues((current) => ({
               ...current,
               isExternal: event.target.checked,
             }))
@@ -178,6 +222,18 @@ export const UpdatePermissionsForm = ({
 
         <h3 className="margin-top-4 margin-bottom-1">{t("saveHeading")}</h3>
         <p className="margin-top-1 maxw-tablet">{t("saveDescription")}</p>
+        {showSaveSuccess && (
+          <Alert
+            type="success"
+            headingLevel="h4"
+            slim
+            role="status"
+            className="maxw-tablet"
+            data-testid="save-permissions-success"
+          >
+            {t("saveSuccess")}
+          </Alert>
+        )}
         <Button type="submit" data-testid="save-permission-updates">
           {t("saveButton")}
         </Button>
@@ -185,7 +241,12 @@ export const UpdatePermissionsForm = ({
       <hr className="border-base-lighter margin-top-4" />
       <ConfirmPermissionsModal
         modalRef={confirmModalRef}
-        onConfirm={confirmSave}
+        isSubmitting={isSaving}
+        showError={showSaveError}
+        onConfirm={() => {
+          void confirmSave();
+        }}
+        onCancel={() => setShowSaveError(false)}
       />
     </section>
   );

@@ -1928,6 +1928,7 @@ export const messages = {
       saveButton: "Save permission updates",
       unsavedChangesWarning:
         "You have unsaved changes that will be lost if you select OK.",
+      saveSuccess: "Permission updates saved.",
     },
     confirmModal: {
       heading: "Confirm changes",
@@ -1935,6 +1936,9 @@ export const messages = {
         "This will override this user's existing permissions and be applied immediately. Please contact the user to inform them of these changes.",
       confirm: "Confirm permission updates",
       cancel: "Cancel",
+      saving: "Saving...",
+      errorState:
+        "We couldn't save these permission updates. Your changes haven't been lost. Please try again.",
     },
   },
   CommonWordLimit: {
