@@ -59,7 +59,7 @@ To add seed content:
    ```bash
    docker compose exec cms dr content:export node 2 --dir=/app/recipes/simpler_seed_content/content
    ```
-
+   <small>**Note:**  `dr` is a Drupal core CLI command and is different from `drush`.</small>
 3. Commit the new YAML file. Content references user 1 (the admin account), which exists on every install.
 
 ## Checks
