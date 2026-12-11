@@ -16,6 +16,13 @@ export type OrganizationUserRoles = {
   is_external: boolean;
 };
 
+// PUT /organizations/:organization_id/users/:user_id per-application roles.
+// The API treats the list as a full replacement.
+export type IndividualApplicationRoleGrant = {
+  application_id: string;
+  role_ids: string[];
+};
+
 export type OrganizationInviteRecord = {
   organization_invitation_id: string;
   organization_id: string;

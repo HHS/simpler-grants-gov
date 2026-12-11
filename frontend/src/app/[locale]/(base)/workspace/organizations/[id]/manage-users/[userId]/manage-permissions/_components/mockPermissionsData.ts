@@ -10,6 +10,7 @@ export interface PermissionsApplication {
 
 export interface ManagedUserPermissions {
   name: string;
+  baseRoleId: string;
   roleName: string;
   // Display placeholders until the API provides who changed the role and when
   roleLastUpdatedBy: string;
@@ -20,6 +21,11 @@ export interface ManagedUserPermissions {
 }
 
 // The user roles endpoint doesn't return the user's name or role history yet
+export type PermissionFormValues = Pick<
+  ManagedUserPermissions,
+  "accessScope" | "selectedApplicationIds" | "isExternal"
+>;
+
 export const mockManagedUserDisplay: Pick<
   ManagedUserPermissions,
   "name" | "roleLastUpdatedBy" | "roleLastUpdatedAt"
