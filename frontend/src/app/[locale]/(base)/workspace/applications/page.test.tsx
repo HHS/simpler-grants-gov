@@ -10,6 +10,11 @@ import {
 import { DeepPartial } from "src/utils/testing/commonTestUtils";
 import { localeParams } from "src/utils/testing/intlMocks";
 
+import {
+  PaginatedTableProps,
+  ResolvedPaginatedTable,
+} from "src/components/core/PaginatedTable";
+
 jest.mock("react", () => ({
   ...jest.requireActual<typeof import("react")>("react"),
   use: jest.fn(() => ({
@@ -22,10 +27,41 @@ jest.mock("next-intl/server", () => ({
   setRequestLocale: identity,
 }));
 
-const applications = jest.fn().mockResolvedValue([]);
+const applications = jest.fn<
+  Promise<DeepPartial<ApplicationDetail>[]>,
+  [number]
+>();
+applications.mockResolvedValue([]);
 
 jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
-  fetchApplications: () => applications() as Promise<ApplicationDetail[]>,
+  fetchApplicationsPage: (page: number) =>
+    applications(page).then((data: DeepPartial<ApplicationDetail>[]) => ({
+      data,
+      totalPages: data.length ? 1 : 0,
+      totalRecords: data.length,
+    })),
+}));
+
+const mockPaginatedTable = jest.fn<void, [unknown]>();
+
+jest.mock("src/components/core/PaginatedTable", () => {
+  const actual = jest.requireActual<
+    typeof import("src/components/core/PaginatedTable")
+  >("src/components/core/PaginatedTable");
+
+  return {
+    ...actual,
+    PaginatedTable: (props: unknown) => {
+      mockPaginatedTable(props);
+      return <div data-testid="mock-paginated-table" />;
+    },
+  };
+});
+
+jest.mock("src/components/core/PaginatedTableClient", () => ({
+  PaginatedTableClient: ({ children }: { children: React.ReactNode }) => (
+    <section aria-label="Applications">{children}</section>
+  ),
 }));
 
 const mockBreadcrumbs = jest.fn();
@@ -43,14 +79,37 @@ describe("Applications", () => {
     jest.clearAllMocks();
   });
 
+  const getApplicationsTableProps = async (
+    searchParams?: Promise<{ page?: string | string[] }>,
+  ) => {
+    const component = await Applications({
+      params: localeParams,
+      searchParams,
+    });
+    render(component);
+
+    const tableProps = mockPaginatedTable.mock.lastCall?.[0] as
+      PaginatedTableProps<ApplicationDetail> | undefined;
+    if (!tableProps) {
+      throw new Error("Applications did not render a paginated table");
+    }
+    return tableProps;
+  };
+
+  const renderApplicationsTable = async (
+    searchParams?: Promise<{ page?: string | string[] }>,
+  ) => {
+    const tableProps = await getApplicationsTableProps(searchParams);
+    return render(await ResolvedPaginatedTable(tableProps));
+  };
+
   describe("no applications have been saved", () => {
     beforeEach(() => {
       applications.mockResolvedValue([]);
     });
 
     it("passes the correct breadcrumbs", async () => {
-      const component = await Applications({ params: localeParams });
-      render(component);
+      await renderApplicationsTable();
 
       expect(screen.getByTestId("mock-breadcrumbs")).toBeInTheDocument();
 
@@ -67,17 +126,21 @@ describe("Applications", () => {
       });
     });
 
+    it("uses the requested query-string page", async () => {
+      await renderApplicationsTable(Promise.resolve({ page: "3" }));
+
+      expect(applications).toHaveBeenCalledWith(3);
+    });
+
     it("renders correct text", async () => {
-      const component = await Applications({ params: localeParams });
-      render(component);
+      await renderApplicationsTable();
 
       expect(await screen.findByText("primary")).toBeVisible();
       expect(await screen.findByText("secondary")).toBeVisible();
     });
 
     it("passes accessibility scan", async () => {
-      const component = await Applications({ params: localeParams });
-      const { container } = render(component);
+      const { container } = await renderApplicationsTable();
       const results = await waitFor(() => axe(container));
 
       expect(results).toHaveNoViolations();
@@ -90,9 +153,8 @@ describe("Applications", () => {
     });
 
     it("general errors render an alert", async () => {
-      applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
-      render(component);
+      const tableProps = await getApplicationsTableProps();
+      render(await ResolvedPaginatedTable(tableProps));
 
       expect(await screen.findByTestId("alert")).toBeVisible();
     });
@@ -101,13 +163,13 @@ describe("Applications", () => {
       applications.mockRejectedValue(
         new UnauthorizedError("No active session"),
       );
-      await expect(Applications({ params: localeParams })).rejects.toThrow();
+      const tableProps = await getApplicationsTableProps();
+      await expect(ResolvedPaginatedTable(tableProps)).rejects.toThrow();
     });
 
     it("passes accessibility scan", async () => {
-      applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
-      const { container } = render(component);
+      const tableProps = await getApplicationsTableProps();
+      const { container } = render(await ResolvedPaginatedTable(tableProps));
       const results = await waitFor(() => axe(container));
 
       expect(results).toHaveNoViolations();
@@ -138,8 +200,7 @@ describe("Applications", () => {
 
     it("passes accessibility scan", async () => {
       applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
-      const { container } = render(component);
+      const { container } = await renderApplicationsTable();
       const results = await waitFor(() => axe(container));
 
       expect(results).toHaveNoViolations();
@@ -147,8 +208,7 @@ describe("Applications", () => {
 
     it("renders headings", async () => {
       applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
-      render(component);
+      await renderApplicationsTable();
 
       expect(
         screen.getAllByText("Applications.tableHeadings.closeDate"),
@@ -169,24 +229,21 @@ describe("Applications", () => {
 
     it("renders close date", async () => {
       applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
-      render(component);
+      await renderApplicationsTable();
 
       expect(await screen.findByText("November 11, 2025")).toBeVisible();
     });
 
     it("renders application filing name", async () => {
       applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
-      render(component);
+      await renderApplicationsTable();
 
       expect(await screen.findByText("first!!!")).toBeVisible();
     });
 
     it("renders opportunity name and agency", async () => {
       applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
-      render(component);
+      await renderApplicationsTable();
 
       expect(
         await screen.findByText("Local Pilot-equivalent Opportunity"),
@@ -199,8 +256,7 @@ describe("Applications", () => {
     describe("renders status", () => {
       it("if in draft", async () => {
         applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
-        render(component);
+        await renderApplicationsTable();
 
         expect(
           await screen.findByText("Applications.tableContents.draft"),
@@ -214,8 +270,7 @@ describe("Applications", () => {
             application_status: ApplicationStatus.SUBMITTED,
           },
         ]);
-        const component = await Applications({ params: localeParams });
-        render(component);
+        await renderApplicationsTable();
 
         expect(
           await screen.findByText("Applications.tableContents.submitted"),
@@ -229,8 +284,7 @@ describe("Applications", () => {
             application_status: ApplicationStatus.ACCEPTED,
           },
         ]);
-        const component = await Applications({ params: localeParams });
-        render(component);
+        await renderApplicationsTable();
 
         expect(
           await screen.findByText("Applications.tableContents.submitted"),
@@ -241,8 +295,7 @@ describe("Applications", () => {
     describe("renders type", () => {
       it("if started as an individual", async () => {
         applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
-        render(component);
+        await renderApplicationsTable();
 
         expect(
           await screen.findByText("Applications.tableContents.individual"),
@@ -258,8 +311,7 @@ describe("Applications", () => {
             },
           },
         ]);
-        const component = await Applications({ params: localeParams });
-        render(component);
+        await renderApplicationsTable();
 
         expect(await screen.findByText("Great Organization")).toBeVisible();
       });
