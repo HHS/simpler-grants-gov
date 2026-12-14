@@ -191,16 +191,19 @@ def test_request_gets_correct_proxy_headers_when_there_is_auth(enable_factory_cr
 @pytest.mark.parametrize(
     "input_value,expected_value",
     [
-        # Web → Workspace (Simpler term → Legacy term)
+        # Web → Workspace (case-insensitive)
         (b"Web", b"Workspace"),
         (b"web", b"Workspace"),
         (b"WEB", b"Workspace"),
-        # Workspace → web (Legacy term → Simpler term; bidirectional map)
-        (b"Workspace", b"web"),
-        (b"workspace", b"web"),
-        # Unknown value → unchanged
+        # Workspace → unchanged (legacy already understands it)
+        (b"Workspace", b"Workspace"),
+        (b"workspace", b"workspace"),
+        (b"WORKSPACE", b"WORKSPACE"),
+        # Other values → unchanged
         (b"PDF", b"PDF"),
         (b"S2S", b"S2S"),
+        (b"Third Party S2S", b"Third Party S2S"),
+        (b"Mobile", b"Mobile"),
     ],
 )
 def test_translate_submission_method_for_legacy(input_value, expected_value):

@@ -7,7 +7,6 @@ from tempfile import NamedTemporaryFile, _TemporaryFileWrapper
 
 from requests import Request, Session
 
-from src.legacy_soap_api.grantors.filters import SUBMISSION_METHOD_MAP
 from src.legacy_soap_api.legacy_soap_api_auth import (
     LOG_LOCAL_RESPONSE_HEADER_KEY,
     MTLS_CERT_HEADER_KEY,
@@ -49,17 +48,16 @@ _SUBMISSION_METHOD_FILTER_RE = re.compile(
 
 
 def translate_submission_method_for_legacy(head_bytes: bytes) -> bytes:
-    """Rewrite SubmissionMethod FilterValue in the request body for legacy Grants.gov.
+    """Rewrite SubmissionMethod=Web to Workspace in the request body before forwarding to legacy.
 
-    Legacy does not understand "Web" as a SubmissionMethod — it uses "Workspace".
-    This translates the FilterValue using SUBMISSION_METHOD_MAP before forwarding.
+    Legacy uses "Workspace" for what Simpler calls "Web". "Workspace" is left unchanged
+    since legacy already understands it.
     """
 
     def _replace(m: re.Match) -> bytes:
         value = m.group(2).decode("utf-8", errors="replace").lower()
-        translated = SUBMISSION_METHOD_MAP.get(value)
-        if translated:
-            return m.group(1) + translated.encode() + m.group(3)
+        if value == "web":
+            return m.group(1) + b"Workspace" + m.group(3)
         return m.group(0)
 
     return _SUBMISSION_METHOD_FILTER_RE.sub(_replace, head_bytes)
