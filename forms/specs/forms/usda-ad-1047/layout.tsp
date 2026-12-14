@@ -11,16 +11,14 @@ namespace Forms.AD1047;
 // =============================================================================
 
 // The paper form's two pages: the certification and who signs it, then the civil rights
-// statement and the instructions for certification. Each section quotes the form's text
-// exactly, as markdown.
+// statement and the instructions for certification. The burden statement is last, as on the
+// Grants.gov web form. Each section quotes the form's text exactly, as markdown.
 @UI.layout(AD1047)
 model AD1047Layout {
   /**
    * **Certification Regarding Debarment, Suspension, and Other Responsibility Matters Primary Covered Transactions**
    *
    * The following statement is made in accordance with the Privacy Act of 1974 (5 U.S.C. § 552a, as amended). This certification is required by the regulations implementing Executive Order 12549, Debarment and Suspension, and 2 CFR § 180.335, Participants' responsibilities. The regulations were amended and published on August 31, 2005, in 70 Fed. Reg. 51865-51880. Copies of the regulations may be obtained by contacting the Department of Agriculture agency offering the proposed covered transaction.
-   *
-   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 0505-0027. The time required to complete this information collection is estimated to average 15 minutes per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. The provisions of appropriate criminal or civil fraud, privacy, and other statutes may be applicable to the information provided.
    *
    * (Read instructions on page two before completing certification.)
    *
@@ -90,4 +88,10 @@ model AD1047Layout {
    */
   @UI.label("Instructions for Certification")
   instructions: {};
+
+  /**
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 0505-0027. The time required to complete this information collection is estimated to average 15 minutes per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. The provisions of appropriate criminal or civil fraud, privacy, and other statutes may be applicable to the information provided.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }
