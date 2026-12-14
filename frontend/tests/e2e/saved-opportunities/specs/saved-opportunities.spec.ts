@@ -5,7 +5,10 @@ import { VALID_TAGS } from "tests/e2e/tags";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { gotoWithRetry } from "tests/e2e/utils/common/lifecycle-utils";
-import { ensureOpportunityIsSaved } from "tests/e2e/utils/saved-opportunities/save-opportunity-utils";
+import {
+  deleteAllSavedOpportunities,
+  ensureOpportunityIsSaved,
+} from "tests/e2e/utils/saved-opportunities/save-opportunity-utils";
 
 const { DISCOVERY, FULL_REGRESSION } = VALID_TAGS;
 
@@ -220,8 +223,8 @@ test.describe("Saved Opportunities", () => {
    * @scenario Empty state when no saved opportunities exist
    *
    * Uses "noAgencyUser" rather than "primaryOrgAdmin" (used above), because the tests above
-   * save an opportunity for primaryOrgAdmin. No other test saves opportunities for
-   * noAgencyUser, so its Saved Opportunities list is empty.
+   * save an opportunity for primaryOrgAdmin. Any saved opportunities for noAgencyUser are
+   * removed up front so the precondition does not depend on seeded state.
    */
   test(
     "Saved opportunities page shows the empty state when the user has no saved opportunities",
@@ -233,6 +236,7 @@ test.describe("Saved Opportunities", () => {
       // Given the user is logged in
       // And the user has no saved opportunities
       await authenticateE2eUser(page, context, isMobile, "noAgencyUser");
+      await deleteAllSavedOpportunities(page);
 
       // When the user navigates directly to the "/saved-opportunities" URL
       await gotoWithRetry(page, `${baseUrl}/saved-opportunities`, {
@@ -256,8 +260,7 @@ test.describe("Saved Opportunities", () => {
       for (const copy of EMPTY_STATE_COPY) {
         await expect(
           page.getByText(copy),
-          "Expected the empty state copy. If the saved opportunities list is shown instead, " +
-            "something saved an opportunity for the noAgencyUser test user",
+          "Expected the empty state copy, but the saved opportunities list may be shown instead",
         ).toBeVisible({ timeout });
       }
 
