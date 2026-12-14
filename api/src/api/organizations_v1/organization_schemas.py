@@ -205,7 +205,7 @@ class OrganizationUserSummarySchema(Schema):
     profile = fields.Nested(OrganizationUserSummaryProfile, allow_none=True)
     user_id = fields.UUID(
         metadata={
-            "description": "Inviter user unique identifier",
+            "description": "Updated User's unique identifier",
             "example": "123e4567-e89b-12d3-a456-426614174000",
         }
     )

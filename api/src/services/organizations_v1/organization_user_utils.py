@@ -5,13 +5,20 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from src.adapters import db
 from src.api.route_utils import raise_flask_error
 from src.constants.static_role_values import GRANULAR_APPLICATION_ROLE_IDS
 from src.db.models.competition_models import Application
 from src.db.models.entity_models import Organization
-from src.db.models.user_models import ApplicationUser, ApplicationUserRole, OrganizationUser, Role
+from src.db.models.user_models import (
+    ApplicationUser,
+    ApplicationUserRole,
+    OrganizationUser,
+    Role,
+    User,
+)
 
 
 @dataclass
@@ -62,6 +69,12 @@ def validate_organization_user_exists(
         select(OrganizationUser)
         .where(OrganizationUser.organization_id == organization.organization_id)
         .where(OrganizationUser.user_id == user_id)
+        .options(
+            selectinload(OrganizationUser.user).options(
+                selectinload(User.profile),
+                selectinload(User.linked_login_gov_external_user),
+            )
+        )
     ).scalar_one_or_none()
 
     if not org_user:
