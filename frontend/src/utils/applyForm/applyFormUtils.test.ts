@@ -1,4 +1,5 @@
 import { RJSFSchema } from "@rjsf/utils";
+import Ajv from "ajv";
 import { UiSchema } from "src/types/applyForm/types";
 import sflllSchema from "src/utils/applyForm/sflll.mock.json";
 
@@ -1542,6 +1543,42 @@ describe("addPrintWidgetToFields", () => {
           expect(result).toEqual(expected);
         },
       );
+
+      const findRevisionTypeWarnings = (apiWarnings: typeof warnings) =>
+        findValidationErrors(
+          apiWarnings,
+          "/properties/application/properties/revision/properties/type",
+          undefined,
+          formSchema,
+          [],
+          {
+            // Parse a new copy of the rule. The server parses the schema on every request.
+            conditionalValidationRules: {
+              application: [JSON.parse(JSON.stringify(rule)) as typeof rule],
+            },
+            formData: revision,
+          },
+        );
+
+      afterEach(() => jest.restoreAllMocks());
+
+      it("skips the rule's condition when the parent has no warning", () => {
+        const validate = jest.spyOn(Ajv.prototype, "validate");
+
+        findRevisionTypeWarnings([]);
+
+        expect(validate).not.toHaveBeenCalled();
+      });
+
+      it("removes each checked condition from Ajv's cache", () => {
+        const removeSchema = jest.spyOn(Ajv.prototype, "removeSchema");
+
+        findRevisionTypeWarnings(warnings);
+        findRevisionTypeWarnings(warnings);
+
+        expect(removeSchema).toHaveBeenCalledTimes(2);
+        expect(removeSchema).toHaveBeenLastCalledWith(rule.if);
+      });
     });
   });
 });

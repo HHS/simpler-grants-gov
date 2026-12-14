@@ -43,6 +43,10 @@ const conditionHolds = (condition: unknown, data: object): boolean => {
     return ruleAjv.validate(condition as object, data);
   } catch {
     return false;
+  } finally {
+    // Remove the condition from Ajv's cache. Ajv caches by object identity, and each
+    // request parses a new schema, so a cached condition is never reused.
+    if (isObject(condition)) ruleAjv?.removeSchema(condition);
   }
 };
 
@@ -83,8 +87,13 @@ const nestedWarningsForField = ({
     .replace(/\/properties\/\w+$/, "")
     .replace(/^\/properties\//, "");
   const ruleData: unknown = get(formData, ruleKey.split("/properties/"));
+  // Only check rules when the API reported the parent missing.
+  const parentWarning = errors.some(
+    ({ field }) => path === `${field}.${fieldName}`,
+  );
   // Strip allOf[n] from rule keys. Rules from a model's allOf use keys like application/allOf[0].
   const conditionallyRequired =
+    parentWarning &&
     isObject(ruleData) &&
     Object.entries(conditionalValidationRules)
       .filter(([key]) => key.replace(/\/allOf\[\d+\]/g, "") === ruleKey)
