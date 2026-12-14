@@ -65,10 +65,12 @@ model AddressDataTypeV3 {
   county?: string;
 
   @Mapping.from(grantsGovXml, Address.state)
+  @Mapping.when(Address.country, Operator.equals, "USA: UNITED STATES")
   @name("State")
   state?: string;
 
   @Mapping.from(grantsGovXml, Address.province)
+  @Mapping.when(Address.country, Operator.notEquals, "USA: UNITED STATES")
   @name("Province")
   province?: string;
 

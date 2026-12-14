@@ -120,6 +120,46 @@ ignore:
       version: "3.14.10"
       type: binary
 
+  # Approved temporary disposition for the exact NOFO Builder Python 3.14.11
+  # Debian image. The CPython 3.14.11 release includes the relevant backports,
+  # but Grype currently matches these findings with incorrect version ranges.
+  # Evidence and removal tracking: https://github.com/HHS/simpler-grants-gov/issues/13178
+  # Upstream matcher report: https://github.com/anchore/grype/issues/4010
+  # Approver: Matt Dragon. Implementation owner: @benbrasso.
+  # Review by: 2027-01-09. Remove after Anchore passes for this image without
+  # these entries; do not lower the Medium severity threshold.
+  # Last checked: 2026-12-09
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-124249
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-116566
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-115559
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-115791
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+
   # next 16.4.2 (frontend); fixed in 16.4.5, ignored until the upgrade is tested
   # Last checked: 11/18/2026
   - vulnerability: GHSA-mfr8-8qww-v76h

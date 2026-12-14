@@ -280,6 +280,7 @@ class TestGetSubmissionListResponseStatusFilter(BaseTestClass):
             ("CFDANumber", "99.999"),
             ("FundingOpportunityNumber", "FON-DOES-NOT-EXIST"),
             ("OpportunityID", "9999999"),
+            ("PackageID", "PKG00000000"),
         ],
     )
     def test_get_submission_list_no_results_when_filter_matches_nothing(
@@ -364,3 +365,84 @@ class TestGetSubmissionListResponseStatusFilter(BaseTestClass):
         )["Envelope"]["Body"]["GetSubmissionListResponse"]
         assert result.success is True
         assert "GrantsGovApplicationStatus" not in get_submission_list_response_dict.keys()
+
+
+class TestGetSubmissionListPackageIDFilter(BaseTestClass):
+    @pytest.fixture(scope="class")
+    def setup_data(self, db_session, enable_factory_create):
+        agency = AgencyFactory.create()
+        # Submission whose competition has a known legacy_package_id
+        target_submission = ApplicationSubmissionFactory.create(
+            application__competition__opportunity__agency_code=agency.agency_code,
+            application__competition__legacy_package_id="PKG00137790",
+        )
+        # Submission whose competition has a different legacy_package_id — should NOT appear
+        ApplicationSubmissionFactory.create(
+            application__competition__opportunity__agency_code=agency.agency_code,
+            application__competition__legacy_package_id="PKG00000001",
+        )
+        _, _, soap_client_certificate, _ = setup_cert_user(agency, {Privilege.LEGACY_AGENCY_VIEWER})
+        return {
+            "agency": agency,
+            "target_submission": target_submission,
+            "soap_client_certificate": soap_client_certificate,
+        }
+
+    def test_get_submission_list_filters_by_package_id(
+        self, db_session, enable_factory_create, setup_data
+    ):
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            filter_type="PackageID",
+            filter_value="PKG00137790",
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(data="", status_code=200, headers={}),
+        )
+        assert result.success is True
+        assert result.available_application_number == 1
+        assert (
+            result.submission_info[0].grants_gov_tracking_number
+            == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
+        )
+
+    def test_get_submission_list_unrecognized_status_ignored_when_package_id_present(
+        self, db_session, enable_factory_create, setup_data
+    ):
+        """PackageID filter still applies even when Status is unrecognized.
+        Verifies that has_other_filters is set before the Status check runs."""
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            status="XYZ",
+            filter_type="PackageID",
+            filter_value="PKG00137790",
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(data="", status_code=200, headers={}),
+        )
+        assert result.success is True
+        assert result.available_application_number == 1
+        assert (
+            result.submission_info[0].grants_gov_tracking_number
+            == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
+        )

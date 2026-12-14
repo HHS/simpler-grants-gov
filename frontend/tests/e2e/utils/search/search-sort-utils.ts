@@ -18,6 +18,7 @@ import {
   expectFilterDrawerClosed,
   getFilterDrawer,
   toggleFilterDrawer,
+  uncheckCheckbox,
   type LoginState,
 } from "tests/e2e/utils/search/search-filter-utils";
 import {
@@ -329,7 +330,7 @@ export type ResultRow = {
   rawTitle: string; // exactly as rendered, untrimmed: this is what the index sorts on
   closeDate: string; // "MMM D, YYYY" or "TBD"
   postedDate: string; // "MMM D, YYYY" or ""
-  awardMin: string; // "$1,234", "$--" (none) or "" ($0)
+  awardMin: string; // "$1,234", "$0", or "Not specified"
   awardMax: string;
 };
 
@@ -403,8 +404,7 @@ function parseDate(text: string): number | null {
 }
 
 function parseAward(text: string): number | null {
-  if (text.includes("--")) return null;
-  if (text === "") return 0; // formatCurrency(0) renders an empty string
+  if (text === "" || text.includes("Not specified")) return null;
   const amount = Number(text.replace(/[$,\s]/g, ""));
   return Number.isNaN(amount) ? null : amount;
 }
@@ -504,7 +504,7 @@ const describeRow = (row: ResultRow) =>
 
 /**
  * Asserts rows are ordered for the sort option: non-strict ordering on the sorted
- * column, with rows that have no value (TBD close date, "$--" award) after all rows
+ * column, with rows that have no value (TBD close date, "Not specified" award) after all rows
  * that do. Relevancy is skipped (no visible score). Pass rows from consecutive pages
  * concatenated to also verify the page boundary.
  *
@@ -694,30 +694,6 @@ export async function verifySortedAcrossPages(
 // ---------------------------------------------------------------------------
 // Filters
 // ---------------------------------------------------------------------------
-
-/**
- * Unchecks a checkbox that is currently checked. toggleCheckbox in search-filter-utils
- * only ever checks (it returns early when the box is already checked), so it can't
- * be used for default filters such as Forecasted.
- */
-async function uncheckCheckbox(page: Page, idWithoutHash: string) {
-  const checkBox = page.locator(`input[id="${idWithoutHash}"]`).first();
-  const checkBoxLabel = page
-    .locator(`label[for="${idWithoutHash}"]:visible`)
-    .first();
-  const timeout = targetEnv !== "local" ? 120000 : 30000;
-  await checkBox.waitFor({ state: "attached", timeout });
-  await checkBoxLabel.waitFor({ state: "visible", timeout });
-  await checkBoxLabel.scrollIntoViewIfNeeded();
-  await expect(checkBox).toBeEnabled();
-  await expect(
-    checkBox,
-    `Expected ${idWithoutHash} to be checked by default`,
-  ).toBeChecked();
-
-  await checkBoxLabel.click({ force: true });
-  await expect(checkBox).not.toBeChecked({ timeout: 10000 });
-}
 
 async function closeFilterDrawerIfOpen(page: Page): Promise<void> {
   if (await getFilterDrawer(page).isVisible()) {

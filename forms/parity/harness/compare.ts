@@ -125,6 +125,7 @@ function textDifferences(
   const { kind, register } = TEXT[attribute];
   const found: Discrepancy[] = [];
   for (const [path, target] of matchFields(pair)) {
+    if (pair.plan.get(path)!.presenceOnly) continue;
     if (
       attribute === "label" &&
       pair.source.get(target)!.unstated?.includes("label")
@@ -214,6 +215,7 @@ function ruleDifferences(
   for (const [path, target] of matchFields(pair)) {
     const plan = pair.plan.get(path)!;
     const source = pair.source.get(target)!;
+    if (plan.presenceOnly) continue;
     if (requiredness && requirednessDiffers(plan, source, mode)) {
       found.push({
         kind: "requiredness differs",

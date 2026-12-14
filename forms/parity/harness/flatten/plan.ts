@@ -41,6 +41,8 @@ export interface PlanField extends PlanNodeBase {
   post_populated?: string;
   /** For a list the source splits into one row or element per entry, where each entry goes. */
   source_bindings?: { dat?: SourceBinding[]; xml?: SourceBinding[] };
+  /** XSD elements besides `xml_path` that the field's answer fills, such as a code beside its name. */
+  also_writes?: string[];
 }
 
 export interface PlanSection<
@@ -153,6 +155,10 @@ export function planFields(
   const at = (path: string) => (key === "xml_path" ? fromXmlPath(path) : path);
   walkFields(plan.children).forEach(
     ({ field, maxItems, entryItems }, order) => {
+      // Elements the answer also fills are present in the XSD, but their rules are the XSD's.
+      if (key === "xml_path")
+        for (const path of field.also_writes ?? [])
+          fields.set(at(path), { presenceOnly: true, rules: {} });
       const id = field[key];
       const bindings =
         key === "json_path"

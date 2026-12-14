@@ -173,3 +173,22 @@ variable "pdf_readability_waf" {
   })
   default = null
 }
+
+variable "announcement_services_exchange" {
+  description = <<-EOT
+    Opt-in machine role for NOFO Builder's automated Word retrieval from the
+    Announcement Services (AS) exchange bucket, which GrantSolutions owns in its
+    own AWS account. Null creates no role. An empty object creates the role with
+    no S3 access, so its ARN can be shared for GrantSolutions' bucket approval
+    before the bucket details are agreed. Setting bucket_name grants access to
+    the exchange folders under prefix: list and read incoming/, write processed/
+    and failed/, and delete from incoming/. Set kms_key_arn if the bucket uses
+    SSE-KMS.
+  EOT
+  type = object({
+    bucket_name = optional(string)
+    prefix      = optional(string, "")
+    kms_key_arn = optional(string)
+  })
+  default = null
+}

@@ -31,4 +31,8 @@ module "prod_config" {
   service_override_extra_environment_variables = {
     AUTHENTICATED_PDF_READABILITY_ATTEMPT_RECORDING_ENABLED = "true"
   }
+
+  # Machine role for automated AS Word retrieval (#13590). Bucket, prefix and
+  # KMS key are added once agreed with GrantSolutions.
+  announcement_services_exchange = {}
 }

@@ -873,6 +873,14 @@
       "options": {
         "description": "\\* By signing this application, I certify (1) to the statements contained in the list of certifications\\*\\* and (2) that the statements herein are true, complete and accurate to the best of my knowledge.  I also provide the required assurances\\*\\* and agree to comply with any resulting terms if I accept an award.  I am aware that any false, fictitious, or fraudulent statements or claims may subject me to criminal, civil, or administrative penalties (U.S. Code, Title 18, Section 1001)\n\n\\*\\* The list of certifications and assurances, or an internet site where you may obtain this list, is contained in the announcement or agency specific instructions."
       }
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "**SF-424 SHORT ORGANIZATIONAL FORM (4040-0003)**\n\nAccording to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0003. The time required to complete this information collection is estimated to average 24 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.\n\n| Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |\n| --- | --- | --- | --- |\n| NEA | 7130 | 20/60 | 2377 |\n| NEH | 2328 | 30/60 | 1164 |\n| DOI | 416 | 18/60 | 125 |\n| HHS | 3903 | 30/60 | 1952 |\n| DOS | 800 | 20/60 | 267 |\n| DHS | 23 | 21/60 | 8 |\n| Total | 14600 |  | 5893 |\n\n5893 total hrs. x 60 minutes = 353,580 total minutes.\n\n353,580 / 14600 total responses = 24 minutes per response."
+      }
     }
   ],
   "label": "Application for Federal Domestic Assistance - Short Organizational."
