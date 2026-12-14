@@ -15,5 +15,5 @@ testAttachmentSubmissionAndPrint({
   opportunityNumber:
     BUDGET_NARRATIVE_GENERATED_OPPORTUNITY_DATA.opportunityNumber,
   attachmentField: "attachments",
-  attachmentSectionId: "form-section-1-budget-narrative-file-s",
+  attachmentSectionId: "form-section-budget-narrative-file-s",
 });
