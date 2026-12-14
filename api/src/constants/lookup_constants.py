@@ -358,6 +358,7 @@ class JobType(StrEnum):
 
 class NotificationType(StrEnum):
     ALL_NEW_OPPORTUNITIES = "all_new_opportunities"
+    CLOSING_DATE_REMINDER = "closing_date_reminder"
 
 
 class NotificationQueueStatus(StrEnum):

@@ -15,3 +15,8 @@ def test_every_notification_reason_has_an_email_type(notification_reason):
 def test_every_notification_type_has_an_email_type(notification_type):
     """The notification queue processor tags each email with the EmailType matching its notification type"""
     assert EmailType(notification_type) == notification_type
+
+
+def test_closing_date_reminder_notification_type_maps_to_closing_date_reminder_email_type():
+    """Closing date reminder content keeps the existing closing_date_reminder SES tag and metrics"""
+    assert EmailType(NotificationType.CLOSING_DATE_REMINDER) == EmailType.CLOSING_DATE_REMINDER
