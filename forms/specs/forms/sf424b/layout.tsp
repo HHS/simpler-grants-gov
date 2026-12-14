@@ -10,16 +10,11 @@ namespace Forms.SF424B;
 // FORM LAYOUT
 // =============================================================================
 
-// The sections of SGG's existing SF-424B, in the order of the paper form. The first two
-// quote the DAT's text exactly, as markdown, typos included.
+// The sections of SGG's existing SF-424B, in the order of the paper form. The assurances quote
+// the DAT's text exactly, as markdown, typos included. The burden statement is last and quotes
+// the DAT's three burden rows, grouped as on the legacy web form.
 @UI.layout(SF424B)
 model SF424BLayout {
-  /**
-   * Public reporting burden for this collection of information is estimated to average 15 minutes per response, including time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. Send comments regarding the burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to the Office of Management and Budget, Paperwork Reduction Project (0348-0040), Washington, DC 20503.
-   */
-  @UI.label("Burden Statement")
-  burden: {};
-
   /**
    * NOTE: Certain of these assurances may not be applicable to your project or program. If you have questions, please contact the awarding agency. Further, certain Federal awarding agencies may require applicants to certify to additional assurances. If such is the case, you will be notified.
    *
@@ -78,4 +73,39 @@ model SF424BLayout {
     @UI.label("Date Submitted")
     dateSigned: Questions.Certifications.AssuranceSigner.dateSigned;
   };
+
+  ...SF424BBurdenStatement;
+}
+
+// Shared by the SF-424B variants. Their DATs give the same three burden rows.
+model SF424BBurdenStatement {
+  /**
+   * **SF-424B Assurances – Non-Construction Programs Form (4040-0007)**
+   *
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0007. The time required to complete this information collection is estimated to average 49 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.
+   *
+   * | Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |
+   * | --- | --- | --- | --- |
+   * | USDA | 6202 | 15/60 | 1551 |
+   * | NARA | 145 | 15/60 | 36 |
+   * | CNCS | 10 | 30/60 | 5 |
+   * | TREAS | 191 | 15/60 | 48 |
+   * | DOI | 3848 | 22/60 | 1404 |
+   * | VA | 184 | 15/60 | 46 |
+   * | DOC | 5685 | 15/60 | 1421 |
+   * | EPA | 9098 | 1.82 | 16585 |
+   * | DHS | 150 | 1 | 150 |
+   * | HHS | 978 | 15/60 | 245 |
+   * | Total | 26491 |  | 21491 |
+   *
+   * 21491 total hrs. x 60 min. = 1289460 total minutes
+   *
+   * 1289460 / 26491 total responses = 49 minutes per response
+   *
+   * Public reporting burden for this collection of information is estimated to average 15 minutes per response, including time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. Send comments regarding the burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to the Office of Management and Budget, Paperwork Reduction Project (0348-0040), Washington, DC 20503.
+   *
+   * PLEASE DO NOT RETURN YOUR COMPLETED FORM TO THE OFFICE OF MANAGEMENT AND BUDGET. SEND IT TO THE ADDRESS PROVIDED BY THE SPONSORING AGENCY.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

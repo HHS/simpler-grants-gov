@@ -17,17 +17,13 @@
   "description": "The standard assurances for non-construction programs: about 19 numbered commitments the applicant organization makes by signing. The applicant names its organization and the signer's title; Grants.gov fills in the signature and date.",
   "notes": [
     "SGG already has this form (`sf424b`). The definition follows its three sections, checked against the PDF, but its JSON follows the batch's shared model (`organizationName` and `signer`), so the generated form has its own fixtures.",
-    "The assurances are quoted exactly from the DAT, which matches the PDF, typos and broken hyphens included. The paper-only lines (\"PLEASE DO NOT RETURN…\", the footers) and the burden button's agency table are left out.",
+    "The assurances are quoted exactly from the DAT, which matches the PDF, typos and broken hyphens included. The paper-only footers are left out.",
     "Grants.gov copies the title and organization from the SF-424 cover form. The API can't read another form's answers yet, so the applicant enters them; #13729 adds the copy.",
     "Signature and Date Submitted are filled in by the API on submission (`gg_post_population` rules `signature` and `current_date`), so the form shows them read-only.",
-    "Labels are the DAT's, in title case."
+    "Labels are the DAT's, in title case.",
+    "The Burden Statement section matches the legacy web form. At the end of the form, it shows the DAT's burden statement (row 00-0: the 4040-0007 statement and its agency table), then the OMB 0348-0040 paragraph (row 00-3) and the \"PLEASE DO NOT RETURN…\" line (row 00-4). The fillable PDF prints rows 00-3 and 00-4 at the top of page 1 instead. SGG's hand-written SF-424B shows only the 0348-0040 paragraph."
   ],
   "children": [
-    {
-      "kind": "section",
-      "label": "Burden Statement",
-      "children": []
-    },
     {
       "kind": "section",
       "label": "Acknowledgement and Assurances",
@@ -90,6 +86,11 @@
           "xml_path": "SF424B:SubmittedDate"
         }
       ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
     }
   ]
 }

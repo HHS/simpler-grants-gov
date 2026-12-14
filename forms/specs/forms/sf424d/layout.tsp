@@ -10,16 +10,11 @@ namespace Forms.SF424D;
 // FORM LAYOUT
 // =============================================================================
 
-// The sections of SGG's existing SF-424D, in the order of the paper form. The first two
-// quote the DAT's text exactly, as markdown, typos included.
+// The sections of SGG's existing SF-424D, in the order of the paper form. The assurances quote
+// the DAT's text exactly, as markdown, typos included. The burden statement is last and quotes
+// the DAT's three burden rows, grouped as on the legacy web form.
 @UI.layout(SF424D)
 model SF424DLayout {
-  /**
-   * Public reporting burden for this collection of information is estimated to average 15 minutes per response, including time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. Send comments regarding the burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to the Office of Management and Budget, Paperwork Reduction Project (0348-0042), Washington, DC 20503.
-   */
-  @UI.label("Burden Statement")
-  burden: {};
-
   /**
    * NOTE: Certain of these assurances may not be applicable to your project or program. If you have questions, please contact the Awarding Agency. Further, certain Federal assistance awarding agencies may require applicants to certify to additional assurances. If such is the case, you will be notified.
    *
@@ -80,4 +75,34 @@ model SF424DLayout {
     @UI.label("Date Submitted")
     dateSigned: Questions.Certifications.AssuranceSigner.dateSigned;
   };
+
+  ...SF424DBurdenStatement;
+}
+
+// Shared by the SF-424D variants. Their DATs give the same three burden rows.
+model SF424DBurdenStatement {
+  /**
+   * **SF-424D Assurances – Construction Programs Form (4040-0009)**
+   *
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0009. The time required to complete this information collection is estimated to average 30 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.
+   *
+   * | Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |
+   * | --- | --- | --- | --- |
+   * | USDA | 916 | 15/60 | 229 |
+   * | DOI | 1334 | 48/60 | 1076 |
+   * | VA | 141 | 15/60 | 35 |
+   * | DOC | 567 | 15/60 | 142 |
+   * | DHS | 73 | 30/60 | 37 |
+   * | Total | 3031 |  | 1519 |
+   *
+   * 1519 hrs. x 60 = 91140 total minutes
+   *
+   * 91140 minutes / 3031 total responses = 30 minutes per response
+   *
+   * Public reporting burden for this collection of information is estimated to average 15 minutes per response, including time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. Send comments regarding the burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to the Office of Management and Budget, Paperwork Reduction Project (0348-0042), Washington, DC 20503.
+   *
+   * PLEASE DO NOT RETURN YOUR COMPLETED FORM TO THE OFFICE OF MANAGEMENT AND BUDGET. SEND IT TO THE ADDRESS PROVIDED BY THE SPONSORING AGENCY.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

@@ -1,5 +1,7 @@
 import "simpler-forms";
 
+import "#forms/sf424d/layout.tsp";
+
 import "./form.tsp";
 
 using SimplerForms;
@@ -10,16 +12,11 @@ namespace Forms.SF424DMandatory;
 // FORM LAYOUT
 // =============================================================================
 
-// The sections of SGG's existing SF-424D, in the order of the paper form. The first two
-// quote the DAT's text exactly, as markdown, typos included.
+// The sections of SGG's existing SF-424D, in the order of the paper form. The assurances quote
+// the DAT's text exactly, as markdown, typos included. The burden statement is last and quotes
+// the DAT's three burden rows, grouped as on the legacy web form.
 @UI.layout(SF424DMandatory)
 model SF424DMandatoryLayout {
-  /**
-   * Public reporting burden for this collection of information is estimated to average 15 minutes per response, including time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. Send comments regarding the burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to the Office of Management and Budget, Paperwork Reduction Project (0348-0042), Washington, DC 20503.
-   */
-  @UI.label("Burden Statement")
-  burden: {};
-
   /**
    * NOTE: Certain of these assurances may not be applicable to your project or program. If you have questions, please contact the Awarding Agency. Further, certain Federal assistance awarding agencies may require applicants to certify to additional assurances. If such is the case, you will be notified.
    *
@@ -80,4 +77,6 @@ model SF424DMandatoryLayout {
     @UI.label("Date Submitted")
     dateSigned: Questions.Certifications.AssuranceSigner.dateSigned;
   };
+
+  ...Forms.SF424D.SF424DBurdenStatement;
 }
