@@ -81,7 +81,7 @@
     {
       "type": "Group",
       "elements": [],
-      "label": "Paperwork Burden Statement",
+      "label": "Burden Statement",
       "options": {
         "description": "Public reporting burden for this information collection is estimated to average 0.25 hours per response, including time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. According to the Paperwork Reduction Act of 1995, a federal agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a currently valid OMB Control Number. The valid OMB control number for this information collection is 2130-0615. All responses to this collection of information are mandatory. Send comments regarding this burden estimate or any other aspect of this collection, including suggestions for reducing this burden, to: Information Collection Officer, Federal Railroad Administration, 1200 New Jersey Ave., NW, Washington, DC 20590."
       }
