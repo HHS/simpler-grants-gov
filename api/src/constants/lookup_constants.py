@@ -358,6 +358,7 @@ class JobType(StrEnum):
 
 class NotificationType(StrEnum):
     ALL_NEW_OPPORTUNITIES = "all_new_opportunities"
+    OPPORTUNITY_UPDATES = "opportunity_updates"
 
 
 class NotificationQueueStatus(StrEnum):

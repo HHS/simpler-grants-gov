@@ -15,3 +15,8 @@ def test_every_notification_reason_has_an_email_type(notification_reason):
 def test_every_notification_type_has_an_email_type(notification_type):
     """The notification queue processor tags each email with the EmailType matching its notification type"""
     assert EmailType(notification_type) == notification_type
+
+
+def test_opportunity_updates_notification_type_maps_to_opportunity_updates_email_type():
+    """Saved opportunity content keeps the existing opportunity_updates SES tag and metrics"""
+    assert EmailType(NotificationType.OPPORTUNITY_UPDATES) == EmailType.OPPORTUNITY_UPDATES
