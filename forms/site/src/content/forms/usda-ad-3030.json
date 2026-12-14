@@ -16,7 +16,7 @@
   "description": "Representations regarding felony conviction and tax delinquent status for corporate applicants. The applicant gives its name, address and the last four digits of its tax ID, and answers two yes/no questions.",
   "notes": [
     "Only corporations need to complete this form. Whether a package includes it is up to the agency, so the form doesn't ask.",
-    "The Privacy Act, Paperwork Reduction Act and civil rights statements are quoted exactly as section descriptions. The civil rights statement links its complaint page and email address, as the DAT asks.",
+    "The Privacy Act, civil rights, and Paperwork Reduction Act statements are quoted exactly as section descriptions. The Paperwork Reduction Act statement is the last section, Burden Statement, as on the Grants.gov web form. The civil rights statement links its complaint page and email address, as the DAT asks.",
     "Signature and Date Signed are filled in by the API on submission (`gg_post_population` rules `signature` and `current_date`), so the form shows them read-only.",
     "Labels are the DAT's, in title case. Standardizing them on the question bank's labels comes later."
   ],
@@ -140,6 +140,11 @@
     {
       "kind": "section",
       "label": "USDA Civil Rights Statement",
+      "children": []
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
       "children": []
     }
   ],
