@@ -1943,6 +1943,13 @@ export const messages = {
     wordsError:
       "{num, plural, =1 {1 word over limit} other {# words over limit}}",
   },
+  PaginatedTable: {
+    regionLabel: "Paginated results",
+    loading: "Loading the table...",
+    // Apostrophe is U+2019, matching the wording required for out-of-range pages.
+    lastPageNotice:
+      "The results have changed since this link was created. You\u2019re now viewing the last available page.",
+  },
   Applications: {
     numApplications: "{num, plural, =1 {1 application} other {# applications}}",
     errorMessage:

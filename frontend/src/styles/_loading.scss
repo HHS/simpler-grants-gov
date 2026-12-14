@@ -55,6 +55,17 @@ $spinner-size: units(4);
   }
 }
 
+.paginated-table__content--loading {
+  opacity: 0.55;
+}
+
+// The USWDS page list does not wrap. On a narrow screen the previous and next
+// controls otherwise sit outside the viewport.
+.paginated-table .usa-pagination__list {
+  flex-wrap: wrap;
+  row-gap: units(0.5);
+}
+
 .grants-pagination.disabled {
   opacity: 0.5;
   cursor: not-allowed;
