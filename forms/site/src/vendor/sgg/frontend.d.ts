@@ -43,6 +43,7 @@ declare module "@sgg/frontend/utils/applyForm/applyFormUtils" {
     parent: any,
     warnings: object[],
     formSchema: RJSFSchema,
+    context?: { conditionalValidationRules?: object; formData?: object },
   ) => FormattedFormValidationWarning[];
 }
 

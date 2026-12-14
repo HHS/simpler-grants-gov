@@ -1483,17 +1483,14 @@ describe("addPrintWidgetToFields", () => {
           },
         },
       };
-      const conditionalValidationRules = {
-        application: [
-          {
-            if: { properties: { application_type: { const: "Revision" } } },
-            then: {
-              required: ["revision"],
-              properties: { revision: { required: ["type"] } },
-            },
-          },
-        ],
+      const rule = {
+        if: { properties: { application_type: { const: "Revision" } } },
+        then: {
+          required: ["revision"],
+          properties: { revision: { required: ["type"] } },
+        },
       };
+      const revision = { application: { application_type: "Revision" } };
 
       const warnings = [
         {
@@ -1503,23 +1500,49 @@ describe("addPrintWidgetToFields", () => {
           value: null,
         },
       ];
+      const revisionTypeWarning = [
+        expect.objectContaining({ formatted: "Revision Type is required" }),
+      ];
 
       it.each([
         [
+          "a required child",
           "type",
-          [expect.objectContaining({ formatted: "Revision Type is required" })],
+          "application",
+          revision,
+          revisionTypeWarning,
         ],
-        ["other_specify", []],
+        [
+          "a child the rule skips",
+          "other_specify",
+          "application",
+          revision,
+          [],
+        ],
+        [
+          "a rule whose condition fails",
+          "type",
+          "application",
+          { application: { application_type: "New" } },
+          [],
+        ],
+        [
+          "a rule from the model's allOf",
+          "type",
+          "application/allOf[0]",
+          revision,
+          revisionTypeWarning,
+        ],
       ])(
-        "shows the warning only on a field the rule requires (%s)",
-        (fieldName, expected) => {
+        "shows the warning only on a field a rule requires when the rule applies (%s)",
+        (_case, fieldName, ruleKey, formData, expected) => {
           const result = findValidationErrors(
             warnings,
             `/properties/application/properties/revision/properties/${fieldName}`,
             undefined,
             formSchema,
             [],
-            { conditionalValidationRules },
+            { conditionalValidationRules: { [ruleKey]: [rule] }, formData },
           );
 
           expect(result).toEqual(expected);

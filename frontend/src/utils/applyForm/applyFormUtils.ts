@@ -1,7 +1,8 @@
 import { RJSFSchema } from "@rjsf/utils";
+import Ajv from "ajv";
 import { JSONSchema7 } from "json-schema";
 import mergeAllOf from "json-schema-merge-allof";
-import { isObject } from "lodash";
+import { get, isObject } from "lodash";
 import {
   FormattedFormValidationWarning,
   FormValidationWarning,
@@ -27,10 +28,24 @@ import { isBasicallyAnObject } from "src/utils/generalUtils";
 export type WarningContext = {
   rootUiSchema?: UiSchema;
   conditionalValidationRules?: ConditionalValidationRules;
+  formData?: object;
+};
+
+let ruleAjv: Ajv | undefined;
+
+// Skip a rule whose condition Ajv can't check, as if no rule matched.
+const conditionHolds = (condition: unknown, data: object): boolean => {
+  try {
+    // strict: false allows annotations like title inside a condition.
+    ruleAjv = ruleAjv ?? new Ajv({ strict: false });
+    return ruleAjv.validate(condition as object, data);
+  } catch {
+    return false;
+  }
 };
 
 const nestedWarningsForField = ({
-  conditionalValidationRules = {},
+  context: { conditionalValidationRules = {}, formData } = {},
   definition,
   errors,
   fieldName,
@@ -39,7 +54,7 @@ const nestedWarningsForField = ({
   path,
   uiSchema,
 }: {
-  conditionalValidationRules?: ConditionalValidationRules;
+  context?: WarningContext;
   definition: string;
   errors: FormValidationWarning[];
   fieldName: string;
@@ -64,17 +79,23 @@ const nestedWarningsForField = ({
   const ruleKey = parent
     .replace(/\/properties\/\w+$/, "")
     .replace(/^\/properties\//, "");
-  const conditionallyRequired = (
-    conditionalValidationRules[ruleKey] ?? []
-  ).some(({ then }) => {
-    const branch = then as RJSFSchema | undefined;
-    const parentSchema = branch?.properties?.[parentName];
-    return (
-      !!branch?.required?.includes(parentName) &&
-      isObject(parentSchema) &&
-      !!parentSchema.required?.includes(fieldName)
-    );
-  });
+  const ruleData: unknown = get(formData, ruleKey.split("/properties/"));
+  // Rules from a model's own allOf get keys like application/allOf[0].
+  const conditionallyRequired =
+    isObject(ruleData) &&
+    Object.entries(conditionalValidationRules)
+      .filter(([key]) => key.replace(/\/allOf\[\d+\]/g, "") === ruleKey)
+      .flatMap(([, rules]) => rules)
+      .some(({ if: condition, then }) => {
+        const branch = then as RJSFSchema | undefined;
+        const parentSchema = branch?.properties?.[parentName];
+        return (
+          !!branch?.required?.includes(parentName) &&
+          isObject(parentSchema) &&
+          !!parentSchema.required?.includes(fieldName) &&
+          conditionHolds(condition, ruleData)
+        );
+      });
 
   const matchingErrors = errors.filter(({ field }) => {
     if (conditionallyRequired && path === `${field}.${fieldName}`) {
@@ -208,7 +229,7 @@ export const findValidationErrors = (
   }
   if (fieldSchema && definition) {
     return nestedWarningsForField({
-      conditionalValidationRules: context.conditionalValidationRules,
+      context,
       path,
       definition,
       fieldName,

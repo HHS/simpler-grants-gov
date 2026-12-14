@@ -65,7 +65,10 @@ describe("a SF-424 Revision saved without a revision type", () => {
         },
       ],
       formSchema,
-      { conditionalValidationRules },
+      {
+        conditionalValidationRules,
+        formData: { application: { application_type: "Revision" } },
+      },
     ).map((warning) => ({
       fieldId: warning.htmlField,
       message: getWarningLinkText(warning),

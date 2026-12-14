@@ -14,6 +14,7 @@ const mockGetFormData = jest.fn();
 const mockGetApplicationDetails = jest.fn();
 const mockRedirect = jest.fn();
 const mockNotFound = jest.fn();
+const mockApplyForm = jest.fn();
 
 jest.mock("src/services/featureFlags/withFeatureFlag", () => ({
   __esModule: true,
@@ -50,7 +51,13 @@ jest.mock("src/app/[locale]/(base)/error/page", () => ({
 
 jest.mock(
   "src/app/[locale]/(base)/workspace/applications/[applicationId]/form/[appFormId]/_components/ApplyForm",
-  () => ({ __esModule: true, default: () => <div>APPLY FORM</div> }),
+  () => ({
+    __esModule: true,
+    default: (props: unknown) => {
+      mockApplyForm(props);
+      return <div>APPLY FORM</div>;
+    },
+  }),
 );
 
 const renderFormPage = async () => {
@@ -164,5 +171,68 @@ describe("application form page", () => {
       screen.queryByText("SHARED SIGNED OUT MESSAGE"),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+  });
+
+  it("shows a missing object's warning on the field a conditional rule requires inside it", async () => {
+    mockGetFormData.mockResolvedValue({
+      data: {
+        applicationName: "Application",
+        formName: "Form",
+        formId: "form",
+        applicationAttachments: [],
+        applicationResponse: { application: { application_type: "Revision" } },
+        formSchema: {
+          type: "object",
+          properties: {
+            application: {
+              type: "object",
+              properties: {
+                application_type: { type: "string" },
+                revision: {
+                  type: "object",
+                  properties: { type: { type: "string", title: "Type" } },
+                },
+              },
+            },
+          },
+        },
+        conditionalValidationRules: {
+          application: [
+            {
+              if: { properties: { application_type: { const: "Revision" } } },
+              then: {
+                required: ["revision"],
+                properties: { revision: { required: ["type"] } },
+              },
+            },
+          ],
+        },
+        formUiSchema: [
+          {
+            type: "field",
+            definition:
+              "/properties/application/properties/revision/properties/type",
+          },
+        ],
+        formValidationWarnings: [
+          {
+            field: "$.application.revision",
+            message: "'revision' is a required property",
+            type: "required",
+            value: null,
+          },
+        ],
+      },
+    });
+
+    await renderFormPage();
+
+    expect(mockApplyForm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        validationWarnings: [
+          expect.objectContaining({ htmlField: "application--revision--type" }),
+        ],
+      }),
+    );
   });
 });
