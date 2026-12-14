@@ -23,7 +23,7 @@ type Json = Record<string, unknown>;
 const readJson = (file: string) =>
   JSON.parse(fs.readFileSync(path.join(FORMS, file), "utf8")) as Json;
 
-/** Replace each `$ref` with what it points to, as the API does before it serves a form. */
+/** Inline local `$ref`s. The API dereferences form schemas before it returns them. */
 const dereference = (node: unknown, root: Json): unknown => {
   if (Array.isArray(node)) return node.map((item) => dereference(item, root));
   if (!node || typeof node !== "object") return node;
@@ -40,8 +40,8 @@ const dereference = (node: unknown, root: Json): unknown => {
   );
 };
 
-describe("a SF-424 Revision saved without a revision type", () => {
-  it("shows the warning on the revision type dropdown", () => {
+describe("SF-424 revision type", () => {
+  it("shows a required warning when Revision is selected and the type is blank", () => {
     const raw = readJson("json_schema.json");
     const jsonSchema = dereference(raw, raw) as RJSFSchema;
     const uiSchema = prepareJsonFormsUiSchema({

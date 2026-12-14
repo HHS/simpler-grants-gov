@@ -173,7 +173,7 @@ describe("application form page", () => {
     expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
   });
 
-  it("shows a missing object's warning on the field a conditional rule requires inside it", async () => {
+  it("shows the warning for a missing conditionally required object on its required field", async () => {
     mockGetFormData.mockResolvedValue({
       data: {
         applicationName: "Application",

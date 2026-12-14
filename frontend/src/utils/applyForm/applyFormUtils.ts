@@ -24,19 +24,21 @@ import {
 } from "src/utils/formData/formDataUtils";
 import { isBasicallyAnObject } from "src/utils/generalUtils";
 
-/** What the warning tree needs besides the form schema to match warnings to fields. */
+/** Optional arguments for buildWarningTree and findValidationErrors. */
 export type WarningContext = {
   rootUiSchema?: UiSchema;
+  /** The if/then rules that processFormSchema removes from the schema. */
   conditionalValidationRules?: ConditionalValidationRules;
+  /** The saved form data, used to check whether a rule's `if` matches. */
   formData?: object;
 };
 
 let ruleAjv: Ajv | undefined;
 
-// Skip a rule whose condition Ajv can't check, as if no rule matched.
+// Return false if Ajv can't compile the condition, so the warning stays on the parent object.
 const conditionHolds = (condition: unknown, data: object): boolean => {
   try {
-    // strict: false allows annotations like title inside a condition.
+    // Disable strict mode so Ajv doesn't throw on unknown keywords in form schemas.
     ruleAjv = ruleAjv ?? new Ajv({ strict: false });
     return ruleAjv.validate(condition as object, data);
   } catch {
@@ -74,13 +76,14 @@ const nestedWarningsForField = ({
     return [];
   }
 
-  // A conditional rule one level up can require the parent and this field inside it.
+  // Check for an if/then rule that requires both the parent object and this field.
+  // The API reports only the missing parent, e.g. $.application.revision.
   const parentName = parent.split(JSON_SCHEMA_NESTING_DELIMITER).at(-1) ?? "";
   const ruleKey = parent
     .replace(/\/properties\/\w+$/, "")
     .replace(/^\/properties\//, "");
   const ruleData: unknown = get(formData, ruleKey.split("/properties/"));
-  // Rules from a model's own allOf get keys like application/allOf[0].
+  // Strip allOf[n] from rule keys. Rules from a model's allOf use keys like application/allOf[0].
   const conditionallyRequired =
     isObject(ruleData) &&
     Object.entries(conditionalValidationRules)

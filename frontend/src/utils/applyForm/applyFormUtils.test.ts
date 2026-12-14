@@ -1463,8 +1463,8 @@ describe("addPrintWidgetToFields", () => {
       });
     });
 
-    describe("field a conditional rule requires inside a missing object", () => {
-      // processFormSchema's output: the schema without the rule, and the rule keyed by path.
+    describe("conditionally required object is missing", () => {
+      // Build processFormSchema's output by hand. This file mocks formSchemaProcessors.
       const formSchema: RJSFSchema = {
         type: "object",
         properties: {
@@ -1506,35 +1506,29 @@ describe("addPrintWidgetToFields", () => {
 
       it.each([
         [
-          "a required child",
+          "required field",
           "type",
           "application",
           revision,
           revisionTypeWarning,
         ],
+        ["optional field", "other_specify", "application", revision, []],
         [
-          "a child the rule skips",
-          "other_specify",
-          "application",
-          revision,
-          [],
-        ],
-        [
-          "a rule whose condition fails",
+          "condition doesn't match",
           "type",
           "application",
           { application: { application_type: "New" } },
           [],
         ],
         [
-          "a rule from the model's allOf",
+          "rule keyed by allOf[0]",
           "type",
           "application/allOf[0]",
           revision,
           revisionTypeWarning,
         ],
       ])(
-        "shows the warning only on a field a rule requires when the rule applies (%s)",
+        "shows the warning only when the rule matches and requires the field (%s)",
         (_case, fieldName, ruleKey, formData, expected) => {
           const result = findValidationErrors(
             warnings,
