@@ -1937,8 +1937,10 @@ export const messages = {
       confirm: "Confirm permission updates",
       cancel: "Cancel",
       saving: "Saving...",
-      errorState:
-        "We couldn't save these permission updates. Your changes haven't been lost. Please try again.",
+    },
+    saveError: {
+      heading: "Error on manage permissions page",
+      message: "There was an error on this page. Please try again.",
     },
   },
   CommonWordLimit: {

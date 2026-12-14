@@ -23,6 +23,7 @@ import {
   PermissionFormValues,
   PermissionsApplication,
 } from "./mockPermissionsData";
+import { useSaveError } from "./SaveErrorAlert";
 import { toUpdateUserPermissionsRequest } from "./userPermissions";
 
 interface UpdatePermissionsFormProps {
@@ -65,7 +66,7 @@ export const UpdatePermissionsForm = ({
   const [confirmModalRef] = useState(() => createRef<ModalRef>());
   const [showSelectionError, setShowSelectionError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [showSaveError, setShowSaveError] = useState(false);
+  const { setShowSaveError } = useSaveError();
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const refreshAfterSaveRef = useRef(false);
 
@@ -123,7 +124,8 @@ export const UpdatePermissionsForm = ({
   };
 
   // One PUT per save. The edits stay in the form until the API confirms the
-  // update, so a failed save can be retried or cancelled without losing them.
+  // update, so a failed save can be retried without losing them. The error is
+  // shown in the alert at the top of the page.
   const confirmSave = async () => {
     setIsSaving(true);
     setShowSaveError(false);
@@ -149,6 +151,7 @@ export const UpdatePermissionsForm = ({
     } catch (error) {
       console.error("Failed to update user permissions", error);
       setShowSaveError(true);
+      confirmModalRef.current?.toggleModal(undefined, false);
     } finally {
       setIsSaving(false);
     }
@@ -242,11 +245,9 @@ export const UpdatePermissionsForm = ({
       <ConfirmPermissionsModal
         modalRef={confirmModalRef}
         isSubmitting={isSaving}
-        showError={showSaveError}
         onConfirm={() => {
           void confirmSave();
         }}
-        onCancel={() => setShowSaveError(false)}
       />
     </section>
   );

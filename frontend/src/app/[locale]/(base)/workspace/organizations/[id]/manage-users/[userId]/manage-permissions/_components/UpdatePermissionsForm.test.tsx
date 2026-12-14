@@ -7,6 +7,7 @@ import {
   VIEW_APPLICATIONS_ROLE_ID,
 } from "src/constants/roles";
 
+import { SaveErrorAlert, SaveErrorProvider } from "./SaveErrorAlert";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
 
 const GRANULAR_ROLE_IDS = [
@@ -58,13 +59,18 @@ const formIds = {
   baseRoleId: ORG_COLLABORATOR_ROLE_ID,
 };
 
+// The save error is shown in the page level alert, so it's rendered alongside
+// the form the same way the page does.
 const renderForm = (applicationsList = applications) =>
   render(
-    <UpdatePermissionsForm
-      {...formIds}
-      initialValues={initialValues}
-      applications={applicationsList}
-    />,
+    <SaveErrorProvider>
+      <SaveErrorAlert />
+      <UpdatePermissionsForm
+        {...formIds}
+        initialValues={initialValues}
+        applications={applicationsList}
+      />
+    </SaveErrorProvider>,
   );
 
 const lastRequestBody = () =>
@@ -168,6 +174,7 @@ describe("UpdatePermissionsForm", () => {
         }}
         applications={applications}
       />,
+      { wrapper: SaveErrorProvider },
     );
 
     expect(screen.getByLabelText(/^accessSelected/)).toBeChecked();
@@ -272,6 +279,7 @@ describe("UpdatePermissionsForm", () => {
         }}
         applications={applications}
       />,
+      { wrapper: SaveErrorProvider },
     );
 
     fireEvent.click(screen.getByLabelText(/^accessAll/));
@@ -338,7 +346,7 @@ describe("UpdatePermissionsForm", () => {
     expect(lastGuardEnabled()).toBe(true);
   });
 
-  it("shows an error and keeps the edits when the save fails", async () => {
+  it("closes the confirmation, shows the page error and keeps the edits when the save fails", async () => {
     clientFetchMock.mockRejectedValue(new Error("failed: 422"));
     const consoleErrorSpy = jest
       .spyOn(console, "error")
@@ -349,13 +357,13 @@ describe("UpdatePermissionsForm", () => {
     fireEvent.click(screen.getByLabelText("Application Name 1"));
     await saveAndConfirm();
 
-    expect(
-      await screen.findByTestId("save-permissions-error"),
-    ).toHaveTextContent("errorState");
+    const errorAlert = await screen.findByTestId("save-permissions-error");
+    expect(errorAlert).toHaveTextContent("heading");
+    expect(errorAlert).toHaveTextContent("message");
     expect(
       screen.queryByTestId("save-permissions-success"),
     ).not.toBeInTheDocument();
-    expect(confirmModal()).not.toHaveClass("is-hidden");
+    expect(confirmModal()).toHaveClass("is-hidden");
     expect(lastGuardEnabled()).toBe(true);
     expect(routerRefreshMock).not.toHaveBeenCalled();
     expect(screen.getByLabelText(/^accessSelected/)).toBeChecked();
@@ -363,8 +371,8 @@ describe("UpdatePermissionsForm", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("clears the save error when the confirmation is cancelled", async () => {
-    clientFetchMock.mockRejectedValue(new Error("failed: 500"));
+  it("clears the page error once a retried save goes through", async () => {
+    clientFetchMock.mockRejectedValueOnce(new Error("failed: 500"));
     const consoleErrorSpy = jest
       .spyOn(console, "error")
       .mockImplementation(() => undefined);
@@ -374,12 +382,16 @@ describe("UpdatePermissionsForm", () => {
     await saveAndConfirm();
     await screen.findByTestId("save-permissions-error");
 
-    fireEvent.click(screen.getByRole("button", { name: "cancel" }));
+    fireEvent.click(screen.getByTestId("save-permission-updates"));
+    fireEvent.click(screen.getByTestId("confirm-permission-updates"));
 
+    expect(
+      await screen.findByTestId("save-permissions-success"),
+    ).toBeInTheDocument();
     expect(
       screen.queryByTestId("save-permissions-error"),
     ).not.toBeInTheDocument();
-    expect(lastGuardEnabled()).toBe(true);
+    expect(clientFetchMock).toHaveBeenCalledTimes(2);
     consoleErrorSpy.mockRestore();
   });
 
@@ -481,6 +493,7 @@ describe("UpdatePermissionsForm", () => {
           }}
           applications={applications}
         />,
+        { wrapper: SaveErrorProvider },
       );
 
       fireEvent.click(screen.getByTestId("save-permission-updates"));

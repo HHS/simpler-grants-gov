@@ -16,6 +16,7 @@ import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 import { CurrentPermissions } from "./CurrentPermissions";
 import { mockManagedUserDisplay } from "./mockPermissionsData";
 import { PermissionsPageNav } from "./PermissionsPageNav";
+import { SaveErrorAlert, SaveErrorProvider } from "./SaveErrorAlert";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
 import { toManagedUserPermissions } from "./userPermissions";
 
@@ -121,70 +122,73 @@ export async function ManagePermissionsPageContent({
 
   return (
     <GridContainer className="padding-bottom-6">
-      <Breadcrumbs
-        breadcrumbList={[
-          { title: tManageUsers("breadcrumbWorkspace"), path: "/workspace" },
-          {
-            title: tManageUsers("breadcrumbOrganizations"),
-            path: "/workspace/organizations",
-          },
-          {
-            title: t("breadcrumbOrganization"),
-            path: `/workspace/organizations/${organizationId}`,
-          },
-          {
-            title: tManageUsers("pageHeading"),
-            path: `/workspace/organizations/${organizationId}/manage-users`,
-          },
-          { title: t("pageHeading") },
-        ]}
-      />
-      {/* The External label is its own field and is never added to the name */}
-      <h1 className="margin-top-0 margin-bottom-1 font-sans-xl">
-        <span className="display-block margin-bottom-2 font-sans-md">
-          {t("pageHeading")}
-        </span>
-        {t("userSummary", { name: user.name, roleName: user.roleName })}
-      </h1>
-      <p
-        className="margin-top-0 margin-bottom-6 font-sans-2xs text-bold"
-        data-testid="role-last-updated"
-      >
-        {t("roleLastUpdated", {
-          name: user.roleLastUpdatedBy,
-          date: user.roleLastUpdatedAt,
-        })}
-      </p>
-      <div className="usa-in-page-nav-container">
-        <div className="order-2 width-full">
-          <CurrentPermissions roleName={user.roleName} />
-          <hr className="border-base-lighter margin-y-5" />
-          <UpdatePermissionsForm
-            organizationId={organizationId}
-            userId={userId}
-            baseRoleId={user.baseRoleId}
-            initialValues={{
-              accessScope: user.accessScope,
-              selectedApplicationIds: user.selectedApplicationIds,
-              isExternal: user.isExternal,
-            }}
-            applications={applications}
-          />
-        </div>
-        <PermissionsPageNav
-          title={t("onThisPage")}
-          fields={[
+      <SaveErrorProvider>
+        <Breadcrumbs
+          breadcrumbList={[
+            { title: tManageUsers("breadcrumbWorkspace"), path: "/workspace" },
             {
-              href: "current-permissions",
-              text: t("currentPermissions.heading"),
+              title: tManageUsers("breadcrumbOrganizations"),
+              path: "/workspace/organizations",
             },
             {
-              href: "update-permissions",
-              text: t("updatePermissions.heading"),
+              title: t("breadcrumbOrganization"),
+              path: `/workspace/organizations/${organizationId}`,
             },
+            {
+              title: tManageUsers("pageHeading"),
+              path: `/workspace/organizations/${organizationId}/manage-users`,
+            },
+            { title: t("pageHeading") },
           ]}
         />
-      </div>
+        <SaveErrorAlert />
+        {/* The External label is its own field and is never added to the name */}
+        <h1 className="margin-top-0 margin-bottom-1 font-sans-xl">
+          <span className="display-block margin-bottom-2 font-sans-md">
+            {t("pageHeading")}
+          </span>
+          {t("userSummary", { name: user.name, roleName: user.roleName })}
+        </h1>
+        <p
+          className="margin-top-0 margin-bottom-6 font-sans-2xs text-bold"
+          data-testid="role-last-updated"
+        >
+          {t("roleLastUpdated", {
+            name: user.roleLastUpdatedBy,
+            date: user.roleLastUpdatedAt,
+          })}
+        </p>
+        <div className="usa-in-page-nav-container">
+          <div className="order-2 width-full">
+            <CurrentPermissions roleName={user.roleName} />
+            <hr className="border-base-lighter margin-y-5" />
+            <UpdatePermissionsForm
+              organizationId={organizationId}
+              userId={userId}
+              baseRoleId={user.baseRoleId}
+              initialValues={{
+                accessScope: user.accessScope,
+                selectedApplicationIds: user.selectedApplicationIds,
+                isExternal: user.isExternal,
+              }}
+              applications={applications}
+            />
+          </div>
+          <PermissionsPageNav
+            title={t("onThisPage")}
+            fields={[
+              {
+                href: "current-permissions",
+                text: t("currentPermissions.heading"),
+              },
+              {
+                href: "update-permissions",
+                text: t("updatePermissions.heading"),
+              },
+            ]}
+          />
+        </div>
+      </SaveErrorProvider>
     </GridContainer>
   );
 }
