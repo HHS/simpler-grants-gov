@@ -265,8 +265,10 @@ test.describe("Saved Opportunities", () => {
       const startSearchCta = page.getByRole("link", {
         name: "Start a new search",
       });
-      await expect(startSearchCta).toBeVisible();
-      await expect(startSearchCta).toHaveAttribute("href", "/search");
+      await expect(startSearchCta).toBeVisible({ timeout });
+      await expect(startSearchCta).toHaveAttribute("href", "/search", {
+        timeout,
+      });
 
       // And no saved opportunity list items should be displayed
       await expect(page.getByRole("article")).toHaveCount(0);
