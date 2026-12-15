@@ -3319,7 +3319,7 @@ class UserNotificationPreferenceFactory(BaseFactory):
     user_notification_preference_id = Generators.UuidObj
     is_enabled = False
 
-    notification_type = factory.fuzzy.FuzzyChoice(NotificationType)
+    notification_type = NotificationType.ALL_NEW_OPPORTUNITIES
 
     user = factory.SubFactory(UserFactory)
     user_id = factory.LazyAttribute(lambda u: u.user.user_id)
