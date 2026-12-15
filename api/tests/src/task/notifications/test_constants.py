@@ -20,3 +20,8 @@ def test_every_notification_type_has_an_email_type(notification_type):
 def test_search_updates_notification_type_maps_to_search_updates_email_type():
     """Saved search content keeps the existing search_updates SES tag and metrics"""
     assert EmailType(NotificationType.SEARCH_UPDATES) == EmailType.SEARCH_UPDATES
+
+
+def test_opportunity_updates_notification_type_maps_to_opportunity_updates_email_type():
+    """Saved opportunity content keeps the existing opportunity_updates SES tag and metrics"""
+    assert EmailType(NotificationType.OPPORTUNITY_UPDATES) == EmailType.OPPORTUNITY_UPDATES
