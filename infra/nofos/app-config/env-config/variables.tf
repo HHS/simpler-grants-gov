@@ -164,6 +164,12 @@ variable "pdf_readability_alarm_actions_enabled" {
   description = "Enable pilot notifications after agreement on recipients and delivery verification."
 }
 
+variable "page_rate_limit_per_ip" {
+  description = "Observe non-static requests per IP over 60 seconds. Null disables the page rule."
+  type        = number
+  default     = null
+}
+
 variable "pdf_readability_waf" {
   description = "Opt-in NOFO PDF pilot controls. Null preserves existing WAF rules; Count observes without blocking."
   type = object({

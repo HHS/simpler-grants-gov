@@ -17,6 +17,9 @@ module "prod_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
+  # Observe the shared page threshold before considering enforcement on shared agency IPs.
+  page_rate_limit_per_ip = 600
+
   # Production ALARM and OK receipt confirmed in run 41925215071.
   # The WAF rules observe all checker requests, signed in or not.
   enable_pdf_readability_monitoring               = true

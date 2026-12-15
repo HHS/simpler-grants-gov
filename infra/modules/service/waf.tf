@@ -7,9 +7,10 @@ locals {
   pdf_readability_priority_base           = 1
   pdf_readability_managed_priority_offset = local.pdf_readability_priority_base + (var.pdf_readability_waf == null ? 0 : 2)
   # Bot rules sit before managed groups, whose Allow overrides would otherwise terminate evaluation.
-  bot_priority_base       = local.pdf_readability_managed_priority_offset
-  managed_priority_offset = local.bot_priority_base + (var.bot_protection_waf == null ? 0 : 2)
-  static_asset_uri_regex  = "^/_next/|\\.css$|\\.js$|\\.map$|\\.svg$|\\.png$|\\.jpe?g$|\\.gif$|\\.ico$|\\.webp$|\\.woff2?$|\\.txt$|\\.xml$"
+  bot_priority_base         = local.pdf_readability_managed_priority_offset
+  opportunity_surge_enabled = try(var.bot_protection_waf.enable_opportunity_surge, false)
+  managed_priority_offset   = local.bot_priority_base + (var.bot_protection_waf == null ? 0 : 1) + (local.opportunity_surge_enabled ? 1 : 0)
+  static_asset_uri_regex    = "^/_next/|\\.css$|\\.js$|\\.map$|\\.svg$|\\.png$|\\.jpe?g$|\\.gif$|\\.ico$|\\.webp$|\\.woff2?$|\\.txt$|\\.xml$"
 }
 
 resource "aws_wafv2_web_acl" "waf" {
@@ -237,14 +238,14 @@ resource "aws_wafv2_web_acl" "waf" {
       visibility_config {
         cloudwatch_metrics_enabled = true
         metric_name                = "Bot-PageRateLimitPerIP"
-        sampled_requests_enabled   = true
+        sampled_requests_enabled   = rule.value.sample_page_requests
       }
     }
   }
 
   # Site-wide surge on SSR opportunity pages (distributed scrapers): challenge GETs; browsers pass silently.
   dynamic "rule" {
-    for_each = var.bot_protection_waf == null ? [] : [var.bot_protection_waf]
+    for_each = local.opportunity_surge_enabled ? [var.bot_protection_waf] : []
     content {
       name     = "Bot-OpportunitySurgeChallenge"
       priority = local.bot_priority_base + 1

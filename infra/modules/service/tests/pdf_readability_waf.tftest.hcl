@@ -316,3 +316,58 @@ run "acl_resource_name_is_distinct_from_visibility_metric_name" {
     error_message = "Monitoring must receive the ACL resource name independently of its visibility metric label."
   }
 }
+
+run "nofo_page_count_follows_upload_protection" {
+  command = plan
+
+  variables {
+    service_name        = "nofos-prod"
+    pdf_readability_waf = { rate_limit = 30, rate_action = "block" }
+    bot_protection_waf = {
+      action                   = "count"
+      page_rate_limit_per_ip   = 600
+      enable_opportunity_surge = false
+      sample_page_requests     = false
+    }
+  }
+
+  assert {
+    condition = length(aws_wafv2_web_acl.waf[0].rule) == 11 && anytrue([
+      for r in aws_wafv2_web_acl.waf[0].rule : r.name == "Bot-PageRateLimitPerIP" ? (
+        r.priority == 3 && length(r.action[0].count) == 1 && length(r.action[0].block) == 0 &&
+        r.statement[0].rate_based_statement[0].aggregate_key_type == "IP" &&
+        r.statement[0].rate_based_statement[0].evaluation_window_sec == 60 &&
+        r.statement[0].rate_based_statement[0].limit == 600 &&
+        r.visibility_config[0].cloudwatch_metrics_enabled && !r.visibility_config[0].sampled_requests_enabled
+      ) : false
+    ])
+    error_message = "Count page traffic by IP after the two checker rules without sampling."
+  }
+  assert {
+    condition = alltrue([
+      for r in aws_wafv2_web_acl.waf[0].rule :
+      r.name == "NOFO-PDFReadability-UploadRate" ? r.priority == 2 && length(r.action[0].block) == 1 :
+      r.name != "Bot-OpportunitySurgeChallenge" && (r.priority < 3 || r.name == "Bot-PageRateLimitPerIP" || r.priority >= 4)
+    ])
+    error_message = "Keep upload blocking and reserve priority 3 for page counting only."
+  }
+}
+
+run "frontend_keeps_both_bot_rules" {
+  command = plan
+
+  variables {
+    service_name       = "frontend-prod"
+    bot_protection_waf = { action = "block" }
+  }
+
+  assert {
+    condition = length(aws_wafv2_web_acl.waf[0].rule) == 10 && alltrue([
+      for r in aws_wafv2_web_acl.waf[0].rule :
+      r.name == "Bot-PageRateLimitPerIP" ? r.priority == 1 && length(r.action[0].block) == 1 && r.visibility_config[0].sampled_requests_enabled :
+      r.name == "Bot-OpportunitySurgeChallenge" ? r.priority == 2 && length(r.action[0].challenge) == 1 :
+      r.name == "Block-ThreatIntelIPs" ? r.priority == 0 : r.priority >= 3
+    ])
+    error_message = "Existing frontend opt-ins must keep page blocking, sampling and the opportunity challenge."
+  }
+}
