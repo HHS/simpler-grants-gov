@@ -1,7 +1,9 @@
 import { fieldDefinitionsSF424B } from "tests/e2e/apply/fixtures/sf424b-field-definitions";
+import type { fieldDefinitionsSf424BGenerated } from "tests/e2e/apply/fixtures/sf424b-generated-field-definitions";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 import { ReadonlyFieldCheck } from "tests/e2e/utils/submission/post-submission-utils";
 import { toHappyPathSuffix } from "tests/e2e/utils/submission/print-view-utils";
+import type { FormUnderTest } from "tests/e2e/utils/submission/scenarios-for-each-form";
 
 // Readonly field checks derived from fill data - fieldIds match testIds in sf424b-field-definitions.ts
 export const sf424BReadonlyFields = (
@@ -56,3 +58,48 @@ export const SF424B_OPPORTUNITY_DATA: PrintViewFormData = {
     date_signed: { xmlElement: "SF424B:SubmittedDate", verifyInPdf: true },
   },
 };
+
+/**
+ * Happy-path test data builder for the SF-424B generated from forms/specs.
+ * Generates unique values using a numeric suffix to prevent collisions across runs.
+ */
+export const buildSF424BGeneratedHappyPathTestData = (
+  suffix: number,
+): Record<string, string> => {
+  const shortSuffix = toHappyPathSuffix(suffix);
+
+  return {
+    organizationName: `Organization ${shortSuffix}`,
+    title: `Director ${shortSuffix}`,
+  } satisfies Partial<
+    Record<keyof typeof fieldDefinitionsSf424BGenerated, string>
+  >;
+};
+
+/**
+ * Opportunity data for the SF-424B generated from forms/specs. Seeded as E2E-SF424BG by
+ * build_automatic_opportunities.py and seed_local_db.py.
+ */
+export const SF424B_GENERATED_OPPORTUNITY_DATA: PrintViewFormData = {
+  opportunityId: "28119664-7c2a-483b-ac37-ab790657ce7b",
+  opportunityNumber: "E2E-SF424BG-ORG-IND-01",
+  formKey: "sf424bGenerated",
+  expectedPrepopulatedFields: {},
+  buildTestData: buildSF424BGeneratedHappyPathTestData,
+};
+
+/**
+ * SF-424B forms that the SF-424B specs run against.
+ */
+export const SF424B_OPPORTUNITIES: FormUnderTest[] = [
+  {
+    formLabel: "SF-424B",
+    opportunityNumber: SF424B_OPPORTUNITY_DATA.opportunityNumber,
+    formKey: SF424B_OPPORTUNITY_DATA.formKey,
+  },
+  {
+    formLabel: "SF-424B (Generated)",
+    opportunityNumber: SF424B_GENERATED_OPPORTUNITY_DATA.opportunityNumber,
+    formKey: SF424B_GENERATED_OPPORTUNITY_DATA.formKey,
+  },
+];

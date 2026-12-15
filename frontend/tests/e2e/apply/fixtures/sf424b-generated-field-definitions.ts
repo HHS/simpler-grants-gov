@@ -2,10 +2,6 @@ import { FormFillFieldDefinitions } from "tests/e2e/utils/common/types";
 import { FORM_DEFAULTS } from "tests/e2e/utils/forms/form-defaults";
 import { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
 
-// The hand-written form has the same name, so each opportunity has only one of the two.
-export const SF424B_GENERATED_FORM_MATCHER =
-  /Assurances for Non-Construction Programs \(SF-424B\)/i;
-
 const text = (testId: string, maxLength?: number) => ({
   testId,
   type: "text" as const,
