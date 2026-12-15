@@ -21,7 +21,12 @@ from tests.lib.organization_test_utils import (
     create_org_user_with_roles,
     create_user_in_org,
 )
-from tests.src.db.models.factories import ApplicationFactory, OrganizationFactory
+from tests.src.db.models.factories import (
+    ApplicationFactory,
+    LinkExternalUserFactory,
+    OrganizationFactory,
+    UserProfileFactory,
+)
 
 
 def to_str(ids):
@@ -56,6 +61,8 @@ class TestUpdateUserOrganizationRoles:
         """Should replace the base role and return the user's roles"""
         request_user, org, token = admin
         org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        email = LinkExternalUserFactory.create(user=org_user.user).email
+        user_profile = UserProfileFactory.create(user=org_user.user)
 
         resp = self.put_roles(
             client, token, org, org_user.user_id, {"role_ids": [str(ORG_ADMIN_ID)]}
@@ -66,6 +73,12 @@ class TestUpdateUserOrganizationRoles:
         assert [role["role_id"] for role in data["roles"]] == [str(ORG_ADMIN_ID)]
         assert data["individual_application_roles"] == []
         assert data["is_external"] is False
+
+        assert data["user"]["user_id"] == str(org_user.user_id)
+        assert data["user"]["email"] == email
+        assert data["user"]["profile"]["first_name"] == user_profile.first_name
+        assert data["user"]["profile"]["middle_name"] == user_profile.middle_name
+        assert data["user"]["profile"]["last_name"] == user_profile.last_name
 
         # Verify audit history recorded
         assert len(org.organization_audits) == 1

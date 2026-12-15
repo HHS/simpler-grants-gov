@@ -4,7 +4,7 @@ using SimplerForms;
 namespace Forms.ProjectNarrative;
 @UI.layout(ProjectNarrative)
 model ProjectNarrativeLayout {
-  @UI.label("1. Project Narrative File(s)")
+  @UI.label("Project Narrative File(s)")
   files: {
     attachments: ProjectNarrative.attachments;
   };

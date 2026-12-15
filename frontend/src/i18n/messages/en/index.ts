@@ -76,6 +76,10 @@ export const messages = {
       watch: "Watch recordings of past Big Demos",
       watchLinks: [
         {
+          text: "November 18, 2026",
+          link: "https://www.youtube.com/watch?v=FRDrd4ZCkwE",
+        },
+        {
           text: "June 30, 2026",
           link: "https://youtu.be/AeHXvMamcnc?si=3dikqd4MU7zNZ5-q",
         },
