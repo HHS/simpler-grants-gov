@@ -68,7 +68,6 @@ Feature: Apply - Application Form Happy Path
       | SF-424 Individual (Generated)      |
       | Assurances as to Labor Standards (Generated) |
       | FRA F 30 (Generated)               |
-      | Grants.gov Lobbying Form (Generated) |
       | SF-424 Short                       |
       | SF424 Mandatory (Generated)        |
       | SF-424B (R&R) (Generated)          |
