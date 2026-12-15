@@ -46,11 +46,15 @@ const EXPECTED_TAGS = {
   sharedWithLabel: "Shared with:",
   individual: { label: "Individual", screenReaderLabel: "Saved by you" },
   statusLabel: "Closing:",
+  // TEST-APPLY-ORG-IND-OT01 uses the seed default close_date (2050-01-01) in
+  // build_automatic_opportunities.py. Update this if the seed default changes.
+  closingDate: "January 1, 2050",
   postedLabel: "Posted:",
 } as const;
 
-// Dates render as "December 18, 2026"; "--" is shown when the seed has no date
-const DATE_OR_PLACEHOLDER = /^([A-Z][a-z]+ \d{1,2}, \d{4}|--)$/;
+// The seed defaults post_date to the run date, so only the format is asserted.
+// "--" (no date) is deliberately not accepted.
+const POSTED_DATE = /^[A-Z][a-z]+ \d{1,2}, \d{4}$/;
 
 // Note: do NOT close context in afterEach - Playwright manages context lifecycle
 // automatically per test. Explicitly closing it here causes session loss when
@@ -342,23 +346,26 @@ test.describe("Saved Opportunities", () => {
         "Something went wrong",
       );
 
-      // And each saved opportunity list item should display a "Shared with:" tag list
-      // with at least one tag
-      const cards = await page.getByRole("article").all();
-      expect(cards.length).toBeGreaterThan(0);
-      for (const card of cards) {
-        const tagList = card.getByRole("list", {
-          name: EXPECTED_TAGS.sharedWithLabel,
-        });
-        await expect(tagList).toBeVisible({ timeout });
-        await expect(tagList.getByRole("listitem")).not.toHaveCount(0);
-      }
-
+      // Wait for the saved opportunity to render before enumerating cards, because
+      // locator.all() takes a snapshot and does not wait.
       const savedCard = page.getByRole("article", {
         name: SAVED_OPPORTUNITY.title,
         exact: true,
       });
       await expect(savedCard).toBeVisible({ timeout });
+
+      // And each saved opportunity list item should display a "Shared with:" tag list
+      // with at least one tag
+      const cards = await page.getByRole("article").all();
+      for (const card of cards) {
+        const tagList = card.getByRole("list", {
+          name: EXPECTED_TAGS.sharedWithLabel,
+        });
+        await expect(tagList).toBeVisible({ timeout });
+        await expect(tagList.getByRole("listitem")).not.toHaveCount(0, {
+          timeout,
+        });
+      }
 
       // And the saved opportunity should display an "Individual" tag with the text "Saved by you"
       await expect(
@@ -368,19 +375,20 @@ test.describe("Saved Opportunities", () => {
         .getByRole("list", { name: EXPECTED_TAGS.sharedWithLabel })
         .getByRole("listitem")
         .filter({ hasText: EXPECTED_TAGS.individual.label });
-      await expect(individualTag).toHaveCount(1);
+      await expect(individualTag).toHaveCount(1, { timeout });
       await expect(individualTag).toContainText(
         EXPECTED_TAGS.individual.screenReaderLabel,
+        { timeout },
       );
 
-      // And the saved opportunity should display a "Closing:" status tag with a date
+      // And the saved opportunity should display a "Closing:" status tag with the seeded date
       const statusTerm = savedCard.locator("dt", {
         hasText: EXPECTED_TAGS.statusLabel,
       });
       await expect(statusTerm).toBeVisible({ timeout });
       await expect(
         statusTerm.locator("xpath=following-sibling::dd"),
-      ).toHaveText(DATE_OR_PLACEHOLDER);
+      ).toHaveText(EXPECTED_TAGS.closingDate, { timeout });
 
       // And the saved opportunity should display a "Posted:" date
       const postedTerm = savedCard.locator("dt", {
@@ -389,7 +397,7 @@ test.describe("Saved Opportunities", () => {
       await expect(postedTerm).toBeVisible({ timeout });
       await expect(
         postedTerm.locator("xpath=following-sibling::dd"),
-      ).toHaveText(DATE_OR_PLACEHOLDER);
+      ).toHaveText(POSTED_DATE, { timeout });
     },
   );
 });
