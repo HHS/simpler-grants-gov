@@ -12,16 +12,20 @@
       "title": "Name of Applicant"
     },
     "award_number": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 25,
+      "allOf": [
+        {
+          "$ref": "#/$defs/application.federal-award-id"
+        }
+      ],
       "description": "Enter the project award number. Required if Project Name is blank.",
       "title": "Award Number"
     },
     "project_name": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 60,
+      "allOf": [
+        {
+          "$ref": "#/$defs/project.name"
+        }
+      ],
       "description": "Enter the name of the project. Required if Award Number is blank.",
       "title": "Project Name"
     },
@@ -109,6 +113,20 @@
       "maxLength": 60,
       "description": "Enter the legal name of the organization.",
       "title": "Organization Name"
+    },
+    "application.federal-award-id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the previously assigned federal award identifier.",
+      "title": "Federal Award Identifier"
+    },
+    "project.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the name of the project.",
+      "title": "Project Name"
     },
     "certification.signer": {
       "type": "object",
