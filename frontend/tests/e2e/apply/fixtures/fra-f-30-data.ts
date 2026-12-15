@@ -14,8 +14,8 @@ export const buildFRAF30HappyPathTestData = (
 
   return {
     placeOfPerformance: `${shortSuffix} Rail Yard Road, Altoona, PA 16601`,
-    workplacesNotIdentified: "true",
-    exceedsLobbyingThreshold: "true",
+    workplacesNotIdentified: "Yes",
+    exceedsLobbyingThreshold: "Yes",
     nameAndTitle: `Official ${shortSuffix}, Chief Financial Officer`,
   } satisfies Partial<Record<keyof typeof fieldDefinitionsFRAF30, string>>;
 };
