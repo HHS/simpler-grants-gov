@@ -4,7 +4,9 @@ import "simpler-forms";
 import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
+import "#questions/application/index.tsp";
 import "#questions/organization/index.tsp";
+import "#questions/project/index.tsp";
 import "#questions/certification/signer.tsp";
 
 import "./examples.tsp";
@@ -45,18 +47,13 @@ model CD511 {
   @UI.label("Name of Applicant")
   organizationName: Questions.Organizations.OrgName;
 
-  // `globLib:ProjectAwardNumberDataType`
   /** Enter the project award number. Required if Project Name is blank. */
   @UI.label("Award Number")
-  @minLength(1)
-  @maxLength(25)
-  awardNumber?: string;
+  awardNumber?: Questions.Applications.FederalAwardId;
 
   /** Enter the name of the project. Required if Award Number is blank. */
   @UI.label("Project Name")
-  @minLength(1)
-  @maxLength(60)
-  projectName?: string;
+  projectName?: Questions.Projects.ProjectName;
 
   signer: Questions.Certifications.Signer;
 }
