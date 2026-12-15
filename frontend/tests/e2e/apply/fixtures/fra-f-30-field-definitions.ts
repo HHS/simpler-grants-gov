@@ -9,6 +9,7 @@ export const FRA_F_30_PLACES = "places_of_performance";
 
 const checkbox = (id: string) => ({
   selector: `input[name="${id}"]`,
+  printTestId: id,
   type: "checkbox" as const,
   field: id,
 });
