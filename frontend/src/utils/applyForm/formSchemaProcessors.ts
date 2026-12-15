@@ -18,7 +18,7 @@ import { isBasicallyAnObject } from "src/utils/generalUtils";
     ]
   }
 */
-type ConditionalValidationRules = {
+export type ConditionalValidationRules = {
   [propertyPath: string]: { [key: string]: unknown }[];
 };
 

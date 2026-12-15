@@ -38,8 +38,8 @@ export const SggFormRenderer = ({
   showErrors,
   onChange,
 }: FormRendererProps) => {
-  const formSchema = useMemo(
-    () => processFormSchema(schema as RJSFSchema).formSchema as RJSFSchema,
+  const { formSchema, conditionalValidationRules } = useMemo(
+    () => processFormSchema(schema as RJSFSchema),
     [schema],
   );
   const sggUiSchema = useMemo(
@@ -57,6 +57,7 @@ export const SggFormRenderer = ({
         null,
         toValidationWarnings(validate.errors ?? []),
         formSchema,
+        { conditionalValidationRules, formData: next as object },
       ),
     );
   };
