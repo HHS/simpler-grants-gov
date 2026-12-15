@@ -18,9 +18,20 @@ Feature: Saved Opportunities Page
     When the user clicks the "Workspace" dropdown button
     And the user clicks the "Saved opportunities" item in the Workspace dropdown
     Then the URL should contain "/saved-opportunities"
-    And the page title should be "Saved Opportunities | Simpler.Grants.gov"
+    And the page title should be "Saved opportunities | Simpler.Grants.gov"
 
     Examples:
       | viewport |
       | desktop  |
       | mobile   |
+
+  Scenario: Empty state when no saved opportunities exist
+    Given the user is logged in
+    And the user has no saved opportunities
+    When the user navigates directly to the "/saved-opportunities" URL
+    Then the page title should be "Saved opportunities | Simpler.Grants.gov"
+    And the page should display the "Saved opportunities" heading
+    And the page should display the empty state message explaining how to save an opportunity
+    And the page should display a "Start a new search" button linking to "/search"
+    And no saved opportunity list items should be displayed
+    And no error should be displayed

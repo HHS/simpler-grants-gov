@@ -168,8 +168,6 @@ RUN dnf install -y \
       glib2-2.82.2-771.amzn2023 && \
     dnf update -y --releasever=2023.12.20260817 \
       wget-1.21.3-1.amzn2023.0.5 && \
-    dnf update -y --releasever=2023.12.20260914 \
-      expat-2.8.3-1.amzn2023.0.1 && \
     # October ALAS batch: python3-pip-wheel (3175)
     dnf update -y --releasever=2023.12.20261012 \
       python3-pip-wheel-21.3.1-2.amzn2023.0.22 && \
@@ -217,6 +215,9 @@ RUN dnf install -y \
       glibc-minimal-langpack-2.34-231.amzn2023.0.8 \
       libyaml-0.2.5-5.amzn2023.0.3 \
       kernel6.18-headers-6.18.65-133.194.amzn2023 && \
+    # Dec 10 ALAS batch: expat (3614)
+    dnf update -y --releasever=2023.12.20261210 \
+      expat-2.11.0-1.amzn2023.0.1 && \
     dnf clean all && \
     # Remove the system Python RPMs
     (dnf remove -y python3 python3-libs || rpm -e --nodeps python3 python3-libs || true) && \

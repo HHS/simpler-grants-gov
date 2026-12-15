@@ -63,3 +63,7 @@ output "storage_config" {
     bucket_name = local.bucket_name
   }
 }
+
+output "announcement_services_exchange" {
+  value = var.announcement_services_exchange
+}
