@@ -17,7 +17,7 @@
           "$ref": "#/$defs/types.yes-no"
         }
       ],
-      "description": "Check if there are workplaces on file that are not identified here.",
+      "description": "",
       "title": "Check if there are workplaces on file that are not identified here."
     },
     "exceeds_lobbying_threshold": {
@@ -26,7 +26,7 @@
           "$ref": "#/$defs/types.yes-no"
         }
       ],
-      "description": "Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000.",
+      "description": "",
       "title": "Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000"
     },
     "signer": {
