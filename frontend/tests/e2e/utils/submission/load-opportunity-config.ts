@@ -20,9 +20,11 @@ import {
 import { EPA_KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/epa-key-contacts-field-definitions";
 import { FRA_F_30_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/fra-f-30-data";
 import { FRA_F_30_FORM_CONFIG } from "tests/e2e/apply/fixtures/fra-f-30-field-definitions";
-import { GRANTSGOV_LOBBYING_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
+import {
+  GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
+  GRANTSGOV_LOBBYING_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
 import { GRANTSGOV_LOBBYING_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-field-definitions";
-import { GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/grantsgov-lobbying-generated-data";
 import { GRANTSGOV_LOBBYING_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-generated-field-definitions";
 import {
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
