@@ -10,10 +10,15 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { CD511_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/cd511-data";
 import {
   CD511_FORM_MATCHER,
   CD511_REQUIRED_FIELD_ERRORS,
 } from "tests/e2e/apply/fixtures/cd511-field-definitions";
+import {
+  CD511_GENERATED_FORM_MATCHER,
+  CD511_GENERATED_REQUIRED_FIELD_ERRORS,
+} from "tests/e2e/apply/fixtures/cd511-generated-field-definitions";
 import { OPPORTUNITY_ID } from "tests/e2e/apply/fixtures/general-apply-fixtures";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
@@ -30,64 +35,83 @@ import {
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const OPPORTUNITY_URL = `/opportunity/${OPPORTUNITY_ID}`;
+
+// Each CD511 form, with the opportunity that offers it and the errors an empty save shows.
+const CD511_FORMS = [
+  {
+    testName: "CD511 error validation - required fields and inline errors",
+    opportunityUrl: `/opportunity/${OPPORTUNITY_ID}`,
+    formMatcher: CD511_FORM_MATCHER,
+    requiredFieldErrors: CD511_REQUIRED_FIELD_ERRORS,
+  },
+  {
+    testName:
+      "CD511 (Generated) error validation - required fields and inline errors",
+    opportunityUrl: `/opportunity/${CD511_GENERATED_OPPORTUNITY_DATA.opportunityId}`,
+    formMatcher: CD511_GENERATED_FORM_MATCHER,
+    requiredFieldErrors: CD511_GENERATED_REQUIRED_FIELD_ERRORS,
+  },
+] as const;
 
 // Skip non-Chrome browsers in staging
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
 });
 
-test(
-  "CD511 error validation - required fields and inline errors",
-  { tag: [APPLY_FORMS, FULL_REGRESSION] },
-  async (
-    { page, context }: { page: Page; context: BrowserContext },
-    testInfo: TestInfo,
-  ) => {
-    test.setTimeout(300_000); // 5 min timeout
+for (const {
+  testName,
+  opportunityUrl,
+  formMatcher,
+  requiredFieldErrors,
+} of CD511_FORMS) {
+  test(
+    testName,
+    { tag: [APPLY_FORMS, FULL_REGRESSION] },
+    async (
+      { page, context }: { page: Page; context: BrowserContext },
+      testInfo: TestInfo,
+    ) => {
+      test.setTimeout(300_000); // 5 min timeout
 
-    const isMobile = testInfo.project.name.match(/[Mm]obile/);
+      const isMobile = testInfo.project.name.match(/[Mm]obile/);
 
-    // Given the user is logged in
-    await authenticateE2eUser(page, context, !!isMobile);
+      // Given the user is logged in
+      await authenticateE2eUser(page, context, !!isMobile);
 
-    // And the user launches the URL for an opportunity with an open competition
-    // When the user clicks "Start Application" in the opportunity page
-    // Then the "Start a new application" modal opens
-    // When the user selects the test organization in the "Who's applying" dropdown
-    // And the user enters the application name
-    // And the user clicks "Create Application"
-    // Then a new application is created
-    await createApplication(page, OPPORTUNITY_URL, testOrgLabel);
-    const applicationUrl = page.url();
+      // And the user launches the URL for an opportunity with an open competition
+      // When the user clicks "Start Application" in the opportunity page
+      // Then the "Start a new application" modal opens
+      // When the user selects the test organization in the "Who's applying" dropdown
+      // And the user enters the application name
+      // And the user clicks "Create Application"
+      // Then a new application is created
+      await createApplication(page, opportunityUrl, testOrgLabel);
+      const applicationUrl = page.url();
 
-    // And the Application landing page loads with the "CD511" form link visible
-    // And the user clicks on a form link
-    // Then the form opens
-    const opened = await openForm(page, CD511_FORM_MATCHER);
-    if (!opened) {
-      throw new Error(
-        "Could not find or open CD511 form link on the application forms page",
+      // And the Application landing page loads with the "CD511" form link visible
+      // And the user clicks on a form link
+      // Then the form opens
+      const opened = await openForm(page, formMatcher);
+      if (!opened) {
+        throw new Error(
+          "Could not find or open CD511 form link on the application forms page",
+        );
+      }
+
+      // When the user attempts to save with required fields left empty
+      await saveForm(page, true);
+
+      // Then required field validation errors are shown on the form
+      await verifyFormStatusAfterSave(page, "incomplete", requiredFieldErrors);
+
+      // When the user navigates back to the application landing page
+      // Then under the "CD511" form the status shows "Some issues found. Check your entries."
+      await verifyFormStatusOnApplication(
+        page,
+        "incomplete",
+        formMatcher,
+        applicationUrl,
       );
-    }
-
-    // When the user attempts to save with required fields left empty
-    await saveForm(page, true);
-
-    // Then required field validation errors are shown on the form
-    await verifyFormStatusAfterSave(
-      page,
-      "incomplete",
-      CD511_REQUIRED_FIELD_ERRORS,
-    );
-
-    // When the user navigates back to the application landing page
-    // Then under the "CD511" form the status shows "Some issues found. Check your entries."
-    await verifyFormStatusOnApplication(
-      page,
-      "incomplete",
-      CD511_FORM_MATCHER,
-      applicationUrl,
-    );
-  },
-);
+    },
+  );
+}

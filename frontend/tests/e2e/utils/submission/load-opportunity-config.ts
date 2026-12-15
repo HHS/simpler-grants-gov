@@ -11,7 +11,11 @@ import {
   BUDGET_NARRATIVE_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/budget-narrative-attachment-data";
 import { BUDGET_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/budget-narrative-attachment-field-definitions";
-import { CD511_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/cd511-generated-data";
+import {
+  CD511_GENERATED_OPPORTUNITY_DATA,
+  CD511_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/cd511-data";
+import { CD511_FORM_CONFIG } from "tests/e2e/apply/fixtures/cd511-field-definitions";
 import { CD511_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/cd511-generated-field-definitions";
 import { ED_ABSTRACT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/ed-abstract-form-data";
 import { ED_ABSTRACT_FORM_CONFIG } from "tests/e2e/apply/fixtures/ed-abstract-form-field-definitions";
@@ -193,6 +197,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA,
   FRA_F_30_GENERATED_OPPORTUNITY_DATA,
   GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
+  CD511_OPPORTUNITY_DATA,
   CD511_GENERATED_OPPORTUNITY_DATA,
 ];
 
@@ -252,6 +257,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   laborStandardsGenerated: LABOR_STANDARDS_FORM_CONFIG,
   fraF30Generated: FRA_F_30_FORM_CONFIG,
   grantsGovLobbyingGenerated: GRANTSGOV_LOBBYING_GENERATED_FORM_CONFIG,
+  cd511: CD511_FORM_CONFIG,
   cd511Generated: CD511_GENERATED_FORM_CONFIG,
 };
 
