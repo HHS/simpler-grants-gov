@@ -4,6 +4,7 @@ import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/organization/index.tsp";
+import "#questions/project/index.tsp";
 import "#questions/certification/signer.tsp";
 
 import "./examples.tsp";
@@ -27,12 +28,10 @@ namespace Forms.AD1047;
 model AD1047 {
   organizationName: Questions.Organizations.OrgName;
 
-  // `globLib:ProjectNameDataType`. Only this form asks it as an award number or project name.
+  // Ask for the PR/Award Number or Project Name in one field.
   /** Enter the PR/Award Number or Project Name. This field is required. */
   @UI.label("PR/Award Number or Project Name")
-  @minLength(1)
-  @maxLength(60)
-  projectName: string;
+  projectName: Questions.Projects.ProjectName;
 
   signer: Questions.Certifications.Signer;
 }
