@@ -35,3 +35,12 @@ Feature: Saved Opportunities Page
     And the page should display a "Start a new search" button linking to "/search"
     And no saved opportunity list items should be displayed
     And no error should be displayed
+
+  Scenario: Saved items show expected tags
+    Given the user is logged in
+    And the user has saved the opportunity "TEST-APPLY-ORG-IND-OT01"
+    When the user navigates directly to the "/saved-opportunities" URL
+    Then each saved opportunity list item should display a "Shared with:" tag list with at least one tag
+    And the saved opportunity should display an "Individual" tag with the text "Saved by you"
+    And the saved opportunity should display a "Closing:" status tag with the date "January 1, 2050"
+    And the saved opportunity should display a "Posted:" date
