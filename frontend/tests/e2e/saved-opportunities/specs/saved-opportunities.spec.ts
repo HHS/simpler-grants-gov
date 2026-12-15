@@ -46,15 +46,14 @@ const EXPECTED_TAGS = {
   sharedWithLabel: "Shared with:",
   individual: { label: "Individual", screenReaderLabel: "Saved by you" },
   statusLabel: "Closing:",
-  // TEST-APPLY-ORG-IND-OT01 uses the seed default close_date (2050-01-01) in
-  // build_automatic_opportunities.py. Update this if the seed default changes.
-  closingDate: "January 1, 2050",
   postedLabel: "Posted:",
 } as const;
 
-// The seed defaults post_date to the run date, so only the format is asserted.
+// Dates are generated when the test DB is seeded (CompetitionFactory in seed_local_db.py
+// sets close_date to a random date 2-3 weeks out; post_date defaults to the seed date),
+// so the exact values are not fixed. Assert a real date such as "January 2, 2027";
 // "--" (no date) is deliberately not accepted.
-const POSTED_DATE = /^[A-Z][a-z]+ \d{1,2}, \d{4}$/;
+const DATE_FORMAT = /^[A-Z][a-z]+ \d{1,2}, \d{4}$/;
 
 // Note: do NOT close context in afterEach - Playwright manages context lifecycle
 // automatically per test. Explicitly closing it here causes session loss when
@@ -381,14 +380,14 @@ test.describe("Saved Opportunities", () => {
         { timeout },
       );
 
-      // And the saved opportunity should display a "Closing:" status tag with the seeded date
+      // And the saved opportunity should display a "Closing:" status tag with a date
       const statusTerm = savedCard.locator("dt", {
         hasText: EXPECTED_TAGS.statusLabel,
       });
       await expect(statusTerm).toBeVisible({ timeout });
       await expect(
         statusTerm.locator("xpath=following-sibling::dd"),
-      ).toHaveText(EXPECTED_TAGS.closingDate, { timeout });
+      ).toHaveText(DATE_FORMAT, { timeout });
 
       // And the saved opportunity should display a "Posted:" date
       const postedTerm = savedCard.locator("dt", {
@@ -397,7 +396,7 @@ test.describe("Saved Opportunities", () => {
       await expect(postedTerm).toBeVisible({ timeout });
       await expect(
         postedTerm.locator("xpath=following-sibling::dd"),
-      ).toHaveText(POSTED_DATE, { timeout });
+      ).toHaveText(DATE_FORMAT, { timeout });
     },
   );
 });
