@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Individual_SF424B:Assurances xmlns:Individual_SF424B="http://apply.grants.gov/forms/Individual_SF424B-V1.1" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" Individual_SF424B:FormVersion="1.1" Individual_SF424B:programType="Non-Construction">
+  <Individual_SF424B:AuthorizedRepresentative>
+    <Individual_SF424B:RepresentativeName>Renee Alvarez</Individual_SF424B:RepresentativeName>
+    <Individual_SF424B:RepresentativeTitle>Director, Sponsored Programs</Individual_SF424B:RepresentativeTitle>
+  </Individual_SF424B:AuthorizedRepresentative>
+  <Individual_SF424B:ApplicantOrganizationName>Lakeside State University</Individual_SF424B:ApplicantOrganizationName>
+  <Individual_SF424B:SubmittedDate>2026-11-02</Individual_SF424B:SubmittedDate>
+</Individual_SF424B:Assurances>

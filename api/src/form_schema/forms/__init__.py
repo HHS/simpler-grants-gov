@@ -52,8 +52,14 @@ from .sf424_short import SF424Short_v3_0
 from .sf424_short_generated import FORM as SF424ShortGenerated_v3_0
 from .sf424a import SF424a_v1_0
 from .sf424b import SF424b_v1_1
+from .sf424b_generated import FORM as SF424BGenerated_v1_1
+from .sf424b_individual_generated import FORM as SF424BIndividualGenerated_v1_1
+from .sf424b_mandatory_generated import FORM as SF424BMandatoryGenerated_v1_1
+from .sf424b_r_r_generated import FORM as SF424BRRGenerated_v1_1
 from .sf424c import SF424c_v2_0
 from .sf424d import SF424d_v1_1
+from .sf424d_generated import FORM as SF424DGenerated_v1_1
+from .sf424d_mandatory_generated import FORM as SF424DMandatoryGenerated_v1_1
 from .sflll import SFLLL_v2_0
 from .supplementary_neh_cover_sheet import SupplementaryNEHCoverSheet_v3_0
 
@@ -109,6 +115,12 @@ _ALL_FORMS: list[Form] = [
     FRAF30Generated_v1_0,
     GGLobbyingGenerated_v1_1,
     CD511Generated_v1_1,
+    SF424BRRGenerated_v1_1,
+    SF424BMandatoryGenerated_v1_1,
+    SF424BIndividualGenerated_v1_1,
+    SF424BGenerated_v1_1,
+    SF424DMandatoryGenerated_v1_1,
+    SF424DGenerated_v1_1,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -146,6 +158,12 @@ GENERATED_FORMS: list[Form] = [
     FRAF30Generated_v1_0,
     GGLobbyingGenerated_v1_1,
     CD511Generated_v1_1,
+    SF424BRRGenerated_v1_1,
+    SF424BMandatoryGenerated_v1_1,
+    SF424BIndividualGenerated_v1_1,
+    SF424BGenerated_v1_1,
+    SF424DMandatoryGenerated_v1_1,
+    SF424DGenerated_v1_1,
 ]
 
 

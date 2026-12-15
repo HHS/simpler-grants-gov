@@ -2,6 +2,12 @@ import type { FormDiff } from "../harness/model.ts";
 import { DIFF as individual } from "./application-for-federal-domestic-assistance-individual.ts";
 import { DIFF as short } from "./application-for-federal-domestic-assistance-short-organizational.ts";
 import { DIFF as laborStandards } from "./assurances-as-to-labor-standards.ts";
+import { DIFF as sf424dMandatory } from "./assurances-for-construction-programs-sf-424d-mandatory.ts";
+import { DIFF as sf424d } from "./assurances-for-construction-programs-sf-424d.ts";
+import { DIFF as sf424bIndividual } from "./assurances-for-non-construction-programs-sf-424b-individual.ts";
+import { DIFF as sf424bMandatory } from "./assurances-for-non-construction-programs-sf-424b-mandatory.ts";
+import { DIFF as sf424bRR } from "./assurances-for-non-construction-programs-sf-424b-r-r.ts";
+import { DIFF as sf424b } from "./assurances-for-non-construction-programs-sf-424b.ts";
 import { DIFF as attachments } from "./attachments.ts";
 import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
 import { DIFF as cd511 } from "./cd511-form.ts";
@@ -33,6 +39,12 @@ import { DIFF as ad3030 } from "./usda-ad-3030.ts";
 
 /** Every form the suite checks. A plan with a `spec_id` must be listed here. */
 export const DIFFS: FormDiff[] = [
+  sf424b,
+  sf424bRR,
+  sf424bMandatory,
+  sf424bIndividual,
+  sf424d,
+  sf424dMandatory,
   phsResearchPlan,
   phsResearchTraining,
   phsCareerDevelopment,
