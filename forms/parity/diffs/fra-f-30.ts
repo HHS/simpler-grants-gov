@@ -17,6 +17,13 @@ const CHECKBOX_LABEL: Recorded = {
     "The DAT labels the checkbox “Check” and puts the rest of its sentence in a separate label row. The form labels the checkbox with the whole sentence, as its help text says it.",
 };
 
+/** A checkbox whose DAT help tip is the sentence the form already uses as its label. */
+const CHECKBOX_HELP: Recorded = {
+  category: "intentional",
+  reason:
+    "The DAT's help tip is the checkbox's whole sentence, which the form uses as the label. The form leaves out the help text so the sentence isn't shown twice.",
+};
+
 export const DIFF: FormDiff = {
   slug: "fra-f-30",
   xml: "xml-mapping",
@@ -38,6 +45,18 @@ export const DIFF: FormDiff = {
       "02-B-1-1/maxOccurs": numberedOccurrences,
     },
     differingHelp: {
+      "02-B-2": {
+        ...CHECKBOX_HELP,
+        plan: null,
+        source:
+          "Check if there are workplaces on file that are not identified here.",
+      },
+      "03-0-1": {
+        ...CHECKBOX_HELP,
+        plan: null,
+        source:
+          "Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000.",
+      },
       "02-B-1-1": {
         ...NUMBERED,
         plan: "Enter up to three places of performance, one per line.",

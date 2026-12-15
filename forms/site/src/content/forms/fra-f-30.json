@@ -54,7 +54,6 @@
           "required": false,
           "type": "Checkbox (boolean; XML YesNoDataType)",
           "widget": "CheckboxWidget",
-          "help_text": "Check if there are workplaces on file that are not identified here.",
           "constraints": "YesNoDataType enumeration",
           "json_path": "workplaces_not_identified",
           "xml_path": "FRA:WorkplacesNotIdentified"
@@ -73,7 +72,6 @@
           "required": false,
           "type": "Checkbox (boolean; XML YesNoDataType)",
           "widget": "CheckboxWidget",
-          "help_text": "Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000.",
           "constraints": "YesNoDataType enumeration",
           "json_path": "exceeds_lobbying_threshold",
           "xml_path": "FRA:CheckExceeding"

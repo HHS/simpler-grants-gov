@@ -34,12 +34,14 @@ model FRAF30 {
   @maxItems(3)
   placesOfPerformance?: PlaceOfPerformance[];
 
-  /** Check if there are workplaces on file that are not identified here. */
+  // Blank out the YesNo help: the label is the whole sentence, which the DAT also gives as help.
+  // An empty doc comment emits nothing, so this needs `@doc("")`.
+  @doc("")
   @UI.label("Check if there are workplaces on file that are not identified here.")
   @UI.widget(Rendering.Widget.Checkbox)
   workplacesNotIdentified?: Questions.Types.YesNo;
 
-  /** Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000. */
+  @doc("")
   @UI.label("Check if applicable certification is for the award of a grant or cooperative agreement exceeding $100,000 or a federal loan exceeding $150,000")
   @UI.widget(Rendering.Widget.Checkbox)
   exceedsLobbyingThreshold?: Questions.Types.YesNo;
