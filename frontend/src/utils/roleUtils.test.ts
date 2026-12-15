@@ -1,5 +1,5 @@
 import type { UserRole } from "src/types/userTypes";
-import { formatRoleNames } from "src/utils/formatRoleName";
+import { formatRoleNames } from "src/utils/roleUtils";
 
 const role = (name: string): UserRole => ({
   role_name: name,
