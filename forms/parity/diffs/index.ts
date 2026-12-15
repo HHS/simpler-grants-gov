@@ -1,10 +1,14 @@
 import type { FormDiff } from "../harness/model.ts";
 import { DIFF as individual } from "./application-for-federal-domestic-assistance-individual.ts";
 import { DIFF as short } from "./application-for-federal-domestic-assistance-short-organizational.ts";
+import { DIFF as laborStandards } from "./assurances-as-to-labor-standards.ts";
 import { DIFF as attachments } from "./attachments.ts";
 import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
+import { DIFF as cd511 } from "./cd511-form.ts";
 import { DIFF as edAbstract } from "./ed-abstract-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
+import { DIFF as fraF30 } from "./fra-f-30.ts";
+import { DIFF as grantsGovLobbying } from "./grants-gov-lobbying-form.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
@@ -24,6 +28,8 @@ import { DIFF as researchMultiProjectCover } from "./sf-424-r-r-multi-project-co
 import { DIFF as mandatory } from "./sf424-mandatory-form.ts";
 import { DIFF as researchCover } from "./sf424-r-r.ts";
 import { DIFF as regular } from "./sf424.ts";
+import { DIFF as ad1047 } from "./usda-ad-1047.ts";
+import { DIFF as ad3030 } from "./usda-ad-3030.ts";
 
 /** Every form the suite checks. A plan with a `spec_id` must be listed here. */
 export const DIFFS: FormDiff[] = [
@@ -52,4 +58,10 @@ export const DIFFS: FormDiff[] = [
   short,
   researchCover,
   researchMultiProjectCover,
+  laborStandards,
+  grantsGovLobbying,
+  cd511,
+  fraF30,
+  ad3030,
+  ad1047,
 ];
