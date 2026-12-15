@@ -6,9 +6,11 @@
       "$ref": "#/$defs/organization.name"
     },
     "project_name": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 60,
+      "allOf": [
+        {
+          "$ref": "#/$defs/project.name"
+        }
+      ],
       "description": "Enter the PR/Award Number or Project Name. This field is required.",
       "title": "PR/Award Number or Project Name"
     },
@@ -55,6 +57,13 @@
       "maxLength": 60,
       "description": "Enter the legal name of the organization.",
       "title": "Organization Name"
+    },
+    "project.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the name of the project.",
+      "title": "Project Name"
     },
     "certification.signer": {
       "type": "object",
