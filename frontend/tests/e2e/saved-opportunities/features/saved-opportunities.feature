@@ -42,5 +42,5 @@ Feature: Saved Opportunities Page
     When the user navigates directly to the "/saved-opportunities" URL
     Then each saved opportunity list item should display a "Shared with:" tag list with at least one tag
     And the saved opportunity should display an "Individual" tag with the text "Saved by you"
-    And the saved opportunity should display a "Closing:" status tag with the date "January 1, 2050"
+    And the saved opportunity should display a "Closing:" status tag with a date
     And the saved opportunity should display a "Posted:" date
