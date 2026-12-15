@@ -164,10 +164,18 @@ variable "pdf_readability_alarm_actions_enabled" {
   description = "Enable pilot notifications after agreement on recipients and delivery verification."
 }
 
-variable "page_rate_limit_per_ip" {
-  description = "Observe non-static requests per IP over 60 seconds. Null disables the page rule."
-  type        = number
-  default     = null
+variable "bot_protection_waf" {
+  description = "Per-IP page limit over 60 seconds. Null disables the rule. Blocking requires an explicit opt-in."
+  type = object({
+    action                 = optional(string, "count")
+    page_rate_limit_per_ip = number
+  })
+  default = null
+
+  validation {
+    condition     = var.bot_protection_waf == null ? true : contains(["count", "block"], var.bot_protection_waf.action)
+    error_message = "The page rate action must be count or block."
+  }
 }
 
 variable "pdf_readability_waf" {
