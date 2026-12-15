@@ -196,6 +196,7 @@ module "service" {
   # every service. Give monitored NOFO environments an unambiguous identity.
   waf_metric_name     = local.service_config.enable_pdf_readability_monitoring ? "${local.service_name}-waf" : null
   pdf_readability_waf = local.service_config.pdf_readability_waf
+  bot_protection_waf  = local.service_config.bot_protection_waf
 
   readonly_root_filesystem = false
 

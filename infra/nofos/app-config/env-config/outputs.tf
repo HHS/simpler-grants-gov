@@ -40,6 +40,10 @@ output "service_config" {
     secrets = local.secrets
 
     pdf_readability_waf = var.pdf_readability_waf
+    bot_protection_waf = var.bot_protection_waf == null ? null : merge(var.bot_protection_waf, {
+      enable_opportunity_surge = false
+      sample_page_requests     = false
+    })
 
     file_upload_jobs = {
       for job_name, job_config in local.file_upload_jobs :
