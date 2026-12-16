@@ -876,6 +876,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "9eaa6037-0533-403b-820b-96bca2322df1",
         ),
         (
+            "Mandatory_SF424D_Generated",
+            "E2E-SF424DMANDG",
+            "Assurances for Construction Programs (SF-424D - Mandatory) (Generated)",
+            "18bb8a82-3c94-4ee6-a998-2d87bf3cc623",
+            "81702f40-478b-470e-8e9b-25f3853de762",
+        ),
+        (
             "SF424A",
             "E2E-SF424A",
             "Budget Information for Non-Construction Programs (SF-424A)",
