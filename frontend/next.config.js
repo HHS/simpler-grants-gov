@@ -71,7 +71,8 @@ const headers = [
     headers: [
       {
         key: "Cache-Control",
-        value: "s-maxage=3600, stale-while-revalidate=60, stale-if-error=300",
+        //value: "s-maxage=3600, stale-while-revalidate=60, stale-if-error=300",
+        value: "no-store, must-revalidate",
       },
     ],
   },
@@ -81,7 +82,8 @@ const headers = [
     headers: [
       {
         key: "Cache-Control",
-        value: "s-maxage=600, stale-while-revalidate=60, stale-if-error=300",
+        //value: "s-maxage=600, stale-while-revalidate=60, stale-if-error=300",
+        value: "no-store, must-revalidate",
       },
     ],
   },
@@ -129,6 +131,30 @@ const headers = [
   {
     source: "/:path*",
     has: [{ type: "cookie", key: "session" }],
+    headers: [
+      {
+        key: "Cache-Control",
+        value: "no-store, must-revalidate",
+      },
+    ],
+  },
+  // cache static files
+  {
+    source:
+      this.env?.NEXT_BUILD !== "true" // don't mess with _next caching when running locally
+        ? "/_next-not-real"
+        : "/_next/(static|image)*",
+    headers: [
+      {
+        key: "Cache-Control",
+        value:
+          "s-maxage=216001, stale-while-revalidate=600, stale-if-error=43200",
+      },
+    ],
+  },
+  // don't cache as default
+  {
+    source: "/:path*",
     headers: [
       {
         key: "Cache-Control",
