@@ -1,5 +1,6 @@
 """Tests for submission XML assembler."""
 
+import base64
 from datetime import date
 
 import pytest
@@ -8,7 +9,7 @@ from lxml import etree as lxml_etree
 import src.adapters.db as db
 from src.form_schema.forms.sf424 import FORM_XML_TRANSFORM_RULES
 from src.form_schema.forms.sf424a import FORM_XML_TRANSFORM_RULES as SF424A_XML_TRANSFORM_RULES
-from src.services.xml_generation.constants import Namespace
+from src.services.xml_generation.constants import FOOTER_NAMESPACES, HEADER_NAMESPACES, Namespace
 from src.services.xml_generation.submission_xml_assembler import SubmissionXMLAssembler
 from tests.src.db.models.factories import (
     AgencyFactory,
@@ -571,6 +572,69 @@ class TestSubmissionXMLAssembler:
         assert f'xmlns:header="{Namespace.HEADER}"' in xml_string
         assert f'xmlns:footer="{Namespace.FOOTER}"' in xml_string
         assert f'xmlns:glob="{Namespace.GLOB}"' in xml_string
+
+    def test_generate_complete_submission_xml_contains_sha1_hash(
+        self, sample_application, sample_application_submission
+    ):
+        """Test that header and footer both contain SHA-1 HashValue matching the forms content."""
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+        xml_string = assembler.generate_complete_submission_xml(pretty_print=True)
+        assert xml_string
+
+        parser = lxml_etree.XMLParser(remove_blank_text=True)
+        root = lxml_etree.fromstring(xml_string.encode("utf-8"), parser=parser)
+
+        glob_ns = HEADER_NAMESPACES["glob"]  # same as FOOTER_NAMESPACES["glob"]
+
+        # Header hash
+        header_ns = HEADER_NAMESPACES["header"]
+        header_elem = root.find(f"{{{header_ns}}}GrantSubmissionHeader")
+        assert header_elem is not None
+        header_hash_elem = header_elem.find(f"{{{glob_ns}}}HashValue")
+        assert header_hash_elem is not None
+        assert header_hash_elem.get(f"{{{glob_ns}}}hashAlgorithm") == "SHA-1"
+        header_hash = header_hash_elem.text
+
+        # Footer hash
+        footer_ns = FOOTER_NAMESPACES["footer"]
+        footer_elem = root.find(f"{{{footer_ns}}}GrantSubmissionFooter")
+        assert footer_elem is not None
+        footer_hash_elem = footer_elem.find(f"{{{glob_ns}}}HashValue")
+        assert footer_hash_elem is not None
+        assert footer_hash_elem.get(f"{{{glob_ns}}}hashAlgorithm") == "SHA-1"
+        footer_hash = footer_hash_elem.text
+
+        # Header and footer must carry the same hash
+        assert header_hash == footer_hash
+        assert header_hash is not None
+        assert len(header_hash) > 0
+
+        # Verify hash is valid base64
+        decoded = base64.b64decode(header_hash)
+        assert len(decoded) == 20  # SHA-1 produces 20 bytes
+
+    def test_compute_forms_hash_deterministic(
+        self, sample_application, sample_application_submission
+    ):
+        """Test that _compute_forms_hash produces the same hash for the same input."""
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+
+        form_xml = '<root xmlns="http://example.com"><child>data</child></root>'
+        hash1 = assembler._compute_forms_hash([form_xml])
+        hash2 = assembler._compute_forms_hash([form_xml])
+
+        assert hash1 == hash2
+
+    def test_compute_forms_hash_differs_for_different_content(
+        self, sample_application, sample_application_submission
+    ):
+        """Test that _compute_forms_hash produces different hashes for different content."""
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+
+        hash1 = assembler._compute_forms_hash(['<root xmlns="http://example.com"><a>1</a></root>'])
+        hash2 = assembler._compute_forms_hash(['<root xmlns="http://example.com"><a>2</a></root>'])
+
+        assert hash1 != hash2
 
     def test_parse_xml_string_valid(self, sample_application, sample_application_submission):
         """Test parsing a valid XML string."""

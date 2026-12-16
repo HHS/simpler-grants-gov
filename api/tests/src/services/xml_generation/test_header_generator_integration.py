@@ -37,8 +37,8 @@ def test_header_generation_example_output(enable_factory_create, db_session: db.
 
     application = ApplicationFactory.create(competition=competition, application_name="Test App")
 
-    # Generate the header XML
-    header_xml = generate_application_header_xml(application)
+    # Generate the header XML (hash is always required; use a placeholder for this integration test)
+    header_xml = generate_application_header_xml(application, hash_value="dGVzdA==")
 
     # Verify key elements are present
     assert "SIMP-TESTING-092225" in header_xml
@@ -54,7 +54,7 @@ def test_header_generation_example_output(enable_factory_create, db_session: db.
     assert "GrantSubmissionHeader" in header_xml
     assert 'glob:schemaVersion="1.0"' in header_xml
     assert "glob:HashValue" in header_xml
-    assert 'glob:hashAlgorithm="none"' in header_xml
+    assert 'glob:hashAlgorithm="SHA-1"' in header_xml
     assert "header:AgencyName" in header_xml
     assert "header:OpportunityID" in header_xml
     assert "header:OpportunityTitle" in header_xml

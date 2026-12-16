@@ -1,5 +1,8 @@
 """Assemble complete submission XML with header, forms, and footer."""
 
+import base64
+import hashlib
+import io
 import logging
 from typing import Any
 
@@ -90,12 +93,7 @@ class SubmissionXMLAssembler:
             )
             return None
 
-        # Generate header XML
-        header_xml_str = generate_application_header_xml(
-            self.application, pretty_print=pretty_print
-        )
-
-        # Generate form XMLs
+        # Generate form XMLs first (hash depends on forms content)
         form_xml_elements = []
         closing_tag_elements: list[list[str]] = []
         for app_form in supported_forms:
@@ -130,10 +128,19 @@ class SubmissionXMLAssembler:
             )
             return None
 
-        # Generate footer XML
+        # Compute SHA-1 hash of <grant:Forms> after exclusive C14N (matches Legacy Grants.gov)
+        forms_hash = self._compute_forms_hash(form_xml_elements)
+
+        # Generate header XML with hash
+        header_xml_str = generate_application_header_xml(
+            self.application, hash_value=forms_hash, pretty_print=pretty_print
+        )
+
+        # Generate footer XML with hash
         footer_xml_str = generate_application_footer_xml(
             self.application,
             self.application_submission,
+            hash_value=forms_hash,
             pretty_print=pretty_print,
         )
 
@@ -155,6 +162,30 @@ class SubmissionXMLAssembler:
         )
 
         return complete_xml
+
+    def _compute_forms_hash(self, form_xml_strings: list[str]) -> str:
+        """Compute SHA-1 hash of <grant:Forms> after exclusive C14N, base64-encoded.
+
+        This reproduces the hash algorithm used by Legacy Grants.gov. Both the header and
+        footer HashValue fields receive this same value.
+        """
+        grant_ns = Namespace.GRANT
+        nsmap = GRANTS_GOV_NAMESPACES
+
+        # Build a temporary <grant:Forms> element with the same namespace context
+        forms_element = lxml_etree.Element(f"{{{grant_ns}}}Forms", nsmap=nsmap)
+        for xml_str in form_xml_strings:
+            element = self._parse_xml_string(xml_str)
+            forms_element.append(element)
+
+        # Exclusive XML canonicalization (C14N) — only includes namespaces actually used
+        buf = io.BytesIO()
+        lxml_etree.ElementTree(forms_element).write_c14n(buf, exclusive=True, with_comments=False)
+        c14n_bytes = buf.getvalue()
+
+        # SHA-1 digest → base64
+        sha1_digest = hashlib.sha1(c14n_bytes).digest()
+        return base64.b64encode(sha1_digest).decode("ascii")
 
     def _get_empty_elements_with_closing_tag(self, form_name: str) -> list[str]:
         """Elements the form wants written as <Name></Name> when empty (see its _xml_config)."""

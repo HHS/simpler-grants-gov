@@ -22,20 +22,19 @@ class SubmissionXMLGenerator:
         self.opportunity = self.competition.opportunity
 
     def _create_root_element_with_hash(
-        self, root_name: str, nsmap: dict, global_namespace: str
+        self, root_name: str, nsmap: dict, global_namespace: str, hash_value: str
     ) -> lxml_etree.Element:
         """Create root element with schemaVersion and HashValue.
 
-        We set hashAlgorithm="none" and HashValue="0" because the legacy Grants.gov hashing
-        algorithm is unknown and cannot be reproduced. This makes it explicit to any consumer
-        that no hash is being computed.
+        hash_value is the base64-encoded SHA-1 of <grant:Forms> after exclusive C14N,
+        matching the algorithm used by Legacy Grants.gov.
         """
         root = lxml_etree.Element(root_name, nsmap=nsmap)
         root.set(f"{{{global_namespace}}}schemaVersion", "1.0")
 
         hash_element = lxml_etree.SubElement(root, f"{{{global_namespace}}}HashValue")
-        hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "none")
-        hash_element.text = "AA=="
+        hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "SHA-1")
+        hash_element.text = hash_value
 
         return root
 
@@ -50,7 +49,7 @@ class SubmissionXMLGenerator:
 
         return xml_bytes.decode("utf-8").strip()
 
-    def generate_header_xml(self, pretty_print: bool = True) -> str:
+    def generate_header_xml(self, hash_value: str, pretty_print: bool = True) -> str:
         nsmap = {
             "header": HEADER_NAMESPACES["header"],
             "glob": HEADER_NAMESPACES["glob"],
@@ -60,6 +59,7 @@ class SubmissionXMLGenerator:
             f"{{{HEADER_NAMESPACES['header']}}}GrantSubmissionHeader",
             nsmap,
             HEADER_NAMESPACES["glob"],
+            hash_value,
         )
 
         # Namespace redeclarations are handled via nsmap in lxml
@@ -86,6 +86,7 @@ class SubmissionXMLGenerator:
     def generate_footer_xml(
         self,
         application_submission: ApplicationSubmission,
+        hash_value: str,
         pretty_print: bool = True,
     ) -> str:
         nsmap = {
@@ -103,6 +104,7 @@ class SubmissionXMLGenerator:
             f"{{{FOOTER_NAMESPACES['footer']}}}GrantSubmissionFooter",
             nsmap,
             FOOTER_NAMESPACES["glob"],
+            hash_value,
         )
 
         footer_ns = FOOTER_NAMESPACES["footer"]
@@ -171,18 +173,22 @@ class SubmissionXMLGenerator:
         return f"GRANT{tracking_number:08d}"
 
 
-def generate_application_header_xml(application: Application, pretty_print: bool = True) -> str:
+def generate_application_header_xml(
+    application: Application, hash_value: str, pretty_print: bool = True
+) -> str:
     generator = SubmissionXMLGenerator(application)
-    return generator.generate_header_xml(pretty_print=pretty_print)
+    return generator.generate_header_xml(hash_value=hash_value, pretty_print=pretty_print)
 
 
 def generate_application_footer_xml(
     application: Application,
     application_submission: ApplicationSubmission,
+    hash_value: str,
     pretty_print: bool = True,
 ) -> str:
     generator = SubmissionXMLGenerator(application)
     return generator.generate_footer_xml(
         application_submission=application_submission,
+        hash_value=hash_value,
         pretty_print=pretty_print,
     )
