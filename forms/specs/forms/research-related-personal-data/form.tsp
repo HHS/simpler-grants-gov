@@ -1,5 +1,6 @@
 import "form-library-xml";
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 
@@ -11,6 +12,10 @@ using SimplerForms;
 namespace Forms.RRPersonalData;
 
 /** Voluntary demographic information for the project director and up to four co-directors. */
+@Sgg.sync(#{
+  instructions: "02a011b9-5b51-4076-9456-c2606d832516",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "research-related-personal-data",
   formName: "Research & Related Personal Data",
