@@ -22,6 +22,11 @@ module "infra_dev_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
+  bot_protection_waf = {
+    action                 = "block"
+    page_rate_limit_per_ip = 600
+  }
+
   # Alarm and recovery receipt confirmed in run 40576048291. Enable dev-only
   # calculator notifications through the existing private route; see the runbook.
   enable_pdf_readability_monitoring               = true

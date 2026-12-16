@@ -20,5 +20,10 @@ module "infra_training_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
+  bot_protection_waf = {
+    action                 = "block"
+    page_rate_limit_per_ip = 600
+  }
+
   service_override_extra_environment_variables = {}
 }
