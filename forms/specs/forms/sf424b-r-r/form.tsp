@@ -1,4 +1,5 @@
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/certification/signer.tsp";
@@ -12,6 +13,10 @@ namespace Forms.SF424BRR;
 
 // The data only: how an applicant is shown it is `SF424BRRLayout`, in layout.tsp.
 /** Assurances for Non-Construction Programs (SF-424B - R & R), Grants.gov version 1.1. */
+@Sgg.sync(#{
+  instructions: "8a92ca93-0c3c-4ecd-b789-bafb6bab582d",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "sf424b-r-r",
   formName: "Assurances for Non-Construction Programs (SF-424B - R & R)",

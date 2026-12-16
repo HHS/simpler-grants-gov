@@ -48,6 +48,7 @@ from .sf424_short import SF424Short_v3_0
 from .sf424_short_generated import FORM as SF424ShortGenerated_v3_0
 from .sf424a import SF424a_v1_0
 from .sf424b import SF424b_v1_1
+from .sf424b_r_r_generated import FORM as SF424BRRGenerated_v1_1
 from .sf424c import SF424c_v2_0
 from .sf424d import SF424d_v1_1
 from .sflll import SFLLL_v2_0
@@ -101,6 +102,7 @@ _ALL_FORMS: list[Form] = [
     SF424Generated_v4_0,
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
+    SF424BRRGenerated_v1_1,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -134,6 +136,7 @@ GENERATED_FORMS: list[Form] = [
     SF424Generated_v4_0,
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
+    SF424BRRGenerated_v1_1,
 ]
 
 
