@@ -61,6 +61,8 @@ const Breadcrumbs = ({
     <BreadcrumbBar
       listProps={{ ...microdata.ol }}
       data-testid="breadcrumb"
+      // USWDS 3.14 wraps breadcrumbs by default
+      variant="truncate"
       className={className}
     >
       {breadcrumArray}

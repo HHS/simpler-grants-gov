@@ -6,7 +6,7 @@ import { findBaseRole } from "src/utils/roleUtils";
 
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Alert, Table } from "@trussworks/react-uswds";
+import { Alert, AlertText, Table } from "@trussworks/react-uswds";
 
 import GeneralErrorAlert from "src/components/core/GeneralErrorAlert";
 import { OrganizationRosterInfo } from "./OrganizationRosterInfo";
@@ -103,8 +103,8 @@ export const OrganizationRoster = async ({
   } catch (e) {
     if (e instanceof MissingAuthError) {
       return (
-        <Alert headingLevel="h3" type="error">
-          not logged in
+        <Alert type="error">
+          <AlertText>not logged in</AlertText>
         </Alert>
       );
     }

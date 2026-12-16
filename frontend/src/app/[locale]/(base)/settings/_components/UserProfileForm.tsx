@@ -10,6 +10,8 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
 import {
   Alert,
+  AlertHeading,
+  AlertText,
   Button,
   FormGroup,
   Label,
@@ -58,20 +60,19 @@ export function UserProfileForm({
   return (
     <>
       {state?.errorMessage && (
-        <Alert
-          heading={t("errorHeading")}
-          headingLevel="h2"
-          type="warning"
-          validation
-        >
+        <Alert type="warning" validation>
+          <AlertHeading level="h2">{t("errorHeading")}</AlertHeading>
           {state?.errorMessage}
         </Alert>
       )}
       {state?.success && (
-        <Alert heading={t("successHeading")} headingLevel="h2" type="success" />
+        <Alert type="success">
+          <AlertHeading level="h2">{t("successHeading")}</AlertHeading>
+        </Alert>
       )}
       {isMissingName && (
-        <Alert heading={t("profileIncomplete")} headingLevel="h2" type="error">
+        <Alert type="error">
+          <AlertHeading level="h2">{t("profileIncomplete")}</AlertHeading>
           {state.validationErrors?.firstName ||
           state.validationErrors?.lastName ? (
             <ul>
@@ -83,7 +84,7 @@ export function UserProfileForm({
               )}
             </ul>
           ) : (
-            t("addFullNameDescription")
+            <AlertText>{t("addFullNameDescription")}</AlertText>
           )}
         </Alert>
       )}

@@ -769,6 +769,11 @@ dl {
     display: none !important;
   }
 
+  // USWDS 3.14 adds a top border to row headers in borderless tables
+  &.usa-table--borderless tbody th[scope="row"] {
+    border-top: 0;
+  }
+
   .usa-form-group {
     border-left: 0;
     margin-left: 0;
