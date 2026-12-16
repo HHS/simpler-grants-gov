@@ -1,5 +1,6 @@
 import "form-library-xml";
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/types/attachment.tsp";
@@ -14,6 +15,10 @@ namespace Forms.ResearchAndRelatedOtherProjectInformation;
 
 alias Form = ResearchAndRelatedOtherProjectInformation;
 
+@Sgg.sync(#{
+  instructions: "d204fd7f-0a5c-4353-aba0-51eba607e63f",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "research-and-related-other-project-information",
   formName: "Research And Related Other Project Information",
