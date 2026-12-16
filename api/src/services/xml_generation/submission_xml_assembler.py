@@ -184,7 +184,7 @@ class SubmissionXMLAssembler:
         c14n_bytes = buf.getvalue()
 
         # SHA-1 digest → base64
-        sha1_digest = hashlib.sha1(c14n_bytes).digest()
+        sha1_digest = hashlib.sha1(c14n_bytes, usedforsecurity=False).digest()  # noqa: S324
         return base64.b64encode(sha1_digest).decode("ascii")
 
     def _get_empty_elements_with_closing_tag(self, form_name: str) -> list[str]:
