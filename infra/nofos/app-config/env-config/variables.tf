@@ -165,16 +165,21 @@ variable "pdf_readability_alarm_actions_enabled" {
 }
 
 variable "bot_protection_waf" {
-  description = "Per-IP page limit over 60 seconds. Null disables the rule. Blocking requires an explicit opt-in."
+  description = "Per-IP page limit over 60s and optional all-request limit over 10m. Null disables. Blocking requires an explicit opt-in."
   type = object({
-    action                 = optional(string, "count")
-    page_rate_limit_per_ip = number
+    action                   = optional(string, "count")
+    page_rate_limit_per_ip   = number
+    volume_action            = optional(string, "count")
+    volume_rate_limit_per_ip = optional(number)
   })
   default = null
 
   validation {
-    condition     = var.bot_protection_waf == null ? true : contains(["count", "block"], var.bot_protection_waf.action)
-    error_message = "The page rate action must be count or block."
+    condition = var.bot_protection_waf == null ? true : alltrue([
+      contains(["count", "block"], var.bot_protection_waf.action),
+      contains(["count", "block"], var.bot_protection_waf.volume_action),
+    ])
+    error_message = "The page and volume rate actions must be count or block."
   }
 }
 
