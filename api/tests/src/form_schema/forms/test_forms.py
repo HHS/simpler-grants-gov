@@ -638,3 +638,16 @@ def test_sf424d_mandatory_generated_v1_1(sf424d_mandatory_generated_v1_1):
     )
     assert form.sgg_version == "1.0"
     assert form.form_instruction_id is not None
+
+
+def test_sf424d_generated_v1_1(sf424d_generated_v1_1):
+    form = sf424d_generated_v1_1
+    expected_values = EXPECTED_FORM_DATA.get(form.legacy_form_id)
+    assert form.form_name == expected_values["form_name"]
+    assert form.omb_number == expected_values["omb_number"]
+    assert (
+        form.expiration_date
+        == datetime.strptime(expected_values["expiration_date"], "%m/%d/%Y").date()
+    )
+    assert form.sgg_version == "1.0"
+    assert form.form_instruction_id is not None
