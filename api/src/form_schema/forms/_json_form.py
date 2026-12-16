@@ -46,6 +46,8 @@ class FormJson(BaseModel):
     sgg_version: str | None = None
     is_deprecated: bool | None = None
     form_renderer: FormRenderer = FormRenderer.SGG
+    common_mapping: dict | None = None
+    prefill_sources: list[uuid.UUID] | None = None
 
 
 class SchemaFile(NamedTuple):
@@ -68,6 +70,7 @@ SCHEMA_FILES = {
     "json_to_xml_schema": SchemaFile(
         "FORM_XML_TRANSFORM_RULES", ("xml_transform.json", "xml_mapping.json")
     ),
+    "common_mapping": SchemaFile("FORM_COMMON_MAPPING", ("common_mapping.json",)),
 }
 
 

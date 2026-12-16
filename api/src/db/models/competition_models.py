@@ -218,6 +218,10 @@ class Form:
     sgg_version: str | None = None
     is_deprecated: bool | None = None
     form_renderer: FormRenderer = FormRenderer.SGG
+    # Maps the form's answers into the common model that other forms prefill from
+    common_mapping: dict | None = None
+    # IDs of the forms this form prefills from, highest priority first
+    prefill_sources: list[uuid.UUID] | None = None
 
 
 class CompetitionForm(ApiSchemaTable, TimestampMixin):
