@@ -1,4 +1,5 @@
 import OpportunitiesPagination from "src/app/[locale]/(base)/workspace/saved-search-queries/_components/OpportunitiesPagination";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { performAgencySearch } from "src/services/fetch/fetchers/agenciesFetcher";
 import { fetchSavedSearchesPage } from "src/services/fetch/fetchers/savedSearchFetcher";
 import { logger } from "src/services/logger/simplerLogger";
@@ -19,6 +20,7 @@ import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import GeneralErrorAlert from "src/components/core/GeneralErrorAlert";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 import { USWDSIcon } from "src/components/core/USWDSIcon";
 import { SavedSearchesList } from "./_components/SavedSearchesList";
 
@@ -76,7 +78,13 @@ export default async function SavedSearchQueries({
     const savedSearchPage = await fetchSavedSearchesPage(currentPage);
     savedSearches = savedSearchPage.savedSearches;
     totalPages = savedSearchPage.paginationInfo.total_pages;
-  } catch (_e) {
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
+    }
     return (
       <>
         <GridContainer>

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { identity } from "lodash";
 import Applications from "src/app/[locale]/(base)/workspace/applications/page";
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import {
   ApplicationDetail,
   ApplicationStatus,
@@ -29,6 +29,10 @@ jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
 }));
 
 const mockBreadcrumbs = jest.fn();
+
+jest.mock("src/components/core/UnauthenticatedMessage", () => ({
+  UnauthenticatedMessage: () => <div>SHARED SIGNED OUT MESSAGE</div>,
+}));
 
 jest.mock("src/components/core/Breadcrumbs", () => ({
   __esModule: true,
@@ -97,12 +101,22 @@ describe("Applications", () => {
       expect(await screen.findByTestId("alert")).toBeVisible();
     });
 
-    it("unauthorized errors continue up the stack", async () => {
-      applications.mockRejectedValue(
-        new UnauthorizedError("No active session"),
-      );
-      await expect(Applications({ params: localeParams })).rejects.toThrow();
-    });
+    it.each([
+      ["missing", new MissingAuthError()],
+      ["rejected", new UnauthorizedError("unauthorized")],
+    ])(
+      "renders the shared signed-out message when authentication is %s",
+      async (_label, authenticationError) => {
+        applications.mockRejectedValue(authenticationError);
+        const component = await Applications({ params: localeParams });
+        render(component);
+
+        expect(
+          screen.getByText("SHARED SIGNED OUT MESSAGE"),
+        ).toBeInTheDocument();
+        expect(screen.queryByTestId("alert")).not.toBeInTheDocument();
+      },
+    );
 
     it("passes accessibility scan", async () => {
       applications.mockRejectedValue(new Error("failure"));
