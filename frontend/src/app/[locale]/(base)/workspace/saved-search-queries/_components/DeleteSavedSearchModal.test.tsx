@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { DeleteSavedSearchModal } from "./DeleteSavedSearchModal";
 
@@ -71,7 +71,9 @@ describe("DeleteSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
 
     const toggle = await screen.findByTestId(
       "open-delete-saved-search-modal-button-1",
@@ -121,7 +123,53 @@ describe("DeleteSavedSearchModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("dialog")).toHaveClass("is-hidden");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "is-hidden",
+    );
+  });
+
+  it("does not delete when Enter is pressed on Cancel", async () => {
+    render(
+      <DeleteSavedSearchModal
+        savedSearchId="1"
+        deleteText="delete"
+        queryName="excellent query"
+      />,
+    );
+    const toggle = await screen.findByTestId(
+      "open-delete-saved-search-modal-button-1",
+    );
+    act(() => toggle.click());
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "cancelText" }), {
+      key: "Enter",
+    });
+
+    expect(clientFetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sends one request and keeps the delete button mounted while pending", async () => {
+    clientFetchMock.mockReturnValue(new Promise(() => undefined));
+    render(
+      <DeleteSavedSearchModal
+        savedSearchId="1"
+        deleteText="delete"
+        queryName="excellent query"
+      />,
+    );
+    const toggle = await screen.findByTestId(
+      "open-delete-saved-search-modal-button-1",
+    );
+    act(() => toggle.click());
+
+    const deleteButton = screen.getByTestId("delete-saved-search-button-1");
+    act(() => deleteButton.click());
+    act(() => deleteButton.click());
+
+    expect(clientFetchMock).toHaveBeenCalledTimes(1);
+    expect(deleteButton).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("loading");
+    expect(screen.getByRole("button", { name: "cancelText" })).toBeDisabled();
   });
 
   it("displays an API error if API returns an error", async () => {
