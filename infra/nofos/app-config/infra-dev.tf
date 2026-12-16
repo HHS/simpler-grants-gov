@@ -23,8 +23,10 @@ module "infra_dev_config" {
   database_instance_count       = 1
 
   bot_protection_waf = {
-    action                 = "block"
-    page_rate_limit_per_ip = 600
+    action                   = "block"
+    page_rate_limit_per_ip   = 600
+    volume_action            = "block"
+    volume_rate_limit_per_ip = 3000
   }
 
   # Alarm and recovery receipt confirmed in run 40576048291. Enable dev-only
