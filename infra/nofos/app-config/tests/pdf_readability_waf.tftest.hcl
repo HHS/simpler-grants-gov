@@ -35,4 +35,14 @@ run "active_environments_block_excess_page_traffic" {
     ])
     error_message = "Only infra-dev, infra-staging, infra-training and prod should block excess page traffic at 600 requests per IP per minute, without request sampling or opportunity challenges."
   }
+
+  assert {
+    condition = alltrue([
+      for config in output.environment_configs : config.service_config.bot_protection_waf == null ? true : (
+        config.service_config.bot_protection_waf.volume_action == "block" &&
+        config.service_config.bot_protection_waf.volume_rate_limit_per_ip == 3000
+      )
+    ])
+    error_message = "Every NOFO environment with page protection should also block excess volume at 3,000 requests per IP over 10 minutes."
+  }
 }
