@@ -1,0 +1,71 @@
+name: CMS Checks
+
+on:
+  pull_request:
+    paths:
+      - cms/**
+      - .github/workflows/ci-cms.yml
+
+defaults:
+  run:
+    working-directory: ./cms
+
+jobs:
+  lint-test:
+    name: CMS Lint, Static Analysis & Dependency Audit
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build development image
+        run: make build
+
+      - name: Install Composer dependencies
+        run: make composer-install
+
+      # Drupal coding standards (PHP_CodeSniffer)
+      - name: Run linting
+        run: make lint
+
+      # PHPStan with mglaman/phpstan-drupal
+      - name: Run static analysis
+        run: make analyze
+
+      - name: Run tests
+        run: make test
+
+      # Fails on any known security advisory in composer.lock
+      - name: Audit dependencies
+        run: make composer-audit
+
+  config-check:
+    name: CMS Config Drift
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build development image
+        run: make build
+
+      - name: Start Drupal and its database
+        run: make start
+
+      - name: Install Composer dependencies
+        run: make composer-install
+
+      # Fails if config/sync can't produce a working site, for example because
+      # it references a module that isn't installed
+      - name: Install Drupal from config/sync
+        run: make site-install
+
+      # Fails if the freshly installed site differs from config/sync, which means
+      # a change was made without running `make config-export`
+      - name: Check configuration is in sync
+        run: make config-check
+
+      - name: Apply seed content
+        run: make seed
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color

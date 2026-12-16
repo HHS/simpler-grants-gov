@@ -12,7 +12,7 @@ import {
 } from "src/types/NotificationTypes";
 
 import { ReactElement, startTransition, useState } from "react";
-import { Alert, GridContainer } from "@trussworks/react-uswds";
+import { Alert, AlertText, GridContainer } from "@trussworks/react-uswds";
 
 import { NotificationPreferenceCard } from "./NotificationPreferenceCard";
 import { OrganizationPreferenceSection } from "./OrganizationPreferenceSection";
@@ -164,8 +164,8 @@ export function NotificationsPageContent({
             role="alert"
             aria-atomic="true"
           >
-            <Alert slim={true} headingLevel="h6" noIcon={true} type="error">
-              {pageErrorMessage}
+            <Alert slim={true} noIcon={true} type="error">
+              <AlertText>{pageErrorMessage}</AlertText>
             </Alert>
           </div>
         )}

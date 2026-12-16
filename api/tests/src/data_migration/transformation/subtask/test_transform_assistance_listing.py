@@ -257,6 +257,41 @@ class TestTransformAssistanceListing(BaseTransformTestClass):
         assert metrics[transform_constants.Metrics.TOTAL_RECORDS_PROCESSED] == 1
         assert metrics[transform_constants.Metrics.TOTAL_RECORDS_SKIPPED] == 1
 
+    @pytest.mark.parametrize(
+        "create_existing,source_title,expected_title",
+        [
+            (False, "LOINC\ufffd\ufffd Program", "LOINC Program"),
+            (True, "Networking2Save\ufffd\ufffd\ufffd", "Networking2Save"),
+            (False, "\ufffd\ufffd\ufffd", None),
+        ],
+    )
+    def test_process_assistance_listing_removes_replacement_characters(
+        self,
+        db_session,
+        transform_assistance_listing,
+        create_existing,
+        source_title,
+        expected_title,
+    ):
+        """Replacement characters in legacy program titles are not carried over"""
+        opportunity = f.OpportunityFactory.create(opportunity_assistance_listings=[])
+        source_cfda = setup_cfda(
+            create_existing=create_existing,
+            opportunity=opportunity,
+            source_values={"programtitle": source_title, "cfdanumber": "93.346"},
+        )
+
+        transform_assistance_listing.run_subtask()
+
+        assistance_listing = db_session.execute(
+            select(OpportunityAssistanceListing).where(
+                OpportunityAssistanceListing.legacy_opportunity_assistance_listing_id
+                == source_cfda.opp_cfda_id
+            )
+        ).scalar_one()
+        assert assistance_listing.program_title == expected_title
+        assert source_cfda.transformed_at is not None
+
     def test_delete_assistance_listing_with_competition_reference_also_being_deleted(
         self, db_session, transform_assistance_listing
     ):

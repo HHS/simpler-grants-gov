@@ -58,6 +58,11 @@ output "submission_consumer_role_arn" {
   value       = length(aws_iam_role.submission_consumer) > 0 ? aws_iam_role.submission_consumer[0].arn : null
 }
 
+output "api_key_backfill_role_arn" {
+  description = "ARN for role to use for the one-off backfill-api-gateway-keys task"
+  value       = length(aws_iam_role.api_key_backfill) > 0 ? aws_iam_role.api_key_backfill[0].arn : null
+}
+
 output "cluster_arn" {
   value = aws_ecs_cluster.cluster.arn
 }
@@ -130,4 +135,9 @@ output "waf_metric_name" {
 output "waf_web_acl_name" {
   description = "Web ACL resource name used by the published NOFO WAF rule metric WebACL dimension."
   value       = local.has_public_alb ? aws_wafv2_web_acl.waf[0].name : null
+}
+
+output "scheduled_job_state_machine_arns" {
+  description = "Map of scheduled job name to its Step Functions state machine ARN."
+  value       = { for job_name, state_machine in aws_sfn_state_machine.scheduled_jobs : job_name => state_machine.arn }
 }

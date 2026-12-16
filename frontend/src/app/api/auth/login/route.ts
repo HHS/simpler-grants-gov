@@ -4,6 +4,10 @@ import {
   SESSION_DURATION_OVERRIDE_PARAM,
 } from "src/constants/auth";
 import { environment } from "src/constants/environments";
+import {
+  getRefererLoginDestination,
+  setLoginRedirectFallback,
+} from "src/services/auth/loginRedirectFallback";
 import { parseSessionDurationOverride } from "src/services/auth/sessionDurationOverride";
 import { getCorrelationId } from "src/services/correlationId/correlationId";
 import { logger } from "src/services/logger/simplerLogger";
@@ -66,6 +70,8 @@ export async function GET(request: NextRequest) {
     );
     return new NextResponse("AUTH_LOGIN_URL not defined", { status: 500 });
   }
+  // covers "Sign in" clicks before hydration, when LoginLink has saved nothing
+  await setLoginRedirectFallback(getRefererLoginDestination(request));
   await handleSessionDurationOverride(request);
   const pivRequired = request.nextUrl.searchParams.get("piv_required");
   redirect(

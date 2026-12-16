@@ -6,8 +6,11 @@
  *
  * Every environment-specific value comes from an environment variable so the
  * same image runs locally, in CI and in each AWS environment. Local values
- * live in cms/.env.development. See default.settings.php for every available setting.
+ * live in cms/.env.development. See default.settings.php for every available
+ * setting.
  */
+
+use SimplerGrants\Cms\Database\RdsIamPassword;
 
 $databases['default']['default'] = [
   'driver' => 'pgsql',
@@ -18,8 +21,22 @@ $databases['default']['default'] = [
   'database' => getenv('DB_NAME') ?: 'drupal',
   'username' => getenv('DB_USER') ?: 'drupal',
   'password' => getenv('DB_PASSWORD') ?: '',
+  // Drupal's pgsql driver assumes the public schema unless this is set, even
+  // when the database's search_path points somewhere else.
+  'schema' => getenv('DB_SCHEMA') ?: 'public',
   'prefix' => '',
 ];
+
+// In AWS, Drupal logs in to Aurora with a short-lived IAM auth token instead of
+// a password. The service sets DB_AUTH=iam along with PGSSLMODE=verify-full,
+// since IAM auth requires TLS.
+if (getenv('DB_AUTH') === 'iam') {
+  $databases['default']['default']['password'] = RdsIamPassword::fromEnvironment()->get(
+    $databases['default']['default']['host'],
+    $databases['default']['default']['port'],
+    $databases['default']['default']['username'],
+  );
+}
 
 $settings['hash_salt'] = getenv('DRUPAL_HASH_SALT') ?: '';
 

@@ -13,6 +13,9 @@ on:
   pull_request:
     paths:
       - forms/**
+      # The preview renders forms with the frontend's JSON Forms renderer.
+      - frontend/src/components/apply-form/**
+      - frontend/src/utils/applyForm/**
       - .github/workflows/ci-form-library-preview.yml
       - .github/workflows/cd-form-library.yml
 

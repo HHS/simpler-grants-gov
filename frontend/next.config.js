@@ -114,6 +114,17 @@ const headers = [
       },
     ],
   },
+  // don't cache the post-sign-in redirect page, which can carry a signed-out
+  // user's saved destination (locales from src/i18n/config.ts)
+  {
+    source: "/:locale(en|es)?/login",
+    headers: [
+      {
+        key: "Cache-Control",
+        value: "no-store, must-revalidate",
+      },
+    ],
+  },
   // don't cache if users has a session cookie
   {
     source: "/:path*",

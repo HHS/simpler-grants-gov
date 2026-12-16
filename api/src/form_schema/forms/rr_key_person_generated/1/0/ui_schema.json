@@ -94,7 +94,46 @@
         {
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/principal_investigator/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -286,7 +325,46 @@
                 {
                   "type": "Control",
                   "scope": "#/properties/address/properties/state",
-                  "label": "State"
+                  "label": "State",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/address/properties/country",
+                      "schema": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "not": {
+                                  "type": [
+                                    "null",
+                                    "boolean",
+                                    "object",
+                                    "array",
+                                    "number",
+                                    "string"
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "const": ""
+                              },
+                              {
+                                "type": "array",
+                                "maxItems": 0
+                              }
+                            ]
+                          },
+                          {
+                            "const": "USA: UNITED STATES"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 },
                 {
                   "type": "Control",

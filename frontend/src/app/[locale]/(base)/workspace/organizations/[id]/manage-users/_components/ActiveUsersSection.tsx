@@ -3,6 +3,7 @@ import { RoleManager } from "src/app/[locale]/(base)/workspace/organizations/[id
 import { ORG_COLLABORATOR_ROLE_ID } from "src/constants/roles";
 import type { FetchedResource } from "src/types/authTypes";
 import type { UserDetail, UserRole } from "src/types/userTypes";
+import { findBaseRole } from "src/utils/roleUtils";
 import { formatFullName } from "src/utils/userNameUtils";
 
 import { getTranslations } from "next-intl/server";
@@ -21,6 +22,8 @@ interface ActiveUsersSectionProps {
   roles: FetchedResource;
   // Feature flag is on and the current user can manage organization members
   showManagePermissions?: boolean;
+  // Feature flag is on
+  showExternal?: boolean;
 }
 
 export async function ActiveUsersSection({
@@ -28,6 +31,7 @@ export async function ActiveUsersSection({
   activeUsers,
   roles,
   showManagePermissions = false,
+  showExternal = false,
 }: ActiveUsersSectionProps) {
   const t = await getTranslations("ManageUsers");
 
@@ -57,9 +61,10 @@ export async function ActiveUsersSection({
   const rolesFetchFailed = Boolean(rolesError);
 
   const tableHeaders: TableCellData[] = [
-    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.emailHeading") },
+    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.roleHeading") },
+    ...(showExternal ? [{ cellData: t("usersTable.externalHeading") }] : []),
     ...(showManagePermissions
       ? [{ cellData: t("usersTable.managePermissionsHeading") }]
       : []),
@@ -72,14 +77,13 @@ export async function ActiveUsersSection({
       const isEbizPoc =
         (user as UserDetail & { is_ebiz_poc?: boolean }).is_ebiz_poc === true;
 
-      // Note: This does not take into account the case where a user has multiple roles
-      // I assume the user's first role as their "current" role.
-      // If the user has no roles, fall back to the first available org role,
+      // If the user has no base role, fall back to the first available org role,
       // otherwise leave it empty so we render read-only text.
-      const currentRoleId =
-        user.roles && user.roles.length > 0
-          ? user.roles[0].role_id
-          : (availableRoles[0]?.role_id ?? "");
+      const baseRoleId = findBaseRole(user.roles, {
+        organizationId,
+        userId: user.user_id,
+      })?.role_id;
+      const currentRoleId = baseRoleId ?? availableRoles[0]?.role_id ?? "";
 
       // We only allow editing when:
       // - the roles fetch succeeded
@@ -98,9 +102,7 @@ export async function ActiveUsersSection({
       const rowClassName = isEbizPoc ? "text-base-dark" : undefined;
 
       // Only Collaborator rows link to manage-permissions. Admin rows get no link.
-      const isCollaborator =
-        user.roles?.some((role) => role.role_id === ORG_COLLABORATOR_ROLE_ID) ??
-        false;
+      const isCollaborator = baseRoleId === ORG_COLLABORATOR_ROLE_ID;
 
       // On mobile the long column label sits right next to the link, so the
       // link gets a small left margin there.
@@ -127,8 +129,8 @@ export async function ActiveUsersSection({
       };
 
       return [
-        { cellData: name, className: rowClassName },
         { cellData: user.email, className: rowClassName },
+        { cellData: name, className: rowClassName },
         {
           cellData: (
             <RoleManager
@@ -141,6 +143,14 @@ export async function ActiveUsersSection({
           ),
           className: rowClassName,
         },
+        ...(showExternal
+          ? [
+              {
+                cellData: user.is_external ? t("usersTable.externalLabel") : "",
+                className: rowClassName,
+              },
+            ]
+          : []),
         ...(showManagePermissions ? [managePermissionsCell] : []),
         {
           cellData: (

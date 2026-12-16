@@ -769,6 +769,11 @@ dl {
     display: none !important;
   }
 
+  // USWDS 3.14 adds a top border to row headers in borderless tables
+  &.usa-table--borderless tbody th[scope="row"] {
+    border-top: 0;
+  }
+
   .usa-form-group {
     border-left: 0;
     margin-left: 0;
@@ -1686,5 +1691,14 @@ $simpler-switch-transition-easing: ease;
     .usa-button {
       width: auto;
     }
+  }
+}
+
+// Application names can contain long unbroken tokens (e.g. generated form
+// names with underscores) that the browser can't wrap on its own
+.simpler-application-picker {
+  .usa-checkbox__label,
+  .usa-list li {
+    overflow-wrap: anywhere;
   }
 }

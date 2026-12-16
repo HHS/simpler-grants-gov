@@ -173,6 +173,29 @@ def _build_opportunities(
         agency_code="USAID-ETH",
     )
 
+    # IDs are hardcoded to de-duplicate multiple seeding runs
+    sort_traits = (
+        # Opportunities to test title sorting
+        ("426e700e-e51d-40c4-9b8c-46ee9637899c", "has_lower_a_title"),
+        ("f9596e02-573e-4eb9-9045-200b96d87e6c", "has_upper_a_title"),
+        ("abaa120c-30a4-467e-9439-5104d4376c94", "has_lower_z_title"),
+        ("4de5fe15-0882-458c-818d-e6540abbf502", "has_upper_z_title"),
+        ("8105ed3a-5cc4-48fd-a8bd-54bef17f3592", "has_lower_accented_a_title"),
+        ("2ac6521c-4999-4752-a0ec-edc2ab670692", "has_upper_accented_a_title"),
+        # Opportunities to test award floor sorting
+        ("ab46ea40-2f49-4059-8ad5-a9eebcb50251", "has_nonzero_award_floor"),
+        ("840e05ff-087d-4bc4-b68b-a8d935e3645a", "has_zero_award_floor"),
+        ("71f71c3d-95d3-4641-8772-cbe806655479", "has_null_award_floor"),
+        # Opportunities to test award ceiling sorting
+        ("3acae453-3753-4ad2-a94f-616ae94c9e62", "has_nonzero_award_ceiling"),
+        ("1fa0d25b-5669-4ec3-aaa9-67c63fb7aef6", "has_zero_award_ceiling"),
+        ("9e4f2be9-2912-41bd-87ec-52120985b616", "has_null_award_ceiling"),
+    )
+    for id_str, trait in sort_traits:
+        opportunity_id = uuid.UUID(id_str)
+        if db_session.get(Opportunity, opportunity_id) is None:
+            factories.OpportunityFactory.create(opportunity_id=opportunity_id, **{trait: True})
+
     logger.info("Finished creating opportunities")
 
 
@@ -769,6 +792,27 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "6e013478-113e-468c-9069-de18e2c42437",
         ),
         (
+            "SF424_Individual_Generated",
+            "E2E-SF424INDG",
+            "Application for Federal Domestic Assistance - Individual (Generated)",
+            "9b289ebf-b283-4f99-8e52-2f5574b5d998",
+            "f6727e55-70f7-416c-9da1-b6c4af0f8c76",
+        ),
+        (
+            "RR_SF424_5_0_Generated",
+            "E2E-SF424RRG",
+            "Application for Federal Assistance (SF 424 R&R) (Generated)",
+            "1000d30f-4679-4f47-851a-fb044fa63bd9",
+            "f0b44b97-6a91-44a8-a62f-a9d33849c55e",
+        ),
+        (
+            "RR_SF424_Multi_Project_Cover_4_0_Generated",
+            "E2E-RRMPCG",
+            "SF-424 R&R Multi-Project Cover (Generated)",
+            "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            "70a20140-6daf-4394-b795-e409f1a628f2",
+        ),
+        (
             "SF424_4_0",
             "E2E-SF424",
             "Application for Federal Assistance (SF-424)",
@@ -776,11 +820,32 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "f0a1b2c3-d4e5-6789-0abc-def123456789",
         ),
         (
+            "SF424_4_0_Generated",
+            "E2E-SF424G",
+            "Application for Federal Assistance (SF-424) (Generated)",
+            "0e79ba36-1deb-4806-aef5-9c99d4514310",
+            "4f322ebf-6c5a-4746-903a-cec4b82183b4",
+        ),
+        (
             "SF424_Short_3_0",
             "E2E-SF424SHORT",
             "SF-424 Short Organizational",
             "425c2ffe-6fbd-4852-ab72-b64467fe3df0",
             "e5a3d7f1-9c26-4b84-9a15-6d3f827a1b4e",
+        ),
+        (
+            "SF424_Short_Generated",
+            "E2E-SF424SHORTG",
+            "SF-424 Short Organizational (Generated)",
+            "349938c3-85b2-44ab-bd38-2c6ffc3d9b91",
+            "eb8722d2-9581-4fe0-88d8-82d312202264",
+        ),
+        (
+            "SF424_Mandatory_3_0_Generated",
+            "E2E-SF424MANDATORYG",
+            "SF424 Mandatory Form (Generated)",
+            "a8350acc-77b5-448e-b78b-2fc0002a9c88",
+            "af749b1e-8c46-48d7-bb1a-a0f59f3d1351",
         ),
         (
             "SF424A",

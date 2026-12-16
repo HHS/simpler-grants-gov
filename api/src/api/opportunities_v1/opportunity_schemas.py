@@ -26,6 +26,8 @@ from src.constants.lookup_constants import (
 from src.pagination.pagination_schema import generate_pagination_schema
 from src.services.opportunities_v1.experimental_constant import ScoringRule
 
+SEARCH_QUERY_MAX_LENGTH = 350
+
 
 class SearchResponseFormat(StrEnum):
     JSON = "json"
@@ -375,10 +377,17 @@ class OpportunitySearchFilterV1Schema(Schema):
         .with_one_of(allowed_values=OpportunityStatus)
         .build()
     )
+    agency_code = fields.Nested(
+        StrSearchSchemaBuilder("AgencyCodeOppSearchFilterV1Schema")
+        .with_one_of(example="USAID", minimum_length=2)
+        .build()
+    )
+    # TODO - remove once clients (including the frontend) have moved to agency_code
     agency = fields.Nested(
         StrSearchSchemaBuilder("AgencyOppSearchFilterV1Schema")
         .with_one_of(example="USAID", minimum_length=2)
-        .build()
+        .build(),
+        metadata={"description": "DEPRECATED - use: agency_code", "deprecated": True},
     )
     assistance_listing_number = fields.Nested(
         StrSearchSchemaBuilder("AssistanceListingNumberFilterV1Schema")
@@ -515,7 +524,7 @@ class OpportunitySearchRequestV1Schema(Schema):
             "description": "Query string which searches against several text fields",
             "example": "research",
         },
-        validate=[validators.Length(min=1, max=100)],
+        validate=[validators.Length(min=1, max=SEARCH_QUERY_MAX_LENGTH)],
     )
     query_operator = fields.Enum(
         SearchQueryOperator,
@@ -571,7 +580,7 @@ class OpportunitySearchCSVRequestV1Schema(Schema):
             "description": "Query string which searches against several text fields",
             "example": "research",
         },
-        validate=[validators.Length(min=1, max=100)],
+        validate=[validators.Length(min=1, max=SEARCH_QUERY_MAX_LENGTH)],
     )
     query_operator = fields.Enum(
         SearchQueryOperator,

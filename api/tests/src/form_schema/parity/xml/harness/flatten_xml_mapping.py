@@ -40,6 +40,18 @@ def read(mapping: dict[str, Any]) -> tuple[dict[Path, str | None], dict[str, str
     return targets, {}
 
 
+def also_read(mapping: dict[str, Any]) -> frozenset[str]:
+    """Return the form fields `read()` leaves out: an element's field in the second branch of
+    a `when`, when the first branch already fills it from another field."""
+    targets, _ = read(mapping)
+    kept = set(targets.values())
+    return frozenset(
+        source
+        for _, value, prefix in _walk(mapping)
+        if (source := _source(value, prefix)) and source not in kept
+    )
+
+
 def root_of(mapping: dict[str, Any]) -> str:
     """Return the name of the XML document's root element."""
     (key,) = mapping["root"]

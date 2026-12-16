@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { RefObject, useCallback, useState } from "react";
 import {
   Alert,
+  AlertText,
   Button,
   ErrorMessage,
   FormGroup,
@@ -86,6 +87,7 @@ export const StartApplicationModal = ({
   ]);
 
   const handleSubmit = useCallback(() => {
+    if (updating) return;
     const isValidSubmission = validateSubmission();
     if (!isValidSubmission) {
       return;
@@ -135,6 +137,7 @@ export const StartApplicationModal = ({
     selectedOrganization,
     validateSubmission,
     clientFetch,
+    updating,
   ]);
 
   const onClose = useCallback(() => {
@@ -170,7 +173,8 @@ export const StartApplicationModal = ({
       className="text-wrap maxw-tablet-lg font-sans-xs"
       modalId={"start-application"}
       onKeyDown={(e) => {
-        if (e.key === "Enter") handleSubmit();
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+          handleSubmit();
       }}
       onClose={onClose}
       onOpen={onOpen}
@@ -178,19 +182,25 @@ export const StartApplicationModal = ({
       {organizationsError ? (
         <Alert
           type="error"
-          headingLevel="h4"
           noIcon={true}
           slim={true}
           className="margin-bottom-2"
         >
-          {t.rich("organizationLoadError", {
-            telephone: (chunk) => <a href="tel:18005184726">{chunk}</a>,
-            email: (chunk) => <a href="mailto:simpler@grants.gov">{chunk}</a>,
-            br: () => <br />,
-          })}
+          <AlertText>
+            {t.rich("organizationLoadError", {
+              telephone: (chunk) => <a href="tel:18005184726">{chunk}</a>,
+              email: (chunk) => <a href="mailto:simpler@grants.gov">{chunk}</a>,
+              br: () => <br />,
+            })}
+          </AlertText>
         </Alert>
       ) : null}
-      <h1 className="usa-modal__heading" id="start-application-heading">
+      <h1
+        className="usa-modal__heading"
+        id="start-application-heading"
+        tabIndex={-1}
+        data-focus
+      >
         {t("title")}
       </h1>
       <StartApplicationDescription

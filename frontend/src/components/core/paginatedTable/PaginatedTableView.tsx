@@ -41,7 +41,6 @@ export const PaginatedTableView = ({
         <Alert
           type="info"
           slim
-          headingLevel="h4"
           className="margin-bottom-2"
           data-testid="paginated-table-last-page-alert"
         >
@@ -67,7 +66,7 @@ export const PaginatedTableErrorMessage = ({
   showRetry?: boolean;
 }) => (
   <div className="margin-bottom-15" data-testid="paginated-table-error">
-    <Alert slim headingLevel="h6" noIcon type="error">
+    <Alert slim noIcon type="error">
       {message}
     </Alert>
     {/* outside the alert, whose content is wrapped in a <p> */}

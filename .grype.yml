@@ -49,7 +49,7 @@ ignore:
 
   # Python 3.15.2 CVEs (api + analytics); Grype lists fixes only in 3.16.0 / 3.16.0a2
   # Ignored until we can test a Python upgrade; remove when PYTHON_VERSION is bumped
-  # Last checked: 11/18/2026
+  # Last checked: 12/02/2026
   - vulnerability: CVE-2026-124249
     package:
       name: python
@@ -75,6 +75,31 @@ ignore:
       name: python
       version: "3.15.2"
       type: binary
+  # API and analytics use Python 3.15.2 on Amazon Linux, outside the
+  # Windows-only tarfile advisory.
+  # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
+  # 3.15 backport: https://github.com/python/cpython/pull/161356
+  # Last checked: 2026-12-02. Review by 2026-12-08.
+  # Remove once the patched API and analytics base image passes Anchore without this rule.
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.15.2"
+      type: binary
+      location: "/usr/local/lib/libpython3.15.so"
+
+  # NOFO Builder's Debian Linux image is outside the Windows-only tarfile advisory.
+  # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
+  # Builder rule: https://github.com/HHS/simpler-grants-pdf-builder/pull/1445
+  # 3.14 backport: https://github.com/python/cpython/pull/161356
+  # Last checked: 2026-12-01. Review by 2026-12-08.
+  # Remove once the patched NOFO base image passes Anchore without this rule.
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.14.10"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
 
   # NOFO Builder uses Python 3.14.10. Mirror the three medium findings from Builder PR #1400.
   # https://github.com/HHS/simpler-grants-pdf-builder/pull/1400
@@ -94,6 +119,46 @@ ignore:
       name: python
       version: "3.14.10"
       type: binary
+
+  # Approved temporary disposition for the exact NOFO Builder Python 3.14.11
+  # Debian image. The CPython 3.14.11 release includes the relevant backports,
+  # but Grype currently matches these findings with incorrect version ranges.
+  # Evidence and removal tracking: https://github.com/HHS/simpler-grants-gov/issues/13178
+  # Upstream matcher report: https://github.com/anchore/grype/issues/4010
+  # Approver: Matt Dragon. Implementation owner: @benbrasso.
+  # Review by: 2027-01-09. Remove after Anchore passes for this image without
+  # these entries; do not lower the Medium severity threshold.
+  # Last checked: 2026-12-09
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-124249
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-116566
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-115559
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-115791
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
 
   # next 16.4.2 (frontend); fixed in 16.4.5, ignored until the upgrade is tested
   # Last checked: 11/18/2026
@@ -199,3 +264,15 @@ ignore:
     package:
       name: rustls
       type: rust-crate
+
+  # rsa 0.9.10 (Marvin timing side channel) statically linked in the uv binary (/usr/bin/uv) from the python base image
+  # Pulled in via uv-auth -> reqsign -> reqsign-google (GCS service-account signing), which our images never configure
+  # Fixed in rsa 0.10.0; uv main and latest release (0.13.13) still lock reqsign-google 3.2.0 -> rsa 0.9.10
+  # Remove once a uv release ships rsa >= 0.10.0 and UV_VERSION in api/docker-python-base is bumped
+  # Last checked: 12/07/2026
+  - vulnerability: GHSA-c38w-74pg-36hr
+    package:
+      name: rsa
+      version: "0.9.10"
+      type: rust-crate
+      location: "/usr/bin/uv"

@@ -14,11 +14,13 @@
   <testsuites>
     <testsuite name="unit">
       <directory>web/modules/custom/*/tests/src/Unit</directory>
+      <directory>tests/Unit</directory>
     </testsuite>
   </testsuites>
   <source>
     <include>
       <directory>web/modules/custom</directory>
+      <directory>src</directory>
     </include>
     <exclude>
       <directory>web/modules/custom/*/tests</directory>

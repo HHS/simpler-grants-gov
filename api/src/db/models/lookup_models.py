@@ -323,12 +323,16 @@ JOB_TYPE_CONFIG: LookupConfig[JobType] = LookupConfig(
         LookupStr(JobType.CHECK_XSD_DRIFT, 18),
         LookupStr(JobType.NEW_OPPORTUNITY_NOTIFICATION, 19),
         LookupStr(JobType.COUNT_SUBMITTED_APPLICATIONS, 20),
+        LookupStr(JobType.DAILY_APPLICATION_SUBMISSION_COUNTS, 21),
+        LookupStr(JobType.BACKFILL_API_GATEWAY_KEYS, 22),
     ]
 )
 
 NOTIFICATION_TYPE_CONFIG: LookupConfig[NotificationType] = LookupConfig(
     [
         LookupStr(NotificationType.ALL_NEW_OPPORTUNITIES, 1),
+        LookupStr(NotificationType.SEARCH_UPDATES, 2),
+        LookupStr(NotificationType.OPPORTUNITY_UPDATES, 3),
     ]
 )
 

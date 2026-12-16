@@ -1,4 +1,5 @@
 import datetime
+import re
 import uuid
 
 from bs4 import BeautifulSoup, NavigableString
@@ -15,6 +16,30 @@ def join_list(joining_list: list | None, join_txt: str = "\n") -> str:
         return ""
 
     return join_txt.join(joining_list)
+
+
+# U+FFFD, which a decoder substitutes for bytes it can't map to a character
+UNICODE_REPLACEMENT_CHARACTER = "\ufffd"
+
+_MULTIPLE_SPACES_REGEX = re.compile(r" {2,}")
+
+
+def remove_replacement_characters(value: str | None) -> str | None:
+    """
+    Remove U+FFFD replacement characters from a string.
+
+    Some legacy Grants.gov text was stored with multi-byte characters
+    (eg. ® or curly quotes) already replaced by one U+FFFD per byte, so the
+    original character can't be recovered. Dropping them is better than showing
+    the garbled text. Returns None if nothing but whitespace is left.
+    """
+    if value is None or UNICODE_REPLACEMENT_CHARACTER not in value:
+        return value
+
+    cleaned = value.replace(UNICODE_REPLACEMENT_CHARACTER, "")
+    cleaned = _MULTIPLE_SPACES_REGEX.sub(" ", cleaned).strip()
+
+    return cleaned or None
 
 
 def is_valid_uuid(value: str) -> bool:

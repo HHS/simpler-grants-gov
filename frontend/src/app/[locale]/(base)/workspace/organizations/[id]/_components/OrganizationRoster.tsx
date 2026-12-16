@@ -2,18 +2,21 @@ import { MissingAuthError } from "src/errors";
 import { getOrganizationUsers } from "src/services/fetch/fetchers/organizationsFetcher";
 import { logger } from "src/services/logger/simplerLogger";
 import { UserDetail } from "src/types/userTypes";
+import { findBaseRole } from "src/utils/roleUtils";
 
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Alert, Table } from "@trussworks/react-uswds";
+import { Alert, AlertText, Table } from "@trussworks/react-uswds";
 
 import GeneralErrorAlert from "src/components/core/GeneralErrorAlert";
 import { OrganizationRosterInfo } from "./OrganizationRosterInfo";
 
 export const OrganizationRosterSkeleton = ({
   organizationId,
+  showExternal = false,
 }: {
   organizationId: string;
+  showExternal?: boolean;
 }) => {
   const t = useTranslations("OrganizationDetail.rosterTable");
   return (
@@ -29,8 +32,13 @@ export const OrganizationRosterSkeleton = ({
               {t("headings.name")}
             </th>
             <th scope="col" className="bg-base-lightest padding-y-205">
-              {t("headings.roles")}
+              {t("headings.role")}
             </th>
+            {showExternal && (
+              <th scope="col" className="bg-base-lightest padding-y-205">
+                {t("headings.external")}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -40,6 +48,7 @@ export const OrganizationRosterSkeleton = ({
             first_name="Loading"
             last_name="Loading"
             key="suspended"
+            showExternal={showExternal}
           />
         </tbody>
       </Table>
@@ -47,31 +56,44 @@ export const OrganizationRosterSkeleton = ({
   );
 };
 
+type OrganizationUserRowProps = UserDetail & {
+  organizationId?: string;
+  showExternal?: boolean;
+  externalLabel?: string;
+};
+
 const OrganizationUserRow = ({
+  organizationId,
+  user_id,
   email,
   first_name,
   last_name,
   roles,
-}: UserDetail) => {
+  is_external,
+  showExternal = false,
+  externalLabel,
+}: OrganizationUserRowProps) => {
   const fullName = first_name && last_name ? `${first_name} ${last_name}` : "";
-  const roleNames = roles?.reduce(
-    (joined, { role_name }, index) =>
-      joined + `${index > 0 ? ", " : ""}${role_name}`,
-    "",
-  );
+  const baseRoleName = findBaseRole(roles, {
+    organizationId,
+    userId: user_id,
+  })?.role_name;
   return (
     <tr>
       <td>{email}</td>
       <td>{fullName}</td>
-      <td>{roleNames}</td>
+      <td>{baseRoleName}</td>
+      {showExternal && <td>{is_external && externalLabel}</td>}
     </tr>
   );
 };
 
 export const OrganizationRoster = async ({
   organizationId,
+  showExternal = false,
 }: {
   organizationId: string;
+  showExternal?: boolean;
 }) => {
   const t = await getTranslations("OrganizationDetail.rosterTable");
 
@@ -81,8 +103,8 @@ export const OrganizationRoster = async ({
   } catch (e) {
     if (e instanceof MissingAuthError) {
       return (
-        <Alert headingLevel="h3" type="error">
-          not logged in
+        <Alert type="error">
+          <AlertText>not logged in</AlertText>
         </Alert>
       );
     }
@@ -107,13 +129,24 @@ export const OrganizationRoster = async ({
                 {t("headings.name")}
               </th>
               <th scope="col" className="bg-base-lightest padding-y-205">
-                {t("headings.roles")}
+                {t("headings.role")}
               </th>
+              {showExternal && (
+                <th scope="col" className="bg-base-lightest padding-y-205">
+                  {t("headings.external")}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
             {organizationUsers.map((props: UserDetail) => (
-              <OrganizationUserRow {...props} key={props.email} />
+              <OrganizationUserRow
+                {...props}
+                key={props.email}
+                organizationId={organizationId}
+                showExternal={showExternal}
+                externalLabel={t("externalLabel")}
+              />
             ))}
           </tbody>
         </Table>

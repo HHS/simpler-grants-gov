@@ -15,9 +15,12 @@ from src.constants.lookup_constants import (
 )
 from src.constants.static_role_values import (
     INTERNAL_S3_SCANNER_ROLE,
+    MODIFY_APPLICATIONS,
     NAVA_INTERNAL_ROLE,
     ORG_ADMIN,
-    ORG_MEMBER,
+    ORG_COLLABORATOR,
+    SUBMIT_APPLICATIONS,
+    VIEW_APPLICATIONS,
 )
 from src.db.models.competition_models import Application, Competition
 from src.db.models.entity_models import Organization
@@ -226,7 +229,7 @@ def _build_organizations_and_users(
     user_scenarios.append("two_org_user - Organization admin (both organizations)")
 
     ###############################
-    # User as organization member (not admin)
+    # User as organization collaborator (not admin)
     ###############################
 
     (
@@ -236,11 +239,14 @@ def _build_organizations_and_users(
         .with_oauth_login("org_member_user")
         .with_api_key("org_member_user_key")
         .with_jwt_auth()
-        .with_organization(org1, roles=[ORG_MEMBER])
+        .with_organization(
+            org1,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+        )
         .build()
     )
 
-    user_scenarios.append("org_member_user - Organization member (Sally's Soup Emporium)")
+    user_scenarios.append("org_member_user - Organization collaborator (Sally's Soup Emporium)")
 
     ###############################
     # External collaborator (not admin)
@@ -255,7 +261,11 @@ def _build_organizations_and_users(
         .with_oauth_login("external_member_user")
         .with_api_key("external_member_user_key")
         .with_jwt_auth()
-        .with_organization(org1, roles=[ORG_MEMBER], is_external=True)
+        .with_organization(
+            org1,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+            is_external=True,
+        )
         .build()
     )
 
@@ -277,11 +287,14 @@ def _build_organizations_and_users(
         .with_api_key("mixed_roles_user_key")
         .with_jwt_auth()
         .with_organization(org1, roles=[ORG_ADMIN])
-        .with_organization(org2, roles=[ORG_MEMBER])
+        .with_organization(
+            org2,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+        )
         .build()
     )
 
-    user_scenarios.append("mixed_roles_user - Admin of ORG1, Member of ORG2")
+    user_scenarios.append("mixed_roles_user - Admin of ORG1, Collaborator of ORG2")
 
     ###############################
     # User with many applications across orgs

@@ -7,6 +7,7 @@ export {
   propMappedFrom,
   propMappedFromLinks,
   propMappingConditions,
+  propMappingOtherwiseLinks,
   propMappingRequired,
   propMatch,
   propTransform,
