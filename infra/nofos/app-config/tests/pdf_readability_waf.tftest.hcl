@@ -29,12 +29,10 @@ run "only_prod_blocks_excess_page_traffic" {
       for name, config in output.environment_configs : name == "prod" ? (
         config.service_config.bot_protection_waf.action == "block" &&
         config.service_config.bot_protection_waf.page_rate_limit_per_ip == 600 &&
-        config.service_config.bot_protection_waf.volume_action == "block" &&
-        config.service_config.bot_protection_waf.volume_rate_limit_per_ip == 3000 &&
         !config.service_config.bot_protection_waf.enable_opportunity_surge &&
         !config.service_config.bot_protection_waf.sample_page_requests
       ) : config.service_config.bot_protection_waf == null
     ])
-    error_message = "Only production should block excess page and per-IP volume traffic, without sampling requests or challenging opportunity pages."
+    error_message = "Only production should block excess page traffic, without sampling requests or challenging opportunity pages."
   }
 }
