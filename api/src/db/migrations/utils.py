@@ -1,6 +1,7 @@
 import logging
 import uuid
 from collections import defaultdict
+from collections.abc import Sequence
 from typing import Protocol
 
 import sqlalchemy as sa
@@ -13,7 +14,6 @@ from src.constants.static_role_values import (
     GRANULAR_APPLICATION_ROLE_IDS,
     ORG_ADMIN_ID,
     ORG_COLLABORATOR_ID,
-    ORG_MEMBER_ID,
 )
 from src.db.migrations.constants import opportunity_search_index_queue_trigger_function
 from src.db.models.lookup.lookup_registry import LookupRegistry
@@ -149,6 +149,11 @@ def remove_replacement_characters_from_program_titles_statement() -> sa.Update:
 
 MEMBER_TO_COLLABORATOR_MIGRATION_EVENT = "member_to_collaborator_migration"
 
+# The retired Organization Member role. Kept here rather than in
+# static_role_values.py, which no longer defines it, so the migrations that
+# move users off it and then delete it keep working on a fresh database.
+LEGACY_ORG_MEMBER_ROLE_ID = uuid.UUID("336a530f-a356-4fbd-85ef-bc0ce18f89c8")
+
 # Local table definitions for migrate_members_to_collaborator, for the same reason
 # as _user_api_key_table: a migration that queries the live ORM models selects
 # every column the model maps, so a later migration adding a column to one of
@@ -246,7 +251,7 @@ def migrate_members_to_collaborator(
     audit_metadata of every row it writes so they can be queried/reconciled
     separately from ordinary API-driven role changes.
     """
-    member_role_id = ORG_MEMBER_ID
+    member_role_id = LEGACY_ORG_MEMBER_ROLE_ID
 
     _ensure_system_user(connection, system_user_id)
 
@@ -396,17 +401,36 @@ def _migrate_pending_invitation_roles(connection: sa.Connection, member_role_id:
     if not pending_invitation_ids:
         return
 
+    _swap_invitation_member_role_to_collaborator(connection, member_role_id, pending_invitation_ids)
+
+    logger.info(
+        "Migrated pending invitation role assignments from Member to Collaborator",
+        extra={"invitation_count": len(pending_invitation_ids)},
+    )
+
+
+def _swap_invitation_member_role_to_collaborator(
+    connection: sa.Connection,
+    member_role_id: uuid.UUID,
+    invitation_ids: Sequence[uuid.UUID],
+) -> None:
+    """Replace Member with Collaborator on the given invitations. An invitation
+    that already has Admin or Collaborator just loses Member, so it can't end up
+    with two base roles.
+    """
+    link_table = _link_organization_invitation_to_role_table
+
     existing_roles_by_invitation: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
     for row in connection.execute(
         sa.select(link_table.c.organization_invitation_id, link_table.c.role_id).where(
-            link_table.c.organization_invitation_id.in_(pending_invitation_ids)
+            link_table.c.organization_invitation_id.in_(invitation_ids)
         )
     ):
         existing_roles_by_invitation[row.organization_invitation_id].add(row.role_id)
 
     collaborator_links_to_insert = [
         {"organization_invitation_id": invitation_id, "role_id": ORG_COLLABORATOR_ID}
-        for invitation_id in pending_invitation_ids
+        for invitation_id in invitation_ids
         if ORG_COLLABORATOR_ID not in existing_roles_by_invitation[invitation_id]
         and ORG_ADMIN_ID not in existing_roles_by_invitation[invitation_id]
     ]
@@ -415,14 +439,9 @@ def _migrate_pending_invitation_roles(connection: sa.Connection, member_role_id:
 
     connection.execute(
         sa.delete(link_table).where(
-            link_table.c.organization_invitation_id.in_(pending_invitation_ids),
+            link_table.c.organization_invitation_id.in_(invitation_ids),
             link_table.c.role_id == member_role_id,
         )
-    )
-
-    logger.info(
-        "Migrated pending invitation role assignments from Member to Collaborator",
-        extra={"invitation_count": len(pending_invitation_ids)},
     )
 
 
@@ -468,4 +487,138 @@ def _ensure_user_type_lookup(connection: sa.Connection) -> None:
         sa.insert(_lk_user_type_table).values(
             user_type_id=user_type_id, description=UserType.INTERNAL_SYSTEM_USER
         )
+    )
+
+
+# Local table definitions for delete_member_role, for the same reason as the ones
+# above. Each lists only the columns delete_member_role touches.
+_link_role_privilege_table = sa.Table(
+    "link_role_privilege",
+    sa.MetaData(),
+    sa.Column("role_id", sa.UUID(), primary_key=True),
+    sa.Column("privilege_id", sa.Integer(), primary_key=True),
+    schema=Schemas.API,
+)
+
+_link_role_role_type_table = sa.Table(
+    "link_role_role_type",
+    sa.MetaData(),
+    sa.Column("role_id", sa.UUID(), primary_key=True),
+    sa.Column("role_type_id", sa.Integer(), primary_key=True),
+    schema=Schemas.API,
+)
+
+# Tables that assign a role to a user. None of them may still reference the
+# Member role when it's deleted, since that would remove someone's access.
+_role_assignment_tables = [
+    _organization_user_role_table,
+    sa.Table(
+        "application_user_role",
+        sa.MetaData(),
+        sa.Column("application_user_id", sa.UUID(), primary_key=True),
+        sa.Column("role_id", sa.UUID(), primary_key=True),
+        schema=Schemas.API,
+    ),
+    sa.Table(
+        "agency_user_role",
+        sa.MetaData(),
+        sa.Column("agency_user_id", sa.UUID(), primary_key=True),
+        sa.Column("role_id", sa.UUID(), primary_key=True),
+        schema=Schemas.API,
+    ),
+    sa.Table(
+        "internal_user_role",
+        sa.MetaData(),
+        sa.Column("user_id", sa.UUID(), primary_key=True),
+        sa.Column("role_id", sa.UUID(), primary_key=True),
+        schema=Schemas.API,
+    ),
+]
+
+
+def delete_member_role(connection: sa.Connection) -> None:
+    """Delete the retired Member role once every user has been moved off it.
+
+    Fails without deleting anything if a user still holds Member or a pending
+    invitation still grants it, since deleting it would silently remove that
+    access. Invitations that were already accepted or rejected keep their
+    history, pointing to Collaborator instead. Safe to re-run: does nothing once
+    the role is gone.
+    """
+    member_role_id = LEGACY_ORG_MEMBER_ROLE_ID
+
+    role_exists = connection.execute(
+        sa.select(sa.literal(True)).where(_role_table.c.role_id == member_role_id)
+    ).scalar()
+    if not role_exists:
+        logger.info("Member role already deleted")
+        return
+
+    invitation_table = _organization_invitation_table
+    invitation_link_table = _link_organization_invitation_to_role_table
+    is_answered_invitation = sa.or_(
+        invitation_table.c.accepted_at.is_not(None),
+        invitation_table.c.rejected_at.is_not(None),
+    )
+    member_invitation_links = invitation_link_table.c.role_id == member_role_id
+
+    remaining_assignments = {
+        table.name: connection.execute(
+            sa.select(sa.func.count()).select_from(table).where(table.c.role_id == member_role_id)
+        ).scalar_one()
+        for table in _role_assignment_tables
+    }
+    remaining_assignments["pending organization invitations"] = connection.execute(
+        sa.select(sa.func.count())
+        .select_from(invitation_link_table)
+        .join(
+            invitation_table,
+            invitation_table.c.organization_invitation_id
+            == invitation_link_table.c.organization_invitation_id,
+        )
+        .where(member_invitation_links, sa.not_(is_answered_invitation))
+    ).scalar_one()
+    remaining_assignments = {name: count for name, count in remaining_assignments.items() if count}
+    if remaining_assignments:
+        raise Exception(
+            f"Member role is still assigned, run the member to collaborator migration first: {remaining_assignments}"
+        )
+
+    # Already accepted or rejected invitations keep their history, pointing to
+    # Collaborator instead of the retired role
+    answered_member_invitation_ids = (
+        connection.execute(
+            sa.select(invitation_link_table.c.organization_invitation_id)
+            .join(
+                invitation_table,
+                invitation_table.c.organization_invitation_id
+                == invitation_link_table.c.organization_invitation_id,
+            )
+            .where(member_invitation_links, is_answered_invitation)
+        )
+        .scalars()
+        .all()
+    )
+    if answered_member_invitation_ids:
+        _swap_invitation_member_role_to_collaborator(
+            connection, member_role_id, answered_member_invitation_ids
+        )
+
+    # Both link tables have a foreign key to role with no cascade delete, so their
+    # rows have to go before the role row
+    connection.execute(
+        sa.delete(_link_role_privilege_table).where(
+            _link_role_privilege_table.c.role_id == member_role_id
+        )
+    )
+    connection.execute(
+        sa.delete(_link_role_role_type_table).where(
+            _link_role_role_type_table.c.role_id == member_role_id
+        )
+    )
+    connection.execute(sa.delete(_role_table).where(_role_table.c.role_id == member_role_id))
+
+    logger.info(
+        "Deleted Member role",
+        extra={"updated_invitation_count": len(answered_member_invitation_ids)},
     )
