@@ -1,8 +1,6 @@
-import {
-  COLLABORATOR_GRANULAR_ROLE_IDS,
-  ORGANIZATION_BASE_ROLE_IDS,
-} from "src/constants/roles";
+import { COLLABORATOR_GRANULAR_ROLE_IDS } from "src/constants/roles";
 import { OrganizationUserRoles } from "src/types/organizationTypes";
+import { BaseRoleLogContext, findBaseRole } from "src/utils/roleUtils";
 
 import { ManagedUserPermissions } from "./mockPermissionsData";
 
@@ -15,14 +13,11 @@ type LoadedPermissions = Pick<
 // Granular application roles granted organization-wide mean access to all
 // applications; otherwise access is limited to the applications the user
 // holds individual roles on.
-export const toManagedUserPermissions = ({
-  roles,
-  individual_application_roles,
-  is_external,
-}: OrganizationUserRoles): LoadedPermissions => {
-  const baseRole = roles.find(({ role_id }) =>
-    ORGANIZATION_BASE_ROLE_IDS.includes(role_id),
-  );
+export const toManagedUserPermissions = (
+  { roles, individual_application_roles, is_external }: OrganizationUserRoles,
+  logContext: BaseRoleLogContext,
+): LoadedPermissions => {
+  const baseRole = findBaseRole(roles, logContext);
   const hasOrganizationWideAccess = roles.some(({ role_id }) =>
     COLLABORATOR_GRANULAR_ROLE_IDS.includes(role_id),
   );

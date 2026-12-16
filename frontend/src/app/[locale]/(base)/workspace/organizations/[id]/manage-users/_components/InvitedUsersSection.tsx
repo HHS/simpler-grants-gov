@@ -1,6 +1,6 @@
 import type { FetchedResource } from "src/types/authTypes";
 import type { OrganizationPendingInvitation } from "src/types/userTypes";
-import { formatRoleNames } from "src/utils/formatRoleName";
+import { formatRoleNames } from "src/utils/roleUtils";
 import { formatFullName } from "src/utils/userNameUtils";
 
 import { getTranslations } from "next-intl/server";
