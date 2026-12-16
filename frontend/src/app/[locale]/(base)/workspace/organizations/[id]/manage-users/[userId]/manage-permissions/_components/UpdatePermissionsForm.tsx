@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { createRef, FormEvent, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  AlertText,
   Button,
   Checkbox,
   Fieldset,
@@ -228,13 +229,12 @@ export const UpdatePermissionsForm = ({
         {showSaveSuccess && (
           <Alert
             type="success"
-            headingLevel="h4"
             slim
             role="status"
             className="maxw-tablet"
             data-testid="save-permissions-success"
           >
-            {t("saveSuccess")}
+            <AlertText>{t("saveSuccess")}</AlertText>
           </Alert>
         )}
         <Button type="submit" data-testid="save-permission-updates">

@@ -26,14 +26,17 @@ const role = (role_id: string, role_name: string) => ({
 describe("toManagedUserPermissions", () => {
   it("returns the base role ID and name", () => {
     expect(
-      toManagedUserPermissions({
-        roles: [
-          role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
-          role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
-        ],
-        individual_application_roles: [],
-        is_external: false,
-      }),
+      toManagedUserPermissions(
+        {
+          roles: [
+            role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
+            role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
+          ],
+          individual_application_roles: [],
+          is_external: false,
+        },
+        { organizationId: "org-1", userId: "user-1" },
+      ),
     ).toEqual({
       baseRoleId: ORG_COLLABORATOR_ROLE_ID,
       roleName: "Collaborator",

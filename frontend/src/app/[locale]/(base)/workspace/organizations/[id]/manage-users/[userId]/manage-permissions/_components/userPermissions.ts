@@ -1,11 +1,11 @@
 import {
-    COLLABORATOR_GRANULAR_ROLE_IDS,
-    ORG_COLLABORATOR_ROLE_ID,
-  } from "src/constants/roles";
+  COLLABORATOR_GRANULAR_ROLE_IDS,
+  ORG_COLLABORATOR_ROLE_ID,
+} from "src/constants/roles";
 import {
-    IndividualApplicationRoleGrant,
-    OrganizationUserRoles,
-  } from "src/types/organizationTypes";
+  IndividualApplicationRoleGrant,
+  OrganizationUserRoles,
+} from "src/types/organizationTypes";
 import { BaseRoleLogContext, findBaseRole } from "src/utils/roleUtils";
 
 import {

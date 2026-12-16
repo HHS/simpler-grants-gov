@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading, AlertText } from "@trussworks/react-uswds";
 
 type SaveErrorState = {
   showSaveError: boolean;
@@ -54,14 +54,9 @@ export const SaveErrorAlert = () => {
 
   return (
     <div ref={alertRef} tabIndex={-1} className="margin-bottom-4">
-      <Alert
-        type="error"
-        heading={t("heading")}
-        headingLevel="h2"
-        role="alert"
-        data-testid="save-permissions-error"
-      >
-        {t("message")}
+      <Alert type="error" role="alert" data-testid="save-permissions-error">
+        <AlertHeading level="h2">{t("heading")}</AlertHeading>
+        <AlertText>{t("message")}</AlertText>
       </Alert>
     </div>
   );
