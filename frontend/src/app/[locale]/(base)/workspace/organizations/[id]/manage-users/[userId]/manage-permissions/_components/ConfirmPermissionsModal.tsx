@@ -60,6 +60,7 @@ export function ConfirmPermissionsModal({
             className="padding-105 text-center"
             disabled={isSubmitting}
             aria-busy={isSubmitting}
+            data-focus
           >
             {t("cancel")}
           </ModalToggleButton>

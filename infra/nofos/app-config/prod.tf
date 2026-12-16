@@ -17,6 +17,15 @@ module "prod_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
+  # Match the frontend page limit without enabling its opportunity challenge.
+  # Volume limit is ~5x the busiest legitimate IP (561 per 10m, 30d to 2026-12-16).
+  bot_protection_waf = {
+    action                   = "block"
+    page_rate_limit_per_ip   = 600
+    volume_action            = "block"
+    volume_rate_limit_per_ip = 3000
+  }
+
   # Production ALARM and OK receipt confirmed in run 41925215071.
   # The WAF rules observe all checker requests, signed in or not.
   enable_pdf_readability_monitoring               = true

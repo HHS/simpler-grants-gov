@@ -117,7 +117,7 @@ export async function ManagePermissionsPageContent({
   const tManageUsers = await getTranslations("ManageUsers");
   const user = {
     ...mockManagedUserDisplay,
-    ...toManagedUserPermissions(userRolesData),
+    ...toManagedUserPermissions(userRolesData, { organizationId, userId }),
   };
 
   return (

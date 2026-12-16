@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { RefObject, startTransition, useEffect, useState } from "react";
 import {
   Alert,
+  AlertText,
   Checkbox,
   Fieldset,
   ModalFooter,
@@ -120,8 +121,8 @@ export function ShareOpportunityToOrganizationsModal({
   const modalContent = () => {
     if (hasOrganizationsError) {
       return (
-        <Alert type="error" headingLevel="h4" slim noIcon>
-          {t("modal.error")}
+        <Alert type="error" slim noIcon>
+          <AlertText>{t("modal.error")}</AlertText>
         </Alert>
       );
     }
@@ -133,8 +134,8 @@ export function ShareOpportunityToOrganizationsModal({
     return (
       <>
         {actionError ? (
-          <Alert type="error" headingLevel="h4" slim noIcon>
-            {actionError}
+          <Alert type="error" slim noIcon>
+            <AlertText>{actionError}</AlertText>
           </Alert>
         ) : null}
 
@@ -143,7 +144,7 @@ export function ShareOpportunityToOrganizationsModal({
           className="display-block saved-opportunity-fieldset"
         >
           <ul className="saved-opportunity-padding-0 margin-0">
-            {organizations.map((organization) => {
+            {organizations.map((organization, index) => {
               const organizationId = organization.organization_id;
               const isChecked = savedToOrganizationIds.has(organizationId);
               const isDisabled = pendingOrganizationIds.has(organizationId);
@@ -167,6 +168,7 @@ export function ShareOpportunityToOrganizationsModal({
                     label={organization.sam_gov_entity.legal_business_name}
                     checked={isChecked}
                     disabled={isDisabled}
+                    data-focus={index === 0 || undefined}
                     onChange={() =>
                       handleOrganizationCheckboxChange(
                         organizationId,

@@ -18,6 +18,7 @@ import { FormDetail, FormRenderer } from "src/types/formResponseTypes";
 import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms";
 import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/server";
 import { processFormSchema } from "./applyForm/applyFormUtils";
+import { ConditionalValidationRules } from "./applyForm/formSchemaProcessors";
 import { unimplementedRuleKeys } from "./applyForm/unimplementedRuleKeys";
 import { validateUiSchema } from "./applyForm/validateUiSchema";
 
@@ -32,6 +33,7 @@ type FormDataResult =
         formId: string;
         formName: string;
         formSchema: RJSFSchema;
+        conditionalValidationRules: ConditionalValidationRules;
         formUiSchema: UiSchema;
         formRenderer: FormRenderer;
         // Present when formRenderer is "jsonforms"; formUiSchema is then its equivalent
@@ -207,6 +209,7 @@ export default async function getFormData({
         formId,
         formName,
         formSchema: result.formSchema,
+        conditionalValidationRules: result.conditionalValidationRules,
         formUiSchema,
         formRenderer,
         jsonFormsUiSchema,

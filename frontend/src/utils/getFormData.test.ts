@@ -293,7 +293,11 @@ describe("getFormData", () => {
     mockGetSession.mockResolvedValue({ token: "session-token" });
     mockProcessFormSchema.mockReturnValue({
       formSchema: {},
-      conditionalValidationRules: {},
+      conditionalValidationRules: {
+        application: [
+          { if: { required: ["revision"] }, then: { required: ["type"] } },
+        ],
+      },
     });
     mockGetApplicationFormDetails.mockResolvedValue({
       status_code: 200,
@@ -329,6 +333,11 @@ describe("getFormData", () => {
         formId: "form1",
         formName: "Test",
         formSchema: {},
+        conditionalValidationRules: {
+          application: [
+            { if: { required: ["revision"] }, then: { required: ["type"] } },
+          ],
+        },
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],
@@ -384,6 +393,7 @@ describe("getFormData", () => {
         formId: "form1",
         formName: "Test",
         formSchema: {},
+        conditionalValidationRules: {},
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],
