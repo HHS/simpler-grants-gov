@@ -129,3 +129,52 @@ export async function ensureOpportunityIsSaved(
     await assertSavedOpportunitiesPageReady(page, title);
   }
 }
+
+/**
+ * Un-saves every opportunity saved by the currently-authenticated user.
+ *
+ * There is no list route for saved opportunities, so the opportunity IDs are read
+ * from the card links on the Saved Opportunities page and each is removed via
+ * DELETE /api/user/saved-opportunities. Repeats until the page shows no cards.
+ *
+ * Only removes opportunities saved by the user themselves. Opportunities shared
+ * to an organization are not removed and will hit the retry limit below.
+ *
+ * @param page - Playwright Page instance (already authenticated)
+ */
+export async function deleteAllSavedOpportunities(page: Page): Promise<void> {
+  for (let guard = 0; guard < 20; guard += 1) {
+    await page.goto("/saved-opportunities");
+
+    const hrefs = await page
+      .locator('article a[href^="/opportunity/"]')
+      .evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href") ?? ""),
+      );
+    const opportunityIds = [
+      ...new Set(hrefs.map((href) => href.replace("/opportunity/", ""))),
+    ].filter(Boolean);
+
+    if (opportunityIds.length === 0) {
+      return;
+    }
+
+    for (const opportunityId of opportunityIds) {
+      const deleteResponse = await page.request.delete(
+        "/api/user/saved-opportunities",
+        { data: { opportunityId } },
+      );
+      if (!deleteResponse.ok()) {
+        throw new Error(
+          `Failed to un-save opportunity ${opportunityId} during cleanup: ` +
+            `${deleteResponse.status()}`,
+        );
+      }
+    }
+  }
+
+  throw new Error(
+    "deleteAllSavedOpportunities: exceeded retry limit - saved opportunities " +
+      "may be shared to an organization or being created faster than this cleans them up",
+  );
+}

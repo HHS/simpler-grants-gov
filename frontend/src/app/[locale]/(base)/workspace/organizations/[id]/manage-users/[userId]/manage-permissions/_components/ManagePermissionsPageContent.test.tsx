@@ -26,6 +26,7 @@ const loggerErrorMock = jest.fn<void, unknown[]>();
 jest.mock("src/services/logger/simplerLogger", () => ({
   logger: {
     error: (...args: unknown[]) => loggerErrorMock(...args),
+    warn: jest.fn(),
   },
 }));
 
