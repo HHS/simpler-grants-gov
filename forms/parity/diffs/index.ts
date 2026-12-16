@@ -16,6 +16,7 @@ import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
 import { DIFF as fraF30 } from "./fra-f-30.ts";
 import { DIFF as grantsGovLobbying } from "./grants-gov-lobbying-form.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
+import { DIFF as nasaOtherProjectInformation } from "./nasa-other-project-information.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
 import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-expanded.ts";
@@ -28,8 +29,11 @@ import { DIFF as projectAbstractSummary } from "./project-abstract-summary.ts";
 import { DIFF as projectAbstract } from "./project-abstract.ts";
 import { DIFF as projectNarrative } from "./project-narrative-attachment-form.ts";
 import { DIFF as performanceSites } from "./project-performance-site-location-s.ts";
+import { DIFF as rrOtherInfo } from "./research-and-related-other-project-information.ts";
 import { DIFF as rrKeyPersonExpanded } from "./research-and-related-senior-key-person-profile-expanded.ts";
+import { DIFF as rrPersonalData } from "./research-related-personal-data.ts";
 import { DIFF as rrKeyPerson } from "./research-related-senior-key-person-profile.ts";
+import { DIFF as sbirSttr } from "./sbir-sttr-information.ts";
 import { DIFF as researchMultiProjectCover } from "./sf-424-r-r-multi-project-cover.ts";
 import { DIFF as mandatory } from "./sf424-mandatory-form.ts";
 import { DIFF as researchCover } from "./sf424-r-r.ts";
@@ -76,4 +80,8 @@ export const DIFFS: FormDiff[] = [
   fraF30,
   ad3030,
   ad1047,
+  rrPersonalData,
+  rrOtherInfo,
+  sbirSttr,
+  nasaOtherProjectInformation,
 ];
