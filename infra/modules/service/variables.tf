@@ -469,8 +469,24 @@ variable "bot_protection_waf" {
     opportunity_surge_limit  = optional(number, 2000)
     enable_opportunity_surge = optional(bool, true)
     sample_page_requests     = optional(bool, true)
+    volume_rate_limit_per_ip = optional(number)
+    volume_action            = optional(string, "count")
   })
   default = null
+
+  validation {
+    condition = try(var.bot_protection_waf.volume_rate_limit_per_ip, null) == null ? true : (
+      var.bot_protection_waf.volume_rate_limit_per_ip >= 10 &&
+      var.bot_protection_waf.volume_rate_limit_per_ip <= 2000000000 &&
+      floor(var.bot_protection_waf.volume_rate_limit_per_ip) == var.bot_protection_waf.volume_rate_limit_per_ip
+    )
+    error_message = "The volume rate limit must be an integer between 10 and 2000000000 requests per ten minutes."
+  }
+
+  validation {
+    condition     = var.bot_protection_waf == null ? true : contains(["count", "block"], var.bot_protection_waf.volume_action)
+    error_message = "The volume rate action must be count or block."
+  }
 }
 
 variable "pdf_readability_waf" {
