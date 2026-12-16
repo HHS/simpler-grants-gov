@@ -352,10 +352,14 @@ class JobType(StrEnum):
     CHECK_XSD_DRIFT = "check-xsd-drift"
     NEW_OPPORTUNITY_NOTIFICATION = "new-opportunity-notification"
     COUNT_SUBMITTED_APPLICATIONS = "count-submitted-applications"
+    DAILY_APPLICATION_SUBMISSION_COUNTS = "daily-application-submission-counts"
+    BACKFILL_API_GATEWAY_KEYS = "backfill-api-gateway-keys"
 
 
 class NotificationType(StrEnum):
     ALL_NEW_OPPORTUNITIES = "all_new_opportunities"
+    SEARCH_UPDATES = "search_updates"
+    OPPORTUNITY_UPDATES = "opportunity_updates"
 
 
 class NotificationQueueStatus(StrEnum):

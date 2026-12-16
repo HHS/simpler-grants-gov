@@ -26,8 +26,9 @@ export const updateOrganizationUserHandler = async (
   options: { params: Promise<{ organizationId: string; userId: string }> },
 ) => {
   const { organizationId, userId } = await options.params;
-  const { role_ids } = (await request.json()) as {
+  const { role_ids, is_external } = (await request.json()) as {
     role_ids: string[];
+    is_external?: boolean;
   };
 
   try {
@@ -35,6 +36,7 @@ export const updateOrganizationUserHandler = async (
       organizationId,
       userId,
       role_ids,
+      is_external,
     );
     return NextResponse.json({ data: updatedUser });
   } catch (error) {

@@ -9,8 +9,10 @@ import { UserInviteForm } from "./UserInviteForm";
 
 export async function UserOrganizationInvite({
   organizationId,
+  externalCollaboratorsEnabled = false,
 }: {
   organizationId: string;
+  externalCollaboratorsEnabled?: boolean;
 }) {
   // fetch roles for organization (this will happen in page gate eventually)
   const t = await getTranslations("ManageUsers.inviteUser");
@@ -32,11 +34,18 @@ export async function UserOrganizationInvite({
   }
   return (
     <div className="border-2px border-primary radius-md padding-x-2 padding-y-4">
-      <h3>{t("heading")}</h3>
-      <div>{t("description")}</div>
+      {externalCollaboratorsEnabled ? (
+        <h3>{t("externalCollaborators.heading")}</h3>
+      ) : (
+        <>
+          <h3>{t("heading")}</h3>
+          <div>{t("description")}</div>
+        </>
+      )}
       <UserInviteForm
         organizationId={organizationId}
         roles={organizationRoles}
+        externalCollaboratorsEnabled={externalCollaboratorsEnabled}
       />
     </div>
   );

@@ -17,6 +17,12 @@ module "prod_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
+  # Match the frontend page limit without enabling its opportunity challenge.
+  bot_protection_waf = {
+    action                 = "block"
+    page_rate_limit_per_ip = 600
+  }
+
   # Production ALARM and OK receipt confirmed in run 41925215071.
   # The WAF rules observe all checker requests, signed in or not.
   enable_pdf_readability_monitoring               = true
@@ -31,4 +37,8 @@ module "prod_config" {
   service_override_extra_environment_variables = {
     AUTHENTICATED_PDF_READABILITY_ATTEMPT_RECORDING_ENABLED = "true"
   }
+
+  # Machine role for automated AS Word retrieval (#13590). Bucket, prefix and
+  # KMS key are added once agreed with GrantSolutions.
+  announcement_services_exchange = {}
 }

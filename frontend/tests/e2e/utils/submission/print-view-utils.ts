@@ -207,7 +207,10 @@ export async function validateAttachmentPrintViewSection(
   const section = page.locator(`#${sectionId}`);
 
   await expect(section).toBeVisible();
-  await expect(section.getByRole("listitem")).toBeVisible({ timeout: 15000 });
+  // Match the attachment's list item only: a section's description can contain a list too.
+  await expect(
+    section.getByRole("listitem").filter({ hasText: fileName }),
+  ).toBeVisible({ timeout: 15000 });
   await expect(section).toContainText(fileName);
 }
 

@@ -11,6 +11,7 @@ module "prod_config" {
   enable_https = true
 
   service_desired_instance_count = 2
+  database_instance_count        = 2
 
   vpn_client_cidr_block            = "172.16.4.0/22"
   vpn_server_certificate_domain    = "vpn-server.cms.simpler.grants.gov"

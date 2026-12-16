@@ -6,8 +6,10 @@ import { UiSchema } from "src/types/applyForm/types";
 import { Attachment } from "src/types/attachmentTypes";
 
 import { FormFields } from "src/components/apply-form/FormFields";
-import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms/convertUiSchema";
-import { JsonFormsFields } from "src/components/apply-form/jsonforms/JsonFormsFields";
+import {
+  JsonFormsFields,
+  JsonFormsUiSchema,
+} from "src/components/apply-form/jsonforms";
 
 export default function PrintForm({
   attachments,
@@ -31,16 +33,12 @@ export default function PrintForm({
       <div className="apply-form-print-preview">
         {jsonFormsUiSchema ? (
           <JsonFormsFields
-            errors={null}
-            formData={savedFormData}
-            schema={formSchema}
-            uiSchema={jsonFormsUiSchema}
-            formContext={{
-              rootFormData: savedFormData,
-              rootSchema: formSchema,
-            }}
-            isFormLocked
-            print
+            schema={formSchema as object}
+            uischema={jsonFormsUiSchema}
+            data={savedFormData}
+            readonly
+            config={{ print: true }}
+            warnings={[]}
           />
         ) : (
           <FormFields

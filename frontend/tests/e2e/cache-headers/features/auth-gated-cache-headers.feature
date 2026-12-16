@@ -22,3 +22,7 @@ Feature: Cache and index headers
   Scenario: Print pages are not stored
     When I request a print page with an internal token and no session
     Then the response is not stored
+
+  Scenario: Signed-out post-sign-in redirect page is not stored
+    When I request "/login" or "/es/login" without a session but with a saved sign-in destination
+    Then the response is not stored and is not marked noindex

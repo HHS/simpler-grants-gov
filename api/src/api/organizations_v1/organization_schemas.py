@@ -2,7 +2,11 @@ from src.api.schemas.extension import Schema, fields
 from src.api.schemas.extension.field_validators import Email, Length, validators
 from src.api.schemas.response_schema import AbstractResponseSchema, PaginationMixinSchema
 from src.api.schemas.search_schema import StrSearchSchemaBuilder
-from src.api.schemas.shared_schema import OrganizationApplicationSchema, RoleSchema
+from src.api.schemas.shared_schema import (
+    OrganizationApplicationSchema,
+    RoleSchema,
+    SimpleUserSchema,
+)
 from src.constants.lookup_constants import LegacyUserStatus, OrganizationInvitationStatus
 from src.pagination.pagination_schema import generate_pagination_schema
 
@@ -142,14 +146,97 @@ class OrganizationListApplicationsResponseSchema(AbstractResponseSchema):
     )
 
 
+class ApplicationRoleGrantSchema(Schema):
+    application_id = fields.UUID(
+        required=True,
+        metadata={"description": "ID of an application owned by the organization"},
+    )
+    role_ids = fields.List(
+        fields.UUID(required=True),
+        required=True,
+        validate=Length(min=1),
+        metadata={"description": "Granular application role IDs for this application"},
+    )
+
+
 class OrganizationUpdateUserRolesRequestSchema(Schema):
-    role_ids = fields.List(fields.UUID(required=True), validate=Length(min=1))
+    role_ids = fields.List(
+        fields.UUID(required=True),
+        required=True,
+        validate=Length(min=1),
+        metadata={
+            "description": "Exactly one base role (Admin, Collaborator, or Member), plus any granular application roles granted organization-wide"
+        },
+    )
+    individual_application_roles = fields.List(
+        fields.Nested(ApplicationRoleGrantSchema),
+        load_default=list,
+        metadata={
+            "description": "Full replacement of the user's per-application roles in the organization. Defaults to an empty list."
+        },
+    )
+    is_external = fields.Boolean(
+        allow_none=True,
+        load_default=None,
+        metadata={
+            "description": "Whether the user is external to the organization. Null or omitted leaves it unchanged."
+        },
+    )
+
+
+class ApplicationRoleAssignmentSchema(Schema):
+    application_id = fields.UUID(metadata={"description": "Application unique identifier"})
+    roles = fields.List(
+        fields.Nested(RoleSchema),
+        metadata={"description": "Granular application roles for this application"},
+    )
+
+
+class OrganizationUserSummaryProfile(SimpleUserSchema):
+    middle_name = fields.String(
+        allow_none=True, metadata={"description": "Users middle name", "example": "Danger"}
+    )
+
+    class Meta:
+        exclude = ("email", "user_id")
+
+
+class OrganizationUserSummarySchema(Schema):
+    profile = fields.Nested(OrganizationUserSummaryProfile, allow_none=True)
+    user_id = fields.UUID(
+        metadata={
+            "description": "Updated User's unique identifier",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+        }
+    )
+    email = fields.String(
+        metadata={"description": "Email address of the user", "example": "user@example.com"},
+        allow_none=True,
+    )
+
+
+class OrganizationUpdateUserRolesDataSchema(Schema):
+    user = fields.Nested(OrganizationUserSummarySchema, metadata={"description": "User summary"})
+    roles = fields.List(
+        fields.Nested(RoleSchema),
+        metadata={"description": "User roles in this organization"},
+    )
+    individual_application_roles = fields.List(
+        fields.Nested(ApplicationRoleAssignmentSchema),
+        metadata={"description": "User roles on individual applications in this organization"},
+    )
+    is_external = fields.Boolean(
+        metadata={"description": "Whether the user is external to the organization"},
+    )
 
 
 class OrganizationUpdateUserRolesResponseSchema(AbstractResponseSchema):
     """Schema for PUT /organizations/:organization_id/users/:user_id"""
 
-    data = fields.List(fields.Nested(RoleSchema), metadata={"description": "Role information"})
+    data = fields.Nested(
+        OrganizationUpdateUserRolesDataSchema,
+        metadata={"description": "The user's updated roles"},
+    )
 
 
 class OrganizationRemoveUserResponseSchema(AbstractResponseSchema):

@@ -11,12 +11,14 @@ import { useUser } from "src/services/auth/useUser";
 import { PropsWithChildren } from "react";
 
 const debouncedUserFetcherMock = jest.fn();
+const userFetcherMock = jest.fn();
 const routerRefreshMock = jest.fn();
 const mockPostUserEvent = jest.fn();
 const mockRouter = { refresh: () => routerRefreshMock() as unknown };
 
 jest.mock("src/services/fetch/fetchers/clientUserFetcher", () => ({
   debouncedUserFetcher: () => debouncedUserFetcherMock() as unknown,
+  userFetcher: () => userFetcherMock() as unknown,
 }));
 
 jest.mock("src/services/event/postUserEvent", () => ({
@@ -109,7 +111,7 @@ describe("useUser", () => {
 
     expect(result.current.hasBeenLoggedOut).toEqual(false);
 
-    debouncedUserFetcherMock.mockReturnValue({ isLoggedIn: false });
+    userFetcherMock.mockReturnValue({ isLoggedIn: false });
 
     await result.current.refreshUser();
 
@@ -119,6 +121,22 @@ describe("useUser", () => {
     expect(result.current.hasBeenLoggedOut).toEqual(true);
     expect(routerRefreshMock).toHaveBeenCalledTimes(1);
   });
+  it("refreshUser asks the server directly instead of sharing a debounced result", async () => {
+    debouncedUserFetcherMock.mockReturnValue({ isLoggedIn: true });
+    userFetcherMock.mockReturnValue({ isLoggedIn: false });
+    const { result } = renderHook(() => useUser(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.user?.isLoggedIn).toEqual(true);
+    });
+
+    await result.current.refreshUser();
+
+    await waitFor(() => {
+      expect(result.current.user?.isLoggedIn).toEqual(false);
+    });
+    expect(debouncedUserFetcherMock).toHaveBeenCalledTimes(1);
+    expect(userFetcherMock).toHaveBeenCalledTimes(1);
+  });
   it("does not refresh the router when the user remains logged in", async () => {
     debouncedUserFetcherMock.mockReturnValue({ isLoggedIn: true });
     const { result } = renderHook(() => useUser(), { wrapper });
@@ -127,6 +145,7 @@ describe("useUser", () => {
       expect(result.current.user?.isLoggedIn).toEqual(true);
     });
 
+    userFetcherMock.mockReturnValue({ isLoggedIn: true });
     await result.current.refreshUser();
 
     await waitFor(() => {
@@ -144,6 +163,7 @@ describe("useUser", () => {
       expect(result.current.user?.isLoggedIn).toEqual(false);
     });
 
+    userFetcherMock.mockReturnValue({ isLoggedIn: false });
     await result.current.refreshUser();
 
     await waitFor(() => {
@@ -163,9 +183,7 @@ describe("useUser", () => {
       expect(result.current.user?.isLoggedIn).toEqual(true);
     });
 
-    debouncedUserFetcherMock.mockRejectedValue(
-      new Error("Unable to fetch user: 500"),
-    );
+    userFetcherMock.mockRejectedValue(new Error("Unable to fetch user: 500"));
 
     await result.current.refreshUser();
 
@@ -319,6 +337,7 @@ describe("useUser", () => {
       await waitFor(() => {
         expect(result.current.user?.isLoggedIn).toEqual(false);
       });
+      userFetcherMock.mockReturnValue({ isLoggedIn: false });
       await result.current.refreshUser();
 
       expect(mockPostUserEvent).toHaveBeenCalledTimes(1);
@@ -334,6 +353,7 @@ describe("useUser", () => {
         expect(result.current.user?.isLoggedIn).toEqual(false);
       });
 
+      userFetcherMock.mockReturnValue({ isLoggedIn: false });
       await result.current.refreshUser();
       await result.current.refreshIfExpired();
 
@@ -342,7 +362,7 @@ describe("useUser", () => {
 
     it("does not report a signed out response before the session expiry time", async () => {
       const { result } = await renderSignedIn(Date.now() + 60 * 60 * 1000);
-      debouncedUserFetcherMock.mockReturnValue({ isLoggedIn: false });
+      userFetcherMock.mockReturnValue({ isLoggedIn: false });
 
       await result.current.refreshUser();
 
@@ -373,7 +393,7 @@ describe("useUser", () => {
       await waitFor(() => {
         expect(result.current.user?.isLoggedIn).toEqual(false);
       });
-      debouncedUserFetcherMock.mockReturnValue({ isLoggedIn: false });
+      userFetcherMock.mockReturnValue({ isLoggedIn: false });
       await result.current.refreshUser();
 
       expect(mockPostUserEvent).not.toHaveBeenCalled();

@@ -21,6 +21,7 @@ from src.legacy_soap_api.legacy_soap_api_proxy import (
     get_proxy_headers,
     get_proxy_response,
     get_soap_jwt_auth_jwt,
+    translate_submission_method_for_legacy,
 )
 from tests.lib.data_factories import create_soap_request
 
@@ -185,6 +186,41 @@ def test_request_gets_correct_proxy_headers_when_there_is_auth(enable_factory_cr
             "Soapaction": f"{GRANTOR_SOAP_ACTION_PATH}/GetApplicationZip",
         }
         assert headers == expected
+
+
+@pytest.mark.parametrize(
+    "input_value,expected_value",
+    [
+        # Web → Workspace (case-insensitive)
+        (b"Web", b"Workspace"),
+        (b"web", b"Workspace"),
+        (b"WEB", b"Workspace"),
+        # Workspace → unchanged (legacy already understands it)
+        (b"Workspace", b"Workspace"),
+        (b"workspace", b"workspace"),
+        (b"WORKSPACE", b"WORKSPACE"),
+        # Other values → unchanged
+        (b"PDF", b"PDF"),
+        (b"S2S", b"S2S"),
+        (b"Third Party S2S", b"Third Party S2S"),
+        (b"Mobile", b"Mobile"),
+    ],
+)
+def test_translate_submission_method_for_legacy(input_value, expected_value):
+    head_bytes = (
+        b"<gran:FilterType>SubmissionMethod</gran:FilterType>"
+        b"<gran:FilterValue>" + input_value + b"</gran:FilterValue>"
+    )
+    result = translate_submission_method_for_legacy(head_bytes)
+    assert b"<gran:FilterValue>" + expected_value + b"</gran:FilterValue>" in result
+
+
+def test_translate_submission_method_for_legacy_no_filter_is_noop():
+    head_bytes = (
+        b"<gran:FilterType>Status</gran:FilterType>"
+        b"<gran:FilterValue>Received by Agency</gran:FilterValue>"
+    )
+    assert translate_submission_method_for_legacy(head_bytes) == head_bytes
 
 
 def test_request_logs_locally(enable_factory_create, caplog):

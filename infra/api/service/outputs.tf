@@ -10,6 +10,10 @@ output "migrator_role_arn" {
   value = module.service.migrator_role_arn
 }
 
+output "api_key_backfill_role_arn" {
+  value = module.service.api_key_backfill_role_arn
+}
+
 output "service_cluster_name" {
   value = module.service.cluster_name
 }

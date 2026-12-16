@@ -20,3 +20,19 @@ run "only_prod_enforces_calculator_upload_rate" {
     error_message = "Only prod may block uploads at 30 requests per window. Dev stays in Count at 10, emergency blocking stays off, and other environments stay opted out."
   }
 }
+
+run "only_prod_blocks_excess_page_traffic" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for name, config in output.environment_configs : name == "prod" ? (
+        config.service_config.bot_protection_waf.action == "block" &&
+        config.service_config.bot_protection_waf.page_rate_limit_per_ip == 600 &&
+        !config.service_config.bot_protection_waf.enable_opportunity_surge &&
+        !config.service_config.bot_protection_waf.sample_page_requests
+      ) : config.service_config.bot_protection_waf == null
+    ])
+    error_message = "Only production should block excess page traffic, without sampling requests or challenging opportunity pages."
+  }
+}
