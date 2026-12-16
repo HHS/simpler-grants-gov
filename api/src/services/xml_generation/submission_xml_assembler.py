@@ -172,10 +172,15 @@ class SubmissionXMLAssembler:
         grant_ns = Namespace.GRANT
         nsmap = GRANTS_GOV_NAMESPACES
 
-        # Build a temporary <grant:Forms> element with the same namespace context
+        # Build a temporary <grant:Forms> element with the same namespace context.
+        # Use fromstring directly (not _parse_xml_string) to not alter whitespace and change the hash.
         forms_element = lxml_etree.Element(f"{{{grant_ns}}}Forms", nsmap=nsmap)
         for xml_str in form_xml_strings:
-            element = self._parse_xml_string(xml_str)
+            try:
+                element = lxml_etree.fromstring(xml_str.encode())
+            except Exception:
+                logger.error("Failed to parse form XML string for hash computation")
+                raise ValueError("Invalid form XML string - parsing failed") from None
             forms_element.append(element)
 
         # Exclusive XML canonicalization (C14N) — only includes namespaces actually used
