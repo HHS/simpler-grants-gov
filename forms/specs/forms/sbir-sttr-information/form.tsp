@@ -1,4 +1,5 @@
 import "@typespec/json-schema";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/organization/index.tsp";
@@ -12,6 +13,10 @@ using SimplerForms;
 
 namespace Forms.SbirSttrInformation;
 
+@Sgg.sync(#{
+  instructions: "d6a74a43-3016-40c1-ac5b-bf1adc90dc9b",
+  xml: "mapping",
+})
 @Meta.form(#{ id: "sbir-sttr-information", formName: "SBIR/STTR Information" })
 @GrantsGov.form(#{
   legacyFormId: 787,
