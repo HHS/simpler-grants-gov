@@ -464,9 +464,11 @@ variable "waf_metric_name" {
 variable "bot_protection_waf" {
   description = "Opt-in scraper/bot controls for page traffic; null preserves existing WAF rules."
   type = object({
-    action                  = optional(string, "count")
-    page_rate_limit_per_ip  = optional(number, 600)
-    opportunity_surge_limit = optional(number, 2000)
+    action                   = optional(string, "count")
+    page_rate_limit_per_ip   = optional(number, 600)
+    opportunity_surge_limit  = optional(number, 2000)
+    enable_opportunity_surge = optional(bool, true)
+    sample_page_requests     = optional(bool, true)
   })
   default = null
 }
