@@ -114,6 +114,16 @@ def map_to_common(common_mapping: dict[str, Any], answers: dict[str, Any] | None
     return to_json(mapped) if isinstance(mapped, dict) else {}
 
 
+def dependent_application_forms(application_form: ApplicationForm) -> list[ApplicationForm]:
+    """Return the other forms in the application that list this form in ``prefill_sources``."""
+    return [
+        other
+        for other in application_form.application.application_forms
+        if other is not application_form
+        and application_form.form_id in (other.form.prefill_sources or [])
+    ]
+
+
 # =============================================================================
 # HELPERS
 # =============================================================================

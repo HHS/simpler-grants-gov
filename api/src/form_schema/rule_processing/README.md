@@ -341,7 +341,8 @@ The `prefill` rule evaluates an expression against the form's sources instead of
 ```
 
 The field is rewritten every time pre-population runs, and removed when the source has no
-value.
+value. Saving a form reruns pre-population and validation on every form in the application
+that lists it in `prefill_sources`.
 
 # Validation
 
