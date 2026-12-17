@@ -1,13 +1,22 @@
-"""``$is {left, operator, right}``: whether ``left operator right`` holds. False when either
-side is MISSING. ``operator`` is ``eq``, ``lt``, ``lte``, ``gt``, ``gte``, or ``in``; for "not equal", wrap
-``eq`` in ``$not``, and for "contains", put the list on the right of ``in``."""
+"""``$is {left, operator, right, as?}``: whether ``left operator right`` holds. False when
+either side is MISSING. ``operator`` is ``eq``, ``lt``, ``lte``, ``gt``, ``gte``, or ``in``;
+for "not equal", wrap ``eq`` in ``$not``, and for "contains", put the list on the right of
+``in``.
+
+Without ``as``, values of different JSON types are never equal or in order: ``"5"`` isn't
+``5``. With ``as`` (``string``, ``numeric``, ``decimal``, ``date``, or ``datetime``), both
+sides are read as that type first (``read_as.py``), and with ``in``, ``left`` and each item of
+``right`` are. A value that can't be read as ``as``, ``null`` included, is an error, and a
+missing item of ``right`` matches nothing.
+"""
 
 import operator
 from typing import Any
 
 from src.form_schema.expression.context import Context
 from src.form_schema.expression.handlers.arguments import object_argument
-from src.form_schema.expression.missing import MISSING
+from src.form_schema.expression.missing import MISSING, MISSING_ENTRY
+from src.form_schema.expression.read_as import TYPES, read_as
 from src.form_schema.expression.values import is_number, same, to_decimal
 
 _ORDERED = {"lt": operator.lt, "lte": operator.le, "gt": operator.gt, "gte": operator.ge}
@@ -16,13 +25,17 @@ _OPS = {"eq", "in", *_ORDERED}
 
 def evaluate_is(argument: Any, context: Context) -> bool:
     argument = object_argument(argument, context, "left", "operator", "right")
-    op = argument["operator"]
+    op, as_type = argument["operator"], argument.get("as")
     if op not in _OPS:
         raise context.error(f"unknown operator: {op!r}")
+    if as_type is not None and as_type not in TYPES:
+        raise context.error(f"unknown as: {as_type!r}")
     left = context.evaluate(argument["left"], "left")
     right = context.evaluate(argument["right"], "right")
     if left is MISSING or right is MISSING:
         return False
+    if as_type is not None:
+        return _compare_as(left, op, right, as_type, context)
 
     match op:
         case "eq":
@@ -42,3 +55,27 @@ def evaluate_is(argument: Any, context: Context) -> bool:
     if isinstance(left, str) and isinstance(right, str):
         return _ORDERED[op](left, right)
     return False
+
+
+def _compare_as(left: Any, op: str, right: Any, as_type: str, context: Context) -> bool:
+    """Return whether ``left op right`` holds with both sides read as ``as_type``."""
+    value = _read(left, as_type, context)
+    if op == "in":
+        return isinstance(right, list) and any(
+            entry is not MISSING_ENTRY and _read(entry, as_type, context) == value
+            for entry in right
+        )
+    other = _read(right, as_type, context)
+    return value == other if op == "eq" else _ORDERED[op](value, other)
+
+
+def _read(value: Any, as_type: str, context: Context) -> Any:
+    """Return ``value`` read as ``as_type``.
+
+    Raises:
+        ExpressionError: for a value that can't be read as ``as_type``, ``None`` included.
+    """
+    result = read_as(value, as_type)
+    if result is None:
+        raise context.error(f"not {as_type}: {value!r}")
+    return result

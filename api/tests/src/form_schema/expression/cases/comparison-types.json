@@ -1,0 +1,723 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "numeric string doesn't equal number without as",
+      "input": {
+        "amount": "5"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": 5
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "decimal strings order as text without as",
+      "input": {
+        "amount": "100.00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "lt",
+          "right": "50.00"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "decimal strings with different scales aren't equal without as",
+      "input": {
+        "amount": "100.0"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": "100.00"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "string as string",
+      "input": {
+        "code": "abc"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "code"
+          },
+          "operator": "lt",
+          "right": "abd",
+          "as": "string"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "number as string is error",
+      "input": {
+        "code": 5
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "code"
+          },
+          "operator": "eq",
+          "right": "5",
+          "as": "string"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "numeric string as numeric",
+      "input": {
+        "amount": "12.5"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 12,
+          "as": "numeric"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "numeric string equals number as numeric",
+      "input": {
+        "amount": "5"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": 5,
+          "as": "numeric"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "numeric compares as binary64",
+      "input": {
+        "amount": "0.30000000000000001"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": "0.3",
+          "as": "numeric"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "non-numeric string as numeric is error",
+      "input": {
+        "amount": "abc"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "numeric"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "boolean as numeric is error",
+      "input": {
+        "amount": true
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "numeric"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "empty string as numeric is error",
+      "input": {
+        "amount": ""
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "numeric"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "decimal strings with different scales are equal as decimal",
+      "input": {
+        "amount": "100.0"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": "100.00",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "decimal strings order as numbers as decimal",
+      "input": {
+        "amount": "100.00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "lt",
+          "right": "50.00",
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "decimal string greater than number as decimal",
+      "input": {
+        "amount": "100.00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "decimal compares exactly",
+      "input": {
+        "amount": "0.30000000000000001"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": "0.3",
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "number equals decimal string as decimal",
+      "input": {
+        "amount": 0.1
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": "0.10",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "negative decimal as decimal",
+      "input": {
+        "amount": "-1.50"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "lt",
+          "right": "0",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "decimal without whole digits as decimal",
+      "input": {
+        "amount": ".50"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "eq",
+          "right": "0.5",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "non-decimal string as decimal is error",
+      "input": {
+        "amount": "abc"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "decimal"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "decimal string with exponent as decimal is error",
+      "input": {
+        "amount": "1e3"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "decimal"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "decimal string with spaces as decimal is error",
+      "input": {
+        "amount": " 100.00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "decimal"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "null as decimal is error",
+      "input": {
+        "amount": null
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "decimal"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "absent left as decimal is false",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": 0,
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "absent right as decimal is false",
+      "input": {
+        "amount": "100.00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": {
+            "$get": "limit"
+          },
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "absent side with unreadable other side as decimal is false",
+      "input": {
+        "amount": "abc"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": {
+            "$get": "limit"
+          },
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "not of absent side as decimal is true",
+      "input": {},
+      "expression": {
+        "$not": {
+          "$is": {
+            "left": {
+              "$get": "amount"
+            },
+            "operator": "gt",
+            "right": 0,
+            "as": "decimal"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in as decimal reads left and each item",
+      "input": {
+        "amount": "100"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "in",
+          "right": ["50.00", "100.00"],
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in as decimal with no matching item",
+      "input": {
+        "amount": "100.01"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "in",
+          "right": ["50.00", "100.00"],
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "in as decimal with unreadable item is error",
+      "input": {
+        "amount": "100"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "in",
+          "right": ["abc", "100.00"],
+          "as": "decimal"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "in as decimal skips missing item",
+      "input": {
+        "amount": "100"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "in",
+          "right": [
+            {
+              "$get": "other"
+            },
+            "100.00"
+          ],
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in as string with list field",
+      "input": {
+        "codes": ["A", "B"]
+      },
+      "expression": {
+        "$is": {
+          "left": "B",
+          "operator": "in",
+          "right": {
+            "$get": "codes"
+          },
+          "as": "string"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "date as date",
+      "input": {
+        "start": "2026-01-02"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "gt",
+          "right": "2026-01-01",
+          "as": "date"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "equal dates as date",
+      "input": {
+        "start": "2026-01-02"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "eq",
+          "right": "2026-01-02",
+          "as": "date"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "date without padding as date is error",
+      "input": {
+        "start": "2026-1-2"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "gt",
+          "right": "2026-01-01",
+          "as": "date"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "date that doesn't exist as date is error",
+      "input": {
+        "start": "2026-02-30"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "gt",
+          "right": "2026-01-01",
+          "as": "date"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "datetime as date is error",
+      "input": {
+        "start": "2026-01-02T00:00:00Z"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "gt",
+          "right": "2026-01-01",
+          "as": "date"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "number as date is error",
+      "input": {
+        "start": 20260102
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "gt",
+          "right": "2026-01-01",
+          "as": "date"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "same instant with different offsets as datetime",
+      "input": {
+        "at": "2026-12-17T10:00:00-05:00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "at"
+          },
+          "operator": "eq",
+          "right": "2026-12-17T15:00:00Z",
+          "as": "datetime"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "datetime orders as instants",
+      "input": {
+        "at": "2026-12-17T23:00:00-05:00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "at"
+          },
+          "operator": "gt",
+          "right": "2026-12-18T01:00:00+00:00",
+          "as": "datetime"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "datetime with fractional seconds as datetime",
+      "input": {
+        "at": "2026-12-17T15:00:00.5Z"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "at"
+          },
+          "operator": "gt",
+          "right": "2026-12-17T15:00:00Z",
+          "as": "datetime"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "datetime without offset as datetime is error",
+      "input": {
+        "at": "2026-12-17T10:00:00"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "at"
+          },
+          "operator": "lt",
+          "right": "2026-12-17T15:00:00Z",
+          "as": "datetime"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "date as datetime is error",
+      "input": {
+        "at": "2026-12-17"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "at"
+          },
+          "operator": "lt",
+          "right": "2026-12-18T00:00:00Z",
+          "as": "datetime"
+        }
+      },
+      "error": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 $get        the value at a path, or ``$$INDEX``, an item's position
 $const      its argument, unevaluated
-$is         whether ``left operator right`` holds
+$is         whether ``left operator right`` holds, with both sides read ``as`` a type
 $and        whether every condition holds
 $or         whether any condition holds
 $not        whether a condition doesn't hold
