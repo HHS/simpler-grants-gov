@@ -5,6 +5,11 @@ from typing import Any
 
 from src.db.models.opportunity_models import OpportunityAssistanceListing
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
+from src.form_schema.rule_processing.json_rule_expression import (
+    build_common,
+    evaluate_expression,
+    evaluate_rule,
+)
 from src.form_schema.rule_processing.json_rule_util import get_field_values, populate_nested_value
 from src.util.datetime_util import get_now_us_eastern_date
 from src.util.decimal_util import ZERO_DECIMAL, convert_monetary_field, quantize_decimal
@@ -308,6 +313,39 @@ def subtract_monetary_values(context: JsonRuleContext, json_rule: JsonRule) -> s
 
 population_func = Callable[[JsonRuleContext, JsonRule], Any]
 
+# Read each prefill source value with the named rule of the same name
+SOURCE_READERS: dict[str, dict[str, population_func]] = {
+    "organization": {"uei": get_uei},
+    "opportunity": {
+        "opportunity_number": get_opportunity_number,
+        "opportunity_title": get_opportunity_title,
+        "agency_name": get_agency_name,
+        "assistance_listing_number": get_assistance_listing_number,
+        "assistance_listing_program_title": get_assistance_listing_program_title,
+        "public_competition_id": get_public_competition_id,
+        "competition_title": get_competition_title,
+    },
+}
+
+
+def build_sources(context: JsonRuleContext, json_rule: JsonRule) -> dict[str, Any]:
+    """Return the prefill sources: ``common``, ``organization``, and ``opportunity``.
+    Leave out None values, so the expression reads them as missing.
+    """
+    sources: dict[str, Any] = {"common": build_common(context.application_form)}
+    for source, readers in SOURCE_READERS.items():
+        values = {name: read(context, json_rule) for name, read in readers.items()}
+        sources[source] = {name: value for name, value in values.items() if value is not None}
+    return sources
+
+
+def prefill(context: JsonRuleContext, json_rule: JsonRule) -> Any:
+    """Evaluate the rule's expression against the form's sources (``build_sources``)."""
+    if context.sources is None:
+        context.sources = build_sources(context, json_rule)
+    return evaluate_rule(context, json_rule, context.sources)
+
+
 PRE_POPULATION_MAPPER: dict[str, population_func] = {
     "opportunity_number": get_opportunity_number,
     "opportunity_title": get_opportunity_title,
@@ -320,6 +358,8 @@ PRE_POPULATION_MAPPER: dict[str, population_func] = {
     "sum_monetary": sum_monetary_values,
     "multiply_by_percentage": multiply_by_percentage,
     "subtract_monetary": subtract_monetary_values,
+    "expression": evaluate_expression,
+    "prefill": prefill,
 }
 
 POST_POPULATION_MAPPER: dict[str, population_func] = {
