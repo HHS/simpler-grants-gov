@@ -22,7 +22,7 @@ class TestWords:
         assert evaluate(expression, {"a": 0.1, "b": 0.2}) == Decimal("0.3")
 
     def test_decimal_strings_compare_as_strings(self):
-        expression = {"$compare": {"value": "9.00", "op": "<", "to": "10.00"}}
+        expression = {"$is": {"left": "9.00", "op": "lt", "right": "10.00"}}
         assert evaluate(expression, {}) is False
 
 
@@ -57,8 +57,10 @@ class TestErrors:
             pytest.param({"$field": "x", "other": 1}, id="word beside other keys"),
             pytest.param({"$field": "$$TARGET.x"}, id="unsupported root"),
             pytest.param({"$field": "sites[1:].name"}, id="range before last step"),
-            pytest.param({"$compare": {"value": 1, "op": "~", "to": 1}}, id="unknown op"),
-            pytest.param({"$when": {"then": 1}}, id="missing condition"),
+            pytest.param({"$is": {"left": 1, "op": "~", "right": 1}}, id="unknown op"),
+            pytest.param({"$is": {"left": 1, "op": "!=", "right": 2}}, id="not equal op"),
+            pytest.param({"$is": {"left": [1], "op": "contains", "right": 1}}, id="contains op"),
+            pytest.param({"$if": {"then": 1}}, id="missing condition"),
         ],
     )
     def test_invalid_expression_raises_error(self, expression):

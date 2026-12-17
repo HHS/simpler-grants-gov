@@ -2,15 +2,15 @@
   "$schema": "./case.schema.json",
   "cases": [
     {
-      "name": "when condition holds",
+      "name": "if condition holds",
       "input": { "type": "Revision", "code": "A" },
       "expression": {
-        "$when": {
+        "$if": {
           "condition": {
-            "$compare": {
-              "value": { "$field": "type" },
-              "op": "=",
-              "to": "Revision"
+            "$is": {
+              "left": { "$field": "type" },
+              "op": "eq",
+              "right": "Revision"
             }
           },
           "then": { "$field": "code" }
@@ -19,15 +19,15 @@
       "output": "A"
     },
     {
-      "name": "when condition fails",
+      "name": "if condition fails",
       "input": { "type": "New", "code": "A" },
       "expression": {
-        "$when": {
+        "$if": {
           "condition": {
-            "$compare": {
-              "value": { "$field": "type" },
-              "op": "=",
-              "to": "Revision"
+            "$is": {
+              "left": { "$field": "type" },
+              "op": "eq",
+              "right": "Revision"
             }
           },
           "then": { "$field": "code" }
@@ -35,16 +35,12 @@
       }
     },
     {
-      "name": "when condition fails with else",
+      "name": "if condition fails with else",
       "input": { "options": ["b"] },
       "expression": {
-        "$when": {
+        "$if": {
           "condition": {
-            "$compare": {
-              "value": { "$field": "options" },
-              "op": "contains",
-              "to": "a"
-            }
+            "$is": { "left": "a", "op": "in", "right": { "$field": "options" } }
           },
           "then": "Y: Yes",
           "else": "N: No"

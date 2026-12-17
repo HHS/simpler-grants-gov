@@ -223,12 +223,12 @@
             "$field": "people"
           },
           "where": {
-            "$compare": {
-              "value": {
+            "$is": {
+              "left": {
                 "$field": "role"
               },
-              "op": "=",
-              "to": "PI"
+              "op": "eq",
+              "right": "PI"
             }
           }
         }
@@ -260,14 +260,14 @@
             "$field": "people"
           },
           "where": {
-            "$compare": {
-              "value": {
+            "$is": {
+              "left": {
                 "$count": {
                   "$field": "roles"
                 }
               },
-              "op": ">=",
-              "to": 1
+              "op": "gte",
+              "right": 1
             }
           }
         }
@@ -335,12 +335,12 @@
             "$field": "people"
           },
           "where": {
-            "$compare": {
-              "value": {
+            "$is": {
+              "left": {
                 "$field": "role"
               },
-              "op": "=",
-              "to": {
+              "op": "eq",
+              "right": {
                 "$field": "$$ROOT.role"
               }
             }

@@ -2,7 +2,7 @@
 
 $field      the value at a path
 $const      its argument, unevaluated
-$compare    whether ``value op to`` holds
+$is         whether ``left op right`` holds
 $and        whether every condition holds
 $or         whether any condition holds
 $not        whether a condition doesn't hold
@@ -10,13 +10,13 @@ $exists     whether a value isn't MISSING
 $each       each item of a list, mapped
 $filter     the items of a list a condition holds for
 $count      the number of a list's items
-$when       ``then`` or ``else``, as a condition holds
+$if         ``then`` or ``else``, as a condition holds
 $match      the ``case`` entry for a value, or ``default``
 $sum        the sum of a list's numbers
 $subtract   ``value`` minus each of ``minus``
 $multiply   the product of a list's numbers
 $divide     ``value`` divided by ``by``
-$round      a number rounded half up
+$round      a number rounded half away from zero
 $transform  a value changed by a function in ``value_transformers``
 """
 
@@ -30,7 +30,8 @@ from src.form_schema.expression.handlers.arithmetic import (
     evaluate_subtract,
     evaluate_sum,
 )
-from src.form_schema.expression.handlers.compare import evaluate_compare
+from src.form_schema.expression.handlers.branch import evaluate_if
+from src.form_schema.expression.handlers.comparison import evaluate_is
 from src.form_schema.expression.handlers.const import evaluate_const
 from src.form_schema.expression.handlers.count import evaluate_count
 from src.form_schema.expression.handlers.each import evaluate_each
@@ -41,13 +42,12 @@ from src.form_schema.expression.handlers.logic import evaluate_and, evaluate_not
 from src.form_schema.expression.handlers.match import evaluate_match
 from src.form_schema.expression.handlers.round import evaluate_round
 from src.form_schema.expression.handlers.transform import evaluate_transform
-from src.form_schema.expression.handlers.when import evaluate_when
 
 WORDS: Mapping[str, Handler] = MappingProxyType(
     {
         "$field": evaluate_field,
         "$const": evaluate_const,
-        "$compare": evaluate_compare,
+        "$is": evaluate_is,
         "$and": evaluate_and,
         "$or": evaluate_or,
         "$not": evaluate_not,
@@ -55,7 +55,7 @@ WORDS: Mapping[str, Handler] = MappingProxyType(
         "$each": evaluate_each,
         "$filter": evaluate_filter,
         "$count": evaluate_count,
-        "$when": evaluate_when,
+        "$if": evaluate_if,
         "$match": evaluate_match,
         "$sum": evaluate_sum,
         "$subtract": evaluate_subtract,

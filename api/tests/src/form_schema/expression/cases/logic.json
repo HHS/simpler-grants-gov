@@ -7,45 +7,49 @@
         "country": "USA"
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "country"
           },
-          "op": "=",
-          "to": "USA"
+          "op": "eq",
+          "right": "USA"
         }
       },
       "output": true
     },
     {
-      "name": "not equals",
+      "name": "not equal",
       "input": {
         "country": "CAN"
       },
       "expression": {
-        "$compare": {
-          "value": {
-            "$field": "country"
-          },
-          "op": "!=",
-          "to": "USA"
+        "$not": {
+          "$is": {
+            "left": {
+              "$field": "country"
+            },
+            "op": "eq",
+            "right": "USA"
+          }
         }
       },
       "output": true
     },
     {
-      "name": "not equals with absent value",
+      "name": "not equal with absent value",
       "input": {},
       "expression": {
-        "$compare": {
-          "value": {
-            "$field": "country"
-          },
-          "op": "!=",
-          "to": "USA"
+        "$not": {
+          "$is": {
+            "left": {
+              "$field": "country"
+            },
+            "op": "eq",
+            "right": "USA"
+          }
         }
       },
-      "output": false
+      "output": true
     },
     {
       "name": "equals null",
@@ -53,12 +57,12 @@
         "country": null
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "country"
           },
-          "op": "=",
-          "to": null
+          "op": "eq",
+          "right": null
         }
       },
       "output": true
@@ -69,12 +73,12 @@
         "agreed": true
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "agreed"
           },
-          "op": "=",
-          "to": 1
+          "op": "eq",
+          "right": 1
         }
       },
       "output": false
@@ -85,12 +89,12 @@
         "count": 3
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "count"
           },
-          "op": "<",
-          "to": 5
+          "op": "lt",
+          "right": 5
         }
       },
       "output": true
@@ -101,12 +105,12 @@
         "count": 5
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "count"
           },
-          "op": "<=",
-          "to": 5
+          "op": "lte",
+          "right": 5
         }
       },
       "output": true
@@ -117,12 +121,12 @@
         "count": 5
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "count"
           },
-          "op": ">",
-          "to": 5
+          "op": "gt",
+          "right": 5
         }
       },
       "output": false
@@ -134,12 +138,12 @@
         "end": "2026-12-31"
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "end"
           },
-          "op": ">=",
-          "to": {
+          "op": "gte",
+          "right": {
             "$field": "start"
           }
         }
@@ -152,12 +156,12 @@
         "state": "MD"
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "state"
           },
           "op": "in",
-          "to": ["MD", "VA"]
+          "right": ["MD", "VA"]
         }
       },
       "output": true
@@ -168,12 +172,12 @@
         "codes": []
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "codes"
           },
           "op": "in",
-          "to": [null, "", []]
+          "right": [null, "", []]
         }
       },
       "output": true
@@ -184,28 +188,28 @@
         "codes": ["A"]
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$field": "codes"
           },
           "op": "in",
-          "to": [["A"], ["B"]]
+          "right": [["A"], ["B"]]
         }
       },
       "output": true
     },
     {
-      "name": "contains",
+      "name": "in with list field",
       "input": {
         "codes": ["A", "E"]
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": "E",
+          "op": "in",
+          "right": {
             "$field": "codes"
-          },
-          "op": "contains",
-          "to": "E"
+          }
         }
       },
       "output": true
@@ -216,14 +220,14 @@
         "people": [{}, {}, {}]
       },
       "expression": {
-        "$compare": {
-          "value": {
+        "$is": {
+          "left": {
             "$count": {
               "$field": "people"
             }
           },
-          "op": ">=",
-          "to": 3
+          "op": "gte",
+          "right": 3
         }
       },
       "output": true
@@ -275,12 +279,14 @@
             }
           },
           {
-            "$compare": {
-              "value": {
-                "$field": "country"
-              },
-              "op": "!=",
-              "to": "USA"
+            "$not": {
+              "$is": {
+                "left": {
+                  "$field": "country"
+                },
+                "op": "eq",
+                "right": "USA"
+              }
             }
           }
         ]
@@ -295,21 +301,21 @@
       "expression": {
         "$or": [
           {
-            "$compare": {
-              "value": {
+            "$is": {
+              "left": {
                 "$field": "country"
               },
-              "op": "=",
-              "to": "CAN"
+              "op": "eq",
+              "right": "CAN"
             }
           },
           {
-            "$compare": {
-              "value": {
+            "$is": {
+              "left": {
                 "$field": "country"
               },
-              "op": "=",
-              "to": "USA"
+              "op": "eq",
+              "right": "USA"
             }
           }
         ]
@@ -340,12 +346,12 @@
           },
           {
             "$not": {
-              "$compare": {
-                "value": {
+              "$is": {
+                "left": {
                   "$field": "country"
                 },
                 "op": "in",
-                "to": [null, "", []]
+                "right": [null, "", []]
               }
             }
           }
@@ -367,12 +373,12 @@
           },
           {
             "$not": {
-              "$compare": {
-                "value": {
+              "$is": {
+                "left": {
                   "$field": "country"
                 },
                 "op": "in",
-                "to": [null, "", []]
+                "right": [null, "", []]
               }
             }
           }
@@ -394,12 +400,12 @@
           },
           {
             "$not": {
-              "$compare": {
-                "value": {
+              "$is": {
+                "left": {
                   "$field": "country"
                 },
                 "op": "in",
-                "to": [null, "", []]
+                "right": [null, "", []]
               }
             }
           }
@@ -421,12 +427,12 @@
           },
           {
             "$not": {
-              "$compare": {
-                "value": {
+              "$is": {
+                "left": {
                   "$field": "country"
                 },
                 "op": "in",
-                "to": [null, "", []]
+                "right": [null, "", []]
               }
             }
           }
@@ -448,12 +454,12 @@
           },
           {
             "$not": {
-              "$compare": {
-                "value": {
+              "$is": {
+                "left": {
                   "$field": "country"
                 },
                 "op": "in",
-                "to": [null, "", []]
+                "right": [null, "", []]
               }
             }
           }
@@ -475,12 +481,12 @@
           },
           {
             "$not": {
-              "$compare": {
-                "value": {
+              "$is": {
+                "left": {
                   "$field": "country"
                 },
                 "op": "in",
-                "to": [null, "", []]
+                "right": [null, "", []]
               }
             }
           }

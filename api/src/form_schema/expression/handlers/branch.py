@@ -1,4 +1,4 @@
-"""``$when {condition, then, else?}``: ``then`` when ``condition`` is ``true``, otherwise
+"""``$if {condition, then, else?}``: ``then`` when ``condition`` is ``true``, otherwise
 ``else``, or MISSING without one."""
 
 from typing import Any
@@ -8,7 +8,7 @@ from src.form_schema.expression.handlers.arguments import object_argument
 from src.form_schema.expression.missing import MISSING
 
 
-def evaluate_when(argument: Any, context: Context) -> Any:
+def evaluate_if(argument: Any, context: Context) -> Any:
     argument = object_argument(argument, context, "condition", "then")
     return choose_branch(
         argument, context, context.evaluate(argument["condition"], "condition") is True
