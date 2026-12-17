@@ -25,7 +25,7 @@ class Vocabulary:
     """The words an evaluation accepts, and how it evaluates an object that isn't a word.
 
     Fields:
-        words: each ``$`` word's handler, by name, such as ``"$field"``.
+        words: each ``$`` word's handler, by name, such as ``"$get"``.
         build_object: evaluates an object with no ``$`` key, such as an output structure.
     """
 
@@ -40,7 +40,7 @@ class Context:
     Fields:
         scope: the value paths are read from: the data, or an item inside ``$each`` and
             ``$filter``.
-        root: the data the evaluation started with, which ``$$ROOT`` paths read.
+        root: the data the evaluation started with, which ``$$INPUT`` paths read.
         location: the expression's place in the document, such as ``$.total.$sum[1]``.
         vocabulary: the words and object builder in use.
     """

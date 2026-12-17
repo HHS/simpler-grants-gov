@@ -1,4 +1,4 @@
-"""``$field``: the value at a path, or MISSING. ``$$ROOT.`` reads the data from inside an
+"""``$get``: the value at a path, or MISSING. ``$$INPUT.`` reads the data from inside an
 item."""
 
 from typing import Any
@@ -7,7 +7,7 @@ from src.form_schema.expression.context import Context
 from src.form_schema.expression.paths import read
 
 
-def evaluate_field(argument: Any, context: Context) -> Any:
+def evaluate_get(argument: Any, context: Context) -> Any:
     if not isinstance(argument, str):
         raise context.error("expected a path")
     try:

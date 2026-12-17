@@ -9,9 +9,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "country"
+            "$get": "country"
           },
-          "op": "eq",
+          "operator": "eq",
           "right": "USA"
         }
       },
@@ -26,9 +26,9 @@
         "$not": {
           "$is": {
             "left": {
-              "$field": "country"
+              "$get": "country"
             },
-            "op": "eq",
+            "operator": "eq",
             "right": "USA"
           }
         }
@@ -42,9 +42,9 @@
         "$not": {
           "$is": {
             "left": {
-              "$field": "country"
+              "$get": "country"
             },
-            "op": "eq",
+            "operator": "eq",
             "right": "USA"
           }
         }
@@ -59,9 +59,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "country"
+            "$get": "country"
           },
-          "op": "eq",
+          "operator": "eq",
           "right": null
         }
       },
@@ -75,9 +75,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "agreed"
+            "$get": "agreed"
           },
-          "op": "eq",
+          "operator": "eq",
           "right": 1
         }
       },
@@ -91,9 +91,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "count"
+            "$get": "count"
           },
-          "op": "lt",
+          "operator": "lt",
           "right": 5
         }
       },
@@ -107,9 +107,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "count"
+            "$get": "count"
           },
-          "op": "lte",
+          "operator": "lte",
           "right": 5
         }
       },
@@ -123,9 +123,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "count"
+            "$get": "count"
           },
-          "op": "gt",
+          "operator": "gt",
           "right": 5
         }
       },
@@ -140,11 +140,11 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "end"
+            "$get": "end"
           },
-          "op": "gte",
+          "operator": "gte",
           "right": {
-            "$field": "start"
+            "$get": "start"
           }
         }
       },
@@ -158,9 +158,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "state"
+            "$get": "state"
           },
-          "op": "in",
+          "operator": "in",
           "right": ["MD", "VA"]
         }
       },
@@ -174,9 +174,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "codes"
+            "$get": "codes"
           },
-          "op": "in",
+          "operator": "in",
           "right": [null, "", []]
         }
       },
@@ -190,9 +190,9 @@
       "expression": {
         "$is": {
           "left": {
-            "$field": "codes"
+            "$get": "codes"
           },
-          "op": "in",
+          "operator": "in",
           "right": [["A"], ["B"]]
         }
       },
@@ -206,9 +206,9 @@
       "expression": {
         "$is": {
           "left": "E",
-          "op": "in",
+          "operator": "in",
           "right": {
-            "$field": "codes"
+            "$get": "codes"
           }
         }
       },
@@ -223,10 +223,10 @@
         "$is": {
           "left": {
             "$count": {
-              "$field": "people"
+              "$get": "people"
             }
           },
-          "op": "gte",
+          "operator": "gte",
           "right": 3
         }
       },
@@ -239,7 +239,7 @@
       },
       "expression": {
         "$exists": {
-          "$field": "country"
+          "$get": "country"
         }
       },
       "output": true
@@ -249,7 +249,7 @@
       "input": {},
       "expression": {
         "$exists": {
-          "$field": "country"
+          "$get": "country"
         }
       },
       "output": false
@@ -261,7 +261,7 @@
       },
       "expression": {
         "$exists": {
-          "$field": "country"
+          "$get": "country"
         }
       },
       "output": true
@@ -275,16 +275,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "eq",
+                "operator": "eq",
                 "right": "USA"
               }
             }
@@ -303,18 +303,18 @@
           {
             "$is": {
               "left": {
-                "$field": "country"
+                "$get": "country"
               },
-              "op": "eq",
+              "operator": "eq",
               "right": "CAN"
             }
           },
           {
             "$is": {
               "left": {
-                "$field": "country"
+                "$get": "country"
               },
-              "op": "eq",
+              "operator": "eq",
               "right": "USA"
             }
           }
@@ -328,7 +328,7 @@
       "expression": {
         "$not": {
           "$exists": {
-            "$field": "country"
+            "$get": "country"
           }
         }
       },
@@ -341,16 +341,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "in",
+                "operator": "in",
                 "right": [null, "", []]
               }
             }
@@ -368,16 +368,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "in",
+                "operator": "in",
                 "right": [null, "", []]
               }
             }
@@ -395,16 +395,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "in",
+                "operator": "in",
                 "right": [null, "", []]
               }
             }
@@ -422,16 +422,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "in",
+                "operator": "in",
                 "right": [null, "", []]
               }
             }
@@ -449,16 +449,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "in",
+                "operator": "in",
                 "right": [null, "", []]
               }
             }
@@ -476,16 +476,16 @@
         "$and": [
           {
             "$exists": {
-              "$field": "country"
+              "$get": "country"
             }
           },
           {
             "$not": {
               "$is": {
                 "left": {
-                  "$field": "country"
+                  "$get": "country"
                 },
-                "op": "in",
+                "operator": "in",
                 "right": [null, "", []]
               }
             }

@@ -8,12 +8,12 @@
         "$if": {
           "condition": {
             "$is": {
-              "left": { "$field": "type" },
-              "op": "eq",
+              "left": { "$get": "type" },
+              "operator": "eq",
               "right": "Revision"
             }
           },
-          "then": { "$field": "code" }
+          "then": { "$get": "code" }
         }
       },
       "output": "A"
@@ -25,12 +25,12 @@
         "$if": {
           "condition": {
             "$is": {
-              "left": { "$field": "type" },
-              "op": "eq",
+              "left": { "$get": "type" },
+              "operator": "eq",
               "right": "Revision"
             }
           },
-          "then": { "$field": "code" }
+          "then": { "$get": "code" }
         }
       }
     },
@@ -40,7 +40,11 @@
       "expression": {
         "$if": {
           "condition": {
-            "$is": { "left": "a", "op": "in", "right": { "$field": "options" } }
+            "$is": {
+              "left": "a",
+              "operator": "in",
+              "right": { "$get": "options" }
+            }
           },
           "then": "Y: Yes",
           "else": "N: No"
@@ -53,7 +57,7 @@
       "input": { "review": "c" },
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed", "c": "Not covered" }
         }
       },
@@ -64,7 +68,7 @@
       "input": { "agreed": true },
       "expression": {
         "$match": {
-          "value": { "$field": "agreed" },
+          "value": { "$get": "agreed" },
           "case": { "true": "Y: Yes", "false": "N: No" }
         }
       },
@@ -75,9 +79,9 @@
       "input": { "review": "z", "other": "Other review" },
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed" },
-          "default": { "$field": "other" }
+          "default": { "$get": "other" }
         }
       },
       "output": "Other review"
@@ -87,7 +91,7 @@
       "input": {},
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed" }
         }
       }
@@ -97,7 +101,7 @@
       "input": { "review": null },
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed" }
         }
       }
@@ -107,7 +111,7 @@
       "input": { "review": "" },
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed" }
         }
       }
@@ -117,7 +121,7 @@
       "input": { "review": [] },
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed" }
         }
       }
@@ -127,7 +131,7 @@
       "input": { "review": "z" },
       "expression": {
         "$match": {
-          "value": { "$field": "review" },
+          "value": { "$get": "review" },
           "case": { "a": "Reviewed" }
         }
       },

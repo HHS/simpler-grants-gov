@@ -1,7 +1,7 @@
 """Evaluate a ``$``-JSON expression against a form's answers.
 
 An expression is a literal, a list of expressions, a word (an object with one ``$`` key,
-such as ``{"$field": "country"}``), or an object without a ``$`` key, whose values are
+such as ``{"$get": "country"}``), or an object without a ``$`` key, whose values are
 evaluated in turn. Each word's handler is in ``handlers/``.
 
 - An absent field gives MISSING. ``null``, ``""``, and ``[]`` are present.
@@ -31,7 +31,7 @@ def evaluate(
 ) -> Any:
     """Return the value of ``expression`` read against ``data``, or MISSING.
 
-    ``scope`` is where paths start, such as the array item a rule's field is in; ``$$ROOT``
+    ``scope`` is where paths start, such as the array item a rule's field is in; ``$$INPUT``
     paths read ``data``. ``vocabulary`` defaults to ``EXPRESSIONS``.
 
     Raises:

@@ -1,5 +1,5 @@
-"""``$each {items, map?}``: each item of a list replaced by ``map``, read against the item.
-An item ``map`` gives MISSING for is ``None``, so items keep their positions. MISSING for no
+"""``$each {items, return?}``: each item of a list replaced by ``return``, read against the
+item. An item ``return`` gives MISSING for is ``None``, so items keep their positions. MISSING for no
 list."""
 
 from typing import Any
@@ -14,7 +14,9 @@ def evaluate_each(argument: Any, context: Context) -> Any:
     items = list_value(context.evaluate(argument["items"], "items"), context)
     if items is None:
         return MISSING
-    if "map" not in argument:
+    if "return" not in argument:
         return items
-    mapped = (context.evaluate(argument["map"], f"map[{i}]", item) for i, item in enumerate(items))
+    mapped = (
+        context.evaluate(argument["return"], f"return[{i}]", item) for i, item in enumerate(items)
+    )
     return [None if value is MISSING else value for value in mapped]

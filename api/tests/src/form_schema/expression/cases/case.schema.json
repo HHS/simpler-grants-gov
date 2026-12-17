@@ -19,7 +19,7 @@
             "description": "What the case checks, unique within its file."
           },
           "input": {
-            "description": "The answers `$field` paths are read from."
+            "description": "The answers `$get` paths are read from."
           },
           "expression": {
             "description": "The `$`-JSON to evaluate."

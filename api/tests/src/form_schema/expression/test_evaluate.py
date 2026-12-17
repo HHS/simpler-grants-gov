@@ -11,40 +11,40 @@ from src.services.xml_generation.value_transformers import ValueTransformationEr
 class TestWords:
 
     def test_const_returns_literal_object(self):
-        assert evaluate({"$const": {"$field": "x"}}, {}) == {"$field": "x"}
+        assert evaluate({"$const": {"$get": "x"}}, {}) == {"$get": "x"}
 
     def test_transform_applies_registered_transform(self):
-        expression = {"$transform": {"name": "boolean_to_yes_no", "value": {"$field": "x"}}}
+        expression = {"$transform": {"name": "boolean_to_yes_no", "value": {"$get": "x"}}}
         assert evaluate(expression, {"x": False}) == "N: No"
 
     def test_math_returns_exact_decimal(self):
-        expression = {"$sum": [{"$field": "a"}, {"$field": "b"}]}
+        expression = {"$sum": [{"$get": "a"}, {"$get": "b"}]}
         assert evaluate(expression, {"a": 0.1, "b": 0.2}) == Decimal("0.3")
 
     def test_decimal_strings_compare_as_strings(self):
-        expression = {"$is": {"left": "9.00", "op": "lt", "right": "10.00"}}
+        expression = {"$is": {"left": "9.00", "operator": "lt", "right": "10.00"}}
         assert evaluate(expression, {}) is False
 
 
 class TestScope:
 
-    def test_root_path_reads_data_from_given_scope(self):
+    def test_input_path_reads_data_from_given_scope(self):
         data = {"rate": 2, "lines": [{"amount": 3}]}
-        expression = {"$field": "$$ROOT.rate"}
+        expression = {"$get": "$$INPUT.rate"}
         assert evaluate(expression, data, scope=data["lines"][0]) == 2
 
     def test_current_path_reads_scope(self):
-        assert evaluate({"$field": "$$CURRENT.amount"}, {}, scope={"amount": 3}) == 3
+        assert evaluate({"$get": "$$CURRENT.amount"}, {}, scope={"amount": 3}) == 3
 
 
 class TestStructure:
 
     def test_structure_leaves_out_missing_values(self):
-        structure = {"name": {"$field": "name"}, "title": {"$field": "title"}}
+        structure = {"name": {"$get": "name"}, "title": {"$get": "title"}}
         assert evaluate(structure, {"name": "Ada"}) == {"name": "Ada"}
 
     def test_structure_without_values_is_missing(self):
-        structure = {"contact": {"name": {"$field": "name"}}}
+        structure = {"contact": {"name": {"$get": "name"}}}
         assert evaluate(structure, {}) is MISSING
 
 
@@ -54,12 +54,17 @@ class TestErrors:
         "expression",
         [
             pytest.param({"$unknown": 1}, id="unknown word"),
-            pytest.param({"$field": "x", "other": 1}, id="word beside other keys"),
-            pytest.param({"$field": "$$TARGET.x"}, id="unsupported root"),
-            pytest.param({"$field": "sites[1:].name"}, id="range before last step"),
-            pytest.param({"$is": {"left": 1, "op": "~", "right": 1}}, id="unknown op"),
-            pytest.param({"$is": {"left": 1, "op": "!=", "right": 2}}, id="not equal op"),
-            pytest.param({"$is": {"left": [1], "op": "contains", "right": 1}}, id="contains op"),
+            pytest.param({"$field": "x"}, id="field word"),
+            pytest.param({"$get": "x", "other": 1}, id="word beside other keys"),
+            pytest.param({"$get": "$$TARGET.x"}, id="unsupported root"),
+            pytest.param({"$get": "sites[1:].name"}, id="range before last step"),
+            pytest.param({"$is": {"left": 1, "operator": "~", "right": 1}}, id="unknown operator"),
+            pytest.param(
+                {"$is": {"left": 1, "operator": "!=", "right": 2}}, id="not equal operator"
+            ),
+            pytest.param(
+                {"$is": {"left": [1], "operator": "contains", "right": 1}}, id="contains operator"
+            ),
             pytest.param({"$if": {"then": 1}}, id="missing condition"),
         ],
     )

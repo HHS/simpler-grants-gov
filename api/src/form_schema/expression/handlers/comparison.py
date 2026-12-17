@@ -1,5 +1,5 @@
-"""``$is {left, op, right}``: whether ``left op right`` holds. False when either side is
-MISSING. ``op`` is ``eq``, ``lt``, ``lte``, ``gt``, ``gte``, or ``in``; for "not equal", wrap
+"""``$is {left, operator, right}``: whether ``left operator right`` holds. False when either
+side is MISSING. ``operator`` is ``eq``, ``lt``, ``lte``, ``gt``, ``gte``, or ``in``; for "not equal", wrap
 ``eq`` in ``$not``, and for "contains", put the list on the right of ``in``."""
 
 import operator
@@ -15,10 +15,10 @@ _OPS = {"eq", "in", *_ORDERED}
 
 
 def evaluate_is(argument: Any, context: Context) -> bool:
-    argument = object_argument(argument, context, "left", "op", "right")
-    op = argument["op"]
+    argument = object_argument(argument, context, "left", "operator", "right")
+    op = argument["operator"]
     if op not in _OPS:
-        raise context.error(f"unknown op: {op!r}")
+        raise context.error(f"unknown operator: {op!r}")
     left = context.evaluate(argument["left"], "left")
     right = context.evaluate(argument["right"], "right")
     if left is MISSING or right is MISSING:

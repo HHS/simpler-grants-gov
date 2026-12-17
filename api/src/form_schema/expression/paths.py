@@ -1,4 +1,4 @@
-"""Paths to values in a form's response, as ``$field`` and ``$attachment`` read them."""
+"""Paths to values in a form's response, as ``$get`` and ``$attachment`` read them."""
 
 import re
 from typing import Any
@@ -11,7 +11,7 @@ _SEGMENT = re.compile(r"([^\[\]]*)((?:\[[^\]]*\])*)")  # "sites[1:]" -> "sites",
 _BRACKET = re.compile(r"\[([^\]]*)\]")  # "[0][2]" -> "0", "2"
 _INDEX = re.compile(r"-?[0-9]+")  # "0", "-1"
 _RANGE = re.compile(r"(-?[0-9]+)?:(-?[0-9]+)?")  # "1:3", "1:", ":2", "-2:"
-_START = re.compile(r"\$\$(ROOT|CURRENT)(?=$|[.\[])")  # "$$ROOT.name" -> "ROOT"
+_START = re.compile(r"\$\$(INPUT|CURRENT)(?=$|[.\[])")  # "$$INPUT.name" -> "INPUT"
 
 
 def steps(path: str) -> list[str | int | slice]:
@@ -63,17 +63,17 @@ def steps(path: str) -> list[str | int | slice]:
 def start_of(path: str) -> tuple[str, str]:
     """Split a path into the value it starts at and the steps below it.
 
-    ``$$ROOT`` starts at the data the expression is evaluated against, even inside ``$each``
+    ``$$INPUT`` starts at the data the expression is evaluated against, even inside ``$each``
     and ``$filter``. ``$$CURRENT``, or no prefix, starts at the current scope.
 
     Examples:
         ``name``              -> ``("CURRENT", "name")``
-        ``$$ROOT.applicant``  -> ``("ROOT", "applicant")``
-        ``$$ROOT[0]``         -> ``("ROOT", "[0]")``
+        ``$$INPUT.applicant`` -> ``("INPUT", "applicant")``
+        ``$$INPUT[0]``        -> ``("INPUT", "[0]")``
         ``$$CURRENT``         -> ``("CURRENT", ".")``
 
     Raises:
-        ValueError: for a ``$$`` prefix other than ``$$ROOT`` or ``$$CURRENT``.
+        ValueError: for a ``$$`` prefix other than ``$$INPUT`` or ``$$CURRENT``.
     """
     if not path.startswith("$$"):
         return "CURRENT", path
@@ -86,7 +86,7 @@ def start_of(path: str) -> tuple[str, str]:
 def read(scope: Any, path: str, root: Any = MISSING) -> Any:
     """Return the value at ``path``, or MISSING if the data doesn't have it.
 
-    ``path`` is read below ``scope``, or below ``root`` when it starts with ``$$ROOT``. Without
+    ``path`` is read below ``scope``, or below ``root`` when it starts with ``$$INPUT``. Without
     ``root``, ``scope`` is the root. ``.`` returns ``scope`` itself: inside ``$each``, the item.
     See ``steps`` for the paths this reads.
     """

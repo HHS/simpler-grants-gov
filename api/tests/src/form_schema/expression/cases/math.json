@@ -10,10 +10,10 @@
       "expression": {
         "$sum": [
           {
-            "$field": "federal"
+            "$get": "federal"
           },
           {
-            "$field": "nonFederal"
+            "$get": "nonFederal"
           }
         ]
       },
@@ -27,10 +27,10 @@
       "expression": {
         "$sum": [
           {
-            "$field": "federal"
+            "$get": "federal"
           },
           {
-            "$field": "nonFederal"
+            "$get": "nonFederal"
           }
         ]
       },
@@ -42,10 +42,10 @@
       "expression": {
         "$sum": [
           {
-            "$field": "federal"
+            "$get": "federal"
           },
           {
-            "$field": "nonFederal"
+            "$get": "nonFederal"
           }
         ]
       },
@@ -68,10 +68,10 @@
         "$sum": {
           "$each": {
             "items": {
-              "$field": "lines"
+              "$get": "lines"
             },
-            "map": {
-              "$field": "amount"
+            "return": {
+              "$get": "amount"
             }
           }
         }
@@ -85,10 +85,10 @@
         "$sum": {
           "$each": {
             "items": {
-              "$field": "lines"
+              "$get": "lines"
             },
-            "map": {
-              "$field": "amount"
+            "return": {
+              "$get": "amount"
             }
           }
         }
@@ -104,10 +104,10 @@
       "expression": {
         "$sum": [
           {
-            "$field": "federal"
+            "$get": "federal"
           },
           {
-            "$field": "nonFederal"
+            "$get": "nonFederal"
           }
         ]
       },
@@ -124,16 +124,16 @@
       "expression": {
         "$sum": [
           {
-            "$field": "federal"
+            "$get": "federal"
           },
           {
-            "$field": "nonFederal"
+            "$get": "nonFederal"
           },
           {
-            "$field": "other"
+            "$get": "other"
           },
           {
-            "$field": "codes"
+            "$get": "codes"
           }
         ]
       },
@@ -148,10 +148,10 @@
       "expression": {
         "$sum": [
           {
-            "$field": "federal"
+            "$get": "federal"
           },
           {
-            "$field": "nonFederal"
+            "$get": "nonFederal"
           }
         ]
       },
@@ -166,10 +166,10 @@
         "$sum": {
           "$each": {
             "items": {
-              "$field": "lines"
+              "$get": "lines"
             },
-            "map": {
-              "$field": "amount"
+            "return": {
+              "$get": "amount"
             }
           }
         }
@@ -183,7 +183,7 @@
       },
       "expression": {
         "$sum": {
-          "$field": "lines"
+          "$get": "lines"
         }
       },
       "error": true
@@ -195,7 +195,7 @@
       },
       "expression": {
         "$sum": {
-          "$field": "lines"
+          "$get": "lines"
         }
       },
       "error": true
@@ -210,14 +210,14 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             },
             {
-              "$field": "other"
+              "$get": "other"
             }
           ]
         }
@@ -232,11 +232,11 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             }
           ]
         }
@@ -251,11 +251,11 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             }
           ]
         }
@@ -271,11 +271,11 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             }
           ]
         }
@@ -291,11 +291,11 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             }
           ]
         }
@@ -311,11 +311,11 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             }
           ]
         }
@@ -331,11 +331,11 @@
       "expression": {
         "$subtract": {
           "value": {
-            "$field": "total"
+            "$get": "total"
           },
           "minus": [
             {
-              "$field": "federal"
+              "$get": "federal"
             }
           ]
         }
@@ -351,10 +351,10 @@
       "expression": {
         "$multiply": [
           {
-            "$field": "quantity"
+            "$get": "quantity"
           },
           {
-            "$field": "price"
+            "$get": "price"
           }
         ]
       },
@@ -368,10 +368,10 @@
       "expression": {
         "$multiply": [
           {
-            "$field": "quantity"
+            "$get": "quantity"
           },
           {
-            "$field": "price"
+            "$get": "price"
           }
         ]
       },
@@ -386,10 +386,10 @@
       "expression": {
         "$multiply": [
           {
-            "$field": "quantity"
+            "$get": "quantity"
           },
           {
-            "$field": "price"
+            "$get": "price"
           }
         ]
       },
@@ -404,10 +404,10 @@
       "expression": {
         "$multiply": [
           {
-            "$field": "quantity"
+            "$get": "quantity"
           },
           {
-            "$field": "price"
+            "$get": "price"
           }
         ]
       },
@@ -422,10 +422,10 @@
       "expression": {
         "$multiply": [
           {
-            "$field": "quantity"
+            "$get": "quantity"
           },
           {
-            "$field": "price"
+            "$get": "price"
           }
         ]
       },
@@ -440,10 +440,10 @@
         "$multiply": {
           "$each": {
             "items": {
-              "$field": "lines"
+              "$get": "lines"
             },
-            "map": {
-              "$field": "amount"
+            "return": {
+              "$get": "amount"
             }
           }
         }
@@ -457,10 +457,10 @@
         "$multiply": {
           "$each": {
             "items": {
-              "$field": "lines"
+              "$get": "lines"
             },
-            "map": {
-              "$field": "amount"
+            "return": {
+              "$get": "amount"
             }
           }
         }
@@ -474,7 +474,7 @@
       },
       "expression": {
         "$multiply": {
-          "$field": "lines"
+          "$get": "lines"
         }
       },
       "error": true
@@ -488,10 +488,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       },
@@ -506,10 +506,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       }
@@ -522,10 +522,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       }
@@ -539,10 +539,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       }
@@ -555,10 +555,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       },
@@ -573,10 +573,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       },
@@ -591,10 +591,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       }
@@ -608,10 +608,10 @@
       "expression": {
         "$divide": {
           "value": {
-            "$field": "served"
+            "$get": "served"
           },
           "by": {
-            "$field": "eligible"
+            "$get": "eligible"
           }
         }
       },
@@ -625,7 +625,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       },
@@ -639,7 +639,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           },
           "places": 2
         }
@@ -652,7 +652,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       }
@@ -665,7 +665,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       },
@@ -679,7 +679,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       },
@@ -693,7 +693,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       }
@@ -706,7 +706,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       }
@@ -719,7 +719,7 @@
       "expression": {
         "$round": {
           "value": {
-            "$field": "share"
+            "$get": "share"
           }
         }
       }

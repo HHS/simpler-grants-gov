@@ -1,4 +1,4 @@
-"""MISSING: the result of an expression with no value, such as a ``$field`` for an absent field."""
+"""MISSING: the result of an expression with no value, such as a ``$get`` for an absent field."""
 
 from enum import Enum
 

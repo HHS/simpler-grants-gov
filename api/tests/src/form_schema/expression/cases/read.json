@@ -4,82 +4,82 @@
     {
       "name": "field",
       "input": { "country": "USA" },
-      "expression": { "$field": "country" },
+      "expression": { "$get": "country" },
       "output": "USA"
     },
     {
       "name": "nested field",
       "input": { "applicant": { "address": { "state": "MD" } } },
-      "expression": { "$field": "applicant.address.state" },
+      "expression": { "$get": "applicant.address.state" },
       "output": "MD"
     },
     {
       "name": "absent field",
       "input": {},
-      "expression": { "$field": "country" }
+      "expression": { "$get": "country" }
     },
     {
       "name": "field below absent object",
       "input": {},
-      "expression": { "$field": "applicant.name" }
+      "expression": { "$get": "applicant.name" }
     },
     {
       "name": "null field",
       "input": { "country": null },
-      "expression": { "$field": "country" },
+      "expression": { "$get": "country" },
       "output": null
     },
     {
       "name": "empty string field",
       "input": { "country": "" },
-      "expression": { "$field": "country" },
+      "expression": { "$get": "country" },
       "output": ""
     },
     {
       "name": "empty list field",
       "input": { "codes": [] },
-      "expression": { "$field": "codes" },
+      "expression": { "$get": "codes" },
       "output": []
     },
     {
       "name": "item",
       "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$field": "codes[0]" },
+      "expression": { "$get": "codes[0]" },
       "output": "A"
     },
     {
       "name": "item from end",
       "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$field": "codes[-1]" },
+      "expression": { "$get": "codes[-1]" },
       "output": "C"
     },
     {
       "name": "item past end",
       "input": { "codes": ["A"] },
-      "expression": { "$field": "codes[1]" }
+      "expression": { "$get": "codes[1]" }
     },
     {
       "name": "field of item",
       "input": { "sites": [{ "name": "Main" }, { "name": "Annex" }] },
-      "expression": { "$field": "sites[1].name" },
+      "expression": { "$get": "sites[1].name" },
       "output": "Annex"
     },
     {
       "name": "slice to end",
       "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$field": "codes[1:]" },
+      "expression": { "$get": "codes[1:]" },
       "output": ["B", "C"]
     },
     {
       "name": "slice with stop",
       "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$field": "codes[0:2]" },
+      "expression": { "$get": "codes[0:2]" },
       "output": ["A", "B"]
     },
     {
       "name": "slice from start",
       "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$field": "codes[:2]" },
+      "expression": { "$get": "codes[:2]" },
       "output": ["A", "B"]
     },
     {
@@ -109,15 +109,15 @@
     {
       "name": "list with absent entry",
       "input": { "b": 1 },
-      "expression": [{ "$field": "a" }, { "$field": "b" }],
+      "expression": [{ "$get": "a" }, { "$get": "b" }],
       "output": [null, 1]
     },
     {
       "name": "object",
       "input": { "applicant": { "name": "Ada", "state": "MD" } },
       "expression": {
-        "name": { "$field": "applicant.name" },
-        "address": { "state": { "$field": "applicant.state" } }
+        "name": { "$get": "applicant.name" },
+        "address": { "state": { "$get": "applicant.state" } }
       },
       "output": { "name": "Ada", "address": { "state": "MD" } }
     },
@@ -125,8 +125,8 @@
       "name": "object without absent keys",
       "input": { "name": "Ada" },
       "expression": {
-        "name": { "$field": "name" },
-        "phone": { "$field": "phone" }
+        "name": { "$get": "name" },
+        "phone": { "$get": "phone" }
       },
       "output": { "name": "Ada" }
     }

@@ -1,8 +1,8 @@
 """The shared words: one handler per ``$`` word, registered in ``WORDS``.
 
-$field      the value at a path
+$get        the value at a path
 $const      its argument, unevaluated
-$is         whether ``left op right`` holds
+$is         whether ``left operator right`` holds
 $and        whether every condition holds
 $or         whether any condition holds
 $not        whether a condition doesn't hold
@@ -36,8 +36,8 @@ from src.form_schema.expression.handlers.const import evaluate_const
 from src.form_schema.expression.handlers.count import evaluate_count
 from src.form_schema.expression.handlers.each import evaluate_each
 from src.form_schema.expression.handlers.exists import evaluate_exists
-from src.form_schema.expression.handlers.field import evaluate_field
 from src.form_schema.expression.handlers.filter import evaluate_filter
+from src.form_schema.expression.handlers.get import evaluate_get
 from src.form_schema.expression.handlers.logic import evaluate_and, evaluate_not, evaluate_or
 from src.form_schema.expression.handlers.match import evaluate_match
 from src.form_schema.expression.handlers.round import evaluate_round
@@ -45,7 +45,7 @@ from src.form_schema.expression.handlers.transform import evaluate_transform
 
 WORDS: Mapping[str, Handler] = MappingProxyType(
     {
-        "$field": evaluate_field,
+        "$get": evaluate_get,
         "$const": evaluate_const,
         "$is": evaluate_is,
         "$and": evaluate_and,

@@ -16,10 +16,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       },
@@ -33,7 +33,7 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "codes"
+            "$get": "codes"
           }
         }
       },
@@ -45,10 +45,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       }
@@ -61,10 +61,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       },
@@ -83,10 +83,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       },
@@ -100,10 +100,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       }
@@ -116,10 +116,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       },
@@ -133,10 +133,10 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
-            "$field": "amount"
+          "return": {
+            "$get": "amount"
           }
         }
       },
@@ -158,15 +158,15 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "lines"
+            "$get": "lines"
           },
-          "map": {
+          "return": {
             "$multiply": [
               {
-                "$field": "amount"
+                "$get": "amount"
               },
               {
-                "$field": "$$ROOT.rate"
+                "$get": "$$INPUT.rate"
               }
             ]
           }
@@ -187,15 +187,15 @@
       "expression": {
         "$each": {
           "items": {
-            "$field": "groups"
+            "$get": "groups"
           },
-          "map": {
+          "return": {
             "$each": {
               "items": {
-                "$field": "lines"
+                "$get": "lines"
               },
-              "map": {
-                "$field": "$$ROOT.label"
+              "return": {
+                "$get": "$$INPUT.label"
               }
             }
           }
@@ -220,14 +220,14 @@
       "expression": {
         "$filter": {
           "items": {
-            "$field": "people"
+            "$get": "people"
           },
           "where": {
             "$is": {
               "left": {
-                "$field": "role"
+                "$get": "role"
               },
-              "op": "eq",
+              "operator": "eq",
               "right": "PI"
             }
           }
@@ -257,16 +257,16 @@
       "expression": {
         "$filter": {
           "items": {
-            "$field": "people"
+            "$get": "people"
           },
           "where": {
             "$is": {
               "left": {
                 "$count": {
-                  "$field": "roles"
+                  "$get": "roles"
                 }
               },
-              "op": "gte",
+              "operator": "gte",
               "right": 1
             }
           }
@@ -285,11 +285,11 @@
       "expression": {
         "$filter": {
           "items": {
-            "$field": "people"
+            "$get": "people"
           },
           "where": {
             "$exists": {
-              "$field": "name"
+              "$get": "name"
             }
           }
         }
@@ -303,11 +303,11 @@
       "expression": {
         "$filter": {
           "items": {
-            "$field": "people"
+            "$get": "people"
           },
           "where": {
             "$exists": {
-              "$field": "name"
+              "$get": "name"
             }
           }
         }
@@ -332,16 +332,16 @@
       "expression": {
         "$filter": {
           "items": {
-            "$field": "people"
+            "$get": "people"
           },
           "where": {
             "$is": {
               "left": {
-                "$field": "role"
+                "$get": "role"
               },
-              "op": "eq",
+              "operator": "eq",
               "right": {
-                "$field": "$$ROOT.role"
+                "$get": "$$INPUT.role"
               }
             }
           }
@@ -368,7 +368,7 @@
       },
       "expression": {
         "$count": {
-          "$field": "people"
+          "$get": "people"
         }
       },
       "output": 2
@@ -378,7 +378,7 @@
       "input": {},
       "expression": {
         "$count": {
-          "$field": "people"
+          "$get": "people"
         }
       },
       "output": 0
@@ -397,10 +397,10 @@
         "$count": {
           "$each": {
             "items": {
-              "$field": "people"
+              "$get": "people"
             },
-            "map": {
-              "$field": "name"
+            "return": {
+              "$get": "name"
             }
           }
         }
@@ -414,7 +414,7 @@
       },
       "expression": {
         "$count": {
-          "$field": "codes"
+          "$get": "codes"
         }
       },
       "output": 3
@@ -426,7 +426,7 @@
       },
       "expression": {
         "$count": {
-          "$field": "people"
+          "$get": "people"
         }
       },
       "output": 0
@@ -438,7 +438,7 @@
       },
       "expression": {
         "$count": {
-          "$field": "people"
+          "$get": "people"
         }
       },
       "error": true
