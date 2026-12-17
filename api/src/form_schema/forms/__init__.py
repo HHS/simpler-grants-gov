@@ -8,13 +8,17 @@ from .attachments_generated import FORM as AttachmentsGenerated_v1_2
 from .budget_narrative_attachment import BudgetNarrativeAttachment_v1_2
 from .budget_narrative_generated import FORM as BudgetNarrativeGenerated_v1_2
 from .cd511 import CD511_v1_1
+from .cd511_generated import FORM as CD511Generated_v1_1
 from .ed_abstract_form_generated import FORM as EDAbstractGenerated_v1_1
 from .epa_form_4700_4 import EPA_FORM_4700_4_v5_0
 from .epa_key_contacts import EPA_KEY_CONTACT_v2_0
 from .epa_key_contacts_generated import FORM as EPAKeyContactsGenerated_v2_0
+from .fra_f_30_generated import FORM as FRAF30Generated_v1_0
 from .gg_lobbying_form import GG_LobbyingForm_v1_1
+from .grants_gov_lobbying_generated import FORM as GGLobbyingGenerated_v1_1
 from .key_contacts import KeyContacts_v2_0
 from .key_contacts_generated import FORM as KeyContactsGenerated_v2_0
+from .labor_standards_generated import FORM as LaborStandardsGenerated_v1_0
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
 from .nsf_deviation_authorization_generated import FORM as NSFDeviationAuthorization_v1_1
 from .nsf_key_person_expanded_generated import FORM as NSFKeyPersonExpandedGenerated_v3_3
@@ -113,6 +117,10 @@ _ALL_FORMS: list[Form] = [
     SF424BGenerated_v1_1,
     SF424DMandatoryGenerated_v1_1,
     SF424DGenerated_v1_1,
+    LaborStandardsGenerated_v1_0,
+    FRAF30Generated_v1_0,
+    GGLobbyingGenerated_v1_1,
+    CD511Generated_v1_1,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -152,6 +160,10 @@ GENERATED_FORMS: list[Form] = [
     SF424BGenerated_v1_1,
     SF424DMandatoryGenerated_v1_1,
     SF424DGenerated_v1_1,
+    LaborStandardsGenerated_v1_0,
+    FRAF30Generated_v1_0,
+    GGLobbyingGenerated_v1_1,
+    CD511Generated_v1_1,
 ]
 
 

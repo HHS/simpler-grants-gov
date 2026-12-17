@@ -18,11 +18,15 @@ from tests.src.form_schema.parity.xml.diffs import (
     attachments_generated,
     budget_narrative_attachment,
     budget_narrative_generated,
+    cd511_generated,
     ed_abstract_form_generated,
     epa_key_contacts,
     epa_key_contacts_generated,
+    fra_f_30_generated,
+    grants_gov_lobbying_generated,
     key_contacts,
     key_contacts_generated,
+    labor_standards_generated,
     nasa_pi_and_aor_generated,
     nsf_deviation_authorization_generated,
     nsf_key_person_expanded_generated,
@@ -102,6 +106,10 @@ DIFFS = [
     sf424b_generated.DIFF,
     sf424d_mandatory_generated.DIFF,
     sf424d_generated.DIFF,
+    labor_standards_generated.DIFF,
+    fra_f_30_generated.DIFF,
+    grants_gov_lobbying_generated.DIFF,
+    cd511_generated.DIFF,
 ]
 
 
