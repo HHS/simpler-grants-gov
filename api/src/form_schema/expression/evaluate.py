@@ -33,8 +33,8 @@ def evaluate(
     ``$transform`` calls, by name. A number computed by a math word is a ``Decimal``.
 
     Raises:
-        ExpressionError: for an expression that isn't valid, a ``$match`` value with no case
-            and no default, or a ``$transform`` name that isn't in ``transforms``.
+        ExpressionError: for an expression that isn't valid, a ``$lookup`` value that's a list,
+            or a ``$transform`` name that isn't in ``transforms``.
     """
     context = Context(
         scope=data if scope is None else scope,

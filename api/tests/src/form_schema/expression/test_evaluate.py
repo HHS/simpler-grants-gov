@@ -74,8 +74,8 @@ class TestErrors:
             evaluate(expression, {})
 
     def test_error_names_expression_location(self):
-        expression = {"total": {"$sum": [1, {"$match": {"value": "z", "case": {"a": 1}}}]}}
-        with pytest.raises(ExpressionError, match=r"^\$\.total\.\$sum\[1\]\.\$match: no case"):
+        expression = {"total": {"$sum": [1, {"$lookup": {"value": [1], "in": {"a": 1}}}]}}
+        with pytest.raises(ExpressionError, match=r"^\$\.total\.\$sum\[1\]\.\$lookup: value must"):
             evaluate(expression, {})
 
     def test_transform_parameter_error_raises_transformation_error(self):

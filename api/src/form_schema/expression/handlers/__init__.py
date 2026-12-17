@@ -11,7 +11,7 @@ $each       each item of a list, mapped
 $filter     the items of a list a condition holds for
 $count      the number of a list's items
 $if         ``then`` or ``else``, as a condition holds
-$match      the ``case`` entry for a value, or ``default``
+$lookup     the entry of ``in`` keyed by a value, or ``else``
 $sum        the sum of a list's numbers
 $subtract   ``value`` minus each of ``minus``
 $multiply   the product of a list's numbers
@@ -39,7 +39,7 @@ from src.form_schema.expression.handlers.exists import evaluate_exists
 from src.form_schema.expression.handlers.filter import evaluate_filter
 from src.form_schema.expression.handlers.get import evaluate_get
 from src.form_schema.expression.handlers.logic import evaluate_and, evaluate_not, evaluate_or
-from src.form_schema.expression.handlers.match import evaluate_match
+from src.form_schema.expression.handlers.lookup import evaluate_lookup
 from src.form_schema.expression.handlers.round import evaluate_round
 from src.form_schema.expression.handlers.transform import evaluate_transform
 
@@ -56,7 +56,7 @@ WORDS: Mapping[str, Handler] = MappingProxyType(
         "$filter": evaluate_filter,
         "$count": evaluate_count,
         "$if": evaluate_if,
-        "$match": evaluate_match,
+        "$lookup": evaluate_lookup,
         "$sum": evaluate_sum,
         "$subtract": evaluate_subtract,
         "$multiply": evaluate_multiply,
