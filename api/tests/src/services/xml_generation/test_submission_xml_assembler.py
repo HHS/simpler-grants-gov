@@ -642,18 +642,6 @@ class TestSubmissionXMLAssembler:
         assert xml_string
         self._assert_hash_matches_forms_content(xml_string)
 
-    def test_compute_forms_hash_deterministic(
-        self, sample_application, sample_application_submission
-    ):
-        """Test that _compute_forms_hash produces the same hash for the same input."""
-        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
-
-        form_xml = '<root xmlns="http://example.com"><child>data</child></root>'
-        hash1 = assembler._compute_forms_hash([form_xml])
-        hash2 = assembler._compute_forms_hash([form_xml])
-
-        assert hash1 == hash2
-
     def test_compute_forms_hash_differs_for_different_content(
         self, sample_application, sample_application_submission
     ):
@@ -664,6 +652,34 @@ class TestSubmissionXMLAssembler:
         hash2 = assembler._compute_forms_hash(['<root xmlns="http://example.com"><a>2</a></root>'])
 
         assert hash1 != hash2
+
+    def test_compute_forms_hash_known_answer(
+        self, sample_application, sample_application_submission
+    ):
+        """Known-answer test: verify that C14N + SHA-1 produces the expected hard-coded hash.
+
+        The expected value was computed by running exclusive XML canonicalization (C14N) on
+        a <grant:Forms> element wrapping the form XML below, then taking SHA-1 of the C14N
+        bytes and base64-encoding the digest. It is pinned here so that any change to the
+        canonicalization or hashing logic causes this test to fail.
+
+        Note: exclusive C14N only serialises namespaces actually used by each element, so
+        globLib does not appear in the canonical form even though it is declared in the input.
+        """
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+
+        form_xml = (
+            "<SF424_Short_3_0:SF424_Short_3_0"
+            ' xmlns:SF424_Short_3_0="http://apply.grants.gov/forms/SF424_Short_3_0-V3.0"'
+            ' xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0"'
+            ' SF424_Short_3_0:FormVersion="3.0">'
+            "<SF424_Short_3_0:AgencyName>Test Agency</SF424_Short_3_0:AgencyName>"
+            "</SF424_Short_3_0:SF424_Short_3_0>"
+        )
+
+        result = assembler._compute_forms_hash([form_xml])
+
+        assert result == "vRNFB8yO5qZ0iSN3UGR2TKOBfzc="
 
     def test_parse_xml_string_valid(self, sample_application, sample_application_submission):
         """Test parsing a valid XML string."""
