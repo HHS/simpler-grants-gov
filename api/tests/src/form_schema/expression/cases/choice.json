@@ -147,6 +147,31 @@
         }
       },
       "output": "Blank first"
+    },
+    {
+      "name": "if absent condition selects else",
+      "input": { "contact": "B" },
+      "expression": {
+        "$if": {
+          "condition": { "$get": "same" },
+          "then": "A",
+          "else": { "$get": "contact" }
+        }
+      },
+      "output": "B"
+    },
+    {
+      "name": "if absent condition without else",
+      "input": {},
+      "expression": { "$if": { "condition": { "$get": "same" }, "then": "A" } }
+    },
+    {
+      "name": "if null condition",
+      "input": { "same": null },
+      "expression": {
+        "$if": { "condition": { "$get": "same" }, "then": "A", "else": "B" }
+      },
+      "error": true
     }
   ]
 }

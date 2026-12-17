@@ -532,6 +532,243 @@
         }
       },
       "output": true
+    },
+    {
+      "name": "not of absent value",
+      "input": {},
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not of false",
+      "input": {
+        "agrees": false
+      },
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not of null",
+      "input": {
+        "agrees": null
+      },
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "not of string",
+      "input": {
+        "agrees": "yes"
+      },
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "and with absent entry",
+      "input": {
+        "isUS": true
+      },
+      "expression": {
+        "$and": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "and with only absent entries",
+      "input": {},
+      "expression": {
+        "$and": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "and with null entry",
+      "input": {
+        "isUS": true,
+        "hasZip": null
+      },
+      "expression": {
+        "$and": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "or with absent entry",
+      "input": {
+        "hasZip": true
+      },
+      "expression": {
+        "$or": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "or with only absent entries",
+      "input": {},
+      "expression": {
+        "$or": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "or with null entry",
+      "input": {
+        "isUS": null
+      },
+      "expression": {
+        "$or": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "and of list field",
+      "input": {
+        "checks": [true, true]
+      },
+      "expression": {
+        "$and": {
+          "$get": "checks"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "and of absent list",
+      "input": {},
+      "expression": {
+        "$and": {
+          "$get": "checks"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "or of absent list",
+      "input": {},
+      "expression": {
+        "$or": {
+          "$get": "checks"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "and of null list",
+      "input": {
+        "checks": null
+      },
+      "expression": {
+        "$and": {
+          "$get": "checks"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "and over each with missing item",
+      "input": {
+        "lines": [
+          {
+            "done": true
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$and": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "done"
+            }
+          }
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "or over each with missing item",
+      "input": {
+        "lines": [
+          {},
+          {
+            "done": true
+          }
+        ]
+      },
+      "expression": {
+        "$or": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "done"
+            }
+          }
+        }
+      },
+      "output": true
     }
   ]
 }

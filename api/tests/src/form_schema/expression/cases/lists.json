@@ -687,6 +687,58 @@
         }
       },
       "output": [1, null]
+    },
+    {
+      "name": "filter excludes item with absent where",
+      "input": {
+        "people": [
+          {
+            "name": "Ada",
+            "active": true
+          },
+          {
+            "name": "Grace"
+          }
+        ]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$get": "people"
+          },
+          "where": {
+            "$get": "active"
+          }
+        }
+      },
+      "output": [
+        {
+          "name": "Ada",
+          "active": true
+        }
+      ]
+    },
+    {
+      "name": "filter where null",
+      "input": {
+        "people": [
+          {
+            "name": "Ada",
+            "active": null
+          }
+        ]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$get": "people"
+          },
+          "where": {
+            "$get": "active"
+          }
+        }
+      },
+      "error": true
     }
   ]
 }
