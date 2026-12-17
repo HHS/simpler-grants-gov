@@ -1,0 +1,447 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "each with map",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {
+            "amount": 2
+          }
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      },
+      "output": [1, 2]
+    },
+    {
+      "name": "each without map",
+      "input": {
+        "codes": ["A", "B"]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "codes"
+          }
+        }
+      },
+      "output": ["A", "B"]
+    },
+    {
+      "name": "each over absent list",
+      "input": {},
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      }
+    },
+    {
+      "name": "each over empty list",
+      "input": {
+        "lines": []
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      },
+      "output": []
+    },
+    {
+      "name": "each writes null for item mapped to no value",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      },
+      "output": [1, null]
+    },
+    {
+      "name": "each over null list",
+      "input": {
+        "lines": null
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      }
+    },
+    {
+      "name": "each over empty string list",
+      "input": {
+        "lines": ""
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "each over value that isn't list",
+      "input": {
+        "lines": 5
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$field": "amount"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "each reads root",
+      "input": {
+        "rate": 2,
+        "lines": [
+          {
+            "amount": 1
+          },
+          {
+            "amount": 3
+          }
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "lines"
+          },
+          "map": {
+            "$multiply": [
+              {
+                "$field": "amount"
+              },
+              {
+                "$field": "$$ROOT.rate"
+              }
+            ]
+          }
+        }
+      },
+      "output": [2, 6]
+    },
+    {
+      "name": "each reads root inside nested each",
+      "input": {
+        "label": "x",
+        "groups": [
+          {
+            "lines": [{}, {}]
+          }
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$field": "groups"
+          },
+          "map": {
+            "$each": {
+              "items": {
+                "$field": "lines"
+              },
+              "map": {
+                "$field": "$$ROOT.label"
+              }
+            }
+          }
+        }
+      },
+      "output": [["x", "x"]]
+    },
+    {
+      "name": "filter",
+      "input": {
+        "people": [
+          {
+            "name": "Ada",
+            "role": "PI"
+          },
+          {
+            "name": "Grace",
+            "role": "Other"
+          }
+        ]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$field": "people"
+          },
+          "where": {
+            "$compare": {
+              "value": {
+                "$field": "role"
+              },
+              "op": "=",
+              "to": "PI"
+            }
+          }
+        }
+      },
+      "output": [
+        {
+          "name": "Ada",
+          "role": "PI"
+        }
+      ]
+    },
+    {
+      "name": "filter where any expression",
+      "input": {
+        "people": [
+          {
+            "name": "Ada",
+            "roles": ["PI", "Other"]
+          },
+          {
+            "name": "Grace",
+            "roles": []
+          }
+        ]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$field": "people"
+          },
+          "where": {
+            "$compare": {
+              "value": {
+                "$count": {
+                  "$field": "roles"
+                }
+              },
+              "op": ">=",
+              "to": 1
+            }
+          }
+        }
+      },
+      "output": [
+        {
+          "name": "Ada",
+          "roles": ["PI", "Other"]
+        }
+      ]
+    },
+    {
+      "name": "filter over absent list",
+      "input": {},
+      "expression": {
+        "$filter": {
+          "items": {
+            "$field": "people"
+          },
+          "where": {
+            "$exists": {
+              "$field": "name"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "filter over value that isn't list",
+      "input": {
+        "people": "Ada"
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$field": "people"
+          },
+          "where": {
+            "$exists": {
+              "$field": "name"
+            }
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "filter reads root",
+      "input": {
+        "role": "PI",
+        "people": [
+          {
+            "name": "Ada",
+            "role": "PI"
+          },
+          {
+            "name": "Grace",
+            "role": "Other"
+          }
+        ]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$field": "people"
+          },
+          "where": {
+            "$compare": {
+              "value": {
+                "$field": "role"
+              },
+              "op": "=",
+              "to": {
+                "$field": "$$ROOT.role"
+              }
+            }
+          }
+        }
+      },
+      "output": [
+        {
+          "name": "Ada",
+          "role": "PI"
+        }
+      ]
+    },
+    {
+      "name": "count",
+      "input": {
+        "people": [
+          {
+            "name": "Ada"
+          },
+          {
+            "name": "Grace"
+          }
+        ]
+      },
+      "expression": {
+        "$count": {
+          "$field": "people"
+        }
+      },
+      "output": 2
+    },
+    {
+      "name": "count of absent list",
+      "input": {},
+      "expression": {
+        "$count": {
+          "$field": "people"
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "count counts items mapped to no value",
+      "input": {
+        "people": [
+          {
+            "name": "Ada"
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$count": {
+          "$each": {
+            "items": {
+              "$field": "people"
+            },
+            "map": {
+              "$field": "name"
+            }
+          }
+        }
+      },
+      "output": 2
+    },
+    {
+      "name": "count counts blank items",
+      "input": {
+        "codes": [null, "", []]
+      },
+      "expression": {
+        "$count": {
+          "$field": "codes"
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "count of null list",
+      "input": {
+        "people": null
+      },
+      "expression": {
+        "$count": {
+          "$field": "people"
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "count of value that isn't list",
+      "input": {
+        "people": "Ada"
+      },
+      "expression": {
+        "$count": {
+          "$field": "people"
+        }
+      },
+      "error": true
+    }
+  ]
+}

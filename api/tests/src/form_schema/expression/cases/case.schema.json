@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Expression cases",
+  "description": "Cases every expression runtime runs: evaluate `expression` against `input` and compare the result with `output`. A case without `output` or `error` expects no value.",
+  "type": "object",
+  "required": ["cases"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "input", "expression"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the case checks, unique within its file."
+          },
+          "input": {
+            "description": "The answers `$field` paths are read from."
+          },
+          "expression": {
+            "description": "The `$`-JSON to evaluate."
+          },
+          "output": {
+            "description": "The expected value."
+          },
+          "error": {
+            "const": true,
+            "description": "Evaluating the expression is an error, such as a $match value with no case and no default."
+          }
+        },
+        "not": { "required": ["output", "error"] }
+      }
+    }
+  }
+}

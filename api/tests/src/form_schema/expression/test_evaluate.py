@@ -1,0 +1,78 @@
+"""Engine behavior the shared expression cases don't cover."""
+
+from decimal import Decimal
+
+import pytest
+
+from src.form_schema.expression import MISSING, ExpressionError, evaluate
+from src.services.xml_generation.value_transformers import ValueTransformationError
+
+
+class TestWords:
+
+    def test_const_returns_literal_object(self):
+        assert evaluate({"$const": {"$field": "x"}}, {}) == {"$field": "x"}
+
+    def test_transform_applies_registered_transform(self):
+        expression = {"$transform": {"name": "boolean_to_yes_no", "value": {"$field": "x"}}}
+        assert evaluate(expression, {"x": False}) == "N: No"
+
+    def test_math_returns_exact_decimal(self):
+        expression = {"$sum": [{"$field": "a"}, {"$field": "b"}]}
+        assert evaluate(expression, {"a": 0.1, "b": 0.2}) == Decimal("0.3")
+
+    def test_decimal_strings_compare_as_strings(self):
+        expression = {"$compare": {"value": "9.00", "op": "<", "to": "10.00"}}
+        assert evaluate(expression, {}) is False
+
+
+class TestScope:
+
+    def test_root_path_reads_data_from_given_scope(self):
+        data = {"rate": 2, "lines": [{"amount": 3}]}
+        expression = {"$field": "$$ROOT.rate"}
+        assert evaluate(expression, data, scope=data["lines"][0]) == 2
+
+    def test_current_path_reads_scope(self):
+        assert evaluate({"$field": "$$CURRENT.amount"}, {}, scope={"amount": 3}) == 3
+
+
+class TestStructure:
+
+    def test_structure_leaves_out_missing_values(self):
+        structure = {"name": {"$field": "name"}, "title": {"$field": "title"}}
+        assert evaluate(structure, {"name": "Ada"}) == {"name": "Ada"}
+
+    def test_structure_without_values_is_missing(self):
+        structure = {"contact": {"name": {"$field": "name"}}}
+        assert evaluate(structure, {}) is MISSING
+
+
+class TestErrors:
+
+    @pytest.mark.parametrize(
+        "expression",
+        [
+            pytest.param({"$unknown": 1}, id="unknown word"),
+            pytest.param({"$field": "x", "other": 1}, id="word beside other keys"),
+            pytest.param({"$field": "$$TARGET.x"}, id="unsupported root"),
+            pytest.param({"$field": "sites[1:].name"}, id="range before last step"),
+            pytest.param({"$compare": {"value": 1, "op": "~", "to": 1}}, id="unknown op"),
+            pytest.param({"$when": {"then": 1}}, id="missing condition"),
+        ],
+    )
+    def test_invalid_expression_raises_error(self, expression):
+        with pytest.raises(ExpressionError):
+            evaluate(expression, {})
+
+    def test_error_names_expression_location(self):
+        expression = {"total": {"$sum": [1, {"$match": {"value": "z", "case": {"a": 1}}}]}}
+        with pytest.raises(ExpressionError, match=r"^\$\.total\.\$sum\[1\]\.\$match: no case"):
+            evaluate(expression, {})
+
+    def test_transform_parameter_error_raises_transformation_error(self):
+        expression = {
+            "$transform": {"name": "boolean_to_yes_no", "value": True, "params": {"x": 1}}
+        }
+        with pytest.raises(ValueTransformationError):
+            evaluate(expression, {})

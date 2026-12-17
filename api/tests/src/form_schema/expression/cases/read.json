@@ -1,0 +1,110 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "field",
+      "input": { "country": "USA" },
+      "expression": { "$field": "country" },
+      "output": "USA"
+    },
+    {
+      "name": "nested field",
+      "input": { "applicant": { "address": { "state": "MD" } } },
+      "expression": { "$field": "applicant.address.state" },
+      "output": "MD"
+    },
+    {
+      "name": "absent field",
+      "input": {},
+      "expression": { "$field": "country" }
+    },
+    {
+      "name": "field below absent object",
+      "input": {},
+      "expression": { "$field": "applicant.name" }
+    },
+    {
+      "name": "null field",
+      "input": { "country": null },
+      "expression": { "$field": "country" },
+      "output": null
+    },
+    {
+      "name": "empty string field",
+      "input": { "country": "" },
+      "expression": { "$field": "country" },
+      "output": ""
+    },
+    {
+      "name": "empty list field",
+      "input": { "codes": [] },
+      "expression": { "$field": "codes" },
+      "output": []
+    },
+    {
+      "name": "item",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$field": "codes[0]" },
+      "output": "A"
+    },
+    {
+      "name": "item from end",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$field": "codes[-1]" },
+      "output": "C"
+    },
+    {
+      "name": "item past end",
+      "input": { "codes": ["A"] },
+      "expression": { "$field": "codes[1]" }
+    },
+    {
+      "name": "field of item",
+      "input": { "sites": [{ "name": "Main" }, { "name": "Annex" }] },
+      "expression": { "$field": "sites[1].name" },
+      "output": "Annex"
+    },
+    {
+      "name": "slice to end",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$field": "codes[1:]" },
+      "output": ["B", "C"]
+    },
+    {
+      "name": "slice with stop",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$field": "codes[0:2]" },
+      "output": ["A", "B"]
+    },
+    {
+      "name": "slice from start",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$field": "codes[:2]" },
+      "output": ["A", "B"]
+    },
+    {
+      "name": "string literal",
+      "input": {},
+      "expression": "USA",
+      "output": "USA"
+    },
+    {
+      "name": "number literal",
+      "input": {},
+      "expression": 5,
+      "output": 5
+    },
+    {
+      "name": "null literal",
+      "input": {},
+      "expression": null,
+      "output": null
+    },
+    {
+      "name": "list of literals",
+      "input": {},
+      "expression": ["A", "B"],
+      "output": ["A", "B"]
+    }
+  ]
+}

@@ -1,0 +1,661 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "sum",
+      "input": {
+        "federal": 100,
+        "nonFederal": 50
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$field": "federal"
+          },
+          {
+            "$field": "nonFederal"
+          }
+        ]
+      },
+      "output": 150
+    },
+    {
+      "name": "sum skips absent values",
+      "input": {
+        "federal": 100
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$field": "federal"
+          },
+          {
+            "$field": "nonFederal"
+          }
+        ]
+      },
+      "output": 100
+    },
+    {
+      "name": "sum of absent values",
+      "input": {},
+      "expression": {
+        "$sum": [
+          {
+            "$field": "federal"
+          },
+          {
+            "$field": "nonFederal"
+          }
+        ]
+      },
+      "output": 0
+    },
+    {
+      "name": "sum over list",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {
+            "amount": 2
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$field": "lines"
+            },
+            "map": {
+              "$field": "amount"
+            }
+          }
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "sum over absent list",
+      "input": {},
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$field": "lines"
+            },
+            "map": {
+              "$field": "amount"
+            }
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "sum of decimal strings",
+      "input": {
+        "federal": "100.50",
+        "nonFederal": "50.25"
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$field": "federal"
+          },
+          {
+            "$field": "nonFederal"
+          }
+        ]
+      },
+      "output": 150.75
+    },
+    {
+      "name": "sum skips blank values",
+      "input": {
+        "federal": 100,
+        "nonFederal": "",
+        "other": null,
+        "codes": []
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$field": "federal"
+          },
+          {
+            "$field": "nonFederal"
+          },
+          {
+            "$field": "other"
+          },
+          {
+            "$field": "codes"
+          }
+        ]
+      },
+      "output": 100
+    },
+    {
+      "name": "sum of value that isn't number",
+      "input": {
+        "federal": 100,
+        "nonFederal": "hello"
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$field": "federal"
+          },
+          {
+            "$field": "nonFederal"
+          }
+        ]
+      },
+      "output": 100
+    },
+    {
+      "name": "sum of empty list",
+      "input": {
+        "lines": []
+      },
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$field": "lines"
+            },
+            "map": {
+              "$field": "amount"
+            }
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "sum of value that isn't list",
+      "input": {
+        "lines": 5
+      },
+      "expression": {
+        "$sum": {
+          "$field": "lines"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "sum of empty string list",
+      "input": {
+        "lines": ""
+      },
+      "expression": {
+        "$sum": {
+          "$field": "lines"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "subtract",
+      "input": {
+        "total": 100,
+        "federal": 60,
+        "other": 10
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            },
+            {
+              "$field": "other"
+            }
+          ]
+        }
+      },
+      "output": 30
+    },
+    {
+      "name": "subtract absent value",
+      "input": {
+        "total": 100
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            }
+          ]
+        }
+      },
+      "output": 100
+    },
+    {
+      "name": "subtract from absent value",
+      "input": {
+        "federal": 60
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            }
+          ]
+        }
+      },
+      "output": -60
+    },
+    {
+      "name": "subtract null value",
+      "input": {
+        "total": 100,
+        "federal": null
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            }
+          ]
+        }
+      },
+      "output": 100
+    },
+    {
+      "name": "subtract blank values",
+      "input": {
+        "total": "",
+        "federal": []
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            }
+          ]
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "subtract value that isn't number",
+      "input": {
+        "total": 100,
+        "federal": "hello"
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            }
+          ]
+        }
+      },
+      "output": 100
+    },
+    {
+      "name": "subtract from value that isn't number",
+      "input": {
+        "total": "hello",
+        "federal": 60
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$field": "total"
+          },
+          "minus": [
+            {
+              "$field": "federal"
+            }
+          ]
+        }
+      },
+      "output": -60
+    },
+    {
+      "name": "multiply",
+      "input": {
+        "quantity": 3,
+        "price": 4
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$field": "quantity"
+          },
+          {
+            "$field": "price"
+          }
+        ]
+      },
+      "output": 12
+    },
+    {
+      "name": "multiply absent value",
+      "input": {
+        "quantity": 3
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$field": "quantity"
+          },
+          {
+            "$field": "price"
+          }
+        ]
+      },
+      "output": 0
+    },
+    {
+      "name": "multiply null value",
+      "input": {
+        "quantity": 3,
+        "price": null
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$field": "quantity"
+          },
+          {
+            "$field": "price"
+          }
+        ]
+      },
+      "output": 0
+    },
+    {
+      "name": "multiply value that isn't number",
+      "input": {
+        "quantity": 3,
+        "price": "hello"
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$field": "quantity"
+          },
+          {
+            "$field": "price"
+          }
+        ]
+      },
+      "output": 0
+    },
+    {
+      "name": "multiply decimal strings",
+      "input": {
+        "quantity": "3",
+        "price": "0.5"
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$field": "quantity"
+          },
+          {
+            "$field": "price"
+          }
+        ]
+      },
+      "output": 1.5
+    },
+    {
+      "name": "multiply empty list",
+      "input": {
+        "lines": []
+      },
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$field": "lines"
+            },
+            "map": {
+              "$field": "amount"
+            }
+          }
+        }
+      },
+      "output": 1
+    },
+    {
+      "name": "multiply absent list",
+      "input": {},
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$field": "lines"
+            },
+            "map": {
+              "$field": "amount"
+            }
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "multiply value that isn't list",
+      "input": {
+        "lines": 5
+      },
+      "expression": {
+        "$multiply": {
+          "$field": "lines"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide",
+      "input": {
+        "served": 30,
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      },
+      "output": 0.75
+    },
+    {
+      "name": "divide by zero",
+      "input": {
+        "served": 30,
+        "eligible": 0
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide by absent value",
+      "input": {
+        "served": 30
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide by value that isn't number",
+      "input": {
+        "served": 30,
+        "eligible": "hello"
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide absent value",
+      "input": {
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "divide blank value",
+      "input": {
+        "served": "",
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "divide by blank value",
+      "input": {
+        "served": 30,
+        "eligible": ""
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide value that isn't number",
+      "input": {
+        "served": "hello",
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$field": "served"
+          },
+          "by": {
+            "$field": "eligible"
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "round half up",
+      "input": {
+        "share": 2.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "round to places",
+      "input": {
+        "share": 0.125
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          },
+          "places": 2
+        }
+      },
+      "output": 0.13
+    },
+    {
+      "name": "round absent value",
+      "input": {},
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      }
+    }
+  ]
+}

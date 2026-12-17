@@ -1,0 +1,141 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "when condition holds",
+      "input": { "type": "Revision", "code": "A" },
+      "expression": {
+        "$when": {
+          "condition": {
+            "$compare": {
+              "value": { "$field": "type" },
+              "op": "=",
+              "to": "Revision"
+            }
+          },
+          "then": { "$field": "code" }
+        }
+      },
+      "output": "A"
+    },
+    {
+      "name": "when condition fails",
+      "input": { "type": "New", "code": "A" },
+      "expression": {
+        "$when": {
+          "condition": {
+            "$compare": {
+              "value": { "$field": "type" },
+              "op": "=",
+              "to": "Revision"
+            }
+          },
+          "then": { "$field": "code" }
+        }
+      }
+    },
+    {
+      "name": "when condition fails with else",
+      "input": { "options": ["b"] },
+      "expression": {
+        "$when": {
+          "condition": {
+            "$compare": {
+              "value": { "$field": "options" },
+              "op": "contains",
+              "to": "a"
+            }
+          },
+          "then": "Y: Yes",
+          "else": "N: No"
+        }
+      },
+      "output": "N: No"
+    },
+    {
+      "name": "match",
+      "input": { "review": "c" },
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed", "c": "Not covered" }
+        }
+      },
+      "output": "Not covered"
+    },
+    {
+      "name": "match boolean key",
+      "input": { "agreed": true },
+      "expression": {
+        "$match": {
+          "value": { "$field": "agreed" },
+          "case": { "true": "Y: Yes", "false": "N: No" }
+        }
+      },
+      "output": "Y: Yes"
+    },
+    {
+      "name": "match default",
+      "input": { "review": "z", "other": "Other review" },
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed" },
+          "default": { "$field": "other" }
+        }
+      },
+      "output": "Other review"
+    },
+    {
+      "name": "match absent value",
+      "input": {},
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed" }
+        }
+      }
+    },
+    {
+      "name": "match null value",
+      "input": { "review": null },
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed" }
+        }
+      }
+    },
+    {
+      "name": "match empty string value",
+      "input": { "review": "" },
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed" }
+        }
+      }
+    },
+    {
+      "name": "match empty list value",
+      "input": { "review": [] },
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed" }
+        }
+      }
+    },
+    {
+      "name": "match unlisted value without default",
+      "input": { "review": "z" },
+      "expression": {
+        "$match": {
+          "value": { "$field": "review" },
+          "case": { "a": "Reviewed" }
+        }
+      },
+      "error": true
+    }
+  ]
+}

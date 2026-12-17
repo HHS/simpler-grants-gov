@@ -1,0 +1,20 @@
+"""``$each {items, map?}``: each item of a list replaced by ``map``, read against the item.
+An item ``map`` gives MISSING for is ``None``, so items keep their positions. MISSING for no
+list."""
+
+from typing import Any
+
+from src.form_schema.expression.context import Context
+from src.form_schema.expression.handlers.arguments import list_value, object_argument
+from src.form_schema.expression.missing import MISSING
+
+
+def evaluate_each(argument: Any, context: Context) -> Any:
+    argument = object_argument(argument, context, "items")
+    items = list_value(context.evaluate(argument["items"], "items"), context)
+    if items is None:
+        return MISSING
+    if "map" not in argument:
+        return items
+    mapped = (context.evaluate(argument["map"], f"map[{i}]", item) for i, item in enumerate(items))
+    return [None if value is MISSING else value for value in mapped]

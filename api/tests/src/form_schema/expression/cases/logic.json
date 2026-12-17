@@ -1,0 +1,492 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "equals",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "country"
+          },
+          "op": "=",
+          "to": "USA"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not equals",
+      "input": {
+        "country": "CAN"
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "country"
+          },
+          "op": "!=",
+          "to": "USA"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not equals with absent value",
+      "input": {},
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "country"
+          },
+          "op": "!=",
+          "to": "USA"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "equals null",
+      "input": {
+        "country": null
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "country"
+          },
+          "op": "=",
+          "to": null
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "boolean doesn't equal number",
+      "input": {
+        "agreed": true
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "agreed"
+          },
+          "op": "=",
+          "to": 1
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "less than",
+      "input": {
+        "count": 3
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "count"
+          },
+          "op": "<",
+          "to": 5
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "less than or equal",
+      "input": {
+        "count": 5
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "count"
+          },
+          "op": "<=",
+          "to": 5
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "greater than",
+      "input": {
+        "count": 5
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "count"
+          },
+          "op": ">",
+          "to": 5
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "dates in order",
+      "input": {
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "end"
+          },
+          "op": ">=",
+          "to": {
+            "$field": "start"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in",
+      "input": {
+        "state": "MD"
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "state"
+          },
+          "op": "in",
+          "to": ["MD", "VA"]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in matches empty list",
+      "input": {
+        "codes": []
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "codes"
+          },
+          "op": "in",
+          "to": [null, "", []]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in matches list by its items",
+      "input": {
+        "codes": ["A"]
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "codes"
+          },
+          "op": "in",
+          "to": [["A"], ["B"]]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "contains",
+      "input": {
+        "codes": ["A", "E"]
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$field": "codes"
+          },
+          "op": "contains",
+          "to": "E"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "count compared",
+      "input": {
+        "people": [{}, {}, {}]
+      },
+      "expression": {
+        "$compare": {
+          "value": {
+            "$count": {
+              "$field": "people"
+            }
+          },
+          "op": ">=",
+          "to": 3
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exists",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$exists": {
+          "$field": "country"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exists with absent value",
+      "input": {},
+      "expression": {
+        "$exists": {
+          "$field": "country"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "exists with empty string",
+      "input": {
+        "country": ""
+      },
+      "expression": {
+        "$exists": {
+          "$field": "country"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "and",
+      "input": {
+        "country": "CAN"
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$compare": {
+              "value": {
+                "$field": "country"
+              },
+              "op": "!=",
+              "to": "USA"
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "or",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$or": [
+          {
+            "$compare": {
+              "value": {
+                "$field": "country"
+              },
+              "op": "=",
+              "to": "CAN"
+            }
+          },
+          {
+            "$compare": {
+              "value": {
+                "$field": "country"
+              },
+              "op": "=",
+              "to": "USA"
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "not",
+      "input": {},
+      "expression": {
+        "$not": {
+          "$exists": {
+            "$field": "country"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "answered with absent value",
+      "input": {},
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$not": {
+              "$compare": {
+                "value": {
+                  "$field": "country"
+                },
+                "op": "in",
+                "to": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with null",
+      "input": {
+        "country": null
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$not": {
+              "$compare": {
+                "value": {
+                  "$field": "country"
+                },
+                "op": "in",
+                "to": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with empty string",
+      "input": {
+        "country": ""
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$not": {
+              "$compare": {
+                "value": {
+                  "$field": "country"
+                },
+                "op": "in",
+                "to": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with empty list",
+      "input": {
+        "country": []
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$not": {
+              "$compare": {
+                "value": {
+                  "$field": "country"
+                },
+                "op": "in",
+                "to": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with value",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$not": {
+              "$compare": {
+                "value": {
+                  "$field": "country"
+                },
+                "op": "in",
+                "to": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "answered with false",
+      "input": {
+        "country": false
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$field": "country"
+            }
+          },
+          {
+            "$not": {
+              "$compare": {
+                "value": {
+                  "$field": "country"
+                },
+                "op": "in",
+                "to": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": true
+    }
+  ]
+}
