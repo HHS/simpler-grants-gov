@@ -16,5 +16,6 @@ def evaluate_filter(argument: Any, context: Context) -> Any:
     return [
         item
         for i, item in enumerate(items)
-        if item is not MISSING and context.evaluate(argument["where"], f"where[{i}]", item) is True
+        if item is not MISSING
+        and context.evaluate(argument["where"], f"where[{i}]", item, i) is True
     ]

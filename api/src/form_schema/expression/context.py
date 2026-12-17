@@ -41,6 +41,8 @@ class Context:
         scope: the value paths are read from: the data, or an item inside ``$each`` and
             ``$filter``.
         root: the data the evaluation started with, which ``$$INPUT`` paths read.
+        index: the item's position in the innermost ``$each`` or ``$filter``, which ``$$INDEX``
+            reads, or MISSING outside one.
         location: the expression's place in the document, such as ``$.total.$sum[1]``.
         vocabulary: the words and object builder in use.
     """
@@ -49,13 +51,18 @@ class Context:
     root: Any
     location: str
     vocabulary: Vocabulary
+    index: Any = MISSING
 
-    def evaluate(self, expression: Any, step: str, scope: Any = _SAME_SCOPE) -> Any:
+    def evaluate(
+        self, expression: Any, step: str, scope: Any = _SAME_SCOPE, index: Any = _SAME_SCOPE
+    ) -> Any:
         """Return the value of ``expression``, found at ``step`` below this location. Read it
-        against ``scope`` when given, such as a list item, or else this context's scope."""
+        against ``scope`` and ``index`` when given, such as a list item and its position, or
+        else this context's."""
         child = replace(
             self,
             scope=self.scope if scope is _SAME_SCOPE else scope,
+            index=self.index if index is _SAME_SCOPE else index,
             location=(
                 f"{self.location}{step}" if step.startswith("[") else f"{self.location}.{step}"
             ),

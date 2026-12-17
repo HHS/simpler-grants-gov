@@ -57,7 +57,7 @@ class TestErrors:
             pytest.param({"$field": "x"}, id="field word"),
             pytest.param({"$get": "x", "other": 1}, id="word beside other keys"),
             pytest.param({"$get": "$$TARGET.x"}, id="unsupported root"),
-            pytest.param({"$get": "sites[1:].name"}, id="range before last step"),
+            pytest.param({"$get": "sites[1:]"}, id="range"),
             pytest.param({"$is": {"left": 1, "operator": "~", "right": 1}}, id="unknown operator"),
             pytest.param(
                 {"$is": {"left": 1, "operator": "!=", "right": 2}}, id="not equal operator"

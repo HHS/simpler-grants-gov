@@ -442,6 +442,143 @@
         }
       },
       "error": true
+    },
+    {
+      "name": "index in each",
+      "input": {
+        "codes": ["A", "B", "C"]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$get": "codes"
+          },
+          "return": {
+            "$get": "$$INDEX"
+          }
+        }
+      },
+      "output": [0, 1, 2]
+    },
+    {
+      "name": "index in filter",
+      "input": {
+        "codes": ["A", "B", "C"]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$get": "codes"
+          },
+          "where": {
+            "$is": {
+              "left": {
+                "$get": "$$INDEX"
+              },
+              "operator": "gte",
+              "right": 1
+            }
+          }
+        }
+      },
+      "output": ["B", "C"]
+    },
+    {
+      "name": "index with stop in filter",
+      "input": {
+        "codes": ["A", "B", "C"]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$get": "codes"
+          },
+          "where": {
+            "$and": [
+              {
+                "$is": {
+                  "left": {
+                    "$get": "$$INDEX"
+                  },
+                  "operator": "gte",
+                  "right": 0
+                }
+              },
+              {
+                "$is": {
+                  "left": {
+                    "$get": "$$INDEX"
+                  },
+                  "operator": "lt",
+                  "right": 2
+                }
+              }
+            ]
+          }
+        }
+      },
+      "output": ["A", "B"]
+    },
+    {
+      "name": "index in nested each",
+      "input": {
+        "rows": [
+          {
+            "cells": ["a", "b"]
+          },
+          {
+            "cells": ["c"]
+          }
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$get": "rows"
+          },
+          "return": {
+            "$each": {
+              "items": {
+                "$get": "cells"
+              },
+              "return": {
+                "$get": "$$INDEX"
+              }
+            }
+          }
+        }
+      },
+      "output": [[0, 1], [0]]
+    },
+    {
+      "name": "index inside word in each",
+      "input": {
+        "codes": ["A", "B"]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$get": "codes"
+          },
+          "return": {
+            "$is": {
+              "left": {
+                "$get": "$$INDEX"
+              },
+              "operator": "eq",
+              "right": 1
+            }
+          }
+        }
+      },
+      "output": [false, true]
+    },
+    {
+      "name": "index outside list",
+      "input": {},
+      "expression": {
+        "$get": "$$INDEX"
+      }
     }
   ]
 }

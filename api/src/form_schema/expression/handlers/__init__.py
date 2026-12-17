@@ -1,6 +1,6 @@
 """The shared words: one handler per ``$`` word, registered in ``WORDS``.
 
-$get        the value at a path
+$get        the value at a path, or ``$$INDEX``, an item's position
 $const      its argument, unevaluated
 $is         whether ``left operator right`` holds
 $and        whether every condition holds

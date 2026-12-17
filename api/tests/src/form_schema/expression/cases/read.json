@@ -65,22 +65,10 @@
       "output": "Annex"
     },
     {
-      "name": "slice to end",
+      "name": "range path",
       "input": { "codes": ["A", "B", "C"] },
       "expression": { "$get": "codes[1:]" },
-      "output": ["B", "C"]
-    },
-    {
-      "name": "slice with stop",
-      "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$get": "codes[0:2]" },
-      "output": ["A", "B"]
-    },
-    {
-      "name": "slice from start",
-      "input": { "codes": ["A", "B", "C"] },
-      "expression": { "$get": "codes[:2]" },
-      "output": ["A", "B"]
+      "error": true
     },
     {
       "name": "string literal",

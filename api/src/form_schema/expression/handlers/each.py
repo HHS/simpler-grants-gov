@@ -17,6 +17,7 @@ def evaluate_each(argument: Any, context: Context) -> Any:
     if "return" not in argument:
         return items
     mapped = (
-        context.evaluate(argument["return"], f"return[{i}]", item) for i, item in enumerate(items)
+        context.evaluate(argument["return"], f"return[{i}]", item, i)
+        for i, item in enumerate(items)
     )
     return [None if value is MISSING else value for value in mapped]
