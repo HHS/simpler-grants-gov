@@ -1,7 +1,6 @@
 // Matches the static role IDs in api/src/constants/static_role_values.py.
 // Static role IDs are the same in every environment.
 export const ORG_ADMIN_ROLE_ID = "446bafb9-41ee-46ac-8584-889aedcd5142";
-export const ORG_MEMBER_ROLE_ID = "336a530f-a356-4fbd-85ef-bc0ce18f89c8";
 export const ORG_COLLABORATOR_ROLE_ID = "1850d6f8-588d-4d0e-a65a-753d4ca005b1";
 export const VIEW_APPLICATIONS_ROLE_ID = "ce52a5ae-704f-42ce-85ae-ce79d2587ea2";
 export const MODIFY_APPLICATIONS_ROLE_ID =
@@ -12,7 +11,6 @@ export const SUBMIT_APPLICATIONS_ROLE_ID =
 // A user holds exactly one of these at the organization level
 export const ORGANIZATION_BASE_ROLE_IDS = [
   ORG_ADMIN_ROLE_ID,
-  ORG_MEMBER_ROLE_ID,
   ORG_COLLABORATOR_ROLE_ID,
 ];
 
