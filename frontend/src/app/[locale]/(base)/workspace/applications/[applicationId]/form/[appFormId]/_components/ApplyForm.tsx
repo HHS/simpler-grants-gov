@@ -254,7 +254,7 @@ const ApplyForm = ({
       }}
       noValidate
     >
-      <div className="display-flex flex-align-center flex-justify margin-bottom-2">
+      <div className="tablet:display-flex flex-align-center flex-justify margin-bottom-2">
         <div>
           {required}
           {isFormSaved && lastUpdatedAt && (
