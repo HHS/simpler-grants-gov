@@ -76,6 +76,10 @@ export const messages = {
       watch: "Watch recordings of past Big Demos",
       watchLinks: [
         {
+          text: "November 18, 2026",
+          link: "https://www.youtube.com/watch?v=FRDrd4ZCkwE",
+        },
+        {
           text: "June 30, 2026",
           link: "https://youtu.be/AeHXvMamcnc?si=3dikqd4MU7zNZ5-q",
         },
@@ -364,6 +368,7 @@ export const messages = {
       expectedAward: "Expected award",
       awardMaximum: "Award maximum",
       awardMinimum: "Award minimum",
+      notSpecified: "Not specified",
       estimatedAwardDate: "Estimated award date",
       estimatedProjectStartDate: "Estimated project start date",
     },
@@ -852,6 +857,7 @@ export const messages = {
         ],
       },
     },
+    notSpecified: "Not specified",
     table: {
       headings: {
         closeDate: "Close date",
@@ -1755,7 +1761,7 @@ export const messages = {
       headings: {
         email: "Email",
         name: "Name",
-        roles: "Roles",
+        role: "Role",
         external: "Label",
       },
       externalLabel: "External",
@@ -1926,6 +1932,7 @@ export const messages = {
       saveButton: "Save permission updates",
       unsavedChangesWarning:
         "You have unsaved changes that will be lost if you select OK.",
+      saveSuccess: "Permission updates saved.",
     },
     confirmModal: {
       heading: "Confirm changes",
@@ -1933,6 +1940,11 @@ export const messages = {
         "This will override this user's existing permissions and be applied immediately. Please contact the user to inform them of these changes.",
       confirm: "Confirm permission updates",
       cancel: "Cancel",
+      saving: "Saving...",
+    },
+    saveError: {
+      heading: "Error on manage permissions page",
+      message: "There was an error on this page. Please try again.",
     },
   },
   CommonWordLimit: {

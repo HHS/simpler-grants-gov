@@ -678,6 +678,14 @@
       "options": {
         "description": "By signing this application, I certify (1) to the statements contained in the list of certifications** and (2) that the statements herein are true, complete and accurate to the best of my knowledge. I also provide the required assurances** and agree to comply with any resulting terms if I accept an award. I am aware that any false, fictitious, or fraudulent statements or claims may subject me to criminal, civil, or administrative penalties. (U.S. Code, Title 18, Section 1001)\n\n** This list of certifications and assurances, or an internet site where you may obtain this list, is contained in the announcement or agency specific instructions."
       }
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "**SF-424 Mandatory Form (4040-0002)**\n\nAccording to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0002. The time required to complete this information collection is estimated to average 56 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.\n\n| Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |\n| --- | --- | --- | --- |\n| DOL | 286 | 1 | 286 |\n| DOT | 55 | 1 | 55 |\n| ED | 114 | 1 | 114 |\n| NEA | 128 | 32/60 | 69 |\n| USDA | 317 | 1 | 317 |\n| Total | 900 |  | 841 |\n\n841 total hrs. x 60 minutes = 50460 total minutes.\n\n50460 / 900 total responses = 56 minutes per response."
+      }
     }
   ]
 }

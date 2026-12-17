@@ -48,10 +48,28 @@
           "$field": "applicant.organization.address.county"
         },
         "globLib:State": {
-          "$field": "applicant.organization.address.state"
+          "$when": {
+            "condition": {
+              "field": "applicant.organization.address.country",
+              "operator": "equals",
+              "value": "USA: UNITED STATES"
+            },
+            "then": {
+              "$field": "applicant.organization.address.state"
+            }
+          }
         },
         "globLib:Province": {
-          "$field": "applicant.organization.address.province"
+          "$when": {
+            "condition": {
+              "field": "applicant.organization.address.country",
+              "operator": "not_equals",
+              "value": "USA: UNITED STATES"
+            },
+            "then": {
+              "$field": "applicant.organization.address.province"
+            }
+          }
         },
         "globLib:ZipPostalCode": {
           "$field": "applicant.organization.address.zip_code"
@@ -131,10 +149,28 @@
             "$field": "contacts.project_director.address.county"
           },
           "globLib:State": {
-            "$field": "contacts.project_director.address.state"
+            "$when": {
+              "condition": {
+                "field": "contacts.project_director.address.country",
+                "operator": "equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "contacts.project_director.address.state"
+              }
+            }
           },
           "globLib:Province": {
-            "$field": "contacts.project_director.address.province"
+            "$when": {
+              "condition": {
+                "field": "contacts.project_director.address.country",
+                "operator": "not_equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "contacts.project_director.address.province"
+              }
+            }
           },
           "globLib:ZipPostalCode": {
             "$field": "contacts.project_director.address.zip_code"
@@ -203,10 +239,28 @@
                 "$field": "contacts.project_director.address.county"
               },
               "globLib:State": {
-                "$field": "contacts.project_director.address.state"
+                "$when": {
+                  "condition": {
+                    "field": "contacts.project_director.address.country",
+                    "operator": "equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "contacts.project_director.address.state"
+                  }
+                }
               },
               "globLib:Province": {
-                "$field": "contacts.project_director.address.province"
+                "$when": {
+                  "condition": {
+                    "field": "contacts.project_director.address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "contacts.project_director.address.province"
+                  }
+                }
               },
               "globLib:ZipPostalCode": {
                 "$field": "contacts.project_director.address.zip_code"
@@ -260,10 +314,28 @@
                 "$field": "contacts.point_of_contact.address.county"
               },
               "globLib:State": {
-                "$field": "contacts.point_of_contact.address.state"
+                "$when": {
+                  "condition": {
+                    "field": "contacts.point_of_contact.address.country",
+                    "operator": "equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "contacts.point_of_contact.address.state"
+                  }
+                }
               },
               "globLib:Province": {
-                "$field": "contacts.point_of_contact.address.province"
+                "$when": {
+                  "condition": {
+                    "field": "contacts.point_of_contact.address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "contacts.point_of_contact.address.province"
+                  }
+                }
               },
               "globLib:ZipPostalCode": {
                 "$field": "contacts.point_of_contact.address.zip_code"
