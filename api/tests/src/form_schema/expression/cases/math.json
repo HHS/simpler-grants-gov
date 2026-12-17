@@ -618,7 +618,7 @@
       "output": 0
     },
     {
-      "name": "round half up",
+      "name": "round half away from zero",
       "input": {
         "share": 2.5
       },
@@ -649,6 +649,73 @@
     {
       "name": "round absent value",
       "input": {},
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      }
+    },
+    {
+      "name": "round negative half away from zero",
+      "input": {
+        "share": -2.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      },
+      "output": -3
+    },
+    {
+      "name": "round decimal string",
+      "input": {
+        "share": "2.5"
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "round null value",
+      "input": {
+        "share": null
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      }
+    },
+    {
+      "name": "round empty string value",
+      "input": {
+        "share": ""
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$field": "share"
+          }
+        }
+      }
+    },
+    {
+      "name": "round non-number value",
+      "input": {
+        "share": "hello"
+      },
       "expression": {
         "$round": {
           "value": {

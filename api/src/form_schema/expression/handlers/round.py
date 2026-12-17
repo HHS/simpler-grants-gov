@@ -1,5 +1,5 @@
-"""``$round {value, places?}``: a number rounded half up to ``places`` decimal places, 0 by
-default. MISSING for a value that isn't a number."""
+"""``$round {value, places?}``: a number rounded half away from zero to ``places`` decimal
+places, 0 by default. MISSING for a blank value or a value that isn't a number."""
 
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
