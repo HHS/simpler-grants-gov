@@ -10,6 +10,7 @@ import {
   ModalToggleButton,
 } from "@trussworks/react-uswds";
 
+import { LoadingButton } from "src/components/core/LoadingButton";
 import { SimplerModal } from "src/components/core/SimplerModal";
 
 const MODAL_ID = "confirm-permission-updates-modal";
@@ -17,9 +18,11 @@ const MODAL_ID = "confirm-permission-updates-modal";
 export function ConfirmPermissionsModal({
   modalRef,
   onConfirm,
+  isSubmitting = false,
 }: {
   modalRef: RefObject<ModalRef | null>;
   onConfirm: () => void;
+  isSubmitting?: boolean;
 }) {
   const t = useTranslations("ManagePermissions.confirmModal");
 
@@ -36,18 +39,27 @@ export function ConfirmPermissionsModal({
       </p>
       <ModalFooter>
         <ButtonGroup>
-          <Button
-            type="button"
-            onClick={onConfirm}
-            data-testid="confirm-permission-updates"
-          >
-            {t("confirm")}
-          </Button>
+          {isSubmitting ? (
+            <LoadingButton
+              id="confirm-permission-updates-saving"
+              message={t("saving")}
+            />
+          ) : (
+            <Button
+              type="button"
+              onClick={onConfirm}
+              data-testid="confirm-permission-updates"
+            >
+              {t("confirm")}
+            </Button>
+          )}
           <ModalToggleButton
             modalRef={modalRef}
             closer
             unstyled
             className="padding-105 text-center"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
             data-focus
           >
             {t("cancel")}
