@@ -254,7 +254,7 @@ const ApplyForm = ({
       }}
       noValidate
     >
-      <div className="tablet:display-flex flex-align-center flex-justify margin-bottom-2">
+      <div className="tablet:display-flex flex-align-start flex-justify margin-bottom-2">
         <div>
           {required}
           {isFormSaved && lastUpdatedAt && (
@@ -282,13 +282,13 @@ const ApplyForm = ({
       </div>
       <div className="usa-in-page-nav-container">
         <FormGroup className="order-2 width-full">
+          <FormOmbInfo ombNumber={ombNumber} expirationDate={expirationDate} />
           <ApplyFormMessage
             saved={saved}
             error={error}
             validationWarnings={displayValidationWarnings}
             isBudgetForm={isBudgetForm}
           />
-          <FormOmbInfo ombNumber={ombNumber} expirationDate={expirationDate} />
           <AttachmentsProvider
             value={{ attachments: attachments ?? [], setAttachmentsChanged }}
           >
