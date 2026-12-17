@@ -589,7 +589,7 @@ class TestUpdateUserOrganizationRoles:
     ):
         """Should write USER_UPDATED with the added and removed organization roles"""
         request_user, org, token = admin
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_ADMIN_ID])
 
         resp = self.put_roles(
             client, token, org, org_user.user_id, {"role_ids": [str(ORG_COLLABORATOR_ID)]}
@@ -608,7 +608,7 @@ class TestUpdateUserOrganizationRoles:
                 {
                     "field": "role_ids",
                     "added": named_roles(db_session, [ORG_COLLABORATOR_ID]),
-                    "removed": named_roles(db_session, [ORG_MEMBER_ID]),
+                    "removed": named_roles(db_session, [ORG_ADMIN_ID]),
                 }
             ],
             "source": "api",
@@ -624,7 +624,7 @@ class TestUpdateUserOrganizationRoles:
             "scope": "organization",
             "field": "role_ids",
             "roles_added": str(ORG_COLLABORATOR_ID),
-            "roles_removed": str(ORG_MEMBER_ID),
+            "roles_removed": str(ORG_ADMIN_ID),
             "result": "success",
             "correlation_id": params["correlation_id"],
         }
@@ -635,14 +635,14 @@ class TestUpdateUserOrganizationRoles:
     ):
         """Should write USER_EXTERNAL_STATUS_UPDATED with the previous and new value"""
         _, org, token = admin
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_COLLABORATOR_ID])
 
         resp = self.put_roles(
             client,
             token,
             org,
             org_user.user_id,
-            {"role_ids": [str(ORG_MEMBER_ID)], "is_external": True},
+            {"role_ids": [str(ORG_COLLABORATOR_ID)], "is_external": True},
         )
 
         assert resp.status_code == 200
@@ -667,14 +667,14 @@ class TestUpdateUserOrganizationRoles:
     ):
         """Should not audit is_external when it's the same value or null"""
         _, org, token = admin
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_COLLABORATOR_ID])
 
         resp = self.put_roles(
             client,
             token,
             org,
             org_user.user_id,
-            {"role_ids": [str(ORG_MEMBER_ID)], "is_external": is_external},
+            {"role_ids": [str(ORG_COLLABORATOR_ID)], "is_external": is_external},
         )
 
         assert resp.status_code == 200
@@ -682,7 +682,7 @@ class TestUpdateUserOrganizationRoles:
         assert org.organization_audits == []
         record_custom_event.assert_not_called()
 
-    @pytest.mark.parametrize("base_role_id", [ORG_COLLABORATOR_ID, ORG_MEMBER_ID])
+    @pytest.mark.parametrize("base_role_id", [ORG_COLLABORATOR_ID, ORG_ADMIN_ID])
     def test_update_user_organization_roles_audits_application_role_changes(
         self, client, db_session, admin, record_custom_event, base_role_id
     ):
@@ -814,7 +814,7 @@ class TestUpdateUserOrganizationRoles:
     ):
         """Should write one audit row and one custom event per kind of change"""
         _, org, token = admin
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_ADMIN_ID])
         application = ApplicationFactory.create(organization=org)
 
         resp = self.put_roles(
