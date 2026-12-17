@@ -70,10 +70,7 @@ const ApplyFormActionButtons = ({
   );
 
   return (
-    <ButtonGroup
-      className="apply-form__action-buttons display-flex flex-align-center flex-justify"
-      style={{ gap: "24px" }}
-    >
+    <ButtonGroup className="apply-form__action-buttons flex-justify">
       {disableSaveButton ? (
         <>
           <TooltipWrapper

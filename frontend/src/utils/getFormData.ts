@@ -32,6 +32,8 @@ type FormDataResult =
         applicationName: string;
         formId: string;
         formName: string;
+        ombNumber?: string | null;
+        expirationDate?: string | null;
         formSchema: RJSFSchema;
         conditionalValidationRules: ConditionalValidationRules;
         formUiSchema: UiSchema;
@@ -208,6 +210,8 @@ export default async function getFormData({
         applicationName: applicationFormData.application_name,
         formId,
         formName,
+        ombNumber: formData.omb_number,
+        expirationDate: formData.expiration_date,
         formSchema: result.formSchema,
         conditionalValidationRules: result.conditionalValidationRules,
         formUiSchema,
