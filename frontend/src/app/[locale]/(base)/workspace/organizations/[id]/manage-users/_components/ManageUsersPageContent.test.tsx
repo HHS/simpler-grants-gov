@@ -179,7 +179,7 @@ describe("ManageUsersPageContent", () => {
     expect(pageHeaderProps.organizationName).toBeUndefined();
   });
 
-  it("renders the legacy users link, then the invite section, then invited users, then the roster", async () => {
+  it("renders the legacy users link, then the roster, then the invite section, then invited users", async () => {
     const component = await ManageUsersPageContent({
       organizationId,
       authorizedData: authorizedDataStub,
@@ -195,9 +195,9 @@ describe("ManageUsersPageContent", () => {
     expect(sectionOrder).toEqual([
       "page-header",
       "view-legacy-users",
+      "active-users-section",
       "user-org-invite",
       "invited-users-section",
-      "active-users-section",
     ]);
   });
 

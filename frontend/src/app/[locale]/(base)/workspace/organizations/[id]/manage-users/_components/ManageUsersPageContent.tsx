@@ -82,11 +82,6 @@ export async function ManageUsersPageContent({
       />
       <PageHeader organizationName={name} />
       <ViewLegacyUsersSection organizationId={organizationId} />
-      <UserOrganizationInvite
-        organizationId={organizationId}
-        externalCollaboratorsEnabled={externalCollaboratorsEnabled}
-      />
-      <InvitedUsersSection invitedUsers={invitedUsersList} />
       <ActiveUsersSection
         organizationId={organizationId}
         activeUsers={activeUsersList}
@@ -94,6 +89,11 @@ export async function ManageUsersPageContent({
         showManagePermissions={externalCollaboratorsEnabled && canManageMembers}
         showExternal={externalCollaboratorsEnabled}
       />
+      <UserOrganizationInvite
+        organizationId={organizationId}
+        externalCollaboratorsEnabled={externalCollaboratorsEnabled}
+      />
+      <InvitedUsersSection invitedUsers={invitedUsersList} />
     </GridContainer>
   );
 }
