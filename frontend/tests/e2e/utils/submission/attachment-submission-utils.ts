@@ -7,6 +7,10 @@ import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import {
+  verifyFormOmb,
+  type ExpectedOmb,
+} from "tests/e2e/utils/forms/verify-form-omb-utils";
+import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
@@ -28,11 +32,13 @@ export function testAttachmentSubmissionAndPrint({
   opportunityNumber,
   attachmentField,
   attachmentSectionId,
+  expectedOmb,
 }: {
   formLabel: string;
   opportunityNumber: string;
   attachmentField: string;
   attachmentSectionId: string;
+  expectedOmb?: ExpectedOmb;
 }) {
   const { opportunityUrl, forms } = loadOpportunityConfig(opportunityNumber);
   if (forms.length !== 1) {
@@ -65,6 +71,9 @@ export function testAttachmentSubmissionAndPrint({
 
         await fillForm(testInfo, page, form.formConfig, testData, false);
         await verifyFormStatusAfterSave(page, "complete");
+        if (expectedOmb) {
+          await verifyFormOmb(page, expectedOmb);
+        }
         const formUrl = page.url();
         await page.reload();
         await expect(
@@ -82,6 +91,7 @@ export function testAttachmentSubmissionAndPrint({
         await validateAllPrintViews(page, [
           {
             formKey: form.formKey,
+            expectedOmb,
             formName: form.formConfig.formName,
             testData: printableData,
             printUrl: buildPrintUrl(formUrl),

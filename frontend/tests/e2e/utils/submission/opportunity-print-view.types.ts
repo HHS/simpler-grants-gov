@@ -1,4 +1,5 @@
 import type { FillFormConfig } from "tests/e2e/utils/common/types";
+import type { ExpectedOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import type { SubmissionFieldMap } from "tests/e2e/utils/submission/submission-field-utils";
 
 /**
@@ -57,6 +58,7 @@ export interface ResolvedPrintViewOpportunityConfig {
 
 // Shape of each entry collected during the form-filling loop in the spec
 export interface FilledFormEntry {
+  expectedOmb?: ExpectedOmb;
   formKey: string;
   formName: string | RegExp;
   testData: Record<string, string>;

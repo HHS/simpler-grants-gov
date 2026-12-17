@@ -19,11 +19,13 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import { verifyFormStatusAfterSave } from "tests/e2e/utils/forms/verify-form-status-utils";
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
+const expectedOmb = { ombNumber: "2030-0020", expirationDate: "02/28/2029" };
 const OPPORTUNITY_URL = `/opportunity/${OPPORTUNITY_ID}`;
 
 // Skip non-Chrome browsers in staging
@@ -68,5 +70,6 @@ test(
      * which includes verification of the status in form and application landing page after saving a completed form.
      */
     await verifyFormStatusAfterSave(page, "complete");
+    await verifyFormOmb(page, expectedOmb);
   },
 );

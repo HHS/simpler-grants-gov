@@ -20,6 +20,7 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
@@ -39,6 +40,7 @@ import {
 const { APPLY_FORMS, SMOKE, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
+const expectedOmb = { ombNumber: "4040-0010", expirationDate: "08/31/2029" };
 
 /**
  * Test scenarios cover both minimal (required fields only) and complete
@@ -117,6 +119,7 @@ for (const {
         await fillForm(testInfo, page, form.formConfig, testData, false);
 
         await verifyFormStatusAfterSave(page, "complete");
+        await verifyFormOmb(page, expectedOmb);
 
         const formUrl = page.url();
         const printUrl = buildPrintUrl(formUrl);
@@ -129,6 +132,7 @@ for (const {
         );
 
         filledForms.push({
+          expectedOmb,
           formKey: form.formKey,
           formName: form.formConfig.formName,
           testData,

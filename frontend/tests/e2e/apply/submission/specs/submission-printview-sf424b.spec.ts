@@ -17,6 +17,7 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
@@ -38,6 +39,7 @@ import {
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
+const expectedOmb = { ombNumber: "4040-0007", expirationDate: "07/31/2028" };
 
 // The opportunities are in sf424b-data.ts; load-opportunity-config.ts resolves each one.
 const applicantScenarios = scenariosForEachForm(SF424B_OPPORTUNITIES, [
@@ -91,6 +93,7 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
 
         // Verify save succeeded while still on the form page
         await verifyFormStatusAfterSave(page, "complete");
+        await verifyFormOmb(page, expectedOmb);
 
         // Capture the form URL now - verifyFormStatusOnApplication navigates away
         const formUrl = page.url();
@@ -103,6 +106,7 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
         );
 
         filledForms.push({
+          expectedOmb,
           formKey: form.formKey,
           formName: form.formConfig.formName,
           testData,
