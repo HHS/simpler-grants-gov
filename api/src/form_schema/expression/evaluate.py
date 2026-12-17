@@ -32,8 +32,7 @@ def evaluate(
     """Return the value of ``expression`` read against ``data``, or MISSING.
 
     ``scope`` is where paths start, such as the array item a rule's field is in; ``$$ROOT``
-    paths read ``data``. Lists in the result can contain MISSING entries; ``to_json`` drops
-    them. ``vocabulary`` defaults to ``EXPRESSIONS``.
+    paths read ``data``. ``vocabulary`` defaults to ``EXPRESSIONS``.
 
     Raises:
         ExpressionError: for an expression that isn't valid, or a ``$match`` value with no

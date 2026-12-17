@@ -105,6 +105,30 @@
       "input": {},
       "expression": ["A", "B"],
       "output": ["A", "B"]
+    },
+    {
+      "name": "list with absent entry",
+      "input": { "b": 1 },
+      "expression": [{ "$field": "a" }, { "$field": "b" }],
+      "output": [null, 1]
+    },
+    {
+      "name": "object",
+      "input": { "applicant": { "name": "Ada", "state": "MD" } },
+      "expression": {
+        "name": { "$field": "applicant.name" },
+        "address": { "state": { "$field": "applicant.state" } }
+      },
+      "output": { "name": "Ada", "address": { "state": "MD" } }
+    },
+    {
+      "name": "object without absent keys",
+      "input": { "name": "Ada" },
+      "expression": {
+        "name": { "$field": "name" },
+        "phone": { "$field": "phone" }
+      },
+      "output": { "name": "Ada" }
     }
   ]
 }
