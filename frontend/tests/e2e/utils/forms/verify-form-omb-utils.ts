@@ -1,9 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-
-export interface ExpectedOmb {
-  ombNumber: string | null;
-  expirationDate: string | null;
-}
+import type { ExpectedOmb } from "tests/e2e/utils/common/types";
 
 export async function verifyFormOmb(page: Page, expected: ExpectedOmb) {
   for (const [label, value] of [

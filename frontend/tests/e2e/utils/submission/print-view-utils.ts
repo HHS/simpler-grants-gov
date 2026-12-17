@@ -240,9 +240,8 @@ export async function validateAllPrintViews(
     printUrl,
     expectedPrepopulatedFields,
     userEnteredFieldTestIds,
-    formName,
+    formConfig,
     expectedSectionHeading,
-    expectedOmb,
     formKey,
   } of filledForms) {
     await navigateToPrintView(page, printUrl);
@@ -254,11 +253,9 @@ export async function validateAllPrintViews(
     await assertPrintViewIsReadOnly(page, shouldSkipEditableCheck);
 
     // Form title heading is visible
-    await expect(page.locator("h1")).toContainText(formName);
+    await expect(page.locator("h1")).toContainText(formConfig.formName);
 
-    if (expectedOmb) {
-      await verifyFormOmb(page, expectedOmb);
-    }
+    await verifyFormOmb(page, formConfig.omb);
 
     // Optional: Section heading (e.g., from fieldset) contains expected text
     // Use first heading within fieldset to avoid strict mode violation with multiple headings

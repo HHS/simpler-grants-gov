@@ -40,7 +40,6 @@ import {
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const expectedOmb = { ombNumber: "4040-0019", expirationDate: "06/30/2028" };
 
 const applicantScenarios = [
   { label: "Project Abstract Summary", number: "TEST-PRINT-ORG-IND-ON01" },
@@ -101,7 +100,7 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
 
         // --- Verify save succeeded while still on the form page ---
         await verifyFormStatusAfterSave(page, "complete");
-        await verifyFormOmb(page, expectedOmb);
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // --- Capture the form URL ---
         const formUrl = page.url();
@@ -116,9 +115,8 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
 
         // --- Store form data and print URL for later validation ---
         filledForms.push({
-          expectedOmb,
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

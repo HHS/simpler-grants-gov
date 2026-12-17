@@ -38,7 +38,6 @@ import {
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const expectedOmb = { ombNumber: null, expirationDate: null };
 
 const applicantScenarios = ATTACHMENT_OPPORTUNITIES.flatMap(
   (opportunity) =>
@@ -103,7 +102,7 @@ for (const {
 
         // Verify save succeeded while still on the form page
         await verifyFormStatusAfterSave(page, "complete");
-        await verifyFormOmb(page, expectedOmb);
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // Capture the form URL now - verifyFormStatusOnApplication navigates away
         const formUrl = page.url();
@@ -116,9 +115,8 @@ for (const {
         );
 
         filledForms.push({
-          expectedOmb,
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

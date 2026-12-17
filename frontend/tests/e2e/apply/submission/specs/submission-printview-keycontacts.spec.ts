@@ -40,7 +40,6 @@ import {
 const { APPLY_FORMS, SMOKE, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const expectedOmb = { ombNumber: "4040-0010", expirationDate: "08/31/2029" };
 
 /**
  * Test scenarios cover both minimal (required fields only) and complete
@@ -119,7 +118,7 @@ for (const {
         await fillForm(testInfo, page, form.formConfig, testData, false);
 
         await verifyFormStatusAfterSave(page, "complete");
-        await verifyFormOmb(page, expectedOmb);
+        await verifyFormOmb(page, form.formConfig.omb);
 
         const formUrl = page.url();
         const printUrl = buildPrintUrl(formUrl);
@@ -132,9 +131,8 @@ for (const {
         );
 
         filledForms.push({
-          expectedOmb,
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl,
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

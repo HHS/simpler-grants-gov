@@ -41,7 +41,6 @@ import {
 const { APPLY_FORMS, SMOKE } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const expectedOmb = { ombNumber: "4040-0004", expirationDate: "03/31/2029" };
 
 // The opportunities live in sf424-data.ts; load-opportunity-config.ts resolves each one.
 const applicantScenarios = scenariosForEachForm(SF424_OPPORTUNITIES, [
@@ -95,7 +94,7 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
 
         // Verify save succeeded while still on the form page
         await verifyFormStatusAfterSave(page, "complete");
-        await verifyFormOmb(page, expectedOmb);
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // Capture the form URL now - verifyFormStatusOnApplication navigates away
         const formUrl = page.url();
@@ -108,9 +107,8 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
         );
 
         filledForms.push({
-          expectedOmb,
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

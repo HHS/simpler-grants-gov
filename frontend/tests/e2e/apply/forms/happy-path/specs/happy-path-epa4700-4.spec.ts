@@ -25,7 +25,6 @@ import { verifyFormStatusAfterSave } from "tests/e2e/utils/forms/verify-form-sta
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const expectedOmb = { ombNumber: "2030-0020", expirationDate: "02/28/2029" };
 const OPPORTUNITY_URL = `/opportunity/${OPPORTUNITY_ID}`;
 
 // Skip non-Chrome browsers in staging
@@ -70,6 +69,6 @@ test(
      * which includes verification of the status in form and application landing page after saving a completed form.
      */
     await verifyFormStatusAfterSave(page, "complete");
-    await verifyFormOmb(page, expectedOmb);
+    await verifyFormOmb(page, EPA4700_4_FORM_CONFIG.omb);
   },
 );

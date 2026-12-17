@@ -36,7 +36,6 @@ import {
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
-const expectedOmb = { ombNumber: "4040-0006", expirationDate: "06/30/2028" };
 
 // Only the opportunity number is declared here.
 // All opportunity/form details are resolved from the per-form data files via load-opportunity-config.ts.
@@ -95,7 +94,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
 
         // Verify save succeeded while still on the form page
         await verifyFormStatusAfterSave(page, "complete");
-        await verifyFormOmb(page, expectedOmb);
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // SF-424A row totals are not calculated after save as they are manually entered - Ref !11223
 
@@ -110,9 +109,8 @@ for (const { testName, orgLabel } of applicantScenarios) {
         );
 
         filledForms.push({
-          expectedOmb,
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,
