@@ -117,6 +117,31 @@
         "phone": { "$get": "phone" }
       },
       "output": { "name": "Ada" }
+    },
+    {
+      "name": "object with every key absent",
+      "input": {},
+      "expression": { "name": { "$get": "name" }, "phone": { "$get": "phone" } }
+    },
+    {
+      "name": "object without nested object whose keys are absent",
+      "input": { "name": "Ada" },
+      "expression": {
+        "name": { "$get": "name" },
+        "address": { "state": { "$get": "state" } }
+      },
+      "output": { "name": "Ada" }
+    },
+    {
+      "name": "empty object literal",
+      "input": {},
+      "expression": {}
+    },
+    {
+      "name": "empty object field",
+      "input": { "applicant": {} },
+      "expression": { "$get": "applicant" },
+      "output": {}
     }
   ]
 }

@@ -6,8 +6,8 @@ for "not equal", wrap ``eq`` in ``$not``, and for "contains", put the list on th
 Without ``as``, values of different JSON types are never equal or in order: ``"5"`` isn't
 ``5``. With ``as`` (``string``, ``numeric``, ``decimal``, ``date``, or ``datetime``), both
 sides are read as that type first (``read_as.py``), and with ``in``, ``left`` and each item of
-``right`` are. A value that can't be read as ``as``, ``null`` included, is an error, and a
-missing item of ``right`` matches nothing.
+``right`` are. False when a side is ``null`` or MISSING, and a ``null`` or MISSING item of
+``right`` matches nothing. Any other value that can't be read as ``as`` is an error.
 """
 
 import operator
@@ -58,13 +58,20 @@ def evaluate_is(argument: Any, context: Context) -> bool:
 
 
 def _compare_as(left: Any, op: str, right: Any, as_type: str, context: Context) -> bool:
-    """Return whether ``left op right`` holds with both sides read as ``as_type``."""
+    """Return whether ``left op right`` holds with both sides read as ``as_type``. False for a
+    ``null`` side."""
+    if left is None:
+        return False
     value = _read(left, as_type, context)
     if op == "in":
         return isinstance(right, list) and any(
-            entry is not MISSING_ENTRY and _read(entry, as_type, context) == value
+            entry is not MISSING_ENTRY
+            and entry is not None
+            and _read(entry, as_type, context) == value
             for entry in right
         )
+    if right is None:
+        return False
     other = _read(right, as_type, context)
     return value == other if op == "eq" else _ORDERED[op](value, other)
 
@@ -73,7 +80,7 @@ def _read(value: Any, as_type: str, context: Context) -> Any:
     """Return ``value`` read as ``as_type``.
 
     Raises:
-        ExpressionError: for a value that can't be read as ``as_type``, ``None`` included.
+        ExpressionError: for a value that can't be read as ``as_type``.
     """
     result = read_as(value, as_type)
     if result is None:

@@ -1044,6 +1044,181 @@
           2
         ]
       }
+    },
+    {
+      "name": "sum of decimal numbers is exact",
+      "input": {},
+      "expression": {
+        "$sum": [0.1, 0.2]
+      },
+      "output": 0.3
+    },
+    {
+      "name": "sum of decimal strings is exact",
+      "input": {
+        "a": "0.10",
+        "b": "0.20"
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "a"
+          },
+          {
+            "$get": "b"
+          }
+        ]
+      },
+      "output": 0.3
+    },
+    {
+      "name": "subtract decimal numbers is exact",
+      "input": {},
+      "expression": {
+        "$subtract": {
+          "value": 0.3,
+          "minus": [0.1]
+        }
+      },
+      "output": 0.2
+    },
+    {
+      "name": "multiply decimal numbers is exact",
+      "input": {},
+      "expression": {
+        "$multiply": [1.1, 1.1]
+      },
+      "output": 1.21
+    },
+    {
+      "name": "exact sum equals decimal string as decimal",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$sum": [0.1, 0.2]
+          },
+          "operator": "eq",
+          "right": "0.30",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exact sum equals number",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$sum": [0.1, 0.2]
+          },
+          "operator": "eq",
+          "right": 0.3
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "divide keeps 28 significant digits",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$divide": {
+              "value": 2,
+              "by": 3
+            }
+          },
+          "operator": "eq",
+          "right": "0.6666666666666666666666666667",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "product of third and three isn't one",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$multiply": [
+              {
+                "$divide": {
+                  "value": 1,
+                  "by": 3
+                }
+              },
+              3
+            ]
+          },
+          "operator": "eq",
+          "right": 1
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "round third to places",
+      "input": {},
+      "expression": {
+        "$round": {
+          "value": {
+            "$divide": {
+              "value": 1,
+              "by": 3
+            }
+          },
+          "places": 2
+        }
+      },
+      "output": 0.33
+    },
+    {
+      "name": "round small number to places",
+      "input": {
+        "share": 1e-7
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 6
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "round to negative places is error",
+      "input": {
+        "share": 1234.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": -2
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round to fractional places is error",
+      "input": {
+        "share": 1234.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 1.5
+        }
+      },
+      "error": true
     }
   ]
 }

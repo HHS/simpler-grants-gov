@@ -769,6 +769,30 @@
         }
       },
       "output": true
+    },
+    {
+      "name": "exists of object with every key absent",
+      "input": {},
+      "expression": {
+        "$exists": {
+          "name": {
+            "$get": "name"
+          }
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "exists of empty object field",
+      "input": {
+        "applicant": {}
+      },
+      "expression": {
+        "$exists": {
+          "$get": "applicant"
+        }
+      },
+      "output": true
     }
   ]
 }

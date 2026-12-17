@@ -1,6 +1,6 @@
 """``$round {value, places?}``: a number rounded half away from zero to ``places`` decimal
 places, 0 by default. MISSING for MISSING and ``None`` for ``null``. Any other value that isn't
-a number or a decimal string, such as ``""``, is an error."""
+a number or a decimal string, such as ``""``, is an error, and so are negative ``places``."""
 
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
@@ -14,8 +14,8 @@ from src.form_schema.expression.values import to_decimal
 def evaluate_round(argument: Any, context: Context) -> Any:
     argument = object_argument(argument, context, "value")
     places = argument.get("places", 0)
-    if isinstance(places, bool) or not isinstance(places, int):
-        raise context.error("places must be a whole number")
+    if isinstance(places, bool) or not isinstance(places, int) or places < 0:
+        raise context.error("places must be a whole number, 0 or more")
     value = context.evaluate(argument["value"], "value")
     if value is MISSING or value is None:
         return value

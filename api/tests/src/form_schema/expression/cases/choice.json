@@ -282,6 +282,44 @@
       "output": { "$get": "secret" }
     },
     {
+      "name": "lookup empty object entry gives else",
+      "input": {
+        "code": "a"
+      },
+      "expression": {
+        "$lookup": {
+          "value": {
+            "$get": "code"
+          },
+          "in": {
+            "a": {}
+          },
+          "else": "none"
+        }
+      },
+      "output": "none"
+    },
+    {
+      "name": "lookup returns empty object entry from answers",
+      "input": {
+        "code": "a",
+        "table": {
+          "a": {}
+        }
+      },
+      "expression": {
+        "$lookup": {
+          "value": {
+            "$get": "code"
+          },
+          "in": {
+            "$get": "table"
+          }
+        }
+      },
+      "output": {}
+    },
+    {
       "name": "if absent condition selects else",
       "input": { "contact": "B" },
       "expression": {

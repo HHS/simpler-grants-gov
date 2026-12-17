@@ -356,7 +356,7 @@
       "error": true
     },
     {
-      "name": "null as decimal is error",
+      "name": "null as decimal is false",
       "input": {
         "amount": null
       },
@@ -370,7 +370,78 @@
           "as": "decimal"
         }
       },
-      "error": true
+      "output": false
+    },
+    {
+      "name": "null on right as decimal is false",
+      "input": {
+        "amount": "5",
+        "floor": null
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "gt",
+          "right": {
+            "$get": "floor"
+          },
+          "as": "decimal"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "null as date is false",
+      "input": {
+        "start": null
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "start"
+          },
+          "operator": "gt",
+          "right": "2026-01-01",
+          "as": "date"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "in as decimal skips null item",
+      "input": {
+        "amount": "100"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "in",
+          "right": [null, "100.00"],
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in as decimal with only null item",
+      "input": {
+        "amount": "100"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "amount"
+          },
+          "operator": "in",
+          "right": [null],
+          "as": "decimal"
+        }
+      },
+      "output": false
     },
     {
       "name": "absent left as decimal is false",
