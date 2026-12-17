@@ -26,14 +26,13 @@ def to_decimal(value: Any) -> Decimal | None:
 
 
 def serialize(value: Any) -> Any:
-    """Return ``value`` with each MISSING_ENTRY in its lists as ``None``, inside objects too.
-    An object keeps its type, such as the XML mapping's ``Group``."""
+    """Return ``value`` with each MISSING_ENTRY in its lists as ``None``, inside objects too."""
     if value is MISSING_ENTRY:
         return None
     if isinstance(value, list):
         return [serialize(entry) for entry in value]
     if isinstance(value, dict):
-        return type(value)({key: serialize(entry) for key, entry in value.items()})
+        return {key: serialize(entry) for key, entry in value.items()}
     return value
 
 

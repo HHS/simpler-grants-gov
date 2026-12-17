@@ -1,4 +1,5 @@
-"""The evaluation context: the scope and root a word reads, its location, and its vocabulary.
+"""The evaluation context: the scope and root a word reads, its location, the words, and the
+transforms ``$transform`` can call.
 
 A handler receives its argument and a ``Context``, and calls ``context.evaluate`` for each
 input that is itself an expression.
@@ -21,23 +22,7 @@ value."""
 Transforms = Mapping[str, Transform]
 """The functions ``$transform`` can call, by name, such as ``"boolean_to_yes_no"``."""
 
-ObjectBuilder = Callable[[dict[str, Any], "Context"], Any]
-"""Evaluate an object with no ``$`` key: ``build(node, context)`` returns its value."""
-
 _SAME_SCOPE: Any = object()
-
-
-@dataclass(frozen=True)
-class Vocabulary:
-    """The words an evaluation accepts, and how it evaluates an object that isn't a word.
-
-    Fields:
-        words: each ``$`` word's handler, by name, such as ``"$get"``.
-        build_object: evaluates an object with no ``$`` key, such as an output structure.
-    """
-
-    words: Mapping[str, Handler]
-    build_object: ObjectBuilder
 
 
 @dataclass(frozen=True)
@@ -48,17 +33,17 @@ class Context:
         scope: the value paths are read from: the data, or an item inside ``$each`` and
             ``$filter``.
         root: the data the evaluation started with, which ``$$INPUT`` paths read.
+        location: the expression's place in the document, such as ``$.total.$sum[1]``.
+        words: each ``$`` word's handler, by name, such as ``"$get"``.
+        transforms: the functions ``$transform`` calls, by name.
         index: the item's position in the innermost ``$each`` or ``$filter``, which ``$$INDEX``
             reads, or MISSING outside one.
-        location: the expression's place in the document, such as ``$.total.$sum[1]``.
-        vocabulary: the words and object builder in use.
-        transforms: the functions ``$transform`` calls, by name.
     """
 
     scope: Any
     root: Any
     location: str
-    vocabulary: Vocabulary
+    words: Mapping[str, Handler]
     transforms: Transforms
     index: Any = MISSING
 
@@ -84,8 +69,9 @@ class Context:
         """Return the value of ``expression`` at this location.
 
         A list's entries are evaluated in place, and an entry with no value becomes
-        MISSING_ENTRY at its position. An object with one ``$`` key goes to that word's handler, and
-        any other object to ``build_object``. Anything else is a literal.
+        MISSING_ENTRY at its position. An object with one ``$`` key goes to that word's
+        handler. Any other object is a structure: each value is evaluated, MISSING ones are
+        left out, and an object with none left is MISSING. Anything else is a literal.
         """
         if isinstance(expression, list):
             entries = (self.evaluate(entry, f"[{i}]") for i, entry in enumerate(expression))
@@ -95,10 +81,11 @@ class Context:
 
         words = [key for key in expression if key.startswith("$")]
         if not words:
-            return self.vocabulary.build_object(expression, self)
+            built = {key: self.evaluate(child, key) for key, child in expression.items()}
+            return {key: value for key, value in built.items() if value is not MISSING} or MISSING
         if len(expression) != 1:
             raise self.error(f"a $ word must be the object's only key: {sorted(expression)}")
-        handler = self.vocabulary.words.get(words[0])
+        handler = self.words.get(words[0])
         if handler is None:
             raise self.error(f"unknown word: {words[0]}")
         return handler(expression[words[0]], replace(self, location=f"{self.location}.{words[0]}"))
