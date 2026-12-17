@@ -256,7 +256,7 @@ for (const {
         const filledForms: FilledFormEntry[] = [
           {
             formKey: attachmentForm.formKey,
-            formName: attachmentForm.formConfig.formName,
+            formConfig: attachmentForm.formConfig,
             testData,
             printUrl,
             expectedPrepopulatedFields:

@@ -18,6 +18,7 @@ export const fieldDefinitionsProjectNarrativeAttachment: FormFillFieldDefinition
 export const PROJECT_NARRATIVE_ATTACHMENT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Project Narrative Attachment",
+  omb: { ombNumber: null, expirationDate: null },
   fields: fieldDefinitionsProjectNarrativeAttachment,
 } as const;
 

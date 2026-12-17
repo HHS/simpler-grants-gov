@@ -281,7 +281,7 @@ if (playwrightEnv.hasInfectedFileScanner) {
           const filledForms: FilledFormEntry[] = [
             {
               formKey: attachmentForm.formKey,
-              formName: attachmentForm.formConfig.formName,
+              formConfig: attachmentForm.formConfig,
               testData: {
                 att1: VALID_FILE_NAME,
               },

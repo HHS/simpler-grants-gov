@@ -260,5 +260,6 @@ export const fieldDefinitionsSF424C: FormFillFieldDefinitions = {
 export const SF424C_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Budget Information for Construction Programs (SF-424C)",
+  omb: { ombNumber: "4040-0008", expirationDate: "06/30/2028" },
   fields: fieldDefinitionsSF424C,
 } as const;

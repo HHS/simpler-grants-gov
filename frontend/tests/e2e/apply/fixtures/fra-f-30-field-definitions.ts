@@ -36,6 +36,7 @@ export const fieldDefinitionsFRAF30: FormFillFieldDefinitions = {
 export const FRA_F_30_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "FRA F 30",
+  omb: { ombNumber: "2130-0615", expirationDate: "01/31/2028" },
   fields: fieldDefinitionsFRAF30,
 } as const;
 
