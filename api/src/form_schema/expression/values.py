@@ -4,7 +4,7 @@ import re
 from decimal import Decimal
 from typing import Any
 
-from src.form_schema.expression.missing import MISSING
+from src.form_schema.expression.missing import MISSING, MISSING_ENTRY
 
 # A decimal string the math words read as a number: "12", "-3.50"
 _DECIMAL_STRING = re.compile(r"-?\d+(\.\d+)?")
@@ -25,8 +25,23 @@ def to_decimal(value: Any) -> Decimal | None:
     return None
 
 
+def serialize(value: Any) -> Any:
+    """Return ``value`` with each MISSING_ENTRY in its lists as ``None``, inside objects too.
+    An object keeps its type, such as the XML mapping's ``Group``."""
+    if value is MISSING_ENTRY:
+        return None
+    if isinstance(value, list):
+        return [serialize(entry) for entry in value]
+    if isinstance(value, dict):
+        return type(value)({key: serialize(entry) for key, entry in value.items()})
+    return value
+
+
 def to_json(value: Any) -> Any:
-    """Return ``value`` as JSON: MISSING entries dropped, and a ``Decimal`` as an int or float."""
+    """Return ``value`` as JSON: MISSING entries dropped, MISSING_ENTRY as ``None``, and a
+    ``Decimal`` as an int or float."""
+    if value is MISSING_ENTRY:
+        return None
     if isinstance(value, Decimal):
         return int(value) if value == value.to_integral_value() else float(value)
     if isinstance(value, list):
@@ -38,7 +53,8 @@ def to_json(value: Any) -> Any:
 
 def same(value: Any, other: Any) -> bool:
     """Return whether two values are equal as JSON, comparing lists and objects entry by entry.
-    A boolean never equals a number, and ``1`` equals ``1.0``."""
+    A boolean never equals a number, ``1`` equals ``1.0``, and MISSING_ENTRY equals ``None``."""
+    value, other = (None if v is MISSING_ENTRY else v for v in (value, other))
     if isinstance(value, bool) or isinstance(other, bool):
         return isinstance(value, bool) and isinstance(other, bool) and value == other
     if is_number(value) and is_number(other):

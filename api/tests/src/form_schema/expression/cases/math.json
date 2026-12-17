@@ -941,6 +941,94 @@
         }
       },
       "error": true
+    },
+    {
+      "name": "sum over each skips missing and null items",
+      "input": {
+        "lines": [
+          {
+            "amount": 2
+          },
+          {},
+          {
+            "amount": null
+          }
+        ]
+      },
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": 2
+    },
+    {
+      "name": "multiply over each with missing item",
+      "input": {
+        "lines": [
+          {
+            "amount": 2
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "multiply over each with null item",
+      "input": {
+        "lines": [
+          {
+            "amount": 2
+          },
+          {
+            "amount": null
+          }
+        ]
+      },
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "multiply literal list with missing entry",
+      "input": {},
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "a"
+          },
+          2
+        ]
+      }
     }
   ]
 }

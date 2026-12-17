@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from src.form_schema.expression.errors import ExpressionError
-from src.form_schema.expression.missing import MISSING
+from src.form_schema.expression.missing import MISSING, MISSING_ENTRY
 
 Handler = Callable[[Any, "Context"], Any]
 """A ``$`` word: ``handler(argument, context)`` returns its value, or MISSING."""
@@ -58,7 +58,9 @@ class Context:
     ) -> Any:
         """Return the value of ``expression``, found at ``step`` below this location. Read it
         against ``scope`` and ``index`` when given, such as a list item and its position, or
-        else this context's."""
+        else this context's. A MISSING_ENTRY item is MISSING."""
+        if scope is MISSING_ENTRY:
+            scope = MISSING
         child = replace(
             self,
             scope=self.scope if scope is _SAME_SCOPE else scope,
@@ -72,13 +74,13 @@ class Context:
     def value_of(self, expression: Any) -> Any:
         """Return the value of ``expression`` at this location.
 
-        A list's entries are evaluated in place, and an entry with no value becomes ``None``
-        at its position. An object with one ``$`` key goes to that word's handler, and
+        A list's entries are evaluated in place, and an entry with no value becomes
+        MISSING_ENTRY at its position. An object with one ``$`` key goes to that word's handler, and
         any other object to ``build_object``. Anything else is a literal.
         """
         if isinstance(expression, list):
             entries = (self.evaluate(entry, f"[{i}]") for i, entry in enumerate(expression))
-            return [None if entry is MISSING else entry for entry in entries]
+            return [MISSING_ENTRY if entry is MISSING else entry for entry in entries]
         if not isinstance(expression, dict):
             return expression
 

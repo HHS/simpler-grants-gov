@@ -15,6 +15,7 @@ from typing import Any
 from src.form_schema.expression.context import Context, Vocabulary
 from src.form_schema.expression.handlers import WORDS
 from src.form_schema.expression.missing import MISSING
+from src.form_schema.expression.values import serialize
 
 _SCOPE_IS_DATA: Any = object()
 
@@ -45,7 +46,7 @@ def evaluate(
         location="$",
         vocabulary=vocabulary or EXPRESSIONS,
     )
-    return context.value_of(expression)
+    return serialize(context.value_of(expression))
 
 
 def holds(expression: Any, data: Any, *, scope: Any = _SCOPE_IS_DATA) -> bool:

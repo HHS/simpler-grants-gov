@@ -13,3 +13,16 @@ class Missing(Enum):
 
 
 MISSING = Missing.MISSING
+
+
+class _MissingEntry(Enum):
+    """A list entry with no value, which list words tell apart from ``None``. ``serialize``
+    writes it as ``null``, so it never leaves the engine."""
+
+    ENTRY = "missing entry"
+
+    def __repr__(self) -> str:
+        return "MISSING_ENTRY"
+
+
+MISSING_ENTRY = _MissingEntry.ENTRY

@@ -2,7 +2,7 @@
   "$schema": "./case.schema.json",
   "cases": [
     {
-      "name": "each with map",
+      "name": "each with return",
       "input": {
         "lines": [
           {
@@ -26,7 +26,7 @@
       "output": [1, 2]
     },
     {
-      "name": "each without map",
+      "name": "each without return",
       "input": {
         "codes": ["A", "B"]
       },
@@ -579,6 +579,114 @@
       "expression": {
         "$get": "$$INDEX"
       }
+    },
+    {
+      "name": "count counts missing entries of literal list",
+      "input": {
+        "b": 1
+      },
+      "expression": {
+        "$count": [
+          {
+            "$get": "a"
+          },
+          {
+            "$get": "b"
+          }
+        ]
+      },
+      "output": 2
+    },
+    {
+      "name": "each reads missing item as missing",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$each": {
+              "items": {
+                "$get": "lines"
+              },
+              "return": {
+                "$get": "amount"
+              }
+            }
+          },
+          "return": {
+            "$exists": {
+              "$get": "."
+            }
+          }
+        }
+      },
+      "output": [true, false]
+    },
+    {
+      "name": "each reads null item as null",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {
+            "amount": null
+          }
+        ]
+      },
+      "expression": {
+        "$each": {
+          "items": {
+            "$each": {
+              "items": {
+                "$get": "lines"
+              },
+              "return": {
+                "$get": "amount"
+              }
+            }
+          },
+          "return": {
+            "$exists": {
+              "$get": "."
+            }
+          }
+        }
+      },
+      "output": [true, true]
+    },
+    {
+      "name": "filter keeps missing entry as null",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$filter": {
+          "items": {
+            "$each": {
+              "items": {
+                "$get": "lines"
+              },
+              "return": {
+                "$get": "amount"
+              }
+            }
+          },
+          "where": true
+        }
+      },
+      "output": [1, null]
     }
   ]
 }

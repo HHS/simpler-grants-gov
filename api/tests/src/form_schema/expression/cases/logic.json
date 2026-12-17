@@ -493,6 +493,45 @@
         ]
       },
       "output": true
+    },
+    {
+      "name": "equals treats missing entry as null",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": [
+            {
+              "$get": "a"
+            }
+          ],
+          "operator": "eq",
+          "right": [null]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in finds null for missing entry",
+      "input": {
+        "lines": [{}]
+      },
+      "expression": {
+        "$is": {
+          "left": null,
+          "operator": "in",
+          "right": {
+            "$each": {
+              "items": {
+                "$get": "lines"
+              },
+              "return": {
+                "$get": "amount"
+              }
+            }
+          }
+        }
+      },
+      "output": true
     }
   ]
 }

@@ -136,6 +136,17 @@
         }
       },
       "error": true
+    },
+    {
+      "name": "match keys missing entry as null",
+      "input": {},
+      "expression": {
+        "$match": {
+          "value": [{ "$get": "a" }, 1],
+          "case": { "[null,1]": "Blank first" }
+        }
+      },
+      "output": "Blank first"
     }
   ]
 }

@@ -6,7 +6,7 @@
 except that ``$sum`` skips both and ``$subtract`` skips MISSING entries of ``minus``. Any other
 input, such as ``""``, ``"hello"``, ``true``, or a list, is an error, and so is division by 0.
 ``$sum`` and ``$multiply`` read their list as the list words do: MISSING or ``null`` is no
-list, which sums to 0 and multiplies to MISSING.
+list, which sums to 0 and multiplies to MISSING, and an entry with no value is MISSING_ENTRY.
 """
 
 from decimal import Decimal
@@ -15,13 +15,13 @@ from typing import Any
 
 from src.form_schema.expression.context import Context
 from src.form_schema.expression.handlers.arguments import list_argument, list_value, object_argument
-from src.form_schema.expression.missing import MISSING
+from src.form_schema.expression.missing import MISSING, MISSING_ENTRY
 from src.form_schema.expression.values import to_decimal
 
 
 def evaluate_sum(argument: Any, context: Context) -> Decimal:
     values = list_value(context.value_of(argument), context) or []
-    present = [value for value in values if value is not MISSING and value is not None]
+    present = [value for value in values if value is not MISSING_ENTRY and value is not None]
     return sum((_amount(value, context) for value in present), Decimal(0))
 
 
@@ -41,14 +41,8 @@ def evaluate_subtract(argument: Any, context: Context) -> Any:
 
 
 def evaluate_multiply(argument: Any, context: Context) -> Any:
-    # Read a literal list's entries one by one, so a MISSING entry stays MISSING, not None.
-    if isinstance(argument, list):
-        values: list[Any] | None = [
-            context.evaluate(value, f"[{i}]") for i, value in enumerate(argument)
-        ]
-    else:
-        values = list_value(context.value_of(argument), context)
-    if values is None or MISSING in values:
+    values = list_value(context.value_of(argument), context)
+    if values is None or MISSING_ENTRY in values:
         return MISSING
     if None in values:
         return None
