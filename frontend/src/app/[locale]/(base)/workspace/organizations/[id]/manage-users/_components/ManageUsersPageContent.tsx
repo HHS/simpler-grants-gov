@@ -6,13 +6,13 @@ import { AuthorizedData, FetchedResource } from "src/types/authTypes";
 import { hasConfirmedPrivilege } from "src/utils/hasConfirmedPrivilege";
 
 import { getTranslations } from "next-intl/server";
-import { Grid, GridContainer } from "@trussworks/react-uswds";
+import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { ActiveUsersSection } from "./ActiveUsersSection";
 import { InvitedUsersSection } from "./InvitedUsersSection";
-import { InviteLegacyUsersButton } from "./InviteLegacyUsersButton";
 import { UserOrganizationInvite } from "./UserOrganizationInvite";
+import { ViewLegacyUsersSection } from "./ViewLegacyUsersSection";
 
 export async function ManageUsersPageContent({
   organizationId,
@@ -80,28 +80,19 @@ export async function ManageUsersPageContent({
           },
         ]}
       />
-      <Grid row>
-        <Grid tablet={{ col: "fill" }}>
-          <PageHeader organizationName={name} />
-        </Grid>
-        <Grid
-          className="margin-top-auto margin-bottom-6"
-          tablet={{ col: "auto" }}
-        >
-          <InviteLegacyUsersButton organizationId={organizationId} />
-        </Grid>
-      </Grid>
+      <PageHeader organizationName={name} />
+      <ViewLegacyUsersSection organizationId={organizationId} />
+      <UserOrganizationInvite
+        organizationId={organizationId}
+        externalCollaboratorsEnabled={externalCollaboratorsEnabled}
+      />
+      <InvitedUsersSection invitedUsers={invitedUsersList} />
       <ActiveUsersSection
         organizationId={organizationId}
         activeUsers={activeUsersList}
         roles={organizationRolesList}
         showManagePermissions={externalCollaboratorsEnabled && canManageMembers}
         showExternal={externalCollaboratorsEnabled}
-      />
-      <InvitedUsersSection invitedUsers={invitedUsersList} />
-      <UserOrganizationInvite
-        organizationId={organizationId}
-        externalCollaboratorsEnabled={externalCollaboratorsEnabled}
       />
     </GridContainer>
   );

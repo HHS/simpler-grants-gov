@@ -50,9 +50,9 @@ jest.mock(
 );
 
 jest.mock(
-  "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/InviteLegacyUsersButton",
+  "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/ViewLegacyUsersSection",
   () => ({
-    InviteLegacyUsersButton: () => <button>InviteLegacyUsersButton</button>,
+    ViewLegacyUsersSection: () => <div data-testid="view-legacy-users" />,
   }),
 );
 
@@ -179,7 +179,7 @@ describe("ManageUsersPageContent", () => {
     expect(pageHeaderProps.organizationName).toBeUndefined();
   });
 
-  it("renders the roster, then invited users, then the invite section", async () => {
+  it("renders the legacy users link, then the invite section, then invited users, then the roster", async () => {
     const component = await ManageUsersPageContent({
       organizationId,
       authorizedData: authorizedDataStub,
@@ -188,15 +188,16 @@ describe("ManageUsersPageContent", () => {
 
     const sectionOrder = screen
       .getAllByTestId(
-        /^(page-header|active-users-section|invited-users-section|user-org-invite)$/,
+        /^(page-header|view-legacy-users|user-org-invite|invited-users-section|active-users-section)$/,
       )
       .map((element) => element.getAttribute("data-testid"));
 
     expect(sectionOrder).toEqual([
       "page-header",
-      "active-users-section",
-      "invited-users-section",
+      "view-legacy-users",
       "user-org-invite",
+      "invited-users-section",
+      "active-users-section",
     ]);
   });
 

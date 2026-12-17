@@ -1787,7 +1787,11 @@ export const messages = {
     invitedUsersFetchError:
       "We have encountered an error retrieving the Invited Users list, please try again later.",
     invitedUsersTableZeroState: "There are no invited users.",
-    inviteLegacyUsers: "Invite Grants.gov users",
+    legacyUsers: {
+      heading: "View this organization's Grants.gov users",
+      link: "Click here to view this organization's team roster from the classic Grants.gov.",
+      opensInNewTab: "(opens in a new tab)",
+    },
     roleManager: {
       errorState:
         "We were unable to make the change requested at this time. Please try again.",
