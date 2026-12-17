@@ -158,14 +158,14 @@ describe("application form page", () => {
   it("calls notFound when the application does not exist", async () => {
     mockGetFormData.mockResolvedValue({ error: "NotFound" });
     mockGetApplicationDetails.mockRejectedValue(new NotFoundError("not found"));
+    mockNotFound.mockImplementationOnce(() => {
+      throw new Error("NEXT_NOT_FOUND");
+    });
 
-    await renderFormPage();
+    await expect(renderFormPage()).rejects.toThrow("NEXT_NOT_FOUND");
 
-    expect(mockNotFound).toHaveBeenCalled();
-    expect(
-      screen.queryByText("SHARED SIGNED OUT MESSAGE"),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+    expect(mockNotFound).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("TOP LEVEL ERROR")).not.toBeInTheDocument();
   });
 
   it.each([
