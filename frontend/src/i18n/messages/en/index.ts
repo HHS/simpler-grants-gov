@@ -1884,7 +1884,6 @@ export const messages = {
     breadcrumbOrganization: "Organization",
     pageHeading: "Manage permissions",
     userSummary: "{name}, {roleName}",
-    roleLastUpdated: "Role last updated by {name} on {date}",
     onThisPage: "On this page",
     currentPermissions: {
       heading: "Current Permissions",

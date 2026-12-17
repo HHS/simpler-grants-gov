@@ -23,11 +23,20 @@ const role = (role_id: string, role_name: string) => ({
   privileges: [],
 });
 
+const user = {
+  user_id: "user-1",
+  email: "taylor@example.com",
+  profile: { first_name: "Taylor", middle_name: null, last_name: "Reed" },
+};
+
+const logContext = { organizationId: "org-1", userId: "user-1" };
+
 describe("toManagedUserPermissions", () => {
-  it("returns the base role ID and name", () => {
+  it("returns the user's name and base role", () => {
     expect(
       toManagedUserPermissions(
         {
+          user,
           roles: [
             role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
             role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
@@ -35,15 +44,30 @@ describe("toManagedUserPermissions", () => {
           individual_application_roles: [],
           is_external: false,
         },
-        { organizationId: "org-1", userId: "user-1" },
+        logContext,
       ),
     ).toEqual({
+      name: "Taylor Reed",
       baseRoleId: ORG_COLLABORATOR_ROLE_ID,
       roleName: "Collaborator",
       isExternal: false,
       accessScope: "all",
       selectedApplicationIds: [],
     });
+  });
+
+  it("falls back to the user's email when they have no profile", () => {
+    expect(
+      toManagedUserPermissions(
+        {
+          user: { ...user, profile: null },
+          roles: [role(ORG_COLLABORATOR_ROLE_ID, "Collaborator")],
+          individual_application_roles: [],
+          is_external: false,
+        },
+        logContext,
+      ).name,
+    ).toBe("taylor@example.com");
   });
 });
 

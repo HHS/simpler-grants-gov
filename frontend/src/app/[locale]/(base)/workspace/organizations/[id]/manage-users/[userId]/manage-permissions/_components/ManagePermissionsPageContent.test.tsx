@@ -35,10 +35,27 @@ jest.mock("src/app/[locale]/(base)/error/page", () => ({
   default: () => <div data-testid="top-level-error" />,
 }));
 
+const getOrganizationDetailsMock = jest.fn();
+
+jest.mock("src/services/fetch/fetchers/organizationsFetcher", () => ({
+  getOrganizationDetails: (...args: unknown[]) =>
+    getOrganizationDetailsMock(...args) as unknown,
+}));
+
+type Breadcrumb = { title: string; path?: string };
+
+const breadcrumbsMock = jest.fn<void, [{ breadcrumbList: Breadcrumb[] }]>();
+
 jest.mock("src/components/core/Breadcrumbs", () => ({
   __esModule: true,
-  default: () => <nav data-testid="breadcrumbs" />,
+  default: (props: { breadcrumbList: Breadcrumb[] }) => {
+    breadcrumbsMock(props);
+    return <nav data-testid="breadcrumbs" />;
+  },
 }));
+
+const organizationBreadcrumbTitle = () =>
+  breadcrumbsMock.mock.calls[0][0].breadcrumbList[2].title;
 
 const updatePermissionsFormMock = jest.fn<void, [unknown]>();
 
@@ -58,6 +75,12 @@ const collaboratorRole = {
   privileges: [],
 };
 
+const targetUser = {
+  user_id: userId,
+  email: "taylor@example.com",
+  profile: { first_name: "Taylor", middle_name: null, last_name: "Reed" },
+};
+
 const granularRole = (role_id: string, role_name: string) => ({
   role_id,
   role_name,
@@ -68,6 +91,7 @@ const granularRole = (role_id: string, role_name: string) => ({
 const userRolesResource: FetchedResource = {
   statusCode: 200,
   data: {
+    user: targetUser,
     roles: [collaboratorRole],
     individual_application_roles: [
       {
@@ -121,6 +145,9 @@ const renderContent = async (authorizedData?: AuthorizedData) =>
 describe("ManagePermissionsPageContent", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    getOrganizationDetailsMock.mockResolvedValue({
+      sam_gov_entity: { legal_business_name: "Fred's Fabric Hut" },
+    });
   });
 
   it("renders the page when the user can manage organization members", async () => {
@@ -132,9 +159,22 @@ describe("ManagePermissionsPageContent", () => {
     expect(screen.getByTestId("current-permissions")).toBeInTheDocument();
     expect(screen.getByTestId("update-permissions-form")).toBeInTheDocument();
     expect(screen.getByTestId("InPageNavigation")).toBeInTheDocument();
-    expect(screen.getByTestId("role-last-updated")).toHaveTextContent(
-      "roleLastUpdated",
-    );
+  });
+
+  it("shows the organization name in the breadcrumb", async () => {
+    await renderContent(authorizedDataWith({}));
+
+    expect(getOrganizationDetailsMock).toHaveBeenCalledWith(organizationId);
+    expect(organizationBreadcrumbTitle()).toBe("Fred's Fabric Hut");
+  });
+
+  it("falls back to a generic breadcrumb when the organization can't be loaded", async () => {
+    getOrganizationDetailsMock.mockRejectedValueOnce(new Error("fetch failed"));
+
+    await renderContent(authorizedDataWith({}));
+
+    expect(organizationBreadcrumbTitle()).toBe("breadcrumbOrganization");
+    expect(screen.getByTestId("update-permissions-form")).toBeInTheDocument();
   });
 
   it("passes applications from the fetched resource to the form", async () => {
@@ -245,6 +285,7 @@ describe("ManagePermissionsPageContent", () => {
       authorizedDataWith({}, undefined, {
         statusCode: 200,
         data: {
+          user: targetUser,
           roles: [
             collaboratorRole,
             granularRole(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
