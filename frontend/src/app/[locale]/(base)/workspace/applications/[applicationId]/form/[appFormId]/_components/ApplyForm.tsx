@@ -29,6 +29,7 @@ import {
 } from "@trussworks/react-uswds";
 
 import { FormFields } from "src/components/apply-form/FormFields";
+import FormOmbInfo from "src/components/apply-form/FormOmbInfo";
 import {
   JsonFormsFields,
   JsonFormsUiSchema,
@@ -68,6 +69,8 @@ interface ApplyFormFormContext {
 const ApplyForm = ({
   applicationId,
   formId,
+  ombNumber,
+  expirationDate,
   formSchema,
   savedFormData,
   validationWarnings,
@@ -81,6 +84,8 @@ const ApplyForm = ({
 }: {
   applicationId: string;
   formId: string;
+  ombNumber?: string | null;
+  expirationDate?: string | null;
   formSchema: RJSFSchema;
   savedFormData: object;
   uiSchema: UiSchema;
@@ -283,6 +288,7 @@ const ApplyForm = ({
             validationWarnings={displayValidationWarnings}
             isBudgetForm={isBudgetForm}
           />
+          <FormOmbInfo ombNumber={ombNumber} expirationDate={expirationDate} />
           <AttachmentsProvider
             value={{ attachments: attachments ?? [], setAttachmentsChanged }}
           >
