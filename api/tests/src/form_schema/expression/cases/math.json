@@ -114,12 +114,28 @@
       "output": 150.75
     },
     {
-      "name": "sum skips blank values",
+      "name": "sum skips null value",
       "input": {
         "federal": 100,
-        "nonFederal": "",
-        "other": null,
-        "codes": []
+        "other": null
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "other"
+          }
+        ]
+      },
+      "output": 100
+    },
+    {
+      "name": "sum of empty string value",
+      "input": {
+        "federal": 100,
+        "nonFederal": ""
       },
       "expression": {
         "$sum": [
@@ -128,16 +144,46 @@
           },
           {
             "$get": "nonFederal"
-          },
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "sum of list value",
+      "input": {
+        "federal": 100,
+        "codes": []
+      },
+      "expression": {
+        "$sum": [
           {
-            "$get": "other"
+            "$get": "federal"
           },
           {
             "$get": "codes"
           }
         ]
       },
-      "output": 100
+      "error": true
+    },
+    {
+      "name": "sum of boolean value",
+      "input": {
+        "federal": 100,
+        "agrees": true
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "agrees"
+          }
+        ]
+      },
+      "error": true
     },
     {
       "name": "sum of value that isn't number",
@@ -155,7 +201,7 @@
           }
         ]
       },
-      "output": 100
+      "error": true
     },
     {
       "name": "sum of empty list",
@@ -259,8 +305,7 @@
             }
           ]
         }
-      },
-      "output": -60
+      }
     },
     {
       "name": "subtract null value",
@@ -280,7 +325,50 @@
           ]
         }
       },
-      "output": 100
+      "output": null
+    },
+    {
+      "name": "subtract from null value",
+      "input": {
+        "total": null,
+        "federal": 60
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "subtract skips absent value among others",
+      "input": {
+        "total": 100,
+        "other": 10
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            },
+            {
+              "$get": "other"
+            }
+          ]
+        }
+      },
+      "output": 90
     },
     {
       "name": "subtract blank values",
@@ -300,7 +388,7 @@
           ]
         }
       },
-      "output": 0
+      "error": true
     },
     {
       "name": "subtract value that isn't number",
@@ -320,7 +408,7 @@
           ]
         }
       },
-      "output": 100
+      "error": true
     },
     {
       "name": "subtract from value that isn't number",
@@ -340,7 +428,7 @@
           ]
         }
       },
-      "output": -60
+      "error": true
     },
     {
       "name": "multiply",
@@ -374,8 +462,7 @@
             "$get": "price"
           }
         ]
-      },
-      "output": 0
+      }
     },
     {
       "name": "multiply null value",
@@ -393,7 +480,7 @@
           }
         ]
       },
-      "output": 0
+      "output": null
     },
     {
       "name": "multiply value that isn't number",
@@ -411,7 +498,7 @@
           }
         ]
       },
-      "output": 0
+      "error": true
     },
     {
       "name": "multiply decimal strings",
@@ -464,8 +551,34 @@
             }
           }
         }
+      }
+    },
+    {
+      "name": "multiply null list",
+      "input": {
+        "lines": null
       },
-      "output": 0
+      "expression": {
+        "$multiply": {
+          "$get": "lines"
+        }
+      }
+    },
+    {
+      "name": "multiply absent value before null value",
+      "input": {
+        "price": null
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      }
     },
     {
       "name": "multiply value that isn't list",
@@ -512,7 +625,8 @@
             "$get": "eligible"
           }
         }
-      }
+      },
+      "error": true
     },
     {
       "name": "divide by absent value",
@@ -545,7 +659,8 @@
             "$get": "eligible"
           }
         }
-      }
+      },
+      "error": true
     },
     {
       "name": "divide absent value",
@@ -561,8 +676,7 @@
             "$get": "eligible"
           }
         }
-      },
-      "output": 0
+      }
     },
     {
       "name": "divide blank value",
@@ -580,7 +694,7 @@
           }
         }
       },
-      "output": 0
+      "error": true
     },
     {
       "name": "divide by blank value",
@@ -597,7 +711,8 @@
             "$get": "eligible"
           }
         }
-      }
+      },
+      "error": true
     },
     {
       "name": "divide value that isn't number",
@@ -615,7 +730,79 @@
           }
         }
       },
-      "output": 0
+      "error": true
+    },
+    {
+      "name": "divide null value",
+      "input": {
+        "served": null,
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "divide by null value",
+      "input": {
+        "served": 30,
+        "eligible": null
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "divide by zero decimal string",
+      "input": {
+        "served": 30,
+        "eligible": "0.00"
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide boolean value",
+      "input": {
+        "served": true,
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
     },
     {
       "name": "round half away from zero",
@@ -696,7 +883,8 @@
             "$get": "share"
           }
         }
-      }
+      },
+      "output": null
     },
     {
       "name": "round empty string value",
@@ -709,7 +897,8 @@
             "$get": "share"
           }
         }
-      }
+      },
+      "error": true
     },
     {
       "name": "round non-number value",
@@ -722,7 +911,36 @@
             "$get": "share"
           }
         }
-      }
+      },
+      "error": true
+    },
+    {
+      "name": "round boolean value",
+      "input": {
+        "share": true
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round list value",
+      "input": {
+        "share": [2.5]
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "error": true
     }
   ]
 }

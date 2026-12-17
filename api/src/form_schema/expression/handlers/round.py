@@ -1,5 +1,6 @@
 """``$round {value, places?}``: a number rounded half away from zero to ``places`` decimal
-places, 0 by default. MISSING for a blank value or a value that isn't a number."""
+places, 0 by default. MISSING for MISSING and ``None`` for ``null``. Any other value that isn't
+a number or a decimal string, such as ``""``, is an error."""
 
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
@@ -15,7 +16,10 @@ def evaluate_round(argument: Any, context: Context) -> Any:
     places = argument.get("places", 0)
     if isinstance(places, bool) or not isinstance(places, int):
         raise context.error("places must be a whole number")
-    amount = to_decimal(context.evaluate(argument["value"], "value"))
+    value = context.evaluate(argument["value"], "value")
+    if value is MISSING or value is None:
+        return value
+    amount = to_decimal(value)
     if amount is None:
-        return MISSING
+        raise context.error(f"expected a number, not {value!r}")
     return amount.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)

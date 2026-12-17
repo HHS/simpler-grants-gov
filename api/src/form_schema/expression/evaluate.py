@@ -5,7 +5,8 @@ such as ``{"$get": "country"}``), or an object without a ``$`` key, whose values
 evaluated in turn. Each word's handler is in ``handlers/``.
 
 - An absent field gives MISSING. ``null``, ``""``, and ``[]`` are present.
-- Math uses ``Decimal``, never ``float``.
+- Math uses ``Decimal``, never ``float``. A MISSING input gives MISSING and ``null`` gives
+  ``None``, and any other value that isn't a number, ``""`` included, is an error.
 - A comparison with a missing side is false.
 """
 
