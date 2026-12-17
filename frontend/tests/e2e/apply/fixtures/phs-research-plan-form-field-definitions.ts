@@ -6,7 +6,7 @@ export const PHS_RESEARCH_PLAN_FORM_MATCHER = /PHS 398 Research Plan/i;
 export const PHS_RESEARCH_PLAN_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: PHS_RESEARCH_PLAN_FORM_MATCHER,
-  omb: { ombNumber: null, expirationDate: null },
+  omb: { ombNumber: "0925-0001", expirationDate: "12/31/2027" },
   fields: {
     research_strategy: {
       selector: 'input[name="research_strategy-visible"][type="file"]',

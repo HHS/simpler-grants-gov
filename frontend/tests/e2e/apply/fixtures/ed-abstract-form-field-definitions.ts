@@ -6,7 +6,7 @@ export const ED_ABSTRACT_FORM_MATCHER = /ED Abstract Form/i;
 export const ED_ABSTRACT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: ED_ABSTRACT_FORM_MATCHER,
-  omb: { ombNumber: "0925-0001", expirationDate: "12/31/2027" },
+  omb: { ombNumber: null, expirationDate: null },
   fields: {
     attachment: {
       testId: "file-input-input",
