@@ -12,7 +12,7 @@ evaluated in turn. Each word's handler is in ``handlers/``.
 
 from typing import Any
 
-from src.form_schema.expression.context import Context, Vocabulary
+from src.form_schema.expression.context import Context, Transforms, Vocabulary
 from src.form_schema.expression.handlers import WORDS
 from src.form_schema.expression.missing import MISSING
 from src.form_schema.expression.values import serialize
@@ -30,28 +30,37 @@ def evaluate(
     *,
     scope: Any = _SCOPE_IS_DATA,
     vocabulary: Vocabulary | None = None,
+    transforms: Transforms | None = None,
 ) -> Any:
     """Return the value of ``expression`` read against ``data``, or MISSING.
 
     ``scope`` is where paths start, such as the array item a rule's field is in; ``$$INPUT``
-    paths read ``data``. ``vocabulary`` defaults to ``EXPRESSIONS``.
+    paths read ``data``. ``vocabulary`` defaults to ``EXPRESSIONS``. ``transforms`` are the
+    functions ``$transform`` calls, by name.
 
     Raises:
-        ExpressionError: for an expression that isn't valid, or a ``$match`` value with no
-            case and no default.
+        ExpressionError: for an expression that isn't valid, a ``$match`` value with no case
+            and no default, or a ``$transform`` name that isn't in ``transforms``.
     """
     context = Context(
         scope=data if scope is _SCOPE_IS_DATA else scope,
         root=data,
         location="$",
         vocabulary=vocabulary or EXPRESSIONS,
+        transforms={} if transforms is None else transforms,
     )
     return serialize(context.value_of(expression))
 
 
-def holds(expression: Any, data: Any, *, scope: Any = _SCOPE_IS_DATA) -> bool:
+def holds(
+    expression: Any,
+    data: Any,
+    *,
+    scope: Any = _SCOPE_IS_DATA,
+    transforms: Transforms | None = None,
+) -> bool:
     """Return whether a condition is ``true``. Any other value, including MISSING, is false."""
-    return evaluate(expression, data, scope=scope) is True
+    return evaluate(expression, data, scope=scope, transforms=transforms) is True
 
 
 # =============================================================================

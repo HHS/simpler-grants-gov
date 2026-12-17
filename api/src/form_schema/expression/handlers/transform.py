@@ -1,8 +1,7 @@
-"""``$transform {name, value, params?}``: a value changed by a function in
-``value_transformers``. A blank value (MISSING, ``null``, ``""``, or ``[]``) gives MISSING.
-
-The transform's own errors are raised as ``ValueTransformationError``.
-"""
+"""``$transform {name, value, params?}``: a value changed by the function named ``name`` in
+the evaluation's ``transforms``, called as ``transform(value, params)``. A blank value
+(MISSING, ``null``, ``""``, or ``[]``) gives MISSING. The transform's own errors are raised
+as they are."""
 
 from typing import Any
 
@@ -10,10 +9,6 @@ from src.form_schema.expression.context import Context
 from src.form_schema.expression.handlers.arguments import object_argument
 from src.form_schema.expression.missing import MISSING
 from src.form_schema.expression.values import is_blank, serialize
-from src.services.xml_generation.value_transformers import (
-    ValueTransformationError,
-    apply_value_transformation,
-)
 
 
 def evaluate_transform(argument: Any, context: Context) -> Any:
@@ -25,8 +20,7 @@ def evaluate_transform(argument: Any, context: Context) -> Any:
     if is_blank(value):
         return MISSING
     try:
-        return serialize(apply_value_transformation(value, {"type": name, "params": params}))
-    except TypeError as err:
-        # Raise an unknown parameter as a transform error. Params are passed as keyword
-        # arguments, so Python raises TypeError for one the transform doesn't take.
-        raise ValueTransformationError(f"{context.location}: {err}") from err
+        transform = context.transforms[name]
+    except KeyError as err:
+        raise context.error(f"unknown transform: {name}") from err
+    return transform(value, params)

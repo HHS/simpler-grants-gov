@@ -14,6 +14,13 @@ from src.form_schema.expression.missing import MISSING, MISSING_ENTRY
 Handler = Callable[[Any, "Context"], Any]
 """A ``$`` word: ``handler(argument, context)`` returns its value, or MISSING."""
 
+Transform = Callable[[Any, dict[str, Any]], Any]
+"""A function ``$transform`` calls by name: ``transform(value, params)`` returns the new
+value."""
+
+Transforms = Mapping[str, Transform]
+"""The functions ``$transform`` can call, by name, such as ``"boolean_to_yes_no"``."""
+
 ObjectBuilder = Callable[[dict[str, Any], "Context"], Any]
 """Evaluate an object with no ``$`` key: ``build(node, context)`` returns its value."""
 
@@ -45,12 +52,14 @@ class Context:
             reads, or MISSING outside one.
         location: the expression's place in the document, such as ``$.total.$sum[1]``.
         vocabulary: the words and object builder in use.
+        transforms: the functions ``$transform`` calls, by name.
     """
 
     scope: Any
     root: Any
     location: str
     vocabulary: Vocabulary
+    transforms: Transforms
     index: Any = MISSING
 
     def evaluate(

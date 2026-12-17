@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 
 from src.form_schema.expression import MISSING, ExpressionError, evaluate
+from src.services.xml_generation.expression_transforms import registered_transforms
 from src.services.xml_generation.value_transformers import ValueTransformationError
 
 
@@ -15,7 +16,7 @@ class TestWords:
 
     def test_transform_applies_registered_transform(self):
         expression = {"$transform": {"name": "boolean_to_yes_no", "value": {"$get": "x"}}}
-        assert evaluate(expression, {"x": False}) == "N: No"
+        assert evaluate(expression, {"x": False}, transforms=registered_transforms()) == "N: No"
 
     def test_math_returns_exact_decimal(self):
         expression = {"$sum": [{"$get": "a"}, {"$get": "b"}]}
@@ -82,4 +83,4 @@ class TestErrors:
             "$transform": {"name": "boolean_to_yes_no", "value": True, "params": {"x": 1}}
         }
         with pytest.raises(ValueTransformationError):
-            evaluate(expression, {})
+            evaluate(expression, {}, transforms=registered_transforms())
