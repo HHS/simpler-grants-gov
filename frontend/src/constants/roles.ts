@@ -20,3 +20,12 @@ export const COLLABORATOR_GRANULAR_ROLE_IDS = [
   MODIFY_APPLICATIONS_ROLE_ID,
   SUBMIT_APPLICATIONS_ROLE_ID,
 ];
+
+// The roles that decide which applications a Collaborator can work on. Granted
+// organization-wide they mean access to all applications, otherwise they are
+// granted on each selected application. Submit is not one of them: it is
+// granted at the organization level regardless of application access.
+export const APPLICATION_ACCESS_ROLE_IDS = [
+  VIEW_APPLICATIONS_ROLE_ID,
+  MODIFY_APPLICATIONS_ROLE_ID,
+];
