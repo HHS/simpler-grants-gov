@@ -316,4 +316,25 @@ model MandatoryLayout {
       additional: MandatoryAttachments.additional;
     };
   };
+
+  /**
+   * **SF-424 Mandatory Form (4040-0002)**
+   *
+   * According to the Paperwork Reduction Act of 1995, an agency may not conduct or sponsor, and a person is not required to respond to a collection of information unless it displays a valid OMB control number. The valid OMB control number for this information collection is 4040-0002. The time required to complete this information collection is estimated to average 56 minutes per response, including the time to review instructions, search existing data resources, gather the data needed and complete and review the information collection. If you have comments concerning the accuracy of the time estimate(s) or suggestions for improving this form, please write to: U.S. Department of Health & Human Services, OS/OCIO/PRA, 200 Independence Ave., S.W., Suite 537-H, Washington D.C. 20201, Attention: PRA Reports Clearance Officer.
+   *
+   * | Agency | Total Responses | Average Burden per response in Hours | Total Burden Hours |
+   * | --- | --- | --- | --- |
+   * | DOL | 286 | 1 | 286 |
+   * | DOT | 55 | 1 | 55 |
+   * | ED | 114 | 1 | 114 |
+   * | NEA | 128 | 32/60 | 69 |
+   * | USDA | 317 | 1 | 317 |
+   * | Total | 900 |  | 841 |
+   *
+   * 841 total hrs. x 60 minutes = 50460 total minutes.
+   *
+   * 50460 / 900 total responses = 56 minutes per response.
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

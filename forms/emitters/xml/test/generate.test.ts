@@ -103,6 +103,38 @@ describe("generateXml", () => {
     expect(xml).toEqual(await fixture("key-contacts.xml"));
   });
 
+  // GlobalLibrary's address puts State and Province in an `xs:choice`.
+  it("writes State only for a US address and Province only for any other country", async () => {
+    const contact = (address: Record<string, string>) => ({
+      project_role: "Principal Investigator",
+      name: { first_name: "Jane", last_name: "Smith" },
+      address: { street1: "1 Main Street", city: "Springfield", ...address },
+      phone: "2025550100",
+      email: "jane.smith@example.org",
+    });
+    const xml = generateXml(await mappingOf("key-contacts"), {
+      applicant_organization_name: "Acme Corporation",
+      key_contacts: [
+        contact({
+          country: "CAN: CANADA",
+          state: "IL: Illinois",
+          province: "Ontario",
+        }),
+        contact({
+          country: "USA: UNITED STATES",
+          state: "IL: Illinois",
+          province: "Ontario",
+          zip_code: "62701",
+        }),
+      ],
+    });
+    const [canada, usa] = xml.split("</Key_Contacts_2_0:RoleOnProject>");
+    expect(canada).toContain("<globLib:Province>Ontario</globLib:Province>");
+    expect(canada).not.toContain("<globLib:State>");
+    expect(usa).toContain("<globLib:State>IL: Illinois</globLib:State>");
+    expect(usa).not.toContain("<globLib:Province>");
+  });
+
   it("writes the API's Performance Sites snapshot", async () => {
     const usSite = {
       submitting_as_individual: false,

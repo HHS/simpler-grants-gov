@@ -17,7 +17,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Alert, Pagination } from "@trussworks/react-uswds";
+import { Alert, AlertText, Pagination } from "@trussworks/react-uswds";
 
 import Spinner from "src/components/core/Spinner";
 import {
@@ -408,8 +408,8 @@ export function PaginatedTable<T>({
   if (hasError && !isLoading) {
     return (
       <div className={className} data-testid="paginated-table-error">
-        <Alert type="error" headingLevel="h4" noIcon role="alert">
-          {errorMessage}
+        <Alert type="error" noIcon role="alert">
+          <AlertText>{errorMessage}</AlertText>
         </Alert>
       </div>
     );
@@ -433,13 +433,12 @@ export function PaginatedTable<T>({
       {showLastPageNotice && (
         <Alert
           type="info"
-          headingLevel="h4"
           slim
           role="status"
           className="margin-bottom-2"
           data-testid="paginated-table-last-page-notice"
         >
-          {resolvedLastPageNotice}
+          <AlertText>{resolvedLastPageNotice}</AlertText>
         </Alert>
       )}
 

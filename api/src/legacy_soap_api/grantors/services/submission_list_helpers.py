@@ -269,6 +269,22 @@ def get_submissions(
                     if not has_other_filters:
                         return []
 
+        # SubmissionMethod filter: "web" and "workspace" both refer to Simpler's web submissions.
+        # All other values (PDF, S2S, Third Party S2S) only exist in legacy — return nothing
+        # from Simpler's side.
+        submission_methods = get_filter_values(
+            submission_filters, GetSubmissionListFilter.SUBMISSION_METHOD
+        )
+        if submission_methods:
+            # Only the last value is applied (Last One Wins, consistent with other filters)
+            submission_method_value = str(submission_methods[-1]).lower()
+            logger.info(
+                f"{operation_name} Filter: SubmissionMethod",
+                extra={"submission_method": submission_method_value},
+            )
+            if submission_method_value not in {"web", "workspace"}:
+                return []
+
         # Unsupported but logged
         unsupported_filters = {
             "competition_id": get_filter_values(

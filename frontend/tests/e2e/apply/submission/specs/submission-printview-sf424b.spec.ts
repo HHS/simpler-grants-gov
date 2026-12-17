@@ -10,6 +10,7 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { SF424B_OPPORTUNITIES } from "tests/e2e/apply/fixtures/sf424b-data";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
@@ -20,7 +21,6 @@ import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
-import { loadOpportunityConfig } from "tests/e2e/utils/submission/load-opportunity-config";
 import type { FilledFormEntry } from "tests/e2e/utils/submission/opportunity-print-view.types";
 import {
   assertPrintViewIsReadOnly,
@@ -29,6 +29,7 @@ import {
   navigateToPrintView,
   validateAllPrintViews,
 } from "tests/e2e/utils/submission/print-view-utils";
+import { scenariosForEachForm } from "tests/e2e/utils/submission/scenarios-for-each-form";
 import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
@@ -38,13 +39,8 @@ const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
 
-// Only the opportunity number is declared here.
-// All opportunity/form details are resolved from the per-form data files via load-opportunity-config.ts.
-// Unified opportunity for both local and staging environments.
-const OPPORTUNITY_NUMBER = "E2E-SF424B-ORG-IND-01";
-const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
-
-const applicantScenarios = [
+// The opportunities are in sf424b-data.ts; load-opportunity-config.ts resolves each one.
+const applicantScenarios = scenariosForEachForm(SF424B_OPPORTUNITIES, [
   {
     testName: `Complete the SF-424B Application Submission and Print View workflow for an Organization user`,
     orgLabel: testOrgLabel,
@@ -53,14 +49,14 @@ const applicantScenarios = [
     testName: `Complete the SF-424B Application Submission and Print View workflow for an Individual user`,
     orgLabel: undefined,
   },
-] as const;
+] as const);
 
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
 });
 
-for (const { testName, orgLabel } of applicantScenarios) {
+for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
   test(
     testName,
     { tag: [APPLY_FORMS, FULL_REGRESSION] },
@@ -134,7 +130,12 @@ for (const { testName, orgLabel } of applicantScenarios) {
       // --- SF-424B Post-Population Field Validation ---
       // signature and date_signed are system post-populated at submission time
       // (gg_post_population rules: "signature", "current_date")
-      for (const { printUrl } of filledForms) {
+      for (const { formKey, printUrl } of filledForms) {
+        // Check the hand-written form only; the generated form stores these under signer.
+        if (formKey !== "sf424b") {
+          continue;
+        }
+
         await navigateToPrintView(page, printUrl);
 
         // Verify print view is read-only before checking field values

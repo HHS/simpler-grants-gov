@@ -41,10 +41,28 @@
             "$field": "primary_site.address.county"
           },
           "globLib:State": {
-            "$field": "primary_site.address.state"
+            "$when": {
+              "condition": {
+                "field": "primary_site.address.country",
+                "operator": "equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "primary_site.address.state"
+              }
+            }
           },
           "globLib:Province": {
-            "$field": "primary_site.address.province"
+            "$when": {
+              "condition": {
+                "field": "primary_site.address.country",
+                "operator": "not_equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "primary_site.address.province"
+              }
+            }
           },
           "globLib:ZipPostalCode": {
             "$field": "primary_site.address.zip_code"
@@ -91,10 +109,28 @@
                 "$field": "address.county"
               },
               "globLib:State": {
-                "$field": "address.state"
+                "$when": {
+                  "condition": {
+                    "field": "address.country",
+                    "operator": "equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "address.state"
+                  }
+                }
               },
               "globLib:Province": {
-                "$field": "address.province"
+                "$when": {
+                  "condition": {
+                    "field": "address.country",
+                    "operator": "not_equals",
+                    "value": "USA: UNITED STATES"
+                  },
+                  "then": {
+                    "$field": "address.province"
+                  }
+                }
               },
               "globLib:ZipPostalCode": {
                 "$field": "address.zip_code"

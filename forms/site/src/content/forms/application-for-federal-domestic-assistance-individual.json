@@ -31,7 +31,8 @@
     "Samples use synthetic opportunity context and signing values so JSON/XML are inspectable before API installation. Samples do not implement population or signing.",
     "The current SGG renderer hard-codes section heading levels. Applicant fields therefore share one visible Applicant Information section, using existing UI.flatten for name/address/citizenship and inline contact fields. The answer keeps its own nesting (contacts.point_of_contact, applicant.person.citizenship); nested visual headings can return when the shared renderer supports them.",
     "Opportunity owns agency, assistance listing and funding opportunity values. Date Received belongs to the application and appears in a separate Application Information section. This moves it after the opportunity fields on screen; XML retains its official sequence.",
-    "Opportunity nesting uses the existing XML-shaped mapping. The older answer-shaped XML transform cannot interleave Date Received between opportunity-owned values. When API sync is enabled, select xml: mapping; no mapper implementation change is included."
+    "Opportunity nesting uses the existing XML-shaped mapping. The older answer-shaped XML transform cannot interleave Date Received between opportunity-owned values. When API sync is enabled, select xml: mapping; no mapper implementation change is included.",
+    "Burden Statement: the DAT's agency table (DAT 0-0) gives total responses as 412, but its rows add up to 8412, which the calculation under the table uses. The form quotes the table as the DAT has it."
   ],
   "risks": [
     "Citizenship labels and DAT conditional rules disagree; the explicit-DAT candidate and rationale require source-owner review.",

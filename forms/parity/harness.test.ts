@@ -48,6 +48,14 @@ describe("has no missing fields", () => {
     expect(paths(result.missingFields)).toEqual(["b"]);
   });
 
+  it("counts an element the answer also fills as present", () => {
+    const result = compare(
+      { a: {}, b: { presenceOnly: true } },
+      { a: {}, b: {} },
+    );
+    expect(result.missingFields).toEqual([]);
+  });
+
   it("follows declared rename", () => {
     const result = compare(
       { a: {} },
@@ -149,6 +157,15 @@ describe("matches field labels", () => {
     const result = compare(
       { a: { label: "Areas Affected" } },
       { a: { unstated: ["label"] } },
+      { labels: true },
+    );
+    expect(result.fieldLabels).toEqual([]);
+  });
+
+  it("ignores the label of an element the answer also fills", () => {
+    const result = compare(
+      { a: { presenceOnly: true } },
+      { a: { label: "Program Name" } },
       { labels: true },
     );
     expect(result.fieldLabels).toEqual([]);
@@ -301,6 +318,16 @@ describe("matches field constraints", () => {
       equal("maxLength"),
     );
     expect(result.fieldConstraints).toEqual([]);
+  });
+
+  it("ignores the rules and occurrences of an element the answer also fills", () => {
+    const result = compare(
+      { a: { presenceOnly: true } },
+      { a: { required: "yes", rules: { maxLength: 15, maxOccurs: 1 } } },
+      { ...equal("maxLength"), occurrences: "equal" },
+    );
+    expect(result.fieldConstraints).toEqual([]);
+    expect(result.fieldOccurrences).toEqual([]);
   });
 
   it("accepts enum values in any order", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { xsdFields } from "./xsd.ts";
+import { readXsd, xsdFields } from "./xsd.ts";
 
 describe("xsdFields", () => {
   const FORM = "https://example.test/Form.xsd";
@@ -54,6 +54,26 @@ describe("xsdFields", () => {
       required: "yes",
       rules: { minLength: 1, maxLength: 60, maxOccurs: 1, namespace: "" },
     });
+  });
+
+  it("lists the fixed elements and attributes it leaves out", () => {
+    const XSD = "https://example.test/Fixed.xsd";
+    const { fields, fixed } = readXsd(
+      XSD,
+      () => `<?xml version="1.0"?>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:x">
+          <xs:element name="Form"><xs:complexType>
+            <xs:sequence>
+              <xs:element name="Agree" type="xs:string"/>
+              <xs:element name="Kind" type="xs:string" fixed="Budget"/>
+            </xs:sequence>
+            <xs:attribute name="FormVersion" type="xs:string" fixed="1.0"/>
+          </xs:complexType></xs:element>
+        </xs:schema>`,
+    );
+
+    expect([...fields.keys()]).toEqual(["Agree"]);
+    expect([...fixed]).toEqual(["Kind", "/@FormVersion"]);
   });
 
   it("reads a pattern as matching the whole value", () => {
@@ -144,5 +164,73 @@ describe("xsdFields", () => {
     expect(() =>
       xsdFields(FORM, (url) => (url === FORM ? all : files[url])),
     ).toThrow(/xs:all/);
+  });
+
+  describe("a schema that declares its elements at the top level", () => {
+    const GLOBALS = "https://example.test/Globals.xsd";
+    const read = () => `<?xml version="1.0"?>
+      <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:g="urn:g" targetNamespace="urn:g" elementFormDefault="qualified" attributeFormDefault="qualified">
+        <xs:element name="Budget" type="g:BudgetType"/>
+        <xs:element name="Amount" type="xs:decimal"/>
+        <xs:element name="Total" type="xs:decimal"/>
+        <xs:element name="Line">
+          <xs:complexType>
+            <xs:sequence><xs:group ref="g:AmountGroup"/></xs:sequence>
+            <xs:attribute ref="g:title" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:complexType name="BudgetType">
+          <xs:sequence>
+            <xs:element ref="g:Line" minOccurs="0" maxOccurs="4"/>
+            <xs:group ref="g:AmountGroup" minOccurs="0"/>
+          </xs:sequence>
+          <xs:attribute ref="g:programType" use="required"/>
+        </xs:complexType>
+        <xs:group name="AmountGroup">
+          <xs:sequence>
+            <xs:element ref="g:Amount"/>
+            <xs:element ref="g:Total" minOccurs="0"/>
+          </xs:sequence>
+        </xs:group>
+        <xs:attribute name="title">
+          <xs:simpleType><xs:restriction base="xs:string"><xs:maxLength value="120"/></xs:restriction></xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="programType" type="xs:string" fixed="Non-Construction"/>
+      </xs:schema>`;
+    const fields = xsdFields(GLOBALS, read, "Budget");
+
+    it("reads the root element the caller names, of a named type", () => {
+      expect([...fields.keys()]).toEqual([
+        "Line/Amount",
+        "Line/Total",
+        "Line/@title",
+        "Amount",
+        "Total",
+      ]);
+      expect(() => xsdFields(GLOBALS, read)).toThrow(/found 4/);
+      expect(() => xsdFields(GLOBALS, read, "Missing")).toThrow(
+        /declares no root element Missing/,
+      );
+    });
+
+    it("reads a group reference as the group's elements, with the reference's occurrences", () => {
+      expect(fields.get("Line/Amount")).toEqual({
+        order: 0,
+        required: "no",
+        rules: { maxOccurs: 4, namespace: "urn:g" },
+      });
+      expect(fields.get("Amount")?.required).toBe("no");
+      expect(fields.get("Total")?.required).toBe("no");
+    });
+
+    it("reads an attribute reference as its top-level declaration", () => {
+      expect(fields.get("Line/@title")).toEqual({
+        order: 2,
+        required: "no",
+        rules: { maxLength: 120, maxOccurs: 4 },
+      });
+      // A fixed declaration is a constant, as an inline fixed attribute is.
+      expect(fields.has("@programType")).toBe(false);
+    });
   });
 });

@@ -36,7 +36,9 @@ export function Drawer({
     >
       <div className="width-full display-flex flex-column height-full">
         <div className="flex-auto border-bottom-05 border-base-lightest padding-bottom-1">
-          <ModalHeading id={`${drawerId}-heading`}>{headingText}</ModalHeading>
+          <ModalHeading id={`${drawerId}-heading`} tabIndex={-1} data-focus>
+            {headingText}
+          </ModalHeading>
         </div>
         <div
           className="

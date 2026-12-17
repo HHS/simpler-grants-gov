@@ -17,6 +17,7 @@ import {
 } from "react";
 import {
   Alert,
+  AlertHeading,
   Button,
   Checkbox,
   FormGroup,
@@ -168,12 +169,8 @@ export function UserInviteForm({
   return (
     <>
       {formState?.errorMessage && (
-        <Alert
-          heading={t("errorHeading")}
-          headingLevel="h2"
-          type="warning"
-          validation
-        >
+        <Alert type="warning" validation>
+          <AlertHeading level="h2">{t("errorHeading")}</AlertHeading>
           {formState?.errorMessage}
         </Alert>
       )}

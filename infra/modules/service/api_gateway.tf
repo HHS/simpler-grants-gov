@@ -122,10 +122,11 @@ locals {
           "integration.request.path.service_port_name" : "method.request.path.service_port_name",
         }
       }],
-      "v1/users/login/callback" = [{ "method" : "GET" }],
-      "v1/users/login/result"   = [{ "method" : "GET" }],
-      "v1/users/token/logout"   = [{ "method" : "GET" }],
-      "v1/users/token/refresh"  = [{ "method" : "GET" }],
+      "v1/users/login/callback"  = [{ "method" : "GET" }],
+      "v1/users/login/result"    = [{ "method" : "GET" }],
+      "v1/users/logout/callback" = [{ "method" : "GET" }],
+      "v1/users/token/logout"    = [{ "method" : "GET" }],
+      "v1/users/token/refresh"   = [{ "method" : "GET" }],
       "v1/files/{file_id}/results" = [{
         "method" : "GET",
         "api_key_required" : true,

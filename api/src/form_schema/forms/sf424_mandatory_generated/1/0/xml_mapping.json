@@ -95,10 +95,28 @@
             "$field": "applicant.organization.address.county"
           },
           "globLib:State": {
-            "$field": "applicant.organization.address.state"
+            "$when": {
+              "condition": {
+                "field": "applicant.organization.address.country",
+                "operator": "equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "applicant.organization.address.state"
+              }
+            }
           },
           "globLib:Province": {
-            "$field": "applicant.organization.address.province"
+            "$when": {
+              "condition": {
+                "field": "applicant.organization.address.country",
+                "operator": "not_equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "applicant.organization.address.province"
+              }
+            }
           },
           "globLib:ZipPostalCode": {
             "$field": "applicant.organization.address.zip_code"
