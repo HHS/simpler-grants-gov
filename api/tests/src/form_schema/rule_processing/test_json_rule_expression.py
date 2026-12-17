@@ -350,3 +350,23 @@ class TestPrefillRule:
         process_rule_schema_for_context(context)
 
         assert "animals_used" not in context.json_data
+
+
+class TestAttachmentCondition:
+    RESUBMISSION = {"$is": {"left": field("type"), "operator": "eq", "right": "Resubmission"}}
+
+    def collected_ids(self, application_type: str, attachment_id: str) -> set[str]:
+        context = setup_context(
+            {"type": application_type, "intro": attachment_id},
+            {"intro": {"gg_validation": {"rule": "attachment", "when": self.RESUBMISSION}}},
+            attachment_ids=[attachment_id],
+        )
+        process_rule_schema_for_context(context)
+        return context.attachment_ids
+
+    def test_attachment_collected_when_condition_holds(self, enable_factory_create):
+        attachment_id = str(uuid.uuid4())
+        assert self.collected_ids("Resubmission", attachment_id) == {attachment_id}
+
+    def test_attachment_skipped_when_condition_fails(self, enable_factory_create):
+        assert self.collected_ids("New", str(uuid.uuid4())) == set()

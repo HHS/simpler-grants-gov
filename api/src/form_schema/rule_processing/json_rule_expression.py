@@ -22,7 +22,7 @@ from decimal import Decimal
 from typing import Any
 
 from src.db.models.competition_models import ApplicationForm
-from src.form_schema.expression import MISSING, ExpressionError, evaluate, to_json
+from src.form_schema.expression import MISSING, ExpressionError, evaluate, holds, to_json
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
 from src.services.xml_generation.expression_transforms import registered_transforms
 from src.services.xml_generation.value_transformers import ValueTransformationError
@@ -53,6 +53,23 @@ def evaluate_expression(context: JsonRuleContext, json_rule: JsonRule) -> Any:
     """
     scope = get_item_scope(context.json_data, json_rule.path)
     return evaluate_rule(context, json_rule, context.json_data, scope)
+
+
+def condition_holds(
+    context: JsonRuleContext, json_rule: JsonRule, condition: Any, default: bool
+) -> bool:
+    """Return whether a condition holds for the rule's field, read like an ``expression``
+    rule. Log an expression error and return ``default``."""
+    try:
+        scope = get_item_scope(context.json_data, json_rule.path)
+        return holds(condition, context.json_data, scope=scope, transforms=registered_transforms())
+    except _EVALUATION_ERRORS:
+        logger.warning(
+            "Failed to evaluate rule condition",
+            exc_info=True,
+            extra=context.get_log_context() | json_rule.get_log_context(),
+        )
+        return default
 
 
 # =============================================================================

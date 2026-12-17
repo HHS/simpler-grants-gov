@@ -358,6 +358,7 @@ For validation, this rule group is `gg_validation` with the following
 rules currently implemented:
 
 * `attachment` - verifies that the field representing an attachment ID corresponds to an attachment ID on the application itself.
+  An optional `when` expression is the XML mapping's condition for the attachment. When it's false, the submission leaves out the file.
 
 # Future Work
 
