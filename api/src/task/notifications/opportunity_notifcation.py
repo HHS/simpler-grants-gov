@@ -2,7 +2,7 @@ import itertools
 import logging
 from collections.abc import Iterable, Sequence
 from datetime import datetime
-from typing import cast
+from typing import TYPE_CHECKING, cast
 from uuid import UUID
 
 from sqlalchemy import and_, desc, exists, func, select, tuple_, update
@@ -22,6 +22,7 @@ from src.task.notifications.base_notification import BaseNotificationTask
 from src.task.notifications.config import EmailNotificationConfig
 from src.task.notifications.constants import (
     ChangedSavedOpportunity,
+    Metrics,
     NotificationReason,
     OpportunityVersionChange,
     UserEmailNotification,
@@ -94,9 +95,22 @@ BATCH_QUERY_SIZE = 1000
 UTM_TAG = "?utm_source=notification&utm_medium=email&utm_campaign=opportunity_update"
 
 
-class OpportunityNotificationTask(BaseNotificationTask):
-    def __init__(self, db_session: db.Session, notification_config: EmailNotificationConfig):
-        super().__init__(db_session, notification_config)
+class SavedOpportunityNotificationCollector:
+    """Finds changes to users' saved opportunities and renders the email for each user
+
+    Mixed into a task, which provides db_session, notification_config and increment.
+    Shared by OpportunityNotificationTask, which sends the emails itself, and
+    SavedOpportunityNotificationTask, which queues them.
+    """
+
+    db_session: db.Session
+    notification_config: EmailNotificationConfig
+
+    if TYPE_CHECKING:
+
+        def increment(
+            self, name: str, value: int | float = 1, prefix: str | None = None
+        ) -> None: ...
 
     def collect_email_notifications(self) -> list[UserEmailNotification]:
         """Collect notifications for changed opportunities that users are tracking"""
@@ -146,7 +160,7 @@ class OpportunityNotificationTask(BaseNotificationTask):
 
                 user_opportunity_pairs.append((user_id, opp_id))
 
-        self.increment(self.Metrics.VERSIONLESS_OPPORTUNITY_COUNT, len(versionless_opportunities))
+        self.increment(Metrics.VERSIONLESS_OPPORTUNITY_COUNT, len(versionless_opportunities))
 
         # Reset the tracking dict for users whose email is disabled (used in post_notifications_process)
         self._email_disabled_opportunities: dict[UUID, list[UUID]] = {}
@@ -170,7 +184,7 @@ class OpportunityNotificationTask(BaseNotificationTask):
                     "Skipping email notification for user with email disabled",
                     extra={"user_id": cso.user_id},
                 )
-                self.increment(self.Metrics.NOTIFICATIONS_SKIPPED_EMAIL_DISABLED)
+                self.increment(Metrics.NOTIFICATIONS_SKIPPED_EMAIL_DISABLED)
 
         # Only look up prior versions for users who will actually receive email
         enabled_user_opportunity_pairs = [
@@ -722,6 +736,28 @@ class OpportunityNotificationTask(BaseNotificationTask):
             updated_opportunity_ids=updated_opp_ids,
         )
 
+    def mark_email_disabled_opportunities_processed(self) -> None:
+        """Advance last_notified_at for users with email disabled so they don't receive a
+        backlog of notifications if they re-enable in the future."""
+        for user_id, opportunity_ids in getattr(self, "_email_disabled_opportunities", {}).items():
+            self.db_session.execute(
+                update(UserSavedOpportunity)
+                .where(
+                    UserSavedOpportunity.user_id == user_id,
+                    UserSavedOpportunity.opportunity_id.in_(opportunity_ids),
+                )
+                .values(last_notified_at=datetime_util.utcnow())
+            )
+            logger.info(
+                "Marked opportunities as processed for user with email notifications disabled",
+                extra={"user_id": user_id, "opportunity_ids": opportunity_ids},
+            )
+
+
+class OpportunityNotificationTask(SavedOpportunityNotificationCollector, BaseNotificationTask):
+    def __init__(self, db_session: db.Session, notification_config: EmailNotificationConfig):
+        super().__init__(db_session, notification_config)
+
     def post_notifications_process(self, user_notifications: list[UserEmailNotification]) -> None:
         for user_notification in user_notifications:
             if user_notification.is_notified:
@@ -748,18 +784,4 @@ class OpportunityNotificationTask(BaseNotificationTask):
                     self.Metrics.OPPORTUNITIES_TRACKED, len(user_notification.notified_object_ids)
                 )
 
-        # Advance last_notified_at for users with email disabled so they don't receive a
-        # backlog of notifications if they re-enable in the future.
-        for user_id, opportunity_ids in getattr(self, "_email_disabled_opportunities", {}).items():
-            self.db_session.execute(
-                update(UserSavedOpportunity)
-                .where(
-                    UserSavedOpportunity.user_id == user_id,
-                    UserSavedOpportunity.opportunity_id.in_(opportunity_ids),
-                )
-                .values(last_notified_at=datetime_util.utcnow())
-            )
-            logger.info(
-                "Marked opportunities as processed for user with email notifications disabled",
-                extra={"user_id": user_id, "opportunity_ids": opportunity_ids},
-            )
+        self.mark_email_disabled_opportunities_processed()
