@@ -873,6 +873,21 @@
       "output": 3
     },
     {
+      "name": "round decimal string half to places",
+      "input": {
+        "share": "2.675"
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 2
+        }
+      },
+      "output": 2.68
+    },
+    {
       "name": "round null value",
       "input": {
         "share": null
