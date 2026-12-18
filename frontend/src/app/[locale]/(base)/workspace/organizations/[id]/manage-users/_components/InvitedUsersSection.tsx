@@ -1,7 +1,6 @@
 import type { FetchedResource } from "src/types/authTypes";
 import type { OrganizationPendingInvitation } from "src/types/userTypes";
 import { formatRoleNames } from "src/utils/roleUtils";
-import { formatFullName } from "src/utils/userNameUtils";
 
 import { getTranslations } from "next-intl/server";
 import { ErrorMessage, GridContainer } from "@trussworks/react-uswds";
@@ -32,8 +31,8 @@ export async function InvitedUsersSection({
     );
   }
 
+  // No Name column: an invitation only collects the invitee's email address.
   const tableHeaders: TableCellData[] = [
-    { cellData: t("usersTable.nameHeading") },
     { cellData: t("usersTable.emailHeading") },
     { cellData: t("usersTable.roleHeading") },
   ];
@@ -41,17 +40,10 @@ export async function InvitedUsersSection({
   const transformTableRowData = (
     invitations: OrganizationPendingInvitation[],
   ) =>
-    invitations.map((invitation) => {
-      const name = invitation.invitee_user
-        ? formatFullName(invitation.invitee_user)
-        : "";
-
-      return [
-        { cellData: name },
-        { cellData: invitation.invitee_email },
-        { cellData: formatRoleNames(invitation.roles) },
-      ];
-    });
+    invitations.map((invitation) => [
+      { cellData: invitation.invitee_email },
+      { cellData: formatRoleNames(invitation.roles) },
+    ]);
 
   return (
     <section className="usa-table-container--scrollable margin-bottom-5 margin-top-5">
