@@ -1,7 +1,10 @@
 import { MissingAuthError } from "src/errors";
 import {
+  APPLICATIONS_PAGE_SIZE,
   fetchApplications,
+  fetchApplicationsPage,
   getApplications,
+  getApplicationsPage,
 } from "src/services/fetch/fetchers/userApplicationsFetcher";
 
 const fetchUserMock = jest.fn();
@@ -44,6 +47,87 @@ describe("getApplications", () => {
         },
       },
     });
+  });
+});
+
+describe("getApplicationsPage", () => {
+  afterEach(() => jest.resetAllMocks());
+
+  it("requests the given page at the application list page size and returns pagination info", async () => {
+    const paginationInfo = {
+      order_by: "created_at",
+      page_offset: 2,
+      page_size: APPLICATIONS_PAGE_SIZE,
+      sort_direction: "descending",
+      total_pages: 3,
+      total_records: 60,
+    };
+    fetchUserMock.mockReturnValue({
+      json: () => ({
+        data: [{ fake: "applications" }],
+        pagination_info: paginationInfo,
+      }),
+    });
+    fetchUserWithMethodMock.mockReturnValue(fetchUserMock);
+    const result = await getApplicationsPage("1", 2);
+
+    expect(result).toEqual({
+      applications: [{ fake: "applications" }],
+      paginationInfo,
+    });
+    expect(APPLICATIONS_PAGE_SIZE).toBe(25);
+    expect(fetchUserWithMethodMock).toHaveBeenCalledWith("POST");
+    expect(fetchUserMock).toHaveBeenCalledWith({
+      subPath: "1/applications",
+      body: {
+        pagination: {
+          page_offset: 2,
+          page_size: 25,
+          sort_order: [
+            {
+              order_by: "created_at",
+              sort_direction: "descending",
+            },
+          ],
+        },
+      },
+    });
+  });
+});
+
+describe("fetchApplicationsPage", () => {
+  afterEach(() => jest.resetAllMocks());
+
+  it("fetches the requested page for the session user", async () => {
+    mockGetSession.mockResolvedValue({ token: "faketoken", user_id: "1" });
+    fetchUserMock.mockReturnValue({
+      json: () => ({ data: [{ fake: "applications" }] }),
+    });
+    fetchUserWithMethodMock.mockReturnValue(fetchUserMock);
+    const result = await fetchApplicationsPage(3);
+
+    expect(result.applications).toEqual([{ fake: "applications" }]);
+    expect(fetchUserMock).toHaveBeenCalledWith({
+      subPath: "1/applications",
+      body: {
+        pagination: {
+          page_offset: 3,
+          page_size: 25,
+          sort_order: [
+            {
+              order_by: "created_at",
+              sort_direction: "descending",
+            },
+          ],
+        },
+      },
+    });
+  });
+
+  it("throws MissingAuthError if user token is not present", async () => {
+    mockGetSession.mockResolvedValue({});
+
+    await expect(fetchApplicationsPage(1)).rejects.toThrow(MissingAuthError);
   });
 });
 
