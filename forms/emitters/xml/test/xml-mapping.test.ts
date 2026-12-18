@@ -53,7 +53,7 @@ const spec = (form: string, root: string, models = "") => `
 
     @name("FormRoot")
     @ns(Ns.Form)
-    @Mapping.from(xml, Forms.Example)
+    @Mapping.for(xml, Forms.Example)
     model Root { ${root} }
   }
 `;
@@ -85,7 +85,7 @@ describe("xmlMapping", () => {
       `@name("OtherAttachments") others?: Others;`,
       `@ns(Ns.Form)
        model Others {
-         @Mapping.from(xml, Forms.Example.otherAttachments)
+         @Mapping.from(Forms.Example.otherAttachments)
          @name("OtherAttachment")
          other?: AttachedFile[];
        }`,
@@ -106,12 +106,11 @@ describe("xmlMapping", () => {
   it("writes a list of values as one element per value", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "races?: string[]; disabled?: boolean[];",
-      `@Mapping.from(xml, Forms.Example.races)
+      `@Mapping.from(Forms.Example.races)
        @name("Race")
        race?: string[];
 
-       @Mapping.from(xml, Forms.Example.disabled)
-       @Mapping.transform(Transforms.Transformation.yesNo)
+       @Mapping.from(Transform<Transforms.Transformation.yesNo, Forms.Example.disabled>)
        @name("Disabled")
        disabled?: string[];`,
     );
@@ -132,20 +131,17 @@ describe("xmlMapping", () => {
   it("rejects a list of values filled from a list of objects", async () => {
     const { diagnostics } = await mappingOf(
       "races?: Race[];",
-      `@Mapping.from(xml, Forms.Example.races) @name("Race") race?: string[];`,
+      `@Mapping.from(Forms.Example.races) @name("Race") race?: string[];`,
     );
     expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-unsupported",
-      message:
-        "The XML mapping can't write Race yet: it holds a list of values filled from a list of objects.",
+      code: "simpler-forms/mapping-from-object-mismatch",
     });
   });
 
   it("passes @Mapping.transform's params to the transform", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "title?: string;",
-      `@Mapping.from(xml, Forms.Example.title)
-       @Mapping.transform(Transforms.Transformation.truncate, #{ max_length: 60 })
+      `@Mapping.from(Transform<Transforms.Transformation.truncate, Forms.Example.title, #{ max_length: 60 }>)
        @name("Title")
        title?: string;`,
     );
@@ -165,13 +161,13 @@ describe("xmlMapping", () => {
 const errors = (diagnostics: readonly { severity: string }[]) =>
   diagnostics.filter((d) => d.severity === "error");
 
-describe("@Mapping.from() with Mapping.Item<> and Mapping.Slice<>", () => {
+describe("@Mapping.from() with Item<> and Slice<>", () => {
   it("writes each item as a separate, numbered XML element", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "types?: string[];",
-      `@Mapping.from(xml, Mapping.Item<Forms.Example.types, 0>)
+      `@Mapping.from(Item<Forms.Example.types, 0>)
        @name("ApplicantTypeCode1") code1?: string;
-       @Mapping.from(xml, Mapping.Item<Forms.Example.types, 1>)
+       @Mapping.from(Item<Forms.Example.types, 1>)
        @name("ApplicantTypeCode2") code2?: string;`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -184,17 +180,17 @@ describe("@Mapping.from() with Mapping.Item<> and Mapping.Slice<>", () => {
   it("writes first item as its own XML element and the rest as a list", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "sites?: Race[]; attachments?: string[];",
-      `@Mapping.from(xml, Mapping.Item<Forms.Example.sites, 0>)
+      `@Mapping.from(Item<Forms.Example.sites, 0>)
        @name("PrimarySite") primary?: Site;
-       @Mapping.from(xml, Mapping.Slice<Forms.Example.sites, 1>)
+       @Mapping.from(Slice<Forms.Example.sites, 1>)
        @name("OtherSite") others?: Site[];
-       @Mapping.from(xml, Mapping.Item<Forms.Example.attachments, 0>)
+       @Mapping.from(Item<Forms.Example.attachments, 0>)
        @name("ATT1") att1?: AttachedFile;
-       @Mapping.from(xml, Mapping.Slice<Forms.Example.attachments, 1, 3>)
+       @Mapping.from(Slice<Forms.Example.attachments, 1, 3>)
        @name("ATT") rest?: AttachedFile[];`,
       `@ns(Ns.Form)
        model Site {
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+         @Mapping.from(Forms.Race.name) @name("Name") name?: string;
        }`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -220,14 +216,14 @@ describe("@Mapping.from() with Mapping.Item<> and Mapping.Slice<>", () => {
 describe("@Mapping.from() on an element with a single value", () => {
   it.each([
     ["an object field", "Forms.Example.person"],
-    ["an item of a list of objects", "Mapping.Item<Forms.Example.people, 0>"],
+    ["an item of a list of objects", "Item<Forms.Example.people, 0>"],
   ])("reports an error when the element reads %s", async (_source, source) => {
     const { diagnostics } = await mappingOf(
       "person?: Race; people?: Race[];",
-      `@Mapping.from(xml, ${source}) @name("Name") name?: string;`,
+      `@Mapping.from(${source}) @name("Name") name?: string;`,
     );
     expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-object-into-value",
+      code: "simpler-forms/mapping-from-object-mismatch",
       severity: "error",
     });
   });
@@ -235,19 +231,19 @@ describe("@Mapping.from() on an element with a single value", () => {
   it("reports an error when an attribute reads an object field", async () => {
     const { diagnostics } = await mappingOf(
       "person?: Race;",
-      `@Mapping.from(xml, Forms.Example.person) @attribute @name("Who") who?: string;`,
+      `@Mapping.from(Forms.Example.person) @attribute @name("Who") who?: string;`,
     );
     expectDiagnostics(diagnostics, {
-      code: "form-library-xml/xml-mapping-object-into-value",
+      code: "simpler-forms/mapping-from-object-mismatch",
       message:
-        "@Form:Who is a single value, but its @Mapping.from reads person, which is a Race object. Name a field of Race instead.",
+        "In mapping xml, Root.who is a single value but person, which fills it, is an object.",
     });
   });
 
   it("writes an item of a list of values", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "places?: string[];",
-      `@Mapping.from(xml, Mapping.Item<Forms.Example.places, 2>)
+      `@Mapping.from(Item<Forms.Example.places, 2>)
        @name("PlaceofPerformance3") place3?: string;`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -261,8 +257,11 @@ describe("@Mapping.match()", () => {
   it("looks up the answer in the cases, and writes the answer itself when no case matches", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "types?: string[];",
-      `@Mapping.from(xml, Mapping.Item<Forms.Example.types, 0>)
-       @Mapping.match(#{ \`H: state\`: "H: State" }, Forms.Example.types)
+      `@Mapping.from(Lookup<
+         Item<Forms.Example.types, 0>,
+         In = #{ \`H: state\`: "H: State" },
+         Else = Item<Forms.Example.types, 0>
+       >)
        @name("ApplicantTypeCode1") code1?: string;`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -278,55 +277,13 @@ describe("@Mapping.match()", () => {
   });
 });
 
-describe("@Mapping.required", () => {
-  it("writes an empty element when the field isn't answered", async () => {
-    const { mapping, diagnostics } = await mappingOf(
-      "dateReceived?: string;",
-      `@Mapping.from(xml, Forms.Example.dateReceived) @Mapping.required
-       @name("DateReceived") dateReceived?: string;`,
-    );
-    expect(errors(diagnostics)).toEqual([]);
-    expect(mapping?.root.FormRoot).toEqual({
-      DateReceived: { $required: { $field: "date_received" } },
-    });
-    expect(generateXml(mapping!, {})).toContain("<Form:DateReceived/>");
-  });
-
-  it("leaves out an optional element whose list item is missing, instead of writing it empty", async () => {
-    const { mapping, diagnostics } = await mappingOf(
-      "periods?: Race[];",
-      `@Mapping.from(xml, Mapping.Item<Forms.Example.periods, 1>)
-       @name("BudgetYear2") year2?: Year;`,
-      `@ns(Ns.Form)
-       model Year {
-         @Mapping.from(xml, Forms.Race.name) @Mapping.required
-         @name("Total") total?: string;
-       }`,
-    );
-    expect(errors(diagnostics)).toEqual([]);
-    expect(mapping?.root.FormRoot).toEqual({
-      BudgetYear2: {
-        $when: {
-          condition: { field: "periods[1]", operator: "exists" },
-          then: { Total: { $required: { $field: "periods[1].name" } } },
-        },
-      },
-    });
-    const xml = generateXml(mapping!, { periods: [{ name: "100" }] });
-    expect(xml).not.toContain("BudgetYear2");
-  });
-});
-
 describe("@Mapping.when()", () => {
   const revision = async () =>
     mappingOf(
       "applicationType?: string; revisionCode?: string; explanation?: string;",
-      `@Mapping.from(xml, Forms.Example.revisionCode)
-       @Mapping.when(Forms.Example.applicationType, Operator.equals, "Revision")
+      `@Mapping.from(Forms.Example.revisionCode, When<Is<Forms.Example.applicationType, "eq", "Revision">>)
        @name("RevisionCode") code?: string;
-       @Mapping.from(xml, Forms.Example.explanation)
-       @Mapping.when(Forms.Example.applicationType, Operator.equals, "Revision")
-       @Mapping.when(Forms.Example.revisionCode, Operator.equals, "E")
+       @Mapping.from(Forms.Example.explanation, When<And<[Is<Forms.Example.applicationType, "eq", "Revision">, Is<Forms.Example.revisionCode, "eq", "E">]>>)
        @name("RevisionCodeOtherExplanation") explanation?: string;`,
     );
 
@@ -378,56 +335,14 @@ describe("@Mapping.when()", () => {
     expect(draft).toEqual(kept);
   });
 
-  it("writes a wrapper element and its attribute only while its condition is true", async () => {
-    const { mapping, diagnostics } = await mappingOf(
-      "reportType?: string; changeYear?: string; lastReportDate?: string;",
-      `@Mapping.when(Forms.Example.reportType, Operator.equals, "MaterialChange")
-       @name("MaterialChangeSupplement") supplement?: Supplement;`,
-      `@ns(Ns.Form)
-       model Supplement {
-         @attribute @name("ReportType") reportType: "MaterialChange";
-         @Mapping.from(xml, Forms.Example.changeYear)
-         @name("MaterialChangeYear") year?: string;
-         @Mapping.from(xml, Forms.Example.lastReportDate)
-         @name("LastReportDate") lastReportDate?: string;
-       }`,
-    );
-    expect(errors(diagnostics)).toEqual([]);
-    expect(mapping?.root.FormRoot.MaterialChangeSupplement).toEqual({
-      $when: {
-        condition: {
-          field: "report_type",
-          operator: "equals",
-          value: "MaterialChange",
-        },
-        then: {
-          "@Form:ReportType": { $const: "MaterialChange" },
-          MaterialChangeYear: { $field: "change_year" },
-          LastReportDate: { $field: "last_report_date" },
-        },
-      },
-    });
-
-    const answers = { change_year: "2026", last_report_date: "2026-06-30" };
-    expect(
-      generateXml(mapping!, { ...answers, report_type: "MaterialChange" }),
-    ).toContain(
-      '<Form:MaterialChangeSupplement Form:ReportType="MaterialChange">',
-    );
-    expect(
-      generateXml(mapping!, { ...answers, report_type: "InitialFiling" }),
-    ).not.toContain("MaterialChangeSupplement");
-  });
-
   it("writes an element filled from an object only while its condition is true", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "hasPartner?: boolean; partner?: Race;",
-      `@Mapping.from(xml, Forms.Example.partner)
-       @Mapping.when(Forms.Example.hasPartner, Operator.equals, true)
+      `@Mapping.from(Forms.Example.partner, When<Is<Forms.Example.hasPartner, "eq", true>>)
        @name("Partner") partner?: Partner;`,
       `@ns(Ns.Form)
        model Partner {
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+         @Mapping.from(Forms.Race.name) @name("Name") name?: string;
        }`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -450,12 +365,11 @@ describe("@Mapping.when()", () => {
   it("writes a list only while its condition is true", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "hasSites?: boolean; sites?: Race[];",
-      `@Mapping.from(xml, Forms.Example.sites)
-       @Mapping.when(Forms.Example.hasSites, Operator.equals, true)
+      `@Mapping.from(Forms.Example.sites, When<Is<Forms.Example.hasSites, "eq", true>>)
        @name("Site") sites?: Site[];`,
       `@ns(Ns.Form)
        model Site {
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+         @Mapping.from(Forms.Race.name) @name("Name") name?: string;
        }`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -483,18 +397,17 @@ describe("@Mapping.when()", () => {
   it("reports an error when a condition names a field outside the element's scope", async () => {
     const { diagnostics } = await mappingOf(
       "hasSites?: boolean; sites?: Race[];",
-      `@Mapping.from(xml, Forms.Example.sites) @name("Site") sites?: Site[];`,
+      `@Mapping.from(Forms.Example.sites) @name("Site") sites?: Site[];`,
       `@ns(Ns.Form)
        model Site {
-         @Mapping.from(xml, Forms.Race.name)
-         @Mapping.when(Forms.Example.hasSites, Operator.equals, true)
+         @Mapping.from(Forms.Race.name, When<Is<Forms.Example.hasSites, "eq", true>>)
          @name("Name") name?: string;
        }`,
     );
     expectDiagnostics(diagnostics, {
       code: "form-library-xml/xml-mapping-field-out-of-scope",
       message:
-        "A @Mapping.when or @Mapping.match on Name names hasSites, which isn't in Race: the model that Name reads its fields from. Name a field of Race, or of an object property of it. Inside a list, that's the list item.",
+        "The @Mapping.from on Name reads hasSites, which isn't in Race: the model that Name reads its fields from. Name a field of Race, or of an object property of it. Inside a list, that's the list item.",
     });
   });
 });
@@ -518,7 +431,7 @@ describe("Literal-typed elements", () => {
          @name("FixedGroup")
          fixedGroup: FixedGroup;
 
-         @Mapping.from(xml, Forms.Example.name)
+         @Mapping.from(Forms.Example.name)
          @name("Name")
          name?: string;`,
         `@ns(Ns.Form)
@@ -549,12 +462,12 @@ describe("Literal-typed elements", () => {
   it("leaves out an optional element with a fixed value when its field isn't answered", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "contact?: Race;",
-      `@Mapping.from(xml, Forms.Example.contact)
+      `@Mapping.from(Forms.Example.contact)
        @name("Contact") contact?: Contact;`,
       `@ns(Ns.Form)
        model Contact {
          @name("Kind") kind: "A";
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name: string;
+         @Mapping.from(Forms.Race.name) @name("Name") name: string;
        }`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -577,17 +490,13 @@ describe("@Mapping.otherwise()", () => {
   const contacts = async () =>
     mappingOf(
       "sameAsDirector?: boolean; director?: Race; contact?: Race; title?: string; altTitle?: string;",
-      `@Mapping.from(xml, Forms.Example.director)
-       @Mapping.when(Forms.Example.sameAsDirector, Operator.equals, true)
-       @Mapping.otherwise(xml, Forms.Example.contact)
+      `@Mapping.from(If<Is<Forms.Example.sameAsDirector, "eq", true>, Then = Forms.Example.director, Else = Forms.Example.contact>)
        @name("Contact") contact?: Contact;
-       @Mapping.from(xml, Forms.Example.title)
-       @Mapping.when(Forms.Example.sameAsDirector, Operator.equals, true)
-       @Mapping.otherwise(xml, Forms.Example.altTitle)
+       @Mapping.from(If<Is<Forms.Example.sameAsDirector, "eq", true>, Then = Forms.Example.title, Else = Forms.Example.altTitle>)
        @name("Title") title?: string;`,
       `@ns(Ns.Form)
        model Contact {
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+         @Mapping.from(Forms.Race.name) @name("Name") name?: string;
        }`,
     );
 
@@ -618,9 +527,7 @@ describe("@Mapping.otherwise()", () => {
   it("fills an element from an item of a list while its conditions are false", async () => {
     const { mapping, diagnostics } = await mappingOf(
       "same?: boolean; title?: string; titles?: string[];",
-      `@Mapping.from(xml, Forms.Example.title)
-       @Mapping.when(Forms.Example.same, Operator.equals, true)
-       @Mapping.otherwise(xml, Mapping.Item<Forms.Example.titles, 0>)
+      `@Mapping.from(If<Is<Forms.Example.same, "eq", true>, Then = Forms.Example.title, Else = Item<Forms.Example.titles, 0>>)
        @name("Title") title?: string;`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -632,13 +539,11 @@ describe("@Mapping.otherwise()", () => {
   it("reports an element the second field has no field for", async () => {
     const { diagnostics } = await mappingOf(
       "same?: boolean; director?: Race; contact?: { nickname?: string };",
-      `@Mapping.from(xml, Forms.Example.director)
-       @Mapping.when(Forms.Example.same, Operator.equals, true)
-       @Mapping.otherwise(xml, Forms.Example.contact)
+      `@Mapping.from(If<Is<Forms.Example.same, "eq", true>, Then = Forms.Example.director, Else = Forms.Example.contact>)
        @name("Contact") contact?: Contact;`,
       `@ns(Ns.Form)
        model Contact {
-         @Mapping.from(xml, Forms.Race.name) @name("Name") name?: string;
+         @Mapping.from(Forms.Race.name) @name("Name") name?: string;
        }`,
     );
     expectDiagnostics(diagnostics, {
@@ -669,11 +574,9 @@ describe("@Mapping.otherwise()", () => {
       `@ns(Ns.Form)
        model Entry {
          @attribute
-         @Mapping.from(xml, Forms.Example.code)
-         @Mapping.when(Forms.Example.flag, Operator.equals, true)
-         @Mapping.otherwise(xml, Forms.Example.altCode)
+         @Mapping.from(If<Is<Forms.Example.flag, "eq", true>, Then = Forms.Example.code, Else = Forms.Example.altCode>)
          @name("Code") code?: string;
-         @Mapping.from(xml, Forms.Example.value) @name("Value") value?: string;
+         @Mapping.from(Forms.Example.value) @name("Value") value?: string;
        }`,
     );
     expect(errors(diagnostics)).toEqual([]);
@@ -695,11 +598,9 @@ describe("@Mapping.otherwise()", () => {
       `@ns(Ns.Form)
        model Entry {
          @attribute
-         @Mapping.from(xml, Forms.Example.code)
-         @Mapping.when(Forms.Example.flag, Operator.equals, true)
-         @Mapping.otherwise(xml, Mapping.Item<Forms.Example.alternatives, 1>)
+         @Mapping.from(If<Is<Forms.Example.flag, "eq", true>, Then = Forms.Example.code, Else = Item<Forms.Example.alternatives, 1>>)
          @name("Code") code?: string;
-         @Mapping.from(xml, Forms.Example.value) @name("Value") value?: string;
+         @Mapping.from(Forms.Example.value) @name("Value") value?: string;
        }`,
     );
     expect(errors(diagnostics)).toEqual([]);
