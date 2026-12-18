@@ -19,9 +19,9 @@ enum Namespaces {
 @name("AbstractAttachments")
 @ns(Namespaces.AbstractAttachments)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/ED_Abstract-V1.1.xsd")
-@Mapping.from(grantsGovXml, EDAbstract)
+@Mapping.for(grantsGovXml, EDAbstract)
 model Root {
-  @Mapping.from(grantsGovXml, EDAbstract.attachment)
+  @Mapping.from(EDAbstract.attachment)
   @name("Attachments")
   attachment: XSD.Att.AttachedFileDataType;
 

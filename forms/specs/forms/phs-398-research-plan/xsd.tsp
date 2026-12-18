@@ -19,7 +19,7 @@ enum Namespaces {
 @name("PHS398_ResearchPlan_5_0")
 @ns(Namespaces.PHS398_ResearchPlan_5_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_ResearchPlan_5_0-V5.0.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
   @name("ResearchPlanAttachments")
   researchPlanAttachments: ResearchPlanAttachments;
@@ -32,7 +32,7 @@ model ResearchPlanAttachments {
   introductionToApplication?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.introductionToApplication)
+    @Mapping.from(Form.introductionToApplication)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -40,7 +40,7 @@ model ResearchPlanAttachments {
   specificAims?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.specificAims)
+    @Mapping.from(Form.specificAims)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -48,7 +48,7 @@ model ResearchPlanAttachments {
   researchStrategy: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.researchStrategy)
+    @Mapping.from(Form.researchStrategy)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -56,7 +56,7 @@ model ResearchPlanAttachments {
   progressReportPublicationList?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.progressReportPublicationList)
+    @Mapping.from(Form.progressReportPublicationList)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -64,7 +64,7 @@ model ResearchPlanAttachments {
   vertebrateAnimals?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.vertebrateAnimals)
+    @Mapping.from(Form.vertebrateAnimals)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -72,7 +72,7 @@ model ResearchPlanAttachments {
   selectAgentResearch?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.selectAgentResearch)
+    @Mapping.from(Form.selectAgentResearch)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -80,7 +80,7 @@ model ResearchPlanAttachments {
   multiplePdPiLeadershipPlan?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.multiplePdPiLeadershipPlan)
+    @Mapping.from(Form.multiplePdPiLeadershipPlan)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -88,7 +88,7 @@ model ResearchPlanAttachments {
   consortiumContractualArrangements?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.consortiumContractualArrangements)
+    @Mapping.from(Form.consortiumContractualArrangements)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -96,7 +96,7 @@ model ResearchPlanAttachments {
   lettersOfSupport?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.lettersOfSupport)
+    @Mapping.from(Form.lettersOfSupport)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -104,7 +104,7 @@ model ResearchPlanAttachments {
   resourceSharingPlans?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.resourceSharingPlans)
+    @Mapping.from(Form.resourceSharingPlans)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -112,7 +112,7 @@ model ResearchPlanAttachments {
   otherPlans?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.otherPlans)
+    @Mapping.from(Form.otherPlans)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -120,7 +120,7 @@ model ResearchPlanAttachments {
   keyBiologicalAndOrChemicalResources?: {
     @ns(Namespaces.PHS398_ResearchPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.keyBiologicalAndOrChemicalResources)
+    @Mapping.from(Form.keyBiologicalAndOrChemicalResources)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -130,7 +130,7 @@ model ResearchPlanAttachments {
 @ns(Namespaces.att)
 model Appendix {
   @name("AttachedFile")
-  @Mapping.from(grantsGovXml, Form.appendix)
+  @Mapping.from(Form.appendix)
   @maxItems(100)
   attachedFile: XSD.Att.AttachedFileDataType[];
 }

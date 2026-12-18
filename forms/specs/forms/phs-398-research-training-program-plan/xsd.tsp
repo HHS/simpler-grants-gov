@@ -20,7 +20,7 @@ enum Namespaces {
 @name("PHS398_ResearchTrainingProgramPlan_5_0")
 @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_ResearchTrainingProgramPlan_5_0-V5.0.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
   @name("ResearchTrainingProgramPlanAttachments")
   researchTrainingProgramPlanAttachments: ResearchTrainingProgramPlanAttachments;
@@ -34,7 +34,7 @@ model ResearchTrainingProgramPlanAttachments {
   introductionToApplication?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.introductionToApplication)
+    @Mapping.from(Form.introductionToApplication)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -42,7 +42,7 @@ model ResearchTrainingProgramPlanAttachments {
   programPlan: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.programPlan)
+    @Mapping.from(Form.programPlan)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -50,7 +50,7 @@ model ResearchTrainingProgramPlanAttachments {
   responsibleConductOfResearch?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.responsibleConductOfResearch)
+    @Mapping.from(Form.responsibleConductOfResearch)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -58,7 +58,7 @@ model ResearchTrainingProgramPlanAttachments {
   methodsForEnhancingReproducibility?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.methodsForEnhancingReproducibility)
+    @Mapping.from(Form.methodsForEnhancingReproducibility)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -66,7 +66,7 @@ model ResearchTrainingProgramPlanAttachments {
   multiplePdPiLeadershipPlan?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.multiplePdPiLeadershipPlan)
+    @Mapping.from(Form.multiplePdPiLeadershipPlan)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -74,7 +74,7 @@ model ResearchTrainingProgramPlanAttachments {
   progressReport?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.progressReport)
+    @Mapping.from(Form.progressReport)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -82,7 +82,7 @@ model ResearchTrainingProgramPlanAttachments {
   participatingFacultyBiosketches?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.participatingFacultyBiosketches)
+    @Mapping.from(Form.participatingFacultyBiosketches)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -90,7 +90,7 @@ model ResearchTrainingProgramPlanAttachments {
   lettersOfSupport?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.lettersOfSupport)
+    @Mapping.from(Form.lettersOfSupport)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -98,7 +98,7 @@ model ResearchTrainingProgramPlanAttachments {
   dataTables?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.dataTables)
+    @Mapping.from(Form.dataTables)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -106,7 +106,7 @@ model ResearchTrainingProgramPlanAttachments {
   vertebrateAnimals?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.vertebrateAnimals)
+    @Mapping.from(Form.vertebrateAnimals)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -114,7 +114,7 @@ model ResearchTrainingProgramPlanAttachments {
   selectAgentResearch?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.selectAgentResearch)
+    @Mapping.from(Form.selectAgentResearch)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -122,7 +122,7 @@ model ResearchTrainingProgramPlanAttachments {
   consortiumContractualArrangements?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.consortiumContractualArrangements)
+    @Mapping.from(Form.consortiumContractualArrangements)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -130,7 +130,7 @@ model ResearchTrainingProgramPlanAttachments {
   otherPlans?: {
     @ns(Namespaces.PHS398_ResearchTrainingProgramPlan_5_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.otherPlans)
+    @Mapping.from(Form.otherPlans)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -141,7 +141,7 @@ model ResearchTrainingProgramPlanAttachments {
 @ns(Namespaces.att)
 model Appendix {
   @name("AttachedFile")
-  @Mapping.from(grantsGovXml, Form.appendix)
+  @Mapping.from(Form.appendix)
   @maxItems(100)
   attachedFile: XSD.Att.AttachedFileDataType[];
 }

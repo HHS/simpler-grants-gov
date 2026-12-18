@@ -36,18 +36,18 @@ enum Namespaces {
 @name("PerformanceSite_4_0")
 @ns(Namespaces.PerformanceSite_4_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PerformanceSite_4_0-V4.0.xsd")
-@Mapping.from(grantsGovXml, PerformanceSites)
+@Mapping.for(grantsGovXml, PerformanceSites)
 model Root {
-  @Mapping.from(grantsGovXml, PerformanceSites.primarySite)
+  @Mapping.from(PerformanceSites.primarySite)
   @name("PrimarySite")
   primarySite: SiteLocationDataType;
 
-  @Mapping.from(grantsGovXml, PerformanceSites.additionalSites)
+  @Mapping.from(PerformanceSites.additionalSites)
   @name("OtherSite")
   @maxItems(299)
   otherSite?: SiteLocationDataType[];
 
-  @Mapping.from(grantsGovXml, PerformanceSites.additionalLocationsAttachment)
+  @Mapping.from(PerformanceSites.additionalLocationsAttachment)
   @name("AttachedFile")
   attachedFile?: Att.AttachedFileDataType;
 
@@ -62,24 +62,25 @@ model Root {
 // from the global library.
 @ns(Namespaces.PerformanceSite_4_0)
 model SiteLocationDataType {
-  @Mapping.from(grantsGovXml, Site.submittingAsIndividual)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, Site.submittingAsIndividual>
+  )
   @name("Individual")
   individual?: string;
 
-  @Mapping.from(grantsGovXml, Site.organizationName)
+  @Mapping.from(Site.organizationName)
   @name("OrganizationName")
   organizationName?: string;
 
-  @Mapping.from(grantsGovXml, Site.uei)
+  @Mapping.from(Site.uei)
   @name("SAMUEI")
   samuei?: string;
 
-  @Mapping.from(grantsGovXml, Site.address)
+  @Mapping.from(Site.address)
   @name("Address")
   address: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, Site.congressionalDistrict)
+  @Mapping.from(Site.congressionalDistrict)
   @name("CongressionalDistrictProgramProject")
   @minLength(6)
   @maxLength(6)

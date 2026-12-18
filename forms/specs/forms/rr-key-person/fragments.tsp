@@ -45,10 +45,12 @@ model RRKeyPersonProfile {
   credential?: Questions.Research.Credential;
   projectRole: RRProjectRole;
 
-  @UI.enabledWhenAny(
-    RRKeyPersonProfile.projectRole,
-    RRProjectRole.otherProfessional,
-    RRProjectRole.otherSpecify
+  @UI.enabled(
+    When<Is<
+      RRKeyPersonProfile.projectRole,
+      "in",
+      [RRProjectRole.otherProfessional, RRProjectRole.otherSpecify]
+    >>
   )
   otherProjectRoleCategory?: Questions.Research.OtherProjectRoleCategory;
 

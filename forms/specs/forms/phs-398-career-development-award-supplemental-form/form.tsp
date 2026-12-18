@@ -109,16 +109,19 @@ model Form {
 
   @UI.label("If no, select most appropriate Non-U.S. Citizen option")
   @UI.widget(Rendering.Widget.Radio)
-  @UI.enabledWhen(Form.isUsCitizenOrNational, false)
-  @Validation.requiredWhen(Form.isUsCitizenOrNational, false)
+  @UI.enabled(When<Is<Form.isUsCitizenOrNational, "eq", false>>)
+  @Validation.required(When<Is<Form.isUsCitizenOrNational, "eq", false>>)
   nonUsCitizenshipStatus?: NonUsCitizenshipStatus;
 
   /** Check if candidate is a non-U.S. citizen with a temporary visa applying for an award that requires permanent residency status, and expect to be granted a permanent resident visa by the start date of the award. */
   @UI.label("Expect permanent resident status by the award start date")
   @UI.widget(Rendering.Widget.Checkbox)
-  @UI.enabledWhen(
-    Form.nonUsCitizenshipStatus,
-    NonUsCitizenshipStatus.temporaryVisa
+  @UI.enabled(
+    When<Is<
+      Form.nonUsCitizenshipStatus,
+      "eq",
+      NonUsCitizenshipStatus.temporaryVisa
+    >>
   )
   permanentResidentByAward?: boolean;
 }
