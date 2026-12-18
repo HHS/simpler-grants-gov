@@ -1,5 +1,8 @@
 """Tests for submission XML assembler."""
 
+import base64
+import hashlib
+import io
 from datetime import date
 
 import pytest
@@ -8,7 +11,7 @@ from lxml import etree as lxml_etree
 import src.adapters.db as db
 from src.form_schema.forms.sf424 import FORM_XML_TRANSFORM_RULES
 from src.form_schema.forms.sf424a import FORM_XML_TRANSFORM_RULES as SF424A_XML_TRANSFORM_RULES
-from src.services.xml_generation.constants import Namespace
+from src.services.xml_generation.constants import FOOTER_NAMESPACES, HEADER_NAMESPACES, Namespace
 from src.services.xml_generation.submission_xml_assembler import SubmissionXMLAssembler
 from tests.src.db.models.factories import (
     AgencyFactory,
@@ -571,6 +574,112 @@ class TestSubmissionXMLAssembler:
         assert f'xmlns:header="{Namespace.HEADER}"' in xml_string
         assert f'xmlns:footer="{Namespace.FOOTER}"' in xml_string
         assert f'xmlns:glob="{Namespace.GLOB}"' in xml_string
+
+    def _assert_hash_matches_forms_content(self, xml_string: str) -> None:
+        """
+        Parse the assembled XML, extract <grant:Forms>, recompute the hash via exclusive
+        C14N + SHA-1, and verify it matches the HashValue in both header and footer.
+        """
+        root = lxml_etree.fromstring(xml_string.encode("utf-8"))
+
+        glob_ns = HEADER_NAMESPACES["glob"]
+        grant_ns = Namespace.GRANT
+
+        # --- Header hash ---
+        header_ns = HEADER_NAMESPACES["header"]
+        header_elem = root.find(f"{{{header_ns}}}GrantSubmissionHeader")
+        assert header_elem is not None, "GrantSubmissionHeader not found"
+        header_hash_elem = header_elem.find(f"{{{glob_ns}}}HashValue")
+        assert header_hash_elem is not None, "HashValue not found in header"
+        assert header_hash_elem.get(f"{{{glob_ns}}}hashAlgorithm") == "SHA-1"
+        header_hash = header_hash_elem.text
+
+        # --- Footer hash ---
+        footer_ns = FOOTER_NAMESPACES["footer"]
+        footer_elem = root.find(f"{{{footer_ns}}}GrantSubmissionFooter")
+        assert footer_elem is not None, "GrantSubmissionFooter not found"
+        footer_hash_elem = footer_elem.find(f"{{{glob_ns}}}HashValue")
+        assert footer_hash_elem is not None, "HashValue not found in footer"
+        assert footer_hash_elem.get(f"{{{glob_ns}}}hashAlgorithm") == "SHA-1"
+        footer_hash = footer_hash_elem.text
+
+        # Header and footer must carry the same hash
+        assert header_hash == footer_hash
+        assert header_hash is not None
+
+        # --- Recompute hash from <grant:Forms> in the assembled XML ---
+        forms_elem = root.find(f"{{{grant_ns}}}Forms")
+        assert forms_elem is not None, "<grant:Forms> not found in assembled XML"
+
+        # Run exclusive C14N directly on the extracted element — exclusive C14N only
+        # includes namespaces actually used by the element and its descendants, so
+        # inherited namespace context from the parent tree does not affect the output.
+        buf = io.BytesIO()
+        lxml_etree.ElementTree(forms_elem).write_c14n(buf, exclusive=True, with_comments=False)
+        expected_hash = base64.b64encode(
+            hashlib.sha1(buf.getvalue(), usedforsecurity=False).digest()
+        ).decode("ascii")
+
+        assert header_hash == expected_hash, (
+            f"Hash in header/footer ({header_hash}) does not match "
+            f"hash recomputed from <grant:Forms> ({expected_hash})"
+        )
+
+        # Verify it is valid 20-byte SHA-1 base64
+        assert len(base64.b64decode(header_hash)) == 20
+
+    def test_generate_complete_submission_xml_contains_sha1_hash(
+        self, sample_application, sample_application_submission
+    ):
+        """Test that header and footer both contain SHA-1 HashValue matching the forms content.
+
+        Tested with pretty_print=False — the production submission path. Forms are compact
+        in this mode, so a downstream verifier can extract <grant:Forms>, run exclusive
+        C14N + SHA-1, and reproduce the same hash.
+        """
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+        xml_string = assembler.generate_complete_submission_xml(pretty_print=False)
+        assert xml_string
+        self._assert_hash_matches_forms_content(xml_string)
+
+    def test_compute_forms_hash_differs_for_different_content(
+        self, sample_application, sample_application_submission
+    ):
+        """Test that _compute_forms_hash produces different hashes for different content."""
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+
+        hash1 = assembler._compute_forms_hash(['<root xmlns="http://example.com"><a>1</a></root>'])
+        hash2 = assembler._compute_forms_hash(['<root xmlns="http://example.com"><a>2</a></root>'])
+
+        assert hash1 != hash2
+
+    def test_compute_forms_hash_known_answer(
+        self, sample_application, sample_application_submission
+    ):
+        """Known-answer test: verify that C14N + SHA-1 produces the expected hard-coded hash.
+
+        The expected value was computed by running exclusive XML canonicalization (C14N) on
+        a <grant:Forms> element wrapping the form XML below, then taking SHA-1 of the C14N
+        bytes and base64-encoding the digest. It is pinned here so that any change to the
+        canonicalization or hashing logic causes this test to fail.
+
+        Note: exclusive C14N only serialises namespaces actually used by each element, so
+        globLib does not appear in the canonical form even though it is declared in the input.
+        """
+        assembler = SubmissionXMLAssembler(sample_application, sample_application_submission)
+
+        form_xml = (
+            "<SF424_Short_3_0:SF424_Short_3_0"
+            ' xmlns:SF424_Short_3_0="http://apply.grants.gov/forms/SF424_Short_3_0-V3.0"'
+            ' xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0"'
+            ' SF424_Short_3_0:FormVersion="3.0">'
+            "<SF424_Short_3_0:AgencyName>Test Agency</SF424_Short_3_0:AgencyName>"
+            "</SF424_Short_3_0:SF424_Short_3_0>"
+        )
+
+        result = assembler._compute_forms_hash([form_xml])
+
+        assert result == "vRNFB8yO5qZ0iSN3UGR2TKOBfzc="
 
     def test_parse_xml_string_valid(self, sample_application, sample_application_submission):
         """Test parsing a valid XML string."""
