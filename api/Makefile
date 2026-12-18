@@ -373,6 +373,9 @@ run-email-notifications: ## Send email notifications
 run-new-opportunity-notification: ## Queue the daily new opportunity email for opted-in users
 	$(FLASK_CMD) task new-opportunity-notification $(args)
 
+run-saved-opportunity-notification: ## Queue saved opportunity emails for users whose saved opportunities changed
+	$(FLASK_CMD) task saved-opportunity-notification $(args)
+
 seed-new-opportunity-notification: ## Subscribe local users and create opportunities for the next new opportunity email
 	$(PY_RUN_CMD) python3 -m tests.lib.seed_new_opportunity_notification $(args)
 
