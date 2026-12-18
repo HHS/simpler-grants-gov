@@ -305,6 +305,8 @@ describe("getFormData", () => {
         form: {
           form_id: "form1",
           form_name: "Test",
+          omb_number: "4040-0006",
+          expiration_date: "2028-06-30",
           form_json_schema: {},
           form_ui_schema: {},
         },
@@ -332,6 +334,8 @@ describe("getFormData", () => {
         applicationAttachments: ["fake attachment"],
         formId: "form1",
         formName: "Test",
+        ombNumber: "4040-0006",
+        expirationDate: "2028-06-30",
         formSchema: {},
         conditionalValidationRules: {
           application: [
@@ -359,6 +363,8 @@ describe("getFormData", () => {
         form: {
           form_id: "form1",
           form_name: "Test",
+          omb_number: "4040-0006",
+          expiration_date: "2028-06-30",
           form_json_schema: {},
           form_ui_schema: {},
         },
@@ -392,6 +398,8 @@ describe("getFormData", () => {
         applicationAttachments: ["fake attachment"],
         formId: "form1",
         formName: "Test",
+        ombNumber: "4040-0006",
+        expirationDate: "2028-06-30",
         formSchema: {},
         conditionalValidationRules: {},
         formUiSchema: {},

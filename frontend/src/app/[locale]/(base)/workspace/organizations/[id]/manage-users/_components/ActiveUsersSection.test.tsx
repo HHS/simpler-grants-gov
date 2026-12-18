@@ -8,7 +8,6 @@ import { ActiveUsersSection } from "src/app/[locale]/(base)/workspace/organizati
 import {
   ORG_ADMIN_ROLE_ID,
   ORG_COLLABORATOR_ROLE_ID,
-  ORG_MEMBER_ROLE_ID,
   SUBMIT_APPLICATIONS_ROLE_ID,
   VIEW_APPLICATIONS_ROLE_ID,
 } from "src/constants/roles";
@@ -393,14 +392,6 @@ describe("ActiveUsersSection", () => {
       ]);
 
       expect(currentRoleId).toBe(ORG_COLLABORATOR_ROLE_ID);
-    });
-
-    it("uses the Member role", async () => {
-      const currentRoleId = await getCurrentRoleId([
-        makeRole(ORG_MEMBER_ROLE_ID),
-      ]);
-
-      expect(currentRoleId).toBe(ORG_MEMBER_ROLE_ID);
     });
 
     it("falls back to the first organization role when the user has no base role", async () => {

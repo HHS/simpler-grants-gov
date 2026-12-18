@@ -8,7 +8,6 @@ from src.constants.static_role_values import (
     MODIFY_APPLICATIONS_ID,
     ORG_ADMIN_ID,
     ORG_COLLABORATOR_ID,
-    ORG_MEMBER_ID,
     SUBMIT_APPLICATIONS_ID,
     VIEW_APPLICATIONS_ID,
 )
@@ -188,13 +187,13 @@ class TestGetOrganizationUserRoles:
     def test_get_organization_user_roles_without_application_roles(self, client, db_session, admin):
         """Should return an empty application role list for a user without any"""
         _, org, token = admin
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_COLLABORATOR_ID])
 
         resp = self.get_roles(client, token, org.organization_id, org_user.user_id)
         data = resp.get_json()["data"]
 
         assert resp.status_code == 200
-        assert [role["role_id"] for role in data["roles"]] == [str(ORG_MEMBER_ID)]
+        assert [role["role_id"] for role in data["roles"]] == [str(ORG_COLLABORATOR_ID)]
         assert data["individual_application_roles"] == []
         assert data["is_external"] is False
 
@@ -210,7 +209,7 @@ class TestGetOrganizationUserRoles:
         """Should return 404 when the target user is not a member of the organization"""
         _, org, token = admin
         other_org_user = create_org_user_with_roles(
-            db_session, OrganizationFactory.create(), [ORG_MEMBER_ID]
+            db_session, OrganizationFactory.create(), [ORG_COLLABORATOR_ID]
         )
 
         resp = self.get_roles(client, token, org.organization_id, other_org_user.user_id)
@@ -223,7 +222,7 @@ class TestGetOrganizationUserRoles:
     ):
         """Should return 403 when the actor doesn't hold MANAGE_ORG_MEMBERS"""
         _, org, token = create_user_in_org(db_session=db_session, privileges=privileges)
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_COLLABORATOR_ID])
 
         resp = self.get_roles(client, token, org.organization_id, org_user.user_id)
 

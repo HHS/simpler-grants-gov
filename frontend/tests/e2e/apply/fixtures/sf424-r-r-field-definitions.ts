@@ -184,6 +184,7 @@ export const fieldDefinitionsSF424RR: FormFillFieldDefinitions = {
 export const SF424_R_R_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Application for Federal Assistance (SF 424 R&R)",
+  omb: { ombNumber: "4040-0001", expirationDate: "01/31/2029" },
   fields: fieldDefinitionsSF424RR,
 } as const;
 

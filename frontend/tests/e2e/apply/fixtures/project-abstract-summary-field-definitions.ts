@@ -34,6 +34,7 @@ export const fieldDefinitionsProjectAbstractSummary: FormFillFieldDefinitions =
 export const PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Project Abstract Summary",
+  omb: { ombNumber: "4040-0019", expirationDate: "06/30/2028" },
   fields: fieldDefinitionsProjectAbstractSummary,
 } as const;
 

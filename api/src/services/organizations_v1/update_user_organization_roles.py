@@ -7,7 +7,12 @@ from sqlalchemy import select
 from src.adapters import db
 from src.api.route_utils import raise_flask_error
 from src.auth.endpoint_access_util import check_user_access
-from src.constants.lookup_constants import OrganizationAuditEvent, Privilege, RoleType
+from src.constants.lookup_constants import (
+    ApplicationAuditEvent,
+    OrganizationAuditEvent,
+    Privilege,
+    RoleType,
+)
 from src.constants.static_role_values import (
     GRANULAR_APPLICATION_ROLE_IDS,
     ORG_ADMIN_ID,
@@ -16,11 +21,21 @@ from src.constants.static_role_values import (
 from src.db.models.competition_models import Application
 from src.db.models.entity_models import Organization
 from src.db.models.user_models import LinkRoleRoleType, OrganizationUserRole, Role, User
+from src.services.applications import application_audit
 from src.services.organizations_v1.get_organization import get_organization
 from src.services.organizations_v1.organization_audit import add_audit_event
+from src.services.organizations_v1.organization_user_roles_audit import (
+    APPLICATION_SCOPE,
+    ORGANIZATION_SCOPE,
+    build_api_external_change_metadata,
+    build_api_role_change_metadata,
+    get_role_names,
+    record_permission_update,
+)
 from src.services.organizations_v1.organization_user_utils import (
     OrganizationUserRoles,
     build_organization_user_roles,
+    get_individual_application_roles,
     replace_individual_application_roles,
     validate_organization_user_exists,
 )
@@ -143,6 +158,18 @@ def update_user_organization_roles(
         raise_flask_error(403, message="Cannot demote the last administrator of the organization")
 
     existing_role_ids = {our.role_id for our in org_user.organization_user_roles}
+    # Captured before the replace below so the per-application changes can be audited
+    previous_application_roles = {
+        application_id: {role.role_id for role in roles}
+        for application_id, roles in get_individual_application_roles(db_session, org_user).items()
+    }
+    all_application_role_ids = set().union(
+        *previous_application_roles.values(), *new_application_roles.values()
+    )
+    role_names = get_role_names(
+        db_session, existing_role_ids | new_role_ids | all_application_role_ids
+    )
+
     if existing_role_ids != new_role_ids:
         # Delete roles
         for org_role in [
@@ -163,12 +190,83 @@ def update_user_organization_roles(
             user=user,
             audit_event=OrganizationAuditEvent.USER_UPDATED,
             target_user=org_user.user,
+            audit_metadata=build_api_role_change_metadata(
+                scope=ORGANIZATION_SCOPE,
+                previous_role_ids=existing_role_ids,
+                new_role_ids=new_role_ids,
+                role_names=role_names,
+            ),
+        )
+        record_permission_update(
+            organization_id=organization.organization_id,
+            target_user_id=org_user.user_id,
+            acting_user_id=user.user_id,
+            scope=ORGANIZATION_SCOPE,
+            field="role_ids",
+            roles_added=new_role_ids - existing_role_ids,
+            roles_removed=existing_role_ids - new_role_ids,
         )
 
     replace_individual_application_roles(db_session, org_user, new_application_roles)
 
-    if data["is_external"] is not None:
-        org_user.is_external = data["is_external"]
+    for application_id in previous_application_roles.keys() | new_application_roles.keys():
+        previous_ids = previous_application_roles.get(application_id, set())
+        new_ids = new_application_roles.get(application_id, set())
+        if previous_ids == new_ids:
+            continue
+
+        application_audit.add_audit_event_by_id(
+            db_session=db_session,
+            application_id=application_id,
+            user_id=user.user_id,
+            # USER_REMOVED once the user has no roles left on the application
+            audit_event=(
+                ApplicationAuditEvent.USER_UPDATED
+                if new_ids
+                else ApplicationAuditEvent.USER_REMOVED
+            ),
+            target_user_id=org_user.user_id,
+            audit_metadata=build_api_role_change_metadata(
+                scope=APPLICATION_SCOPE,
+                previous_role_ids=previous_ids,
+                new_role_ids=new_ids,
+                role_names=role_names,
+                application_id=application_id,
+            ),
+        )
+        record_permission_update(
+            organization_id=organization.organization_id,
+            target_user_id=org_user.user_id,
+            acting_user_id=user.user_id,
+            scope=APPLICATION_SCOPE,
+            field="role_ids",
+            application_id=application_id,
+            roles_added=new_ids - previous_ids,
+            roles_removed=previous_ids - new_ids,
+        )
+
+    new_is_external = data["is_external"]
+    if new_is_external is not None and new_is_external != org_user.is_external:
+        previous_is_external = org_user.is_external
+        org_user.is_external = new_is_external
+
+        add_audit_event(
+            db_session=db_session,
+            organization=organization,
+            user=user,
+            audit_event=OrganizationAuditEvent.USER_EXTERNAL_STATUS_UPDATED,
+            target_user=org_user.user,
+            audit_metadata=build_api_external_change_metadata(
+                previous_is_external, new_is_external
+            ),
+        )
+        record_permission_update(
+            organization_id=organization.organization_id,
+            target_user_id=org_user.user_id,
+            acting_user_id=user.user_id,
+            scope=ORGANIZATION_SCOPE,
+            field="is_external",
+        )
 
     # Push changes to database and refresh
     db_session.flush()

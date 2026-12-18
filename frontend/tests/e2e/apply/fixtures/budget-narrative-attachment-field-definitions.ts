@@ -18,6 +18,7 @@ export const fieldDefinitionsBudgetNarrativeAttachment: FormFillFieldDefinitions
 export const BUDGET_NARRATIVE_ATTACHMENT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Budget Narrative Attachment Form",
+  omb: { ombNumber: null, expirationDate: null },
   fields: fieldDefinitionsBudgetNarrativeAttachment,
 } as const;
 

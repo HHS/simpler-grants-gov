@@ -451,6 +451,8 @@ export const messages = {
         "Correct the following errors before submitting your application.",
       required: "A red asterisk <abr>*</abr> indicates a required field.",
       navTitle: "Sections in this form",
+      ombNumber: "OMB Number:",
+      expirationDate: "Expiration Date:",
       unsavedChangesWarning:
         "You have unsaved changes or attachments that will be lost if you select OK.",
       fieldListWidget: {
@@ -1761,7 +1763,7 @@ export const messages = {
       headings: {
         email: "Email",
         name: "Name",
-        roles: "Roles",
+        role: "Role",
         external: "Label",
       },
       externalLabel: "External",
@@ -1787,7 +1789,11 @@ export const messages = {
     invitedUsersFetchError:
       "We have encountered an error retrieving the Invited Users list, please try again later.",
     invitedUsersTableZeroState: "There are no invited users.",
-    inviteLegacyUsers: "Invite Grants.gov users",
+    legacyUsers: {
+      heading: "View this organization's Grants.gov users",
+      link: "Click here to view this organization's team roster from the classic Grants.gov.",
+      opensInNewTab: "(opens in a new tab)",
+    },
     roleManager: {
       errorState:
         "We were unable to make the change requested at this time. Please try again.",
@@ -1932,6 +1938,7 @@ export const messages = {
       saveButton: "Save permission updates",
       unsavedChangesWarning:
         "You have unsaved changes that will be lost if you select OK.",
+      saveSuccess: "Permission updates saved.",
     },
     confirmModal: {
       heading: "Confirm changes",
@@ -1939,6 +1946,11 @@ export const messages = {
         "This will override this user's existing permissions and be applied immediately. Please contact the user to inform them of these changes.",
       confirm: "Confirm permission updates",
       cancel: "Cancel",
+      saving: "Saving...",
+    },
+    saveError: {
+      heading: "Error on manage permissions page",
+      message: "There was an error on this page. Please try again.",
     },
   },
   CommonWordLimit: {
