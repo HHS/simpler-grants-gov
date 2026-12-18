@@ -23,7 +23,7 @@ import {
   ApplicationAccessScope,
   PermissionFormValues,
   PermissionsApplication,
-} from "./PermissionsData";
+} from "./PermissionsTypes";
 import { useSaveError } from "./SaveErrorAlert";
 import { toUpdateUserPermissionsRequest } from "./userPermissions";
 

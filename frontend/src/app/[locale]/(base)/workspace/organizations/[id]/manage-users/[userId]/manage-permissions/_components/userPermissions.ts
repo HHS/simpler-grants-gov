@@ -12,7 +12,7 @@ import { formatFullName } from "src/utils/userNameUtils";
 import {
   ManagedUserPermissions,
   PermissionFormValues,
-} from "./PermissionsData";
+} from "./PermissionsTypes";
 
 export type UpdateUserPermissionsRequest = {
   role_ids: string[];
