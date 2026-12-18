@@ -154,3 +154,59 @@ def test_title(value, expected):
     )
     content = OpportunityNotificationContent(opportunity, FRONTEND_URL)
     assert content.title == expected
+
+
+def test_email_listing_html():
+    agency = factories.AgencyFactory.create()
+    opportunity = factories.OpportunityFactory.create(
+        opportunity_title="Research & <Development>",
+        agency_code=agency.agency_code,
+        agency_id=agency.agency_id,
+        is_posted_summary=True,
+    )
+    summary = opportunity.summary
+    summary.post_date = date(2026, 1, 2)
+    summary.close_date = date(2026, 3, 4)
+    summary.award_floor = 0
+    summary.award_ceiling = 1234567
+    summary.expected_number_of_awards = 5
+    summary.is_cost_sharing = True
+    content = OpportunityNotificationContent(opportunity, FRONTEND_URL)
+
+    assert content.email_listing_html(UTM_TAG) == (
+        f"<b><a href='{FRONTEND_URL}/opportunity/{opportunity.opportunity_id}{UTM_TAG}' "
+        "target='_blank'>Research &amp; &lt;Development&gt;</a></b><br/>\n"
+        f"Agency: {agency.agency_code} - {agency.agency_name}<br/>\n"
+        "Status: Open<br/>\n"
+        "Submission period: 01/02/2026–03/04/2026<br/>\n"
+        "Award range: $0–$1,234,567<br/>\n"
+        "Expected awards: 5<br/>\n"
+        "Cost sharing: Yes<br/>\n"
+        "<br/>\n"
+    )
+
+
+def test_email_listing_html_with_missing_values():
+    opportunity = factories.OpportunityFactory.create(
+        opportunity_title=None, is_forecasted_summary=True
+    )
+    summary = opportunity.summary
+    summary.forecasted_post_date = None
+    summary.forecasted_close_date = None
+    summary.award_floor = None
+    summary.award_ceiling = None
+    summary.expected_number_of_awards = None
+    summary.is_cost_sharing = None
+    content = OpportunityNotificationContent(opportunity, FRONTEND_URL)
+
+    assert content.email_listing_html() == (
+        f"<b><a href='{FRONTEND_URL}/opportunity/{opportunity.opportunity_id}' "
+        "target='_blank'>Not specified</a></b><br/>\n"
+        "Agency: Not specified<br/>\n"
+        "Status: Forecasted<br/>\n"
+        "Submission period: To be announced<br/>\n"
+        "Award range: Not specified<br/>\n"
+        "Expected awards: Not specified<br/>\n"
+        "Cost sharing: Not specified<br/>\n"
+        "<br/>\n"
+    )

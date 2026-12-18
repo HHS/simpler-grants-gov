@@ -26,6 +26,11 @@ notification_config = None
 
 
 @pytest.fixture
+def agency(enable_factory_create):
+    return factories.AgencyFactory.create()
+
+
+@pytest.fixture
 def user_with_email(db_session, user):
     factories.LinkExternalUserFactory.create(user=user, email="test@example.com")
     return user
@@ -352,6 +357,7 @@ def test_search_notification_email_format_single_opportunity(
     setup_opensearch_data,
     enable_factory_create,
     user_with_email,
+    agency,
     ses_client,
     get_sent_emails,
 ):
@@ -361,6 +367,8 @@ def test_search_notification_email_format_single_opportunity(
         opportunity_id=OPPORTUNITIES[1].opportunity_id,
         legacy_opportunity_id=2,
         opportunity_title="2025 Port Infrastructure Development Program",
+        agency_code=agency.agency_code,
+        agency_id=agency.agency_id,
         no_current_summary=True,
     )
     summary1 = factories.OpportunitySummaryFactory.create(
@@ -407,20 +415,19 @@ def test_search_notification_email_format_single_opportunity(
     email_content = emails[0].body
 
     # Test single opportunity format
-    expected_single = f"""A funding opportunity matching your saved search query was recently published.
+    expected_single = f"""A funding opportunity matching your saved search query was recently published.<br/>
+<br/>
+<b><a href='http://localhost:8080/opportunity/{opportunity1.opportunity_id}{UTM_TAG}' target='_blank'>2025 Port Infrastructure Development Program</a></b><br/>
+Agency: {agency.agency_code} - {agency.agency_name}<br/>
+Status: Open<br/>
+Submission period: 01/31/2025–04/30/2025<br/>
+Award range: $1,000,000–$112,500,000<br/>
+Expected awards: 40<br/>
+Cost sharing: Yes<br/>
+<br/>
+To unsubscribe from email notifications for this query, delete it from your saved search queries."""
 
-<b><a href='http://localhost:8080/opportunity/{opportunity1.opportunity_id}{UTM_TAG}' target='_blank'>2025 Port Infrastructure Development Program</a></b>
-Status: Posted
-Submission period: 1/31/2025–4/30/2025
-Award range: $1,000,000-$112,500,000
-Expected awards: 40
-Cost sharing: Yes
-
-To unsubscribe from email notifications for this query, delete it from your saved search queries.""".replace(
-        "\n", "<br/>"
-    )
-
-    assert email_content.strip() == expected_single.strip()
+    assert email_content.strip() == expected_single
 
 
 def test_search_notification_email_format_no_close_date(
@@ -429,6 +436,7 @@ def test_search_notification_email_format_no_close_date(
     setup_opensearch_data,
     enable_factory_create,
     user_with_email,
+    agency,
     ses_client,
     get_sent_emails,
 ):
@@ -438,6 +446,8 @@ def test_search_notification_email_format_no_close_date(
         opportunity_id=OPPORTUNITIES[2].opportunity_id,
         legacy_opportunity_id=3,
         opportunity_title="Ongoing Research Grant Program",
+        agency_code=agency.agency_code,
+        agency_id=agency.agency_id,
         no_current_summary=True,
     )
     summary1 = factories.OpportunitySummaryFactory.create(
@@ -482,20 +492,19 @@ def test_search_notification_email_format_no_close_date(
     email_content = emails[0].body
 
     # Test opportunity with no close date format
-    expected_content = f"""A funding opportunity matching your saved search query was recently published.
+    expected_content = f"""A funding opportunity matching your saved search query was recently published.<br/>
+<br/>
+<b><a href='http://localhost:8080/opportunity/{opportunity1.opportunity_id}{UTM_TAG}' target='_blank'>Ongoing Research Grant Program</a></b><br/>
+Agency: {agency.agency_code} - {agency.agency_name}<br/>
+Status: Open<br/>
+Submission period: Starts 02/15/2025 (no end date specified)<br/>
+Award range: $50,000–$500,000<br/>
+Expected awards: 10<br/>
+Cost sharing: No<br/>
+<br/>
+To unsubscribe from email notifications for this query, delete it from your saved search queries."""
 
-<b><a href='http://localhost:8080/opportunity/{opportunity1.opportunity_id}{UTM_TAG}' target='_blank'>Ongoing Research Grant Program</a></b>
-Status: Posted
-Submission period: 2/15/2025-(To be determined)
-Award range: $50,000-$500,000
-Expected awards: 10
-Cost sharing: No
-
-To unsubscribe from email notifications for this query, delete it from your saved search queries.""".replace(
-        "\n", "<br/>"
-    )
-
-    assert email_content.strip() == expected_content.strip()
+    assert email_content.strip() == expected_content
 
 
 def test_search_notification_email_format_multiple_opportunities(
@@ -504,6 +513,7 @@ def test_search_notification_email_format_multiple_opportunities(
     setup_opensearch_data,
     enable_factory_create,
     user_with_email,
+    agency,
     ses_client,
     get_sent_emails,
 ):
@@ -513,6 +523,8 @@ def test_search_notification_email_format_multiple_opportunities(
         opportunity_id=OPPORTUNITIES[0].opportunity_id,
         legacy_opportunity_id=1,
         opportunity_title="2025 Port Infrastructure Development Program",
+        agency_code=agency.agency_code,
+        agency_id=agency.agency_id,
         no_current_summary=True,
     )
     summary1 = factories.OpportunitySummaryFactory.create(
@@ -536,12 +548,16 @@ def test_search_notification_email_format_multiple_opportunities(
         opportunity_id=OPPORTUNITIES[1].opportunity_id,
         legacy_opportunity_id=2,
         opportunity_title="Cooperative Agreement for affiliated Partner with Rocky Mountains Cooperative Ecosystem Studies Unit (CESU)",
+        agency_code=agency.agency_code,
+        agency_id=agency.agency_id,
         no_current_summary=True,
     )
     summary2 = factories.OpportunitySummaryFactory.create(
         opportunity=opportunity2,
         award_floor=1,
         award_ceiling=30_000,
+        forecasted_post_date=None,
+        forecasted_close_date=None,
         expected_number_of_awards=None,
         is_cost_sharing=False,
         is_forecast=True,
@@ -591,17 +607,25 @@ def test_search_notification_email_format_multiple_opportunities(
         in email_content
     )
     assert (
-        "Status: Posted<br/>Submission period: 1/31/2025–4/30/2025<br/>Award range: $1,000,000-$112,500,000<br/>Expected awards: 40<br/>Cost sharing: Yes"
-        in email_content
-    )
+        f"Agency: {agency.agency_code} - {agency.agency_name}<br/>\n"
+        "Status: Open<br/>\n"
+        "Submission period: 01/31/2025–04/30/2025<br/>\n"
+        "Award range: $1,000,000–$112,500,000<br/>\n"
+        "Expected awards: 40<br/>\n"
+        "Cost sharing: Yes<br/>\n"
+    ) in email_content
     assert (
         f"<a href='http://localhost:8080/opportunity/{opportunity2.opportunity_id}{UTM_TAG}' target='_blank'>Cooperative Agreement for affiliated Partner with Rocky Mountains Cooperative Ecosystem Studies Unit (CESU)</a>"
         in email_content
     )
     assert (
-        "Status: Forecasted<br/>Submission period: To be announced.<br/>Award range: $1-$30,000<br/>Expected awards: --<br/>Cost sharing: No"
-        in email_content
-    )
+        f"Agency: {agency.agency_code} - {agency.agency_name}<br/>\n"
+        "Status: Forecasted<br/>\n"
+        "Submission period: To be announced<br/>\n"
+        "Award range: $1–$30,000<br/>\n"
+        "Expected awards: Not specified<br/>\n"
+        "Cost sharing: No<br/>\n"
+    ) in email_content
     assert (
         "To unsubscribe from email notifications for a query, delete it from your saved search queries."
         in email_content

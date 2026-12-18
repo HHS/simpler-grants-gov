@@ -1,4 +1,3 @@
-import html
 import logging
 import uuid
 from collections.abc import Sequence
@@ -217,17 +216,7 @@ def build_email_body(opportunities: Sequence[Opportunity], frontend_base_url: st
 
     for opportunity in opportunities:
         content = OpportunityNotificationContent(opportunity, frontend_base_url)
-        url = content.opportunity_details_page_url(UTM_TAG)
-        sections.append(
-            f"<b><a href='{url}' target='_blank'>{html.escape(content.title)}</a></b><br/>\n"
-            f"Agency: {html.escape(content.agency_code_with_name)}<br/>\n"
-            f"Status: {content.status}<br/>\n"
-            f"Submission period: {content.submission_period}<br/>\n"
-            f"Award range: {content.award_range}<br/>\n"
-            f"Expected awards: {content.expected_number_of_awards}<br/>\n"
-            f"Cost sharing: {content.is_cost_sharing}<br/>\n"
-            "<br/>\n"
-        )
+        sections.append(content.email_listing_html(UTM_TAG))
 
     sections.append(
         "To stop receiving daily email updates for all new opportunities, "
