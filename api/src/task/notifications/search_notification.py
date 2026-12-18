@@ -18,6 +18,7 @@ from src.services.opportunities_v1.search_opportunities import search_opportunit
 from src.task.notifications.base_notification import BaseNotificationTask
 from src.task.notifications.config import EmailNotificationConfig
 from src.task.notifications.constants import NotificationReason, UserEmailNotification
+from src.task.notifications.opportunity_notification_content import OpportunityNotificationContent
 from src.util import datetime_util
 
 logger = logging.getLogger(__name__)
@@ -147,7 +148,8 @@ def collect_saved_search_emails(
             .options(
                 selectinload(Opportunity.current_opportunity_summary).selectinload(
                     CurrentOpportunitySummary.opportunity_summary
-                )
+                ),
+                selectinload(Opportunity.agency_record),
             )
         )
 
@@ -189,77 +191,29 @@ def build_subject(opportunity_count: int) -> str:
 
 
 def build_notification_message(opportunities: Sequence[Opportunity], frontend_base_url: str) -> str:
-
-    # Build message intro based on number of opportunities
     if len(opportunities) == 1:
-        message = (
-            "A funding opportunity matching your saved search query was recently published.\n\n"
-        )
+        sections = [
+            "A funding opportunity matching your saved search query was recently published.<br/>\n<br/>\n"
+        ]
     else:
-        message = "The following funding opportunities matching your saved search queries were recently published.\n\n"
+        sections = [
+            "The following funding opportunities matching your saved search queries were recently published.<br/>\n<br/>\n"
+        ]
 
-    # Add details for each opportunity
     for opportunity in opportunities:
-        summary = (
-            opportunity.current_opportunity_summary.opportunity_summary
-            if opportunity.current_opportunity_summary
-            else None
-        )
+        content = OpportunityNotificationContent(opportunity, frontend_base_url)
+        sections.append(content.email_listing_html(UTM_TAG))
 
-        if not summary:
-            continue
-
-        # Add opportunity title (empty line before title)
-        message += f"<b><a href='{frontend_base_url}/opportunity/{opportunity.opportunity_id}{UTM_TAG}' target='_blank'>{opportunity.opportunity_title}</a></b><br/>"
-        # Add status
-        status = (
-            str(opportunity.opportunity_status).capitalize()
-            if opportunity.opportunity_status
-            else "Unknown"
-        )
-        message += f"Status: {status}\n"
-
-        # Add submission period
-        if summary.is_forecast:
-            message += "Submission period: To be announced.\n"
-        elif summary.post_date:
-            # Both post and close dates available
-            formatted_post = summary.post_date.strftime("%-m/%-d/%Y")
-            if summary.close_date:
-                formatted_close = summary.close_date.strftime("%-m/%-d/%Y")
-                message += f"Submission period: {formatted_post}–{formatted_close}\n"
-            else:
-                # Post date available but no close date (indefinite submission period)
-                message += f"Submission period: {formatted_post}-(To be determined)\n"
-        # The else case is No post date available - skip this opportunity entirely by not adding submission period
-        # This case should be rare as opportunities without post dates should be filtered out
-
-        # Add award range
-        if summary.award_floor is not None and summary.award_ceiling is not None:
-            award_floor_formatted = f"${summary.award_floor:,}"
-            award_ceiling_formatted = f"${summary.award_ceiling:,}"
-            message += f"Award range: {award_floor_formatted}-{award_ceiling_formatted}\n"
-
-        # Add expected awards
-        if summary.expected_number_of_awards is not None:
-            message += f"Expected awards: {summary.expected_number_of_awards}\n"
-        else:
-            message += "Expected awards: --\n"
-
-        # Add cost sharing
-        cost_sharing = "Yes" if summary.is_cost_sharing else "No"
-        message += f"Cost sharing: {cost_sharing}"
-
-        # Add a blank line between opportunities
-        message += "\n\n"
-
-    # Add footer
     if len(opportunities) == 1:
-        message += "To unsubscribe from email notifications for this query, delete it from your saved search queries."
+        sections.append(
+            "To unsubscribe from email notifications for this query, delete it from your saved search queries."
+        )
     else:
-        message += "To unsubscribe from email notifications for a query, delete it from your saved search queries."
+        sections.append(
+            "To unsubscribe from email notifications for a query, delete it from your saved search queries."
+        )
 
-    return message.replace("\n", "<br/>")
+    return "".join(sections)
 
 
 class SearchNotificationTask(BaseNotificationTask):

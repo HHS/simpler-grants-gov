@@ -1,3 +1,5 @@
+import html
+
 from src.constants.lookup_constants import OpportunityStatus
 from src.db.models.opportunity_models import Opportunity
 from src.util.string_utils import fmt_currency, fmt_date
@@ -73,6 +75,23 @@ class OpportunityNotificationContent:
         if self.summary and self.summary.is_cost_sharing is not None:
             return "Yes" if self.summary.is_cost_sharing else "No"
         return NOT_SPECIFIED
+
+    def email_listing_html(self, utm_tag: str = "") -> str:
+        """Render the opportunity listing shared by every notification email that lists opportunities
+
+        Ends with a blank line so listings can be concatenated.
+        """
+        url = self.opportunity_details_page_url(utm_tag)
+        return (
+            f"<b><a href='{url}' target='_blank'>{html.escape(self.title)}</a></b><br/>\n"
+            f"Agency: {html.escape(self.agency_code_with_name)}<br/>\n"
+            f"Status: {self.status}<br/>\n"
+            f"Submission period: {self.submission_period}<br/>\n"
+            f"Award range: {self.award_range}<br/>\n"
+            f"Expected awards: {self.expected_number_of_awards}<br/>\n"
+            f"Cost sharing: {self.is_cost_sharing}<br/>\n"
+            "<br/>\n"
+        )
 
     def opportunity_details_page_url(self, utm_tag: str | None = "") -> str:
         return f"{self.frontend_url}/opportunity/{self.opportunity.opportunity_id}{utm_tag}"
