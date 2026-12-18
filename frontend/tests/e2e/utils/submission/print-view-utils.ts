@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 
 import type {
   FilledFormEntry,
@@ -239,7 +240,7 @@ export async function validateAllPrintViews(
     printUrl,
     expectedPrepopulatedFields,
     userEnteredFieldTestIds,
-    formName,
+    formConfig,
     expectedSectionHeading,
     formKey,
   } of filledForms) {
@@ -252,7 +253,9 @@ export async function validateAllPrintViews(
     await assertPrintViewIsReadOnly(page, shouldSkipEditableCheck);
 
     // Form title heading is visible
-    await expect(page.locator("h1")).toContainText(formName);
+    await expect(page.locator("h1")).toContainText(formConfig.formName);
+
+    await verifyFormOmb(page, formConfig.omb);
 
     // Optional: Section heading (e.g., from fieldset) contains expected text
     // Use first heading within fieldset to avoid strict mode violation with multiple headings

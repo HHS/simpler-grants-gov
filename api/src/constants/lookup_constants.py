@@ -323,6 +323,7 @@ class OrganizationAuditEvent(StrEnum):
     USER_ADDED = "user_added"
     USER_UPDATED = "user_updated"
     USER_REMOVED = "user_removed"
+    USER_EXTERNAL_STATUS_UPDATED = "user_external_status_updated"
 
 
 class FileScanStatus(StrEnum):
@@ -358,6 +359,8 @@ class JobType(StrEnum):
 
 class NotificationType(StrEnum):
     ALL_NEW_OPPORTUNITIES = "all_new_opportunities"
+    SEARCH_UPDATES = "search_updates"
+    OPPORTUNITY_UPDATES = "opportunity_updates"
 
 
 class NotificationQueueStatus(StrEnum):

@@ -293,7 +293,11 @@ describe("getFormData", () => {
     mockGetSession.mockResolvedValue({ token: "session-token" });
     mockProcessFormSchema.mockReturnValue({
       formSchema: {},
-      conditionalValidationRules: {},
+      conditionalValidationRules: {
+        application: [
+          { if: { required: ["revision"] }, then: { required: ["type"] } },
+        ],
+      },
     });
     mockGetApplicationFormDetails.mockResolvedValue({
       status_code: 200,
@@ -301,6 +305,8 @@ describe("getFormData", () => {
         form: {
           form_id: "form1",
           form_name: "Test",
+          omb_number: "4040-0006",
+          expiration_date: "2028-06-30",
           form_json_schema: {},
           form_ui_schema: {},
         },
@@ -328,7 +334,14 @@ describe("getFormData", () => {
         applicationAttachments: ["fake attachment"],
         formId: "form1",
         formName: "Test",
+        ombNumber: "4040-0006",
+        expirationDate: "2028-06-30",
         formSchema: {},
+        conditionalValidationRules: {
+          application: [
+            { if: { required: ["revision"] }, then: { required: ["type"] } },
+          ],
+        },
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],
@@ -350,6 +363,8 @@ describe("getFormData", () => {
         form: {
           form_id: "form1",
           form_name: "Test",
+          omb_number: "4040-0006",
+          expiration_date: "2028-06-30",
           form_json_schema: {},
           form_ui_schema: {},
         },
@@ -383,7 +398,10 @@ describe("getFormData", () => {
         applicationAttachments: ["fake attachment"],
         formId: "form1",
         formName: "Test",
+        ombNumber: "4040-0006",
+        expirationDate: "2028-06-30",
         formSchema: {},
+        conditionalValidationRules: {},
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],

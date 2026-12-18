@@ -102,9 +102,15 @@ export type FormFillFieldDefinitions = {
   [fieldIdentifier: string]: FillFieldDefinition;
 };
 
+export interface ExpectedOmb {
+  ombNumber: string | null;
+  expirationDate: string | null;
+}
+
 /** Shared config contract for form-level fill/save helper utilities. */
 export interface FillFormConfig {
   formName: string | RegExp;
+  omb: ExpectedOmb;
   fields: FormFillFieldDefinitions;
   saveButtonTestId: string;
   noErrorsText?: string;

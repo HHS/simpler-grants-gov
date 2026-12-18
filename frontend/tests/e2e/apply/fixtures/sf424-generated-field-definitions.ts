@@ -191,6 +191,7 @@ export const fieldDefinitionsSF424Generated = {
 export const SF424_GENERATED_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Application for Federal Assistance (SF-424)",
+  omb: { ombNumber: "4040-0004", expirationDate: "03/31/2029" },
   fields: fieldDefinitionsSF424Generated,
 } as const;
 

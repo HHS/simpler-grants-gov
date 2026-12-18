@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Alert, Pagination } from "@trussworks/react-uswds";
+import { Alert, AlertText, Pagination } from "@trussworks/react-uswds";
 
 import {
   buildPageUrl,
@@ -109,11 +109,10 @@ export const PaginatedTableControls = ({
         <Alert
           type="info"
           slim
-          headingLevel="h4"
           className="margin-bottom-2"
           data-testid="paginated-table-last-page-notice"
         >
-          {lastPageNotice}
+          <AlertText>{lastPageNotice}</AlertText>
         </Alert>
       ) : null}
       {summary}

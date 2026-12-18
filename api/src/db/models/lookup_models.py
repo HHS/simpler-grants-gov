@@ -290,6 +290,7 @@ ORGANIZATION_AUDIT_EVENT_CONFIG: LookupConfig[OrganizationAuditEvent] = LookupCo
         LookupStr(OrganizationAuditEvent.USER_ADDED, 1),
         LookupStr(OrganizationAuditEvent.USER_UPDATED, 2),
         LookupStr(OrganizationAuditEvent.USER_REMOVED, 3),
+        LookupStr(OrganizationAuditEvent.USER_EXTERNAL_STATUS_UPDATED, 4),
     ]
 )
 
@@ -331,6 +332,8 @@ JOB_TYPE_CONFIG: LookupConfig[JobType] = LookupConfig(
 NOTIFICATION_TYPE_CONFIG: LookupConfig[NotificationType] = LookupConfig(
     [
         LookupStr(NotificationType.ALL_NEW_OPPORTUNITIES, 1),
+        LookupStr(NotificationType.SEARCH_UPDATES, 2),
+        LookupStr(NotificationType.OPPORTUNITY_UPDATES, 3),
     ]
 )
 

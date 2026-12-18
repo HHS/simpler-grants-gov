@@ -76,6 +76,10 @@ export const messages = {
       watch: "Watch recordings of past Big Demos",
       watchLinks: [
         {
+          text: "November 18, 2026",
+          link: "https://www.youtube.com/watch?v=FRDrd4ZCkwE",
+        },
+        {
           text: "June 30, 2026",
           link: "https://youtu.be/AeHXvMamcnc?si=3dikqd4MU7zNZ5-q",
         },
@@ -447,6 +451,8 @@ export const messages = {
         "Correct the following errors before submitting your application.",
       required: "A red asterisk <abr>*</abr> indicates a required field.",
       navTitle: "Sections in this form",
+      ombNumber: "OMB Number:",
+      expirationDate: "Expiration Date:",
       unsavedChangesWarning:
         "You have unsaved changes or attachments that will be lost if you select OK.",
       fieldListWidget: {
@@ -1757,7 +1763,7 @@ export const messages = {
       headings: {
         email: "Email",
         name: "Name",
-        roles: "Roles",
+        role: "Role",
         external: "Label",
       },
       externalLabel: "External",
@@ -1928,6 +1934,7 @@ export const messages = {
       saveButton: "Save permission updates",
       unsavedChangesWarning:
         "You have unsaved changes that will be lost if you select OK.",
+      saveSuccess: "Permission updates saved.",
     },
     confirmModal: {
       heading: "Confirm changes",
@@ -1935,6 +1942,11 @@ export const messages = {
         "This will override this user's existing permissions and be applied immediately. Please contact the user to inform them of these changes.",
       confirm: "Confirm permission updates",
       cancel: "Cancel",
+      saving: "Saving...",
+    },
+    saveError: {
+      heading: "Error on manage permissions page",
+      message: "There was an error on this page. Please try again.",
     },
   },
   CommonWordLimit: {

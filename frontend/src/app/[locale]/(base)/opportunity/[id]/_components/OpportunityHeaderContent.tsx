@@ -7,7 +7,7 @@ import { useUser } from "src/services/auth/useUser";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ReactNode } from "react";
-import { Alert, Button } from "@trussworks/react-uswds";
+import { Alert, AlertText, Button } from "@trussworks/react-uswds";
 
 import SimplerAlert from "src/components/core/SimplerAlert";
 import { USWDSIcon } from "src/components/core/USWDSIcon";
@@ -112,13 +112,12 @@ export const OpportunityHeaderContent = ({
       {showMessage && savedError && (
         <Alert
           type="error"
-          headingLevel="h2"
           slim
           role="alert"
           className="margin-top-0 margin-bottom-3 tablet-lg:maxw-tablet"
           data-testid="opportunity-save-error"
         >
-          {errorText}
+          <AlertText>{errorText}</AlertText>
         </Alert>
       )}
       {opportunityTitle ? (

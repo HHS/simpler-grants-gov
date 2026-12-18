@@ -89,6 +89,7 @@ async function FormPage({ params }: formPageProps) {
     formId,
     formName,
     formSchema,
+    conditionalValidationRules,
     formUiSchema,
     jsonFormsUiSchema,
     formValidationWarnings,
@@ -105,7 +106,16 @@ async function FormPage({ params }: formPageProps) {
         field: pointerToFieldName(warning.field),
       }))
     : formValidationWarnings
-      ? buildWarningTree(formUiSchema, null, formValidationWarnings, formSchema)
+      ? buildWarningTree(
+          formUiSchema,
+          null,
+          formValidationWarnings,
+          formSchema,
+          {
+            conditionalValidationRules,
+            formData: applicationResponse,
+          },
+        )
       : [];
 
   return (
@@ -139,6 +149,8 @@ async function FormPage({ params }: formPageProps) {
           uiSchema={formUiSchema}
           jsonFormsUiSchema={jsonFormsUiSchema}
           formId={formId}
+          ombNumber={data.ombNumber}
+          expirationDate={data.expirationDate}
           attachments={applicationAttachments}
           isBudgetForm={isBudgetForm}
           applicationStatus={application_status}

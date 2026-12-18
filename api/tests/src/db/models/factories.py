@@ -63,12 +63,7 @@ from src.constants.lookup_constants import (
     SamGovProcessingStatus,
     UserType,
 )
-from src.constants.static_role_values import (
-    APPLICATION_CONTRIBUTOR,
-    APPLICATION_OWNER,
-    ORG_ADMIN,
-    ORG_MEMBER,
-)
+from src.constants.static_role_values import APPLICATION_CONTRIBUTOR, APPLICATION_OWNER, ORG_ADMIN
 from src.db.models import agency_models
 from src.db.models.agency_models import Agency
 from src.db.models.lookup.lookup_registry import LookupRegistry
@@ -3018,15 +3013,6 @@ class OrganizationUserFactory(BaseFactory):
             ),
         )
 
-        as_member = factory.Trait(
-            organization_user_roles=factory.RelatedFactoryList(
-                "tests.src.db.models.factories.OrganizationUserRoleFactory",
-                factory_related_name="organization_user",
-                size=1,
-                role_id=ORG_MEMBER.role_id,
-            ),
-        )
-
 
 class OrganizationUserRoleFactory(BaseFactory):
     class Meta:
@@ -3319,7 +3305,7 @@ class UserNotificationPreferenceFactory(BaseFactory):
     user_notification_preference_id = Generators.UuidObj
     is_enabled = False
 
-    notification_type = factory.fuzzy.FuzzyChoice(NotificationType)
+    notification_type = NotificationType.ALL_NEW_OPPORTUNITIES
 
     user = factory.SubFactory(UserFactory)
     user_id = factory.LazyAttribute(lambda u: u.user.user_id)
