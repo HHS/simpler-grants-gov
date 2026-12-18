@@ -9,7 +9,8 @@ The ``prefill`` rule reads the form's sources (``build_sources`` in
 
     {"rule": "prefill", "expression": {"$get": "common.research.animals_used"}}
 
-Both write the result, or remove the field when the expression gives no value. ``result``
+Both write the result. When the expression gives no value, ``expression`` removes the field
+and ``prefill`` leaves its saved answer as it is. ``result``
 sets how a number is written: ``money`` (a two-place string, ``"50.00"``), ``integer``, or
 ``number``, and applies to each item of a list result.
 

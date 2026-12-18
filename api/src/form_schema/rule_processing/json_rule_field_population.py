@@ -13,6 +13,7 @@ from src.form_schema.rule_processing.json_rule_expression import (
 from src.form_schema.rule_processing.json_rule_util import get_field_values, populate_nested_value
 from src.util.datetime_util import get_now_us_eastern_date
 from src.util.decimal_util import ZERO_DECIMAL, convert_monetary_field, quantize_decimal
+from src.util.dict_util import get_nested_value
 
 logger = logging.getLogger(__name__)
 
@@ -340,10 +341,18 @@ def build_sources(context: JsonRuleContext, json_rule: JsonRule) -> dict[str, An
 
 
 def prefill(context: JsonRuleContext, json_rule: JsonRule) -> Any:
-    """Evaluate the rule's expression against the form's sources (``build_sources``)."""
+    """Evaluate the rule's expression against the form's sources (``build_sources``).
+
+    When the expression gives no value, return the field's saved answer, so the field stays as
+    it is: an answer the applicant typed, or a default from an earlier run. To clear the field
+    instead, as ``expression`` rules do, return the result of ``evaluate_rule`` unchanged.
+    """
     if context.sources is None:
         context.sources = build_sources(context, json_rule)
-    return evaluate_rule(context, json_rule, context.sources)
+    value = evaluate_rule(context, json_rule, context.sources)
+    if value is None:
+        return get_nested_value(context.json_data, json_rule.path)
+    return value
 
 
 PRE_POPULATION_MAPPER: dict[str, population_func] = {

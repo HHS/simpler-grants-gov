@@ -280,9 +280,17 @@ class TestPrefillRule:
         )
         assert result["number"] == "ABC-123"
 
-    def test_missing_opportunity_value_removes_field(self, enable_factory_create):
+    def test_missing_opportunity_value_keeps_saved_answer(self, enable_factory_create):
         result = run_rules(
-            {"title": "stale"},
+            {"title": "typed"},
+            {"title": prefill_rule(field("opportunity.competition_title"))},
+            competition_title=None,
+        )
+        assert result["title"] == "typed"
+
+    def test_missing_opportunity_value_leaves_unanswered_field_out(self, enable_factory_create):
+        result = run_rules(
+            {},
             {"title": prefill_rule(field("opportunity.competition_title"))},
             competition_title=None,
         )
@@ -336,7 +344,7 @@ class TestPrefillRule:
 
         assert context.json_data["contacts"] == [{"name": "Ada"}]
 
-    def test_unanswered_source_removes_field(self, enable_factory_create, add_source_form):
+    def test_unanswered_source_keeps_saved_answer(self, enable_factory_create, add_source_form):
         context = setup_context(
             {"animals_used": True},
             {"animals_used": prefill_rule(field("common.research.animals_used"))},
@@ -346,7 +354,7 @@ class TestPrefillRule:
 
         process_rule_schema_for_context(context)
 
-        assert "animals_used" not in context.json_data
+        assert context.json_data["animals_used"] is True
 
     def test_unlisted_form_is_ignored(self, enable_factory_create, add_source_form):
         context = setup_context(
