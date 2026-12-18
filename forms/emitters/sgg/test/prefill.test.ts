@@ -221,3 +221,31 @@ describe("@Mapping.for model with an object for the common model", () => {
     ]);
   });
 });
+
+describe("@Mapping.for model with a name for the common model", () => {
+  const form = `contacts?: FormContacts;`;
+  const models = (name: string) => `
+    model FormContacts { rep?: FormRep; }
+    model FormRep { name?: Questions.People.PersonName; }
+    @Mapping.for(Mappings.Target.commonModel, Form)
+    model FormCommon { @Mapping.from(Form.contacts) contacts?: CommonContacts; }
+    model CommonContacts {
+      @Mapping.from(FormContacts.rep) authorizedRepresentative?: CommonContact;
+    }
+    model CommonContact { @Mapping.from(FormRep.name) name?: ${name}; }`;
+
+  it("copies each part of a name through Common.Name", async () => {
+    const { p } = await emit("", form, models("Common.Name"));
+    expect(messages(p)).toEqual([]);
+  });
+
+  it("reports a name with the question's type, which doesn't copy any parts", async () => {
+    const { p } = await emit("", form, models("Questions.People.PersonName"));
+    expect(messages(p)).toEqual([
+      [
+        "common-model-empty-object",
+        "FormCommon.contacts.authorizedRepresentative.name doesn't copy any fields into the common model. Add a @Mapping.from to each field of its model, like Common.Name.",
+      ],
+    ]);
+  });
+});
