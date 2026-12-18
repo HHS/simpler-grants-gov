@@ -8,13 +8,11 @@ import {
 import { reportDiagnostic, type XmlEmitterOptions } from "./lib.js";
 import { mappingTargets, resolveForms } from "./simpler-forms.js";
 import { xmlMapping } from "./xml-mapping.js";
-import { xmlTransform } from "./xml-transform.js";
 
 /**
  * Writes how to build each form's Grants.gov XML, for every form linked in a configured
- * mapping, beside the form's other artifacts, in both formats the API's XML generation reads:
+ * mapping, beside the form's other artifacts:
  *
- *   forms/<form id>/xml-transform.json   rules keyed by the response's properties
  *   forms/<form id>/xml-mapping.json     a mapping shaped like the XML (`runtime/format.ts`)
  *
  * Point `emitter-output-dir` at the `simpler-forms` emitter's to keep a form's artifacts in
@@ -25,7 +23,6 @@ export async function $onEmit(
 ): Promise<void> {
   const { program, options } = context;
   const casing = options["property-casing"] ?? "preserve";
-  const direction = options["mapping-direction"] ?? "from";
   const declared = mappingTargets(program);
   const emitted = new Map<Model, string>();
 
@@ -46,12 +43,12 @@ export async function $onEmit(
 
     for (const form of resolveForms(program).forms) {
       const { model } = form;
-      const rules = xmlTransform(program, model, mapping, casing, direction);
-      if (!rules) continue;
+      const xml = xmlMapping(program, model, mapping, casing);
+      if (!xml) continue;
       const first = emitted.get(model);
       if (first) {
         reportDiagnostic(program, {
-          code: "xml-transform-collision",
+          code: "xml-mapping-collision",
           target: model,
           format: { form: form.id, first, second: name },
         });
@@ -61,19 +58,10 @@ export async function $onEmit(
       await emitFile(program, {
         path: resolvePath(
           context.emitterOutputDir,
-          `forms/${form.id}/xml-transform.json`,
+          `forms/${form.id}/xml-mapping.json`,
         ),
-        content: `${JSON.stringify(rules, null, 2)}\n`,
+        content: `${JSON.stringify(xml, null, 2)}\n`,
       });
-      const xml = xmlMapping(program, model, mapping, casing);
-      if (xml)
-        await emitFile(program, {
-          path: resolvePath(
-            context.emitterOutputDir,
-            `forms/${form.id}/xml-mapping.json`,
-          ),
-          content: `${JSON.stringify(xml, null, 2)}\n`,
-        });
     }
   }
 }
