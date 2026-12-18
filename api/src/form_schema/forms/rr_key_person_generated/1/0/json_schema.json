@@ -3,7 +3,40 @@
   "type": "object",
   "properties": {
     "principal_investigator": {
-      "$ref": "#/$defs/RRKeyPersonProfile"
+      "allOf": [
+        {
+          "$ref": "#/$defs/RRKeyPersonProfile"
+        }
+      ],
+      "properties": {
+        "division": {
+          "readOnly": true
+        },
+        "department": {
+          "readOnly": true
+        },
+        "organization_name": {
+          "readOnly": true
+        },
+        "email": {
+          "readOnly": true
+        },
+        "fax": {
+          "readOnly": true
+        },
+        "phone": {
+          "readOnly": true
+        },
+        "address": {
+          "readOnly": true
+        },
+        "title": {
+          "readOnly": true
+        },
+        "name": {
+          "readOnly": true
+        }
+      }
     },
     "senior_key_persons": {
       "type": "array",
