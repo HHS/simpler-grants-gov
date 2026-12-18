@@ -7,14 +7,16 @@
       "minLength": 1,
       "maxLength": 40,
       "description": "SGG fills this from the selected funding opportunity.",
-      "title": "Funding Opportunity Number"
+      "title": "Funding Opportunity Number",
+      "readOnly": true
     },
     "assistance_listing_number": {
       "type": "string",
       "minLength": 1,
       "maxLength": 15,
       "description": "SGG fills this when the competition or opportunity supplies an assistance listing.",
-      "title": "Assistance Listing Number(s)"
+      "title": "Assistance Listing Number(s)",
+      "readOnly": true
     },
     "applicant_name": {
       "allOf": [

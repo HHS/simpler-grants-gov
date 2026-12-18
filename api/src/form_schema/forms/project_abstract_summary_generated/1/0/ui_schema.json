@@ -9,7 +9,8 @@
           "scope": "#/properties/funding_opportunity_number",
           "label": "Funding Opportunity Number",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {
@@ -17,7 +18,8 @@
           "scope": "#/properties/assistance_listing_number",
           "label": "Assistance Listing Number(s)",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {

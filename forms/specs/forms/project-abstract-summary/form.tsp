@@ -43,6 +43,7 @@ model ProjectAbstractSummary {
   @minLength(1)
   @maxLength(40)
   @UI.widget(Rendering.Widget.Text)
+  @UI.readOnly
   @Sgg.prePopulate(Sgg.PrePopulationRule.opportunityNumber)
   fundingOpportunityNumber: string;
 
@@ -51,6 +52,7 @@ model ProjectAbstractSummary {
   @minLength(1)
   @maxLength(15)
   @UI.widget(Rendering.Widget.Text)
+  @UI.readOnly
   @Sgg.prePopulate(Sgg.PrePopulationRule.assistanceListingNumber)
   assistanceListingNumber?: string;
 
