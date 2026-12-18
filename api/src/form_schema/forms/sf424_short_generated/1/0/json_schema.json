@@ -410,6 +410,7 @@
           "if": {
             "properties": {
               "codes": {
+                "type": "array",
                 "contains": {
                   "const": "X: Other (specify)"
                 }
