@@ -129,6 +129,7 @@ const ApplicationAttachmentWidget = ({
       />
       <input
         type="hidden"
+        disabled={disabled}
         name={id}
         id={id}
         value={attachment?.application_attachment_id ?? ""}

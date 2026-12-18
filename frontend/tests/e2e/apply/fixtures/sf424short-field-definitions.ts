@@ -445,6 +445,7 @@ export const SF424_SHORT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName:
     "Application for Federal Domestic Assistance-Short Organizational (SF-424)",
+  omb: { ombNumber: "4040-0003", expirationDate: "07/31/2028" },
   fields: fieldDefinitionsSF424Short,
 } as const;
 
@@ -641,6 +642,7 @@ export const SF424_SHORT_GENERATED_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName:
     "Application for Federal Domestic Assistance-Short Organizational (SF-424)",
+  omb: { ombNumber: "4040-0003", expirationDate: "07/31/2028" },
   fields: fieldDefinitionsSF424ShortGenerated,
 } as const;
 

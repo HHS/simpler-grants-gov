@@ -1,6 +1,8 @@
 import {
+  APPLICATION_ACCESS_ROLE_IDS,
   COLLABORATOR_GRANULAR_ROLE_IDS,
   ORG_COLLABORATOR_ROLE_ID,
+  SUBMIT_APPLICATIONS_ROLE_ID,
 } from "src/constants/roles";
 import {
   IndividualApplicationRoleGrant,
@@ -22,9 +24,10 @@ export type UpdateUserPermissionsRequest = {
 
 // Maps the user roles response to the values the permissions page shows.
 // The name falls back to the user's email when they have no profile.
-// Granular application roles granted organization-wide mean access to all
-// applications; otherwise access is limited to the applications the user
-// holds individual roles on.
+// View or Modify granted organization-wide mean access to all applications;
+// otherwise access is limited to the applications the user holds individual
+// roles on. Submit is ignored here because it is held organization-wide in
+// both cases.
 export const toManagedUserPermissions = (
   {
     user,
@@ -36,7 +39,7 @@ export const toManagedUserPermissions = (
 ): ManagedUserPermissions => {
   const baseRole = findBaseRole(roles, logContext);
   const hasOrganizationWideAccess = roles.some(({ role_id }) =>
-    COLLABORATOR_GRANULAR_ROLE_IDS.includes(role_id),
+    APPLICATION_ACCESS_ROLE_IDS.includes(role_id),
   );
 
   return {
@@ -54,11 +57,26 @@ export const toManagedUserPermissions = (
   };
 };
 
-// Builds the PUT body for a save. A Collaborator with access to all
-// applications gets the granular roles organization-wide and no
-// per-application roles. With limited access, each selected application gets
-// all three granular roles. Selections that are no longer in the
-// organization's application list are dropped.
+// Role IDs sent at the organization level. A Collaborator always gets Submit
+// organization-wide. With access to all applications they also get View and
+// Modify organization-wide. Other base roles are sent on their own.
+const getOrganizationRoleIds = (
+  baseRoleId: string,
+  hasAllApplications: boolean,
+): string[] => {
+  if (baseRoleId !== ORG_COLLABORATOR_ROLE_ID) {
+    return [baseRoleId];
+  }
+  return hasAllApplications
+    ? [baseRoleId, ...COLLABORATOR_GRANULAR_ROLE_IDS]
+    : [baseRoleId, SUBMIT_APPLICATIONS_ROLE_ID];
+};
+
+// Builds the PUT body for a save. Submit is always granted organization-wide
+// (see getOrganizationRoleIds). A Collaborator with access to all
+// applications gets no per-application roles. With limited access, each
+// selected application gets View and Modify. Selections that are no longer in
+// the organization's application list are dropped.
 export const toUpdateUserPermissionsRequest = (
   baseRoleId: string,
   { accessScope, selectedApplicationIds, isExternal }: PermissionFormValues,
@@ -67,10 +85,7 @@ export const toUpdateUserPermissionsRequest = (
   const hasAllApplications = accessScope === "all";
 
   return {
-    role_ids:
-      hasAllApplications && baseRoleId === ORG_COLLABORATOR_ROLE_ID
-        ? [baseRoleId, ...COLLABORATOR_GRANULAR_ROLE_IDS]
-        : [baseRoleId],
+    role_ids: getOrganizationRoleIds(baseRoleId, hasAllApplications),
     individual_application_roles: hasAllApplications
       ? []
       : selectedApplicationIds
@@ -79,7 +94,7 @@ export const toUpdateUserPermissionsRequest = (
           )
           .map((applicationId) => ({
             application_id: applicationId,
-            role_ids: [...COLLABORATOR_GRANULAR_ROLE_IDS],
+            role_ids: [...APPLICATION_ACCESS_ROLE_IDS],
           })),
     is_external: isExternal,
   };

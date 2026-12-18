@@ -29,6 +29,16 @@ const fieldOf = (value: unknown): string | undefined => {
   return undefined;
 };
 
+// A checkbox can write a fixed value for each selected option. Only a single
+// contains test identifies the list. Other conditions can gate the whole group.
+function optionList(when: Json): string | undefined {
+  if (when.then?.$const === undefined || when.else !== undefined) return;
+  const tests: Json[] = when.condition.all ?? [when.condition];
+  if (tests.some((test) => !test.operator)) return;
+  const options = tests.filter((test) => test.operator === "contains");
+  if (options.length === 1) return options[0].field;
+}
+
 /**
  * The fields an XML mapping (`xml-mapping.json`) maps, keyed as `xmlTransformFields` keys an
  * XML transform's, so the same comparisons read either.
@@ -83,6 +93,8 @@ export function xmlMappingFields(mapping: Json): XmlTransformFields {
     }
     if (v.$when) {
       const when = v.$when as Json;
+      const list = optionList(when);
+      if (list) return add(render([...item, ...steps(list), ARRAY]), xmlPath);
       visit(when.then, xml, item);
       visit(when.else, xml, item);
       return;

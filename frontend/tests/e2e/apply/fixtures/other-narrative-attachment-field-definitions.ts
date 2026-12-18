@@ -18,6 +18,7 @@ export const fieldDefinitionsOtherNarrativeAttachment: FormFillFieldDefinitions 
 export const OTHER_NARRATIVE_ATTACHMENT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Other Narrative Attachments",
+  omb: { ombNumber: null, expirationDate: null },
   fields: fieldDefinitionsOtherNarrativeAttachment,
 } as const;
 

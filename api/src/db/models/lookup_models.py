@@ -326,6 +326,7 @@ JOB_TYPE_CONFIG: LookupConfig[JobType] = LookupConfig(
         LookupStr(JobType.COUNT_SUBMITTED_APPLICATIONS, 20),
         LookupStr(JobType.DAILY_APPLICATION_SUBMISSION_COUNTS, 21),
         LookupStr(JobType.BACKFILL_API_GATEWAY_KEYS, 22),
+        LookupStr(JobType.SAVED_SEARCH_NOTIFICATION, 23),
     ]
 )
 

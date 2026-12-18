@@ -149,6 +149,8 @@ async function FormPage({ params }: formPageProps) {
           uiSchema={formUiSchema}
           jsonFormsUiSchema={jsonFormsUiSchema}
           formId={formId}
+          ombNumber={data.ombNumber}
+          expirationDate={data.expirationDate}
           attachments={applicationAttachments}
           isBudgetForm={isBudgetForm}
           applicationStatus={application_status}

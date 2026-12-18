@@ -83,6 +83,7 @@ export const fieldDefinitionsSF424Individual: FormFillFieldDefinitions = {
 export const SF424_INDIVIDUAL_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Application for Federal Domestic Assistance - Individual",
+  omb: { ombNumber: "4040-0005", expirationDate: "01/31/2029" },
   fields: fieldDefinitionsSF424Individual,
 } as const;
 

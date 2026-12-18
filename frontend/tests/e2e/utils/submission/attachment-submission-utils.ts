@@ -6,6 +6,7 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
@@ -65,6 +66,7 @@ export function testAttachmentSubmissionAndPrint({
 
         await fillForm(testInfo, page, form.formConfig, testData, false);
         await verifyFormStatusAfterSave(page, "complete");
+        await verifyFormOmb(page, form.formConfig.omb);
         const formUrl = page.url();
         await page.reload();
         await expect(
@@ -82,7 +84,7 @@ export function testAttachmentSubmissionAndPrint({
         await validateAllPrintViews(page, [
           {
             formKey: form.formKey,
-            formName: form.formConfig.formName,
+            formConfig: form.formConfig,
             testData: printableData,
             printUrl: buildPrintUrl(formUrl),
             expectedPrepopulatedFields: form.expectedPrepopulatedFields,

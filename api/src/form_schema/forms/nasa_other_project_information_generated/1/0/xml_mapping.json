@@ -1,0 +1,319 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/NASA_OtherProjectInformation-V1.0",
+    "NASA_OtherProjectInformation": "http://apply.grants.gov/forms/NASA_OtherProjectInformation-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "codes": "http://apply.grants.gov/system/UniversalCodes-V2.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NASA_OtherProjectInformation-V1.0.xsd",
+  "root": {
+    "NASA_OtherProjectInformation": {
+      "@NASA_OtherProjectInformation:FormVersion": {
+        "$const": "1.0"
+      },
+      "NASACivilServicePersonnel": {
+        "CivilServicePersonnel": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "civil_service.answer"
+            }
+          }
+        },
+        "FYFTE1": {
+          "$when": {
+            "condition": {
+              "field": "civil_service.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "FY1": {
+                "$field": "civil_service.fiscal_year1"
+              },
+              "FTE1": {
+                "$field": "civil_service.full_time_equivalents1"
+              }
+            }
+          }
+        },
+        "FYFTE2": {
+          "$when": {
+            "condition": {
+              "field": "civil_service.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "FY2": {
+                "$field": "civil_service.fiscal_year2"
+              },
+              "FTE2": {
+                "$field": "civil_service.full_time_equivalents2"
+              }
+            }
+          }
+        },
+        "FYFTE3": {
+          "$when": {
+            "condition": {
+              "field": "civil_service.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "FY3": {
+                "$field": "civil_service.fiscal_year3"
+              },
+              "FTE3": {
+                "$field": "civil_service.full_time_equivalents3"
+              }
+            }
+          }
+        },
+        "FYFTE4": {
+          "$when": {
+            "condition": {
+              "field": "civil_service.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "FY4": {
+                "$field": "civil_service.fiscal_year4"
+              },
+              "FTE4": {
+                "$field": "civil_service.full_time_equivalents4"
+              }
+            }
+          }
+        },
+        "FYFTE5": {
+          "$when": {
+            "condition": {
+              "field": "civil_service.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "FY5": {
+                "$field": "civil_service.fiscal_year5"
+              },
+              "FTE5": {
+                "$field": "civil_service.full_time_equivalents5"
+              }
+            }
+          }
+        },
+        "FYFTE6": {
+          "$when": {
+            "condition": {
+              "field": "civil_service.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "FY6": {
+                "$field": "civil_service.fiscal_year6"
+              },
+              "FTE6": {
+                "$field": "civil_service.full_time_equivalents6"
+              }
+            }
+          }
+        }
+      },
+      "HistoricImpact": {
+        "HistoricImpactQ": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "historic_impact.answer"
+            }
+          }
+        },
+        "HistoricImpactEx": {
+          "$when": {
+            "condition": {
+              "field": "historic_impact.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "historic_impact.explanation"
+            }
+          }
+        }
+      },
+      "InternationalParticipation": {
+        "InternationalParticipationQ": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "project_international_participation.answer"
+            }
+          }
+        },
+        "InternationalParticipationPI": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "project_international_participation.answer",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "project_international_participation.roles",
+                  "operator": "contains",
+                  "value": "PI"
+                }
+              ]
+            },
+            "then": {
+              "$const": "Y: Yes"
+            }
+          }
+        },
+        "InternationalParticipationCo-I": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "project_international_participation.answer",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "project_international_participation.roles",
+                  "operator": "contains",
+                  "value": "Co-I"
+                }
+              ]
+            },
+            "then": {
+              "$const": "Y: Yes"
+            }
+          }
+        },
+        "InternationalParticipationCollaborator": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "project_international_participation.answer",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "project_international_participation.roles",
+                  "operator": "contains",
+                  "value": "Collaborator"
+                }
+              ]
+            },
+            "then": {
+              "$const": "Y: Yes"
+            }
+          }
+        },
+        "InternationalParticipationEquipment": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "project_international_participation.answer",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "project_international_participation.roles",
+                  "operator": "contains",
+                  "value": "Equipment"
+                }
+              ]
+            },
+            "then": {
+              "$const": "Y: Yes"
+            }
+          }
+        },
+        "InternationalParticipationFacility": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "project_international_participation.answer",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "project_international_participation.roles",
+                  "operator": "contains",
+                  "value": "Facility"
+                }
+              ]
+            },
+            "then": {
+              "$const": "Y: Yes"
+            }
+          }
+        },
+        "InternationalParticipatioEx": {
+          "$when": {
+            "condition": {
+              "field": "project_international_participation.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "project_international_participation.explanation"
+            }
+          }
+        }
+      },
+      "PSDataAttach": {
+        "$attachment": "program_specific_data"
+      },
+      "AppendAttach": {
+        "att:AttachedFile": {
+          "$each": {
+            "items": {
+              "$field": "appendices"
+            },
+            "map": {
+              "$attachment": "."
+            }
+          }
+        }
+      },
+      "LetterEndorsAttach": {
+        "att:AttachedFile": {
+          "$each": {
+            "items": {
+              "$field": "endorsement_letters"
+            },
+            "map": {
+              "$attachment": "."
+            }
+          }
+        }
+      },
+      "IRBACUCLettersAttach": {
+        "att:AttachedFile": {
+          "$each": {
+            "items": {
+              "$field": "irb_and_acuc_letters"
+            },
+            "map": {
+              "$attachment": "."
+            }
+          }
+        }
+      }
+    }
+  }
+}
