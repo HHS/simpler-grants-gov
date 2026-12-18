@@ -23,7 +23,7 @@ import {
   ApplicationAccessScope,
   PermissionFormValues,
   PermissionsApplication,
-} from "./mockPermissionsData";
+} from "./PermissionsData";
 import { useSaveError } from "./SaveErrorAlert";
 import { toUpdateUserPermissionsRequest } from "./userPermissions";
 
