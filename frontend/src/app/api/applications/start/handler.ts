@@ -1,4 +1,4 @@
-import { ApiRequestError, readError } from "src/errors";
+import { ApiRequestError, MissingAuthError, readError } from "src/errors";
 import { handleStartApplication } from "src/services/fetch/fetchers/applicationFetcher";
 
 export const startApplicationHandler = async (request: Request) => {
@@ -27,8 +27,9 @@ export const startApplicationHandler = async (request: Request) => {
       message: "Application start success",
       applicationId: response?.data?.application_id,
     });
-  } catch (e) {
-    const { status, message } = readError(e as Error, 500);
+  } catch (error) {
+    const defaultStatus = error instanceof MissingAuthError ? 401 : 500;
+    const { status, message } = readError(error as Error, defaultStatus);
     return Response.json(
       {
         message: `Error attempting to start application: ${message}`,

@@ -154,30 +154,41 @@ describe("StartApplicationModal", () => {
       expect(screen.getByText("error")).toBeInTheDocument();
     });
   });
-  it("displays an login error if API 401", async () => {
-    clientFetchMock.mockRejectedValue(new Error("401 error", { cause: "401" }));
-    render(
-      <StartApplicationModal
-        competitionId="1"
-        opportunityId="opp-1"
-        opportunityTitle="blessed opportunity"
-        modalRef={createRef()}
-        applicantTypes={["individual"]}
-        organizations={[]}
-        isLoggedIn={true}
-        loading={false}
-      />,
-    );
+  it.each([
+    [401, "loggedOut", "error"],
+    [500, "error", "loggedOut"],
+  ])(
+    "displays the matching message when the start request fails with status %i",
+    async (status, expectedMessage, unexpectedMessage) => {
+      clientFetchMock.mockRejectedValue(
+        new Error(`Error starting application: ${status}`, {
+          cause: { status, body: { message: "request failed" } },
+        }),
+      );
+      render(
+        <StartApplicationModal
+          competitionId="1"
+          opportunityId="opp-1"
+          opportunityTitle="blessed opportunity"
+          modalRef={createRef()}
+          applicantTypes={["individual"]}
+          organizations={[]}
+          isLoggedIn={true}
+          loading={false}
+        />,
+      );
 
-    const saveButton = await screen.findByTestId("application-start-save");
-    const input = await screen.findByTestId("textInput");
-    await userEvent.type(input, "new application");
-    await userEvent.click(saveButton);
+      const saveButton = await screen.findByTestId("application-start-save");
+      const input = await screen.findByTestId("textInput");
+      await userEvent.type(input, "new application");
+      await userEvent.click(saveButton);
 
-    await waitFor(() => {
-      expect(screen.getByText("loggedOut")).toBeInTheDocument();
-    });
-  });
+      await waitFor(() => {
+        expect(screen.getByText(expectedMessage)).toBeInTheDocument();
+      });
+      expect(screen.queryByText(unexpectedMessage)).not.toBeInTheDocument();
+    },
+  );
   it("re-routes on successful save", async () => {
     clientFetchMock.mockResolvedValue({ applicationId: "999" });
     render(
