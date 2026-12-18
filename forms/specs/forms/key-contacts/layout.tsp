@@ -28,5 +28,8 @@ model KeyContactsLayout {
       fax: Forms.KeyContacts.KeyContact.fax;
       email: Forms.KeyContacts.KeyContact.email;
     };
+
+    @UI.omit
+    coverSheetHasOrgName: KeyContacts.coverSheetHasOrgName;
   };
 }

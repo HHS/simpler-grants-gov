@@ -20,6 +20,10 @@
       "maxItems": 4,
       "description": "Enter between 1 and 4 key contacts and their role on the project.",
       "title": "Key Contacts"
+    },
+    "cover_sheet_has_org_name": {
+      "type": "boolean",
+      "description": "Whether the SF-424, R&R, Mandatory, or Short cover sheet has the applicant's legal name."
     }
   },
   "required": [
