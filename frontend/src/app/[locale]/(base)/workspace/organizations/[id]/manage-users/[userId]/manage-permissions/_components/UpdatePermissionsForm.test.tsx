@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { axe } from "jest-axe";
 import {
+  APPLICATION_ACCESS_ROLE_IDS,
   MODIFY_APPLICATIONS_ROLE_ID,
   ORG_COLLABORATOR_ROLE_ID,
   SUBMIT_APPLICATIONS_ROLE_ID,
@@ -297,7 +298,7 @@ describe("UpdatePermissionsForm", () => {
     });
   });
 
-  it("sends the granular roles for each selected application when access is limited", async () => {
+  it("sends Submit organization-wide and View and Modify for each selected application when access is limited", async () => {
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
@@ -307,10 +308,10 @@ describe("UpdatePermissionsForm", () => {
     await saveAndConfirm();
 
     expect(lastRequestBody()).toEqual({
-      role_ids: [ORG_COLLABORATOR_ROLE_ID],
+      role_ids: [ORG_COLLABORATOR_ROLE_ID, SUBMIT_APPLICATIONS_ROLE_ID],
       individual_application_roles: [
-        { application_id: "app-2", role_ids: GRANULAR_ROLE_IDS },
-        { application_id: "app-1", role_ids: GRANULAR_ROLE_IDS },
+        { application_id: "app-2", role_ids: APPLICATION_ACCESS_ROLE_IDS },
+        { application_id: "app-1", role_ids: APPLICATION_ACCESS_ROLE_IDS },
       ],
       is_external: true,
     });

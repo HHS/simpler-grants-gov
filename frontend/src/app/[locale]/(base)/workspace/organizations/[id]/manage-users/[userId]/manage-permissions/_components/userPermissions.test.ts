@@ -24,6 +24,8 @@ const role = (role_id: string, role_name: string) => ({
 });
 
 describe("toManagedUserPermissions", () => {
+  const logContext = { organizationId: "org-1", userId: "user-1" };
+
   it("returns the base role ID and name", () => {
     expect(
       toManagedUserPermissions(
@@ -35,7 +37,7 @@ describe("toManagedUserPermissions", () => {
           individual_application_roles: [],
           is_external: false,
         },
-        { organizationId: "org-1", userId: "user-1" },
+        logContext,
       ),
     ).toEqual({
       baseRoleId: ORG_COLLABORATOR_ROLE_ID,
@@ -45,12 +47,57 @@ describe("toManagedUserPermissions", () => {
       selectedApplicationIds: [],
     });
   });
+
+  it("loads limited access when Submit is the only granular role granted organization-wide", () => {
+    expect(
+      toManagedUserPermissions(
+        {
+          roles: [
+            role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
+            role(SUBMIT_APPLICATIONS_ROLE_ID, "Submit Applications"),
+          ],
+          individual_application_roles: [
+            {
+              application_id: "app-1",
+              roles: [
+                role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
+                role(MODIFY_APPLICATIONS_ROLE_ID, "Modify Applications"),
+              ],
+            },
+          ],
+          is_external: false,
+        },
+        logContext,
+      ),
+    ).toMatchObject({
+      accessScope: "selected",
+      selectedApplicationIds: ["app-1"],
+    });
+  });
+
+  it("loads access to all applications when View and Modify are granted organization-wide", () => {
+    expect(
+      toManagedUserPermissions(
+        {
+          roles: [
+            role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
+            role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
+            role(MODIFY_APPLICATIONS_ROLE_ID, "Modify Applications"),
+            role(SUBMIT_APPLICATIONS_ROLE_ID, "Submit Applications"),
+          ],
+          individual_application_roles: [],
+          is_external: false,
+        },
+        logContext,
+      ),
+    ).toMatchObject({ accessScope: "all", selectedApplicationIds: [] });
+  });
 });
 
 describe("toUpdateUserPermissionsRequest", () => {
   const availableApplicationIds = ["app-1", "app-2"];
 
-  it("grants a Collaborator the granular roles organization-wide when access is set to all", () => {
+  it("grants a Collaborator all three granular roles organization-wide when access is set to all", () => {
     expect(
       toUpdateUserPermissionsRequest(
         ORG_COLLABORATOR_ROLE_ID,
@@ -69,7 +116,7 @@ describe("toUpdateUserPermissionsRequest", () => {
     });
   });
 
-  it("grants the granular roles on each selected application when access is limited", () => {
+  it("grants Submit organization-wide and View and Modify on each selected application when access is limited", () => {
     expect(
       toUpdateUserPermissionsRequest(
         ORG_COLLABORATOR_ROLE_ID,
@@ -81,15 +128,48 @@ describe("toUpdateUserPermissionsRequest", () => {
         availableApplicationIds,
       ),
     ).toEqual({
-      role_ids: [ORG_COLLABORATOR_ROLE_ID],
+      role_ids: [ORG_COLLABORATOR_ROLE_ID, SUBMIT_APPLICATIONS_ROLE_ID],
       individual_application_roles: [
-        { application_id: "app-2", role_ids: GRANULAR_ROLE_IDS },
+        {
+          application_id: "app-2",
+          role_ids: [VIEW_APPLICATIONS_ROLE_ID, MODIFY_APPLICATIONS_ROLE_ID],
+        },
       ],
       is_external: false,
     });
   });
 
-  it("only adds organization-wide granular roles for a Collaborator", () => {
+  it.each(["all", "selected"] as const)(
+    "always includes Submit at the organization level when access is %s",
+    (accessScope) => {
+      const request = toUpdateUserPermissionsRequest(
+        ORG_COLLABORATOR_ROLE_ID,
+        { accessScope, selectedApplicationIds: ["app-1"], isExternal: false },
+        availableApplicationIds,
+      );
+
+      expect(request.role_ids).toContain(SUBMIT_APPLICATIONS_ROLE_ID);
+    },
+  );
+
+  it("never grants Submit on a selected application", () => {
+    const request = toUpdateUserPermissionsRequest(
+      ORG_COLLABORATOR_ROLE_ID,
+      {
+        accessScope: "selected",
+        selectedApplicationIds: ["app-1", "app-2"],
+        isExternal: false,
+      },
+      availableApplicationIds,
+    );
+
+    expect(request.individual_application_roles).toHaveLength(2);
+    request.individual_application_roles.forEach(({ role_ids }) => {
+      expect(role_ids).not.toContain(SUBMIT_APPLICATIONS_ROLE_ID);
+    });
+  });
+
+  it("only adds organization-level granular roles for a Collaborator", () => {
     expect(
       toUpdateUserPermissionsRequest(
         ORG_ADMIN_ROLE_ID,
