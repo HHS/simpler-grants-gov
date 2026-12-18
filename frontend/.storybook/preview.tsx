@@ -3,6 +3,7 @@
  * @see https://storybook.js.org/docs/configure#configure-story-rendering
  */
 import { Loader, Preview } from "@storybook/react";
+import { sb } from "storybook/test";
 
 import "src/styles/styles.scss";
 
@@ -10,6 +11,10 @@ import { defaultLocale, locales } from "src/i18n/config";
 import { messages } from "src/i18n/messages/en";
 
 import I18nStoryWrapper from "./I18nStoryWrapper";
+
+// Server actions import the server-side session/API chain, which cannot run in
+// the browser. Replace them with the adjacent __mocks__ implementations.
+sb.mock("../src/app/[locale]/(base)/workspace/applications/actions.ts");
 
 const parameters = {
   nextjs: {
