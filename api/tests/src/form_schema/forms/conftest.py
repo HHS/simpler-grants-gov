@@ -19,6 +19,7 @@ from src.form_schema.forms import (
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     LaborStandardsGenerated_v1_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
@@ -405,3 +406,8 @@ def rr_other_project_information_generated_v1_4():
 @pytest.fixture(scope="session")
 def sbir_sttr_information_generated_v3_0():
     return setup_resolved_form(SbirSttrInformationGenerated_v3_0)
+
+
+@pytest.fixture(scope="session")
+def nasa_other_project_information_generated_v1_0():
+    return setup_resolved_form(NasaOtherProjectInformationGenerated_v1_0)

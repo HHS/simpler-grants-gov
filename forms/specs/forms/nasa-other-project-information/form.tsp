@@ -1,5 +1,6 @@
 import "form-library-xml";
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#questions/types/attachment.tsp";
@@ -11,6 +12,10 @@ using SimplerForms;
 
 namespace Forms.NasaOtherProjectInformation;
 
+@Sgg.sync(#{
+  instructions: "0b9fa850-a47c-4ad2-8129-b7ea328aafba",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "nasa-other-project-information",
   formName: "NASA – Other Project Information",
