@@ -94,7 +94,7 @@ The revocation list isn't managed in Terraform, so running Terraform doesn't cha
 
    ```bash
    mkdir -m 700 cms-vpn-setup && cd cms-vpn-setup
-   export EASYRSA_PKI="$PWD/pki" EASYRSA_BATCH=1 EASYRSA_NO_TEXT=1
+   export EASYRSA_PKI="$PWD/pki" EASYRSA_BATCH=1 EASYRSA_TEXT_OFF=1
    easyrsa init-pki
    EASYRSA_REQ_CN="Simpler Grants CMS <environment> VPN CA" easyrsa build-ca nopass
    easyrsa --san=DNS:vpn-server.<domain> build-server-full vpn-server.<domain> nopass

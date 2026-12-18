@@ -54,7 +54,7 @@ trap 'rm -rf "${work_dir}"' EXIT
 aws secretsmanager get-secret-value --secret-id "${secret_id}" --query SecretString --output text \
   | base64 -d | tar xzf - -C "${work_dir}"
 
-export EASYRSA_PKI="${work_dir}/pki" EASYRSA_BATCH=1 EASYRSA_NO_TEXT=1 EASYRSA_CRL_DAYS=180
+export EASYRSA_PKI="${work_dir}/pki" EASYRSA_BATCH=1 EASYRSA_TEXT_OFF=1 EASYRSA_CRL_DAYS=180
 
 save_ca() {
   # easy-rsa 3.2 also writes inline/ copies of each private key and an example
