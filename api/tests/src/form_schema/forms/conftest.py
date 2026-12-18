@@ -35,6 +35,7 @@ from src.form_schema.forms import (
     ProjectPerformanceSiteLocation_v4_0,
     RRKeyPersonExpandedGenerated_v4_0,
     RRKeyPersonGenerated_v3_0,
+    RRPersonalDataGenerated_v1_2,
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
@@ -387,3 +388,8 @@ def cd511_generated_v1_1():
 @pytest.fixture(scope="session")
 def nsf_suggested_reviewers_v1_1():
     return setup_resolved_form(NSFSuggestedReviewers_v1_1)
+
+
+@pytest.fixture(scope="session")
+def rr_personal_data_generated_v1_2():
+    return setup_resolved_form(RRPersonalDataGenerated_v1_2)
