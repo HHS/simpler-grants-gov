@@ -197,6 +197,13 @@ class TestExpressionRule:
         )
         assert result["people_count"] == 2
 
+    def test_money_result_writes_each_item_of_list(self, enable_factory_create):
+        rule = expression_rule(
+            {"$each": {"items": field("lines"), "return": field("amount")}}, result="money"
+        )
+        result = run_rules({"lines": [{"amount": 5}, {}, {"amount": "1.5"}]}, {"amounts": rule})
+        assert result["amounts"] == ["5.00", None, "1.50"]
+
     def test_fraction_for_integer_result_removes_field(self, enable_factory_create):
         result = run_rules(
             {"a": 1, "b": 4, "share": 5},

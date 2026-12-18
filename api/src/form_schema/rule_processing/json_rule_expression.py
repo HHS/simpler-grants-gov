@@ -11,7 +11,7 @@ The ``prefill`` rule reads the form's sources (``build_sources`` in
 
 Both write the result, or remove the field when the expression gives no value. ``result``
 sets how a number is written: ``money`` (a two-place string, ``"50.00"``), ``integer``, or
-``number``.
+``number``, and applies to each item of a list result.
 
 Rule processing imports the expression engine only in this module.
 """
@@ -168,6 +168,9 @@ def _write_as(value: Any, result: str | None) -> Any:
         return None
     if result is None:
         return to_json(value)
+    if isinstance(value, list):
+        # Write each item of a list result the same way, and keep items with no value as None.
+        return [None if item is None else _write_as(item, result) for item in value]
 
     number = _to_decimal(value)
     if number is None:
