@@ -525,6 +525,82 @@ class BuildAutomaticOpportunitiesTask(Task):
             ],
         )
 
+        ### SIMP Parent Agency - Unique Opportunity (for sub-agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Parent Agency Unique Test Opportunity",
+                opportunity_number="SIMP-UNIQUE-001",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000005"),
+                agency_code="SIMP",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior. Unique opportunity for the SIMP parent agency.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Parent Agency Unique Test Competition",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP Parent Agency - Shared Opportunity (shared opportunity number with SIMP-SUB)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Parent Agency Shared Test Opportunity",
+                opportunity_number="SIMP-SHARED-001",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000006"),
+                agency_code="SIMP",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior. Shares opportunity number with SIMP-SUB opportunity.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Parent Agency Shared Test Competition",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB Sub-Agency - Unique Opportunity (for sub-agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Sub-Agency Unique Test Opportunity",
+                opportunity_number="SIMP-SUB-UNIQUE-001",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000007"),
+                agency_code="SIMP-SUB",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior. Unique opportunity for the SIMP-SUB sub-agency.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Sub-Agency Unique Test Competition",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB Sub-Agency - Shared Opportunity (shared opportunity number with SIMP)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Sub-Agency Shared Test Opportunity",
+                opportunity_number="SIMP-SHARED-001",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000008"),
+                agency_code="SIMP-SUB",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior. Shares opportunity number with SIMP parent opportunity.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Sub-Agency Shared Test Competition",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
         ### --- Apply Happy Path data similar to local seed ---
         # Opportunity with static OpportunityID open to both orgs and individuals
         self.create_opportunity(
@@ -980,10 +1056,10 @@ class BuildAutomaticOpportunitiesTask(Task):
         data: OpportunityContainer,
         competitions: list[CompetitionContainer],
     ) -> None:
-        # Check if opportunity already exists by number
+        # Check if opportunity already exists by ID
         existing_opportunity = (
             self.db_session.execute(
-                select(Opportunity).where(Opportunity.opportunity_number == data.opportunity_number)
+                select(Opportunity).where(Opportunity.opportunity_id == data.opportunity_id)
             )
             .scalars()
             .first()
