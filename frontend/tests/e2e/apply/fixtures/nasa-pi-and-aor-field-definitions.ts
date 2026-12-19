@@ -90,6 +90,7 @@ export const NASA_PI_AND_AOR_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName:
     "NASA - Principal Investigator and Authorized Representative Supplemental Data Sheet",
+  omb: { ombNumber: "2700-0092", expirationDate: "11/30/2029" },
   fields: fieldDefinitionsNasaPIAndAOR,
 } as const;
 

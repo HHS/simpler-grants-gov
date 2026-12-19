@@ -1335,6 +1335,40 @@ describe("addPrintWidgetToFields", () => {
   });
 
   describe("findValidationErrors", () => {
+    it("explains conflicts per row using only the configured options", () => {
+      const message = "The array is too long, expected a maximum length of 1";
+      const warnings = [0, 1].map((row) => ({
+        field: `$.people[${row}].choices`,
+        message,
+        type: "maxItems",
+        value: null,
+      }));
+      const results = findValidationErrors(
+        warnings,
+        "/properties/people/items/properties/choices",
+        {
+          title: "Choices",
+          type: "array",
+          "x-exclusive-values": ["None", "Skip"],
+        },
+        {},
+        [],
+        {
+          formData: {
+            people: [
+              { choices: ["Private", "None"] },
+              { choices: ["First", "Second"] },
+            ],
+          },
+        },
+      );
+
+      expect(results.map((warning) => warning.formatted)).toEqual([
+        "For Choices, select “None” or “Skip” by itself or choose other options instead.",
+        message,
+      ]);
+    });
+
     it("returns multiple row-aware warnings for the same FieldList child definition", () => {
       const warnings = [
         {

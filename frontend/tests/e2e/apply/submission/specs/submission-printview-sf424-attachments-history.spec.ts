@@ -204,7 +204,7 @@ for (const { scenarioName, orgLabel } of SF424_APPLICANT_SCENARIOS) {
       const filledForms: FilledFormEntry[] = [
         {
           formKey: sf424Form.formKey,
-          formName: SF424_FORM_CONFIG.formName,
+          formConfig: SF424_FORM_CONFIG,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: sf424Form.expectedPrepopulatedFields,

@@ -15,6 +15,7 @@ import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { PaginatedTable } from "src/components/core/paginatedTable/PaginatedTable";
 import { parsePageParam } from "src/components/core/paginatedTable/paginatedTableUtils";
 import { TableCellData } from "src/components/core/TableWithResponsiveHeader";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
 const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   const t = useTranslations("Applications");
@@ -113,6 +114,7 @@ const ApplicationsTable = ({ page }: { page: number }) => {
       mapRowData={(application) => transformApplicationRow(application, t)}
       getRowKey={(application) => application.application_id}
       errorMessage={t("Applications.errorMessage")}
+      unauthenticatedMessage={<UnauthenticatedMessage />}
       emptyMessage={<NoStartedApplications />}
       renderSummary={({ total_records }) => (
         <span className="font-sans-lg text-bold">

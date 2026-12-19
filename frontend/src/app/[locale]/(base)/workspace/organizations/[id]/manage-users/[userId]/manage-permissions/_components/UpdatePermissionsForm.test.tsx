@@ -1,7 +1,38 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { axe } from "jest-axe";
+import {
+  APPLICATION_ACCESS_ROLE_IDS,
+  MODIFY_APPLICATIONS_ROLE_ID,
+  ORG_COLLABORATOR_ROLE_ID,
+  SUBMIT_APPLICATIONS_ROLE_ID,
+  VIEW_APPLICATIONS_ROLE_ID,
+} from "src/constants/roles";
 
+import { SaveErrorAlert, SaveErrorProvider } from "./SaveErrorAlert";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
+
+const GRANULAR_ROLE_IDS = [
+  VIEW_APPLICATIONS_ROLE_ID,
+  MODIFY_APPLICATIONS_ROLE_ID,
+  SUBMIT_APPLICATIONS_ROLE_ID,
+];
+
+type ClientFetchArgs = [string, { method: string; body: string }];
+
+const clientFetchMock = jest.fn<Promise<unknown>, ClientFetchArgs>();
+
+jest.mock("src/hooks/useClientFetch", () => ({
+  useClientFetch: () => ({
+    clientFetch: clientFetchMock,
+  }),
+}));
+
+const routerRefreshMock = jest.fn();
+const router = { refresh: routerRefreshMock };
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => router,
+}));
 
 type NavigationGuardOptions = { enabled: boolean; confirm: () => boolean };
 
@@ -23,13 +54,36 @@ const initialValues = {
   isExternal: false,
 };
 
+const formIds = {
+  organizationId: "org-1",
+  userId: "user-1",
+  baseRoleId: ORG_COLLABORATOR_ROLE_ID,
+};
+
+// The save error is shown in the page level alert, so it's rendered alongside
+// the form the same way the page does.
 const renderForm = (applicationsList = applications) =>
   render(
-    <UpdatePermissionsForm
-      initialValues={initialValues}
-      applications={applicationsList}
-    />,
+    <SaveErrorProvider>
+      <SaveErrorAlert />
+      <UpdatePermissionsForm
+        {...formIds}
+        initialValues={initialValues}
+        applications={applicationsList}
+      />
+    </SaveErrorProvider>,
   );
+
+const lastRequestBody = () =>
+  JSON.parse(
+    clientFetchMock.mock.calls[clientFetchMock.mock.calls.length - 1][1].body,
+  ) as unknown;
+
+const saveAndConfirm = async () => {
+  fireEvent.click(screen.getByTestId("save-permission-updates"));
+  fireEvent.click(screen.getByTestId("confirm-permission-updates"));
+  await waitFor(() => expect(clientFetchMock).toHaveBeenCalled());
+};
 
 const lastGuardOptions = () =>
   useNavigationGuardMock.mock.calls[
@@ -44,6 +98,7 @@ const confirmModal = () => screen.getByRole("dialog", { hidden: true });
 describe("UpdatePermissionsForm", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clientFetchMock.mockResolvedValue({ data: {} });
   });
 
   it("renders the access options, application picker and External checkbox", () => {
@@ -112,6 +167,7 @@ describe("UpdatePermissionsForm", () => {
   it("loads limited access with the user's applications checked and listed", () => {
     render(
       <UpdatePermissionsForm
+        {...formIds}
         initialValues={{
           accessScope: "selected",
           selectedApplicationIds: ["app-2"],
@@ -119,6 +175,7 @@ describe("UpdatePermissionsForm", () => {
         }}
         applications={applications}
       />,
+      { wrapper: SaveErrorProvider },
     );
 
     expect(screen.getByLabelText(/^accessSelected/)).toBeChecked();
@@ -133,17 +190,14 @@ describe("UpdatePermissionsForm", () => {
     expect(screen.getByLabelText("externalCheckbox")).toBeChecked();
   });
 
-  it("ignores hidden application selections once access is set back to all", () => {
+  it("keeps hidden application selections while access is set to all", () => {
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
     fireEvent.click(screen.getByLabelText("Application Name 1"));
-    expect(lastGuardEnabled()).toBe(true);
-
     fireEvent.click(screen.getByLabelText(/^accessAll/));
-    expect(lastGuardEnabled()).toBe(false);
-
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
+
     expect(screen.getByLabelText("Application Name 1")).toBeChecked();
   });
 
@@ -155,17 +209,48 @@ describe("UpdatePermissionsForm", () => {
     expect(screen.getByLabelText("externalCheckbox")).toBeChecked();
   });
 
-  it("only warns about leaving the page when there are unsaved changes", () => {
+  it("only warns about leaving the page once something has changed", () => {
     renderForm();
 
     expect(lastGuardEnabled()).toBe(false);
 
     fireEvent.click(screen.getByLabelText("externalCheckbox"));
     expect(lastGuardEnabled()).toBe(true);
-
-    fireEvent.click(screen.getByLabelText("externalCheckbox"));
-    expect(lastGuardEnabled()).toBe(false);
   });
+
+  it.each([
+    [
+      "the External label",
+      () => {
+        fireEvent.click(screen.getByLabelText("externalCheckbox"));
+        fireEvent.click(screen.getByLabelText("externalCheckbox"));
+      },
+    ],
+    [
+      "application access",
+      () => {
+        fireEvent.click(screen.getByLabelText(/^accessSelected/));
+        fireEvent.click(screen.getByLabelText(/^accessAll/));
+      },
+    ],
+    [
+      "an application selection",
+      () => {
+        fireEvent.click(screen.getByLabelText(/^accessSelected/));
+        fireEvent.click(screen.getByLabelText("Application Name 1"));
+        fireEvent.click(screen.getByLabelText("Application Name 1"));
+      },
+    ],
+  ])(
+    "stays dirty when %s is changed back to its loaded value",
+    (_label, changeAndRevert) => {
+      renderForm();
+
+      changeAndRevert();
+
+      expect(lastGuardEnabled()).toBe(true);
+    },
+  );
 
   it("asks to confirm before saving", () => {
     renderForm();
@@ -180,19 +265,135 @@ describe("UpdatePermissionsForm", () => {
       "confirm",
     );
     // nothing is saved until the user confirms
+    expect(clientFetchMock).not.toHaveBeenCalled();
     expect(lastGuardEnabled()).toBe(true);
   });
 
-  it("clears the unsaved changes warning once the save is confirmed", () => {
+  it("sends one PUT with the granular roles organization-wide when access is set to all", async () => {
+    render(
+      <UpdatePermissionsForm
+        {...formIds}
+        initialValues={{
+          accessScope: "selected",
+          selectedApplicationIds: ["app-1"],
+          isExternal: false,
+        }}
+        applications={applications}
+      />,
+      { wrapper: SaveErrorProvider },
+    );
+
+    fireEvent.click(screen.getByLabelText(/^accessAll/));
+    await saveAndConfirm();
+
+    expect(clientFetchMock).toHaveBeenCalledTimes(1);
+    expect(clientFetchMock).toHaveBeenCalledWith(
+      "/api/user/organizations/org-1/users/user-1",
+      expect.objectContaining({ method: "PUT" }),
+    );
+    expect(lastRequestBody()).toEqual({
+      role_ids: [ORG_COLLABORATOR_ROLE_ID, ...GRANULAR_ROLE_IDS],
+      individual_application_roles: [],
+      is_external: false,
+    });
+  });
+
+  it("sends Submit organization-wide and View and Modify for each selected application when access is limited", async () => {
+    renderForm();
+
+    fireEvent.click(screen.getByLabelText(/^accessSelected/));
+    fireEvent.click(screen.getByLabelText("Application Name 2"));
+    fireEvent.click(screen.getByLabelText("Application Name 1"));
+    fireEvent.click(screen.getByLabelText("externalCheckbox"));
+    await saveAndConfirm();
+
+    expect(lastRequestBody()).toEqual({
+      role_ids: [ORG_COLLABORATOR_ROLE_ID, SUBMIT_APPLICATIONS_ROLE_ID],
+      individual_application_roles: [
+        { application_id: "app-2", role_ids: APPLICATION_ACCESS_ROLE_IDS },
+        { application_id: "app-1", role_ids: APPLICATION_ACCESS_ROLE_IDS },
+      ],
+      is_external: true,
+    });
+  });
+
+  it("shows success, clears the unsaved changes warning and reloads the page once the save goes through", async () => {
+    renderForm();
+
+    fireEvent.click(screen.getByLabelText("externalCheckbox"));
+    await saveAndConfirm();
+
+    expect(
+      await screen.findByTestId("save-permissions-success"),
+    ).toHaveTextContent("saveSuccess");
+    expect(lastGuardEnabled()).toBe(false);
+    expect(routerRefreshMock).toHaveBeenCalledTimes(1);
+    expect(confirmModal()).toHaveClass("is-hidden");
+    expect(screen.getByLabelText("externalCheckbox")).toBeChecked();
+  });
+
+  it("hides the success message once something changes again", async () => {
+    renderForm();
+
+    fireEvent.click(screen.getByLabelText("externalCheckbox"));
+    await saveAndConfirm();
+    await screen.findByTestId("save-permissions-success");
+
+    fireEvent.click(screen.getByLabelText("externalCheckbox"));
+
+    expect(
+      screen.queryByTestId("save-permissions-success"),
+    ).not.toBeInTheDocument();
+    expect(lastGuardEnabled()).toBe(true);
+  });
+
+  it("closes the confirmation, shows the page error and keeps the edits when the save fails", async () => {
+    clientFetchMock.mockRejectedValue(new Error("failed: 422"));
+    const consoleErrorSpy = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
     fireEvent.click(screen.getByLabelText("Application Name 1"));
+    await saveAndConfirm();
+
+    const errorAlert = await screen.findByTestId("save-permissions-error");
+    expect(errorAlert).toHaveTextContent("heading");
+    expect(errorAlert).toHaveTextContent("message");
+    expect(
+      screen.queryByTestId("save-permissions-success"),
+    ).not.toBeInTheDocument();
+    expect(confirmModal()).toHaveClass("is-hidden");
+    expect(lastGuardEnabled()).toBe(true);
+    expect(routerRefreshMock).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^accessSelected/)).toBeChecked();
+    expect(screen.getByLabelText("Application Name 1")).toBeChecked();
+    consoleErrorSpy.mockRestore();
+  });
+
+  it("clears the page error once a retried save goes through", async () => {
+    clientFetchMock.mockRejectedValueOnce(new Error("failed: 500"));
+    const consoleErrorSpy = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    renderForm();
+
+    fireEvent.click(screen.getByLabelText("externalCheckbox"));
+    await saveAndConfirm();
+    await screen.findByTestId("save-permissions-error");
+
     fireEvent.click(screen.getByTestId("save-permission-updates"));
     fireEvent.click(screen.getByTestId("confirm-permission-updates"));
 
-    expect(lastGuardEnabled()).toBe(false);
-    expect(screen.getByLabelText(/^accessSelected/)).toBeChecked();
+    expect(
+      await screen.findByTestId("save-permissions-success"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("save-permissions-error"),
+    ).not.toBeInTheDocument();
+    expect(clientFetchMock).toHaveBeenCalledTimes(2);
+    consoleErrorSpy.mockRestore();
   });
 
   it("keeps the changes unsaved when the save is cancelled", () => {
@@ -206,16 +407,17 @@ describe("UpdatePermissionsForm", () => {
     expect(lastGuardEnabled()).toBe(true);
   });
 
-  it("clears hidden application selections on save", () => {
+  it("clears hidden application selections on save", async () => {
     renderForm();
 
     fireEvent.click(screen.getByLabelText(/^accessSelected/));
     fireEvent.click(screen.getByLabelText("Application Name 1"));
     fireEvent.click(screen.getByLabelText(/^accessAll/));
-    fireEvent.click(screen.getByTestId("save-permission-updates"));
-    fireEvent.click(screen.getByTestId("confirm-permission-updates"));
+    await saveAndConfirm();
 
-    expect(screen.getByLabelText("Application Name 1")).not.toBeChecked();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Application Name 1")).not.toBeChecked(),
+    );
   });
 
   describe("application selection error", () => {
@@ -284,6 +486,7 @@ describe("UpdatePermissionsForm", () => {
     it("ignores selected IDs that aren't in the organization's applications", () => {
       render(
         <UpdatePermissionsForm
+          {...formIds}
           initialValues={{
             ...initialValues,
             accessScope: "selected",
@@ -291,6 +494,7 @@ describe("UpdatePermissionsForm", () => {
           }}
           applications={applications}
         />,
+        { wrapper: SaveErrorProvider },
       );
 
       fireEvent.click(screen.getByTestId("save-permission-updates"));

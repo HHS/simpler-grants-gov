@@ -390,6 +390,7 @@ export const fieldDefinitionsSFLLL: FormFillFieldDefinitions = {
 export const SFLLL_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: SFLLL_FORM_MATCHER,
+  omb: { ombNumber: "4040-0013", expirationDate: "06/30/2028" },
   fields: fieldDefinitionsSFLLL,
 } as const;
 

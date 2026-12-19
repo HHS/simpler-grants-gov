@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { identity } from "lodash";
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 
 import {
   PaginatedTable,
@@ -221,6 +221,33 @@ describe("ResolvedPaginatedTable", () => {
           errorMessage: "could not load",
         }),
       ).rejects.toThrow(UnauthorizedError);
+    });
+
+    it.each([
+      ["missing", new MissingAuthError()],
+      ["rejected", new UnauthorizedError("unauthorized")],
+    ])(
+      "renders the unauthenticated message when authentication is %s",
+      async (_label, authError) => {
+        await renderResolved({
+          fetchPage: jest.fn().mockRejectedValue(authError),
+          unauthenticatedMessage: <div>signed out</div>,
+        });
+        expect(screen.getByText("signed out")).toBeVisible();
+        expect(screen.queryByText("could not load")).not.toBeInTheDocument();
+      },
+    );
+
+    it("lets missing auth errors continue up the stack without an unauthenticated message", async () => {
+      await expect(
+        ResolvedPaginatedTable<Item>({
+          fetchPage: jest.fn().mockRejectedValue(new MissingAuthError()),
+          page: 1,
+          headerContent,
+          mapRowData,
+          errorMessage: "could not load",
+        }),
+      ).rejects.toThrow(MissingAuthError);
     });
 
     it("passes accessibility scan", async () => {

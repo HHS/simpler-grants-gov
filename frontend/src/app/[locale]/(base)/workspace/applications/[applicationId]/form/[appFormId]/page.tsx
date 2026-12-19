@@ -1,7 +1,12 @@
 import { Metadata } from "next";
 import TopLevelError from "src/app/[locale]/(base)/error/page";
 import ApplyForm from "src/app/[locale]/(base)/workspace/applications/[applicationId]/form/[appFormId]/_components/ApplyForm";
-import { ApiRequestError, MissingAuthError } from "src/errors";
+import {
+  ApiRequestError,
+  MissingAuthError,
+  parseErrorStatus,
+  UnauthorizedError,
+} from "src/errors";
 import withFeatureFlag from "src/services/featureFlags/withFeatureFlag";
 import { getApplicationDetails } from "src/services/fetch/fetchers/applicationFetcher";
 import { logger } from "src/services/logger/simplerLogger";
@@ -64,12 +69,18 @@ async function FormPage({ params }: formPageProps) {
         response.status_code,
       );
     }
-  } catch (e) {
-    if (e instanceof MissingAuthError) {
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
       return <UnauthenticatedMessage />;
     }
+    if (error instanceof ApiRequestError && parseErrorStatus(error) === 404) {
+      notFound();
+    }
     logger.error(
-      { err: e, applicationId },
+      { err: error, applicationId },
       "Error retrieving application details",
     );
     return <TopLevelError />;
@@ -149,6 +160,8 @@ async function FormPage({ params }: formPageProps) {
           uiSchema={formUiSchema}
           jsonFormsUiSchema={jsonFormsUiSchema}
           formId={formId}
+          ombNumber={data.ombNumber}
+          expirationDate={data.expirationDate}
           attachments={applicationAttachments}
           isBudgetForm={isBudgetForm}
           applicationStatus={application_status}

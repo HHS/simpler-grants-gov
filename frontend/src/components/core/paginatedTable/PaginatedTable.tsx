@@ -1,4 +1,4 @@
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { logger } from "src/services/logger/simplerLogger";
 
 import { getTranslations } from "next-intl/server";
@@ -30,6 +30,9 @@ export type PaginatedTableProps<T> = {
   getRowKey?: (item: T) => string;
   // displayed in place of the table if data can't be fetched
   errorMessage: ReactNode;
+  // displayed in place of the table if the user is not signed in or their session is rejected,
+  // when omitted auth errors continue up the stack for the page to handle
+  unauthenticatedMessage?: ReactNode;
   // displayed in place of the table if the data set is empty
   emptyMessage?: ReactNode;
   // optional content above the table, receives the API's pagination info (ex. total count)
@@ -44,6 +47,7 @@ export async function ResolvedPaginatedTable<T>({
   mapRowData,
   getRowKey,
   errorMessage,
+  unauthenticatedMessage,
   emptyMessage = null,
   renderSummary,
 }: PaginatedTableProps<T>) {
@@ -51,8 +55,11 @@ export async function ResolvedPaginatedTable<T>({
   try {
     result = await fetchPageWithLastPageFallback(fetchPage, page);
   } catch (e) {
-    // permission gating happens at the page level, let auth errors continue up the stack
-    if (e instanceof UnauthorizedError) {
+    if (e instanceof MissingAuthError || e instanceof UnauthorizedError) {
+      if (unauthenticatedMessage) {
+        return <>{unauthenticatedMessage}</>;
+      }
+      // permission gating happens at the page level, let auth errors continue up the stack
       throw e;
     }
     logger.error({ err: e }, "Unable to fetch data for paginated table");

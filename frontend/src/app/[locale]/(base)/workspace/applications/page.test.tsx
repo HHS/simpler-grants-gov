@@ -35,6 +35,10 @@ jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
 
 const mockBreadcrumbs = jest.fn();
 
+jest.mock("src/components/core/UnauthenticatedMessage", () => ({
+  UnauthenticatedMessage: () => <div>SHARED SIGNED OUT MESSAGE</div>,
+}));
+
 jest.mock("src/components/core/Breadcrumbs", () => ({
   __esModule: true,
   default: (props: { breadcrumbList: { title: string; path: string }[] }) => {
@@ -186,6 +190,12 @@ describe("Applications", () => {
     it("passes the error message to the table", async () => {
       await renderPage();
       expect(tableProps().errorMessage).toBe("Applications.errorMessage");
+    });
+
+    it("passes the shared signed-out message to the table", async () => {
+      await renderPage();
+      render(<>{tableProps().unauthenticatedMessage}</>);
+      expect(screen.getByText("SHARED SIGNED OUT MESSAGE")).toBeInTheDocument();
     });
   });
 

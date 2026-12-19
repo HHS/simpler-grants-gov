@@ -16,7 +16,7 @@ export type BaseRoleLogContext = {
 };
 
 // Collaborators also hold granular application roles, so the first role isn't
-// always the base role. Returns the user's Admin, Member or Collaborator role.
+// always the base role. Returns the user's Admin or Collaborator role.
 // Every user should have exactly one, and the API doesn't check this when
 // returning roles, so a warning is logged when a user has none or more than one.
 export function findBaseRole(

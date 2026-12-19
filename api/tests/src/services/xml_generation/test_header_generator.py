@@ -67,7 +67,8 @@ class TestSubmissionXMLGenerator:
     def test_generate_header_with_all_fields(self, application):
         """Test header generation with all fields populated."""
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        test_hash = "dGVzdA=="
+        xml_string = generator.generate_header_xml(hash_value=test_hash)
 
         # Parse the XML
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
@@ -80,8 +81,7 @@ class TestSubmissionXMLGenerator:
         hash_value_elem = root.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue")
         assert hash_value_elem is not None
         assert hash_value_elem.get(f"{{{HEADER_NAMESPACES['glob']}}}hashAlgorithm") == "SHA-1"
-        assert hash_value_elem.text is not None
-        assert len(hash_value_elem.text) > 0
+        assert hash_value_elem.text == test_hash
 
         # Verify header fields
         agency_name_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}AgencyName")
@@ -122,7 +122,9 @@ class TestSubmissionXMLGenerator:
 
     def test_activity_title_comes_right_after_cfda_number(self, application):
         root = lxml_etree.fromstring(
-            SubmissionXMLGenerator(application).generate_header_xml().encode("utf-8")
+            SubmissionXMLGenerator(application)
+            .generate_header_xml(hash_value="dGVzdA==")
+            .encode("utf-8")
         )
         names = [lxml_etree.QName(child).localname for child in root]
 
@@ -146,7 +148,9 @@ class TestSubmissionXMLGenerator:
         application = ApplicationFactory.create(competition=competition)
 
         root = lxml_etree.fromstring(
-            SubmissionXMLGenerator(application).generate_header_xml().encode("utf-8")
+            SubmissionXMLGenerator(application)
+            .generate_header_xml(hash_value="dGVzdA==")
+            .encode("utf-8")
         )
 
         assert root.findtext(f"{{{HEADER_NAMESPACES['header']}}}CFDANumber") == "10.762"
@@ -155,10 +159,10 @@ class TestSubmissionXMLGenerator:
     def test_generate_header_elements_follow_xsd_order(self, application):
         """Test that header elements follow the Header-V1.0.xsd sequence order.
 
-        Legacy Grants.gov output places CFDANumber and ActivityTitle directly after AgencyName.
+        HashValue comes first, then AgencyName, CFDANumber, ActivityTitle per legacy output.
         """
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
 
@@ -187,7 +191,7 @@ class TestSubmissionXMLGenerator:
         application = ApplicationFactory.create(competition=competition)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         agency_name_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}AgencyName")
@@ -211,7 +215,7 @@ class TestSubmissionXMLGenerator:
         )
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
 
@@ -249,7 +253,7 @@ class TestSubmissionXMLGenerator:
         application = ApplicationFactory.create(competition=competition)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         cfda_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}CFDANumber")
@@ -270,7 +274,7 @@ class TestSubmissionXMLGenerator:
         application = ApplicationFactory.create(competition=competition)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         activity_title_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}ActivityTitle")
@@ -289,7 +293,7 @@ class TestSubmissionXMLGenerator:
         application = ApplicationFactory.create(competition=competition)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
 
@@ -299,54 +303,10 @@ class TestSubmissionXMLGenerator:
         closing_date_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}ClosingDate")
         assert closing_date_elem.text == "2025-12-31"
 
-    def test_hash_value_is_deterministic(self, application):
-        """Test that hash value is deterministic for same input."""
-        generator1 = SubmissionXMLGenerator(application)
-        xml_string1 = generator1.generate_header_xml()
-
-        generator2 = SubmissionXMLGenerator(application)
-        xml_string2 = generator2.generate_header_xml()
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 == hash2
-
-    def test_hash_value_changes_with_different_application(self, enable_factory_create):
-        """Test that hash value changes for different applications."""
-        opportunity = OpportunityFactory.create()
-        competition = CompetitionFactory.create(opportunity=opportunity, competition_forms=[])
-
-        application1 = ApplicationFactory.create(
-            competition=competition,
-            application_name="First Application",
-        )
-        generator1 = SubmissionXMLGenerator(application1)
-        xml_string1 = generator1.generate_header_xml()
-
-        # Create a different application with different name
-        application2 = ApplicationFactory.create(
-            competition=competition,
-            application_name="Different Application",
-        )
-        generator2 = SubmissionXMLGenerator(application2)
-        xml_string2 = generator2.generate_header_xml()
-
-        root1 = lxml_etree.fromstring(xml_string1.encode("utf-8"))
-        root2 = lxml_etree.fromstring(xml_string2.encode("utf-8"))
-
-        hash1 = root1.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-        hash2 = root2.find(f"{{{HEADER_NAMESPACES['glob']}}}HashValue").text
-
-        assert hash1 != hash2
-
     def test_generate_header_not_pretty_print(self, application):
         """Test header generation without pretty printing."""
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml(pretty_print=False)
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==", pretty_print=False)
 
         # Should still be valid XML
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
@@ -358,7 +318,7 @@ class TestSubmissionXMLGenerator:
 
     def test_convenience_function(self, application):
         """Test the convenience function generate_application_header_xml."""
-        xml_string = generate_application_header_xml(application)
+        xml_string = generate_application_header_xml(application, hash_value="dGVzdA==")
 
         # Should produce valid XML
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
@@ -367,7 +327,7 @@ class TestSubmissionXMLGenerator:
     def test_xml_has_declaration(self, application):
         """Test that generated XML includes XML declaration."""
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         assert xml_string.startswith("<?xml version=")
         # Accept either single or double quotes in encoding declaration
@@ -377,7 +337,7 @@ class TestSubmissionXMLGenerator:
     def test_namespace_prefixes_in_output(self, application):
         """Test that namespace prefixes are correctly used in XML output."""
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         # Check that namespace declarations are present
         assert 'xmlns:header="http://apply.grants.gov/system/Header-V1.0"' in xml_string
@@ -387,7 +347,6 @@ class TestSubmissionXMLGenerator:
         assert "<header:AgencyName>" in xml_string
         assert "<header:OpportunityID>" in xml_string
 
-        # Check that glob elements use the glob: prefix
         assert "<glob:HashValue" in xml_string
         assert 'glob:hashAlgorithm="SHA-1"' in xml_string
 
@@ -400,7 +359,7 @@ class TestSubmissionXMLGenerator:
         application = ApplicationFactory.create(competition=competition)
 
         generator = SubmissionXMLGenerator(application)
-        xml_string = generator.generate_header_xml()
+        xml_string = generator.generate_header_xml(hash_value="dGVzdA==")
 
         root = lxml_etree.fromstring(xml_string.encode("utf-8"))
         agency_name_elem = root.find(f"{{{HEADER_NAMESPACES['header']}}}AgencyName")

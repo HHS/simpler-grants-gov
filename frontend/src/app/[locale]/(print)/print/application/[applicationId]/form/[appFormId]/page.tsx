@@ -6,6 +6,7 @@ import getFormData from "src/utils/getFormData";
 
 import { headers } from "next/headers";
 
+import FormOmbInfo from "src/components/apply-form/FormOmbInfo";
 import PrintViewErrorDiagnostics from "src/components/apply-form/PrintViewErrorDiagnostics";
 
 export const dynamic = "force-dynamic";
@@ -108,6 +109,10 @@ export default async function FormPage({ params }: FormPageProps) {
   return (
     <>
       <h1>{formName}</h1>
+      <FormOmbInfo
+        ombNumber={data.ombNumber}
+        expirationDate={data.expirationDate}
+      />
       <PrintForm
         savedFormData={applicationResponse}
         formSchema={formSchema}

@@ -58,7 +58,7 @@ export interface ResolvedPrintViewOpportunityConfig {
 // Shape of each entry collected during the form-filling loop in the spec
 export interface FilledFormEntry {
   formKey: string;
-  formName: string | RegExp;
+  formConfig: FillFormConfig;
   testData: Record<string, string>;
   printUrl: string;
   /** String values are exact matches; RegExp values validate format only. */

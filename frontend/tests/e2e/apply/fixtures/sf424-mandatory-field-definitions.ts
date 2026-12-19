@@ -201,6 +201,7 @@ export const fieldDefinitionsSF424Mandatory: FormFillFieldDefinitions = {
 export const SF424_MANDATORY_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "SF424 Mandatory Form",
+  omb: { ombNumber: "4040-0020", expirationDate: "03/31/2029" },
   fields: fieldDefinitionsSF424Mandatory,
 } as const;
 

@@ -1,11 +1,22 @@
 import type { FormDiff } from "../harness/model.ts";
 import { DIFF as individual } from "./application-for-federal-domestic-assistance-individual.ts";
 import { DIFF as short } from "./application-for-federal-domestic-assistance-short-organizational.ts";
+import { DIFF as laborStandards } from "./assurances-as-to-labor-standards.ts";
+import { DIFF as sf424dMandatory } from "./assurances-for-construction-programs-sf-424d-mandatory.ts";
+import { DIFF as sf424d } from "./assurances-for-construction-programs-sf-424d.ts";
+import { DIFF as sf424bIndividual } from "./assurances-for-non-construction-programs-sf-424b-individual.ts";
+import { DIFF as sf424bMandatory } from "./assurances-for-non-construction-programs-sf-424b-mandatory.ts";
+import { DIFF as sf424bRR } from "./assurances-for-non-construction-programs-sf-424b-r-r.ts";
+import { DIFF as sf424b } from "./assurances-for-non-construction-programs-sf-424b.ts";
 import { DIFF as attachments } from "./attachments.ts";
 import { DIFF as budgetNarrative } from "./budget-narrative-attachment-form.ts";
+import { DIFF as cd511 } from "./cd511-form.ts";
 import { DIFF as edAbstract } from "./ed-abstract-form.ts";
 import { DIFF as epaKeyContacts } from "./epa-key-contacts.ts";
+import { DIFF as fraF30 } from "./fra-f-30.ts";
+import { DIFF as grantsGovLobbying } from "./grants-gov-lobbying-form.ts";
 import { DIFF as keyContacts } from "./key-contacts.ts";
+import { DIFF as nasaOtherProjectInformation } from "./nasa-other-project-information.ts";
 import { DIFF as nasaPiAndAor } from "./nasa-pi-and-aor.ts";
 import { DIFF as nsfDeviation } from "./nsf-deviation-authorization.ts";
 import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-expanded.ts";
@@ -18,15 +29,26 @@ import { DIFF as projectAbstractSummary } from "./project-abstract-summary.ts";
 import { DIFF as projectAbstract } from "./project-abstract.ts";
 import { DIFF as projectNarrative } from "./project-narrative-attachment-form.ts";
 import { DIFF as performanceSites } from "./project-performance-site-location-s.ts";
+import { DIFF as rrOtherInfo } from "./research-and-related-other-project-information.ts";
 import { DIFF as rrKeyPersonExpanded } from "./research-and-related-senior-key-person-profile-expanded.ts";
+import { DIFF as rrPersonalData } from "./research-related-personal-data.ts";
 import { DIFF as rrKeyPerson } from "./research-related-senior-key-person-profile.ts";
+import { DIFF as sbirSttr } from "./sbir-sttr-information.ts";
 import { DIFF as researchMultiProjectCover } from "./sf-424-r-r-multi-project-cover.ts";
 import { DIFF as mandatory } from "./sf424-mandatory-form.ts";
 import { DIFF as researchCover } from "./sf424-r-r.ts";
 import { DIFF as regular } from "./sf424.ts";
+import { DIFF as ad1047 } from "./usda-ad-1047.ts";
+import { DIFF as ad3030 } from "./usda-ad-3030.ts";
 
 /** Every form the suite checks. A plan with a `spec_id` must be listed here. */
 export const DIFFS: FormDiff[] = [
+  sf424b,
+  sf424bRR,
+  sf424bMandatory,
+  sf424bIndividual,
+  sf424d,
+  sf424dMandatory,
   phsResearchPlan,
   phsResearchTraining,
   phsCareerDevelopment,
@@ -52,4 +74,14 @@ export const DIFFS: FormDiff[] = [
   short,
   researchCover,
   researchMultiProjectCover,
+  laborStandards,
+  grantsGovLobbying,
+  cd511,
+  fraF30,
+  ad3030,
+  ad1047,
+  rrPersonalData,
+  rrOtherInfo,
+  sbirSttr,
+  nasaOtherProjectInformation,
 ];
