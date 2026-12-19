@@ -20,6 +20,7 @@ const text = (id: string, field: string) => ({
 export const SBIR_STTR_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: SBIR_STTR_FORM_MATCHER,
+  omb: { ombNumber: "4040-0001", expirationDate: "01/31/2029" },
   fields: {
     agency: radio(
       "application--agency",

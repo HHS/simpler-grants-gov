@@ -8,6 +8,7 @@ export const RR_PERSONAL_DATA_FORM_MATCHER =
 export const RR_PERSONAL_DATA_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: RR_PERSONAL_DATA_FORM_MATCHER,
+  omb: { ombNumber: "4040-0001", expirationDate: "01/31/2029" },
   fields: {
     gender: {
       selector: "#project_director--gender",
