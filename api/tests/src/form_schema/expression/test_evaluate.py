@@ -11,8 +11,8 @@ from src.services.xml_generation.value_transformers import ValueTransformationEr
 
 class TestWords:
 
-    def test_const_returns_literal_object(self):
-        assert evaluate({"$const": {"$get": "x"}}, {}) == {"$get": "x"}
+    def test_literal_returns_object_unevaluated(self):
+        assert evaluate({"$literal": {"$get": "x"}}, {}) == {"$get": "x"}
 
     def test_transform_applies_registered_transform(self):
         expression = {"$transform": {"name": "boolean_to_yes_no", "value": {"$get": "x"}}}
