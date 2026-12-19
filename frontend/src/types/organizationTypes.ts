@@ -8,6 +8,15 @@ export type OrganizationApplicationListItem = {
 
 // GET /organizations/:organization_id/users/:user_id response data
 export type OrganizationUserRoles = {
+  user: {
+    user_id: string;
+    email: string | null;
+    profile: {
+      first_name: string | null;
+      middle_name: string | null;
+      last_name: string | null;
+    } | null;
+  };
   roles: UserRole[];
   individual_application_roles: {
     application_id: string;
