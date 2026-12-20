@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { messages } from "src/i18n/messages/en";
 
 import { PaginatedTable } from "src/components/core/paginatedTable/PaginatedTable";
@@ -99,12 +99,13 @@ describe("PaginatedTable", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("lets authorization errors reach the page", async () => {
-    const fetchPage = jest
-      .fn()
-      .mockRejectedValue(new UnauthorizedError("No active session"));
+  it.each([
+    ["unauthorized", new UnauthorizedError("No active session")],
+    ["missing auth", new MissingAuthError()],
+  ])("lets %s errors reach the page", async (_label, authError) => {
+    const fetchPage = jest.fn().mockRejectedValue(authError);
 
-    await expect(renderTable(fetchPage)).rejects.toThrow(UnauthorizedError);
+    await expect(renderTable(fetchPage)).rejects.toThrow(authError);
   });
 
   it("shows the last available page and the required notice", async () => {

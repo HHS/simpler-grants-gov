@@ -1,4 +1,4 @@
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { logger } from "src/services/logger/simplerLogger";
 
 import { getTranslations } from "next-intl/server";
@@ -35,7 +35,10 @@ export async function PaginatedTable<T>({
   try {
     resolved = await fetchPageWithLastPageFallback(fetchPage, page);
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
       throw error;
     }
     logger.error({ err: error }, "Unable to fetch data for paginated table");

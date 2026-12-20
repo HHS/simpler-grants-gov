@@ -1,4 +1,4 @@
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { getSession } from "src/services/auth/session";
 import { getUserOrganizations } from "src/services/fetch/fetchers/organizationsFetcher";
 import { getUserPrivileges } from "src/services/fetch/fetchers/userFetcher";
@@ -13,6 +13,7 @@ import { Alert, AlertText, GridContainer } from "@trussworks/react-uswds";
 
 import { AuthenticationGate } from "src/components/core/AuthenticationGate";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 import { UserOrganizationsList } from "src/components/organizations/UserOrganizationsList";
 
 const OrganizationsPageWrapper = ({ children }: PropsWithChildren) => {
@@ -59,7 +60,7 @@ async function OrganizationsPage({ params }: LocalizedPageProps) {
   try {
     const session = await getSession();
     if (!session || !session.token) {
-      throw new UnauthorizedError(
+      throw new MissingAuthError(
         "No active session for viewing Organizations.",
       );
     }
@@ -71,8 +72,11 @@ async function OrganizationsPage({ params }: LocalizedPageProps) {
       userOrganizationsPromise,
     ]);
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      throw error;
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
     }
     return <OrganizationsErrorPage />;
   }

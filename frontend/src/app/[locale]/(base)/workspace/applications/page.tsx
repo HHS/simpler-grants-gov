@@ -1,3 +1,4 @@
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { fetchApplicationsPage } from "src/services/fetch/fetchers/userApplicationsFetcher";
 import {
   ApplicationDetail,
@@ -15,6 +16,7 @@ import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { PaginatedTable } from "src/components/core/paginatedTable/PaginatedTable";
 import { parsePageParam } from "src/components/core/paginatedTable/paginatedTableUtils";
 import { TableCellData } from "src/components/core/TableWithResponsiveHeader";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
 const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   const t = useTranslations("Applications");
@@ -116,23 +118,37 @@ export default async function Applications({
     { cellData: t("Applications.tableHeadings.opportunity") },
   ];
 
-  const table = await PaginatedTable({
-    fetchPage: fetchApplicationsPage,
-    page: requestedPage,
-    pageParam: resolvedSearchParams.page,
-    headerContent: headerTitles,
-    mapRowData: (application) => toTableRow(application, t),
-    getRowKey: (application) => application.application_id,
-    errorMessage: t("Applications.errorMessage"),
-    emptyState: <NoStartedApplications />,
-    renderSummary: (paginationInfo) => (
-      <span className="font-sans-lg text-bold">
-        {t("Applications.numApplications", {
-          num: paginationInfo.total_records,
-        })}
-      </span>
-    ),
-  });
+  const emptyState = <NoStartedApplications />;
+  const renderSummary = (paginationInfo: { total_records: number }) => (
+    <span className="font-sans-lg text-bold">
+      {t("Applications.numApplications", {
+        num: paginationInfo.total_records,
+      })}
+    </span>
+  );
+
+  let table;
+  try {
+    table = await PaginatedTable({
+      fetchPage: fetchApplicationsPage,
+      page: requestedPage,
+      pageParam: resolvedSearchParams.page,
+      headerContent: headerTitles,
+      mapRowData: (application) => toTableRow(application, t),
+      getRowKey: (application) => application.application_id,
+      errorMessage: t("Applications.errorMessage"),
+      emptyState,
+      renderSummary,
+    });
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
+    }
+    throw error;
+  }
 
   return <ApplicationsPageWrapper>{table}</ApplicationsPageWrapper>;
 }

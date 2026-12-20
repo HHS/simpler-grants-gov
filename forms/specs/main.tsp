@@ -36,3 +36,7 @@ import "./forms/cd511/index.tsp";
 import "./forms/fra-f-30/index.tsp";
 import "./forms/usda-ad-3030/index.tsp";
 import "./forms/usda-ad-1047/index.tsp";
+import "./forms/research-related-personal-data/index.tsp";
+import "./forms/research-and-related-other-project-information/index.tsp";
+import "./forms/sbir-sttr-information/index.tsp";
+import "./forms/nasa-other-project-information/index.tsp";

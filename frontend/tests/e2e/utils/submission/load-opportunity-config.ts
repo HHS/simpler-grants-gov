@@ -39,6 +39,8 @@ import {
 import { KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/key-contacts-field-definitions";
 import { LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/labor-standards-data";
 import { LABOR_STANDARDS_FORM_CONFIG } from "tests/e2e/apply/fixtures/labor-standards-field-definitions";
+import { NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-other-project-information-data";
+import { NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-other-project-information-field-definitions";
 import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
@@ -82,6 +84,12 @@ import { RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtur
 import { RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
 import { RR_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-expanded-field-definitions";
 import { RR_KEY_PERSON_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-field-definitions";
+import { RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-other-project-information-data";
+import { RR_OTHER_PROJECT_INFO_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-other-project-information-field-definitions";
+import { RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-personal-data-data";
+import { RR_PERSONAL_DATA_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-personal-data-field-definitions";
+import { SBIR_STTR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sbir-sttr-information-data";
+import { SBIR_STTR_FORM_CONFIG } from "tests/e2e/apply/fixtures/sbir-sttr-information-field-definitions";
 import {
   SF424_GENERATED_OPPORTUNITY_DATA,
   SF424_OPPORTUNITY_DATA,
@@ -152,7 +160,11 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA,
   NSF_SUGGESTED_REVIEWERS_OPPORTUNITY_DATA,
+  NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA,
   NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA,
+  SBIR_STTR_GENERATED_OPPORTUNITY_DATA,
   PPSL_OPPORTUNITY_DATA,
   PPSL_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA,
@@ -213,7 +225,12 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   keyContactsGenerated: KEY_CONTACTS_FORM_CONFIG,
   nsfDeviationAuthorization: NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG,
   nsfSuggestedReviewers: NSF_SUGGESTED_REVIEWERS_FORM_CONFIG,
+  nasaOtherProjectInformationGenerated:
+    NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG,
   nasaPIAndAORGenerated: NASA_PI_AND_AOR_FORM_CONFIG,
+  rrPersonalDataGenerated: RR_PERSONAL_DATA_FORM_CONFIG,
+  rrOtherInfoGenerated: RR_OTHER_PROJECT_INFO_FORM_CONFIG,
+  sbirSttrGenerated: SBIR_STTR_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,

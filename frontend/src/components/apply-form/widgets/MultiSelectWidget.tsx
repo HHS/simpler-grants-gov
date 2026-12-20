@@ -162,6 +162,7 @@ export default function MultiSelect<
         <input
           key={`${id}-hidden-${v}`}
           type="hidden"
+          disabled={disabled}
           name={`${id}[${i}]`}
           value={v}
         />

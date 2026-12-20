@@ -27,6 +27,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     key_contacts,
     key_contacts_generated,
     labor_standards_generated,
+    nasa_other_project_information_generated,
     nasa_pi_and_aor_generated,
     nsf_deviation_authorization_generated,
     nsf_key_person_expanded_generated,
@@ -43,8 +44,11 @@ from tests.src.form_schema.parity.xml.diffs import (
     project_narrative_attachment,
     project_narrative_generated,
     project_performance_site_location,
+    research_and_related_other_project_information_generated,
+    research_related_personal_data_generated,
     rr_key_person_expanded_generated,
     rr_key_person_generated,
+    sbir_sttr_information_generated,
     sf424_generated,
     sf424_individual_generated,
     sf424_mandatory_generated,
@@ -110,6 +114,10 @@ DIFFS = [
     fra_f_30_generated.DIFF,
     grants_gov_lobbying_generated.DIFF,
     cd511_generated.DIFF,
+    nasa_other_project_information_generated.DIFF,
+    research_and_related_other_project_information_generated.DIFF,
+    sbir_sttr_information_generated.DIFF,
+    research_related_personal_data_generated.DIFF,
 ]
 
 

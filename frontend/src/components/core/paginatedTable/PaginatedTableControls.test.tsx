@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 
 import { PaginatedTableControls } from "src/components/core/paginatedTable/PaginatedTableControls";
@@ -48,6 +49,23 @@ describe("PaginatedTableControls", () => {
 
     expect(screen.getByRole("button", { name: /next page/i })).toBeVisible();
     expect(screen.getAllByText("…").length).toBeGreaterThan(0);
+  });
+
+  it("activates the next page from the keyboard", async () => {
+    const user = userEvent.setup();
+    render(
+      <PaginatedTableControls page={1} totalPages={4}>
+        <p>Row</p>
+      </PaginatedTableControls>,
+    );
+
+    const next = screen.getByRole("button", { name: /next page/i });
+    next.focus();
+    await user.keyboard("{Enter}");
+
+    expect(mockPush).toHaveBeenCalledWith("/workspace/applications?page=2", {
+      scroll: false,
+    });
   });
 
   it("writes the next page into the url and then ignores further clicks", () => {
