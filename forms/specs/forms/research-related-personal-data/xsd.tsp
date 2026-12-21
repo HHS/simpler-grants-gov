@@ -22,13 +22,13 @@ enum Namespaces {
 @ns(Namespaces.personal)
 @name("RR_PersonalData_1_2")
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/RR_PersonalData_1_2-V1.2.xsd")
-@Mapping.from(target, Form)
+@Mapping.for(target, Form)
 model Root {
-  @Mapping.from(target, Form.projectDirector)
+  @Mapping.from(Form.projectDirector)
   @name("ProjectDirector")
   projectDirector: DirectorType;
 
-  @Mapping.from(target, Form.coProjectDirectors)
+  @Mapping.from(Form.coProjectDirectors)
   @name("Co-ProjectDirector")
   @maxItems(4)
   coProjectDirector?: DirectorType[];
@@ -37,32 +37,36 @@ model Root {
 }
 @ns(Namespaces.personal)
 model DirectorType {
-  @Mapping.from(target, Director.name)
+  @Mapping.from(Director.name)
   @name("Name")
   name: XSD.GlobLib.HumanNameDataType;
 
-  @Mapping.from(target, Director.gender) @name("Gender") gender?: string;
+  @Mapping.from(Director.gender) @name("Gender") gender?: string;
 
-  @Mapping.from(target, Director.race)
+  @Mapping.from(Director.race)
   @name("Race")
   @maxItems(5)
   race?: string[];
 
-  @Mapping.from(target, Director.ethnicity)
-  @Mapping.match(#{
-    `Hispanic or Latino`: "Hispanic or Latino",
-    `Non-Hispanic or Latino`: "Not Hispanic or Latino",
-    `Do Not Wish To Provide`: "Do Not Wish To Provide",
-  })
+  @Mapping.from(
+    Lookup<
+      Director.ethnicity,
+      In = #{
+        `Hispanic or Latino`: "Hispanic or Latino",
+        `Non-Hispanic or Latino`: "Not Hispanic or Latino",
+        `Do Not Wish To Provide`: "Do Not Wish To Provide",
+      }
+    >
+  )
   @name("Ethnicity")
   ethnicity?: string;
 
-  @Mapping.from(target, Director.disabilityStatus)
+  @Mapping.from(Director.disabilityStatus)
   @name("DisabilityStatus")
   @maxItems(4)
   disabilityStatus?: string[];
 
-  @Mapping.from(target, Director.citizenship)
+  @Mapping.from(Director.citizenship)
   @name("Citizenship")
   citizenship?: string;
 }

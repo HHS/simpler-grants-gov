@@ -62,8 +62,8 @@ model HumanSubjects {
 
   /** Indicate whether the project is exempt from Federal regulations. */
   @UI.label("Is the Project Exempt from Federal regulations?")
-  @UI.enabledWhen(HumanSubjects.involved, true)
-  @Validation.requiredWhen(HumanSubjects.involved, true)
+  @UI.enabled(When<Is<HumanSubjects.involved, "eq", true>>)
+  @Validation.required(When<Is<HumanSubjects.involved, "eq", true>>)
   exempt?: Questions.Types.YesNo;
 
   /** If human subject activities are exempt from Federal regulations, provide the exemption numbers corresponding to one or more of the exemption categories. The eight categories of research that qualify for exemption from coverage by the regulations are defined in the Common Rule for the Protection of Human Subjects. */
@@ -71,7 +71,7 @@ model HumanSubjects {
   @UI.widget(Rendering.Widget.MultiSelect)
   @maxItems(8)
   @JsonSchema.uniqueItems
-  @UI.enabledWhen(HumanSubjects.exempt, true)
+  @UI.enabled(When<Is<HumanSubjects.exempt, "eq", true>>)
   exemptionNumbers?: ExemptionNumber[];
 
   /** If IRB review is pending, check Yes. If IRB review is not pending, check No. */
@@ -80,14 +80,14 @@ model HumanSubjects {
 
   /** Enter the latest IRB approval date. Leave this blank if review is pending. */
   @UI.label("IRB Approval Date")
-  @UI.enabledWhen(HumanSubjects.irbPending, false)
+  @UI.enabled(When<Is<HumanSubjects.irbPending, "eq", false>>)
   irbApprovalDate?: plainDate;
 
   /** Enter the approved Federal Wide Assurance (FWA), Multiple Project Assurance (MPA), Single Project Assurance (SPA) Number or Cooperative Project Assurance Number that the applicant has on file with the Office for Human Research Protections, if available. If the applicant has a FWA number, enter the 8-digit number. Do not enter the FWA before the number. */
   @UI.label("Human Subject Assurance Number")
   @minLength(1)
   @maxLength(10)
-  @UI.enabledWhen(HumanSubjects.involved, true)
+  @UI.enabled(When<Is<HumanSubjects.involved, "eq", true>>)
   @UI.widget(Rendering.Widget.Text)
   assuranceNumber?: string;
 }
@@ -114,12 +114,12 @@ model AnimalUse {
 
   /** Indicate if an Institutional Animal Care and Use Committee (IACUC) review is pending. */
   @UI.label("Is the IACUC review Pending?")
-  @Validation.requiredWhen(AnimalUse.used, true)
+  @Validation.required(When<Is<AnimalUse.used, "eq", true>>)
   iacucPending?: Questions.Types.YesNo;
 
   /** Enter the latest IACUC approval date. Leave this blank if review is pending. */
   @UI.label("IACUC Approval Date")
-  @UI.enabledWhen(AnimalUse.iacucPending, false)
+  @UI.enabled(When<Is<AnimalUse.iacucPending, "eq", false>>)
   iacucApprovalDate?: plainDate;
 
   /** Enter the federally approved animal welfare assurance number. */
@@ -127,7 +127,7 @@ model AnimalUse {
   @minLength(1)
   @maxLength(9)
   @UI.widget(Rendering.Widget.Text)
-  @UI.enabledWhen(AnimalUse.used, true)
+  @UI.enabled(When<Is<AnimalUse.used, "eq", true>>)
   assuranceNumber?: string;
 }
 
@@ -160,8 +160,8 @@ model EnvironmentalImpact {
   @minLength(1)
   @maxLength(55)
   @UI.widget(Rendering.Widget.Text)
-  @UI.enabledWhen(EnvironmentalImpact.answer, true)
-  @Validation.requiredWhen(EnvironmentalImpact.answer, true)
+  @UI.enabled(When<Is<EnvironmentalImpact.answer, "eq", true>>)
+  @Validation.required(When<Is<EnvironmentalImpact.answer, "eq", true>>)
   explanation?: string;
 
   assessmentOrExemption?: AssessmentOrExemption;
@@ -177,7 +177,7 @@ model AssessmentOrExemption {
   @minLength(1)
   @maxLength(55)
   @UI.widget(Rendering.Widget.Text)
-  @UI.enabledWhen(AssessmentOrExemption.answer, true)
+  @UI.enabled(When<Is<AssessmentOrExemption.answer, "eq", true>>)
   explanation?: string;
 }
 
@@ -191,8 +191,8 @@ model HistoricSite {
   @minLength(1)
   @maxLength(55)
   @UI.widget(Rendering.Widget.Text)
-  @UI.enabledWhen(HistoricSite.answer, true)
-  @Validation.requiredWhen(HistoricSite.answer, true)
+  @UI.enabled(When<Is<HistoricSite.answer, "eq", true>>)
+  @Validation.required(When<Is<HistoricSite.answer, "eq", true>>)
   explanation?: string;
 }
 
@@ -206,8 +206,8 @@ model InternationalActivities {
   @minLength(1)
   @maxLength(55)
   @UI.widget(Rendering.Widget.Text)
-  @UI.enabledWhen(InternationalActivities.answer, true)
-  @Validation.requiredWhen(InternationalActivities.answer, true)
+  @UI.enabled(When<Is<InternationalActivities.answer, "eq", true>>)
+  @Validation.required(When<Is<InternationalActivities.answer, "eq", true>>)
   countries?: string;
 
   /** Enter an explanation for involvement with outside entities (optional). */

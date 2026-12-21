@@ -48,68 +48,68 @@ model CivilService {
 
   /** Select 1st project Fiscal Year. */
   @UI.label("Fiscal Year 1")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.Select)
   fiscalYear1?: FiscalYear;
 
   /** Enter the number of FTE's for 1st project year. */
   @UI.label("NASA effort (FTE) for fiscal year 1")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   fullTimeEquivalents1?: FullTimeEquivalents;
 
   /** Select 2nd project Fiscal Year. */
   @UI.label("Fiscal Year 2")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.Select)
   fiscalYear2?: FiscalYear;
 
   /** Enter the number of FTE's for 2nd project year. */
   @UI.label("NASA effort (FTE) for fiscal year 2")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   fullTimeEquivalents2?: FullTimeEquivalents;
 
   /** Select 3rd project Fiscal Year. */
   @UI.label("Fiscal Year 3")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.Select)
   fiscalYear3?: FiscalYear;
 
   /** Enter the number of FTE's for 3rd project year. */
   @UI.label("NASA effort (FTE) for fiscal year 3")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   fullTimeEquivalents3?: FullTimeEquivalents;
 
   /** Select 4th project Fiscal Year. */
   @UI.label("Fiscal Year 4")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.Select)
   fiscalYear4?: FiscalYear;
 
   /** Enter the number of FTE's for 4th project year. */
   @UI.label("NASA effort (FTE) for fiscal year 4")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   fullTimeEquivalents4?: FullTimeEquivalents;
 
   /** Select 5th project Fiscal Year. */
   @UI.label("Fiscal Year 5")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.Select)
   fiscalYear5?: FiscalYear;
 
   /** Enter the number of FTE's for 5th project year. */
   @UI.label("NASA effort (FTE) for fiscal year 5")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   fullTimeEquivalents5?: FullTimeEquivalents;
 
   /** Select 6th project Fiscal Year. */
   @UI.label("Fiscal Year 6")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.Select)
   fiscalYear6?: FiscalYear;
 
   /** Enter the number of FTE's for 6th project year. */
   @UI.label("NASA effort (FTE) for fiscal year 6")
-  @UI.enabledWhen(CivilService.answer, true)
+  @UI.enabled(When<Is<CivilService.answer, "eq", true>>)
   fullTimeEquivalents6?: FullTimeEquivalents;
 }
 
@@ -143,8 +143,8 @@ model HistoricImpact {
 
   /** Enter the explanation. */
   @UI.label("2.a. If Yes, please explain")
-  @UI.enabledWhen(HistoricImpact.answer, true)
-  @Validation.requiredWhen(HistoricImpact.answer, true)
+  @UI.enabled(When<Is<HistoricImpact.answer, "eq", true>>)
+  @Validation.required(When<Is<HistoricImpact.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.TextArea)
   @minLength(1)
   @maxLength(2000)
@@ -165,12 +165,11 @@ model InternationalParticipation {
 
   /** If the project involves international participation, select at least one. */
   @UI.label("3.a. International participation role")
-  @UI.enabledWhen(InternationalParticipation.answer, true)
-  @Validation.requiredWhen(InternationalParticipation.answer, true)
-  @Validation.constraintsWhen(
-    InternationalParticipation.answer,
-    true,
-    #{ minItems: 1 }
+  @UI.enabled(When<Is<InternationalParticipation.answer, "eq", true>>)
+  @Validation.required(When<Is<InternationalParticipation.answer, "eq", true>>)
+  @Validation.constraints(
+    #{ minItems: 1 },
+    When<Is<InternationalParticipation.answer, "eq", true>>
   )
   @maxItems(5)
   @JsonSchema.extension("uniqueItems", true)
@@ -179,8 +178,8 @@ model InternationalParticipation {
 
   /** Enter the explanation. */
   @UI.label("3.b. If Yes, please explain")
-  @UI.enabledWhen(InternationalParticipation.answer, true)
-  @Validation.requiredWhen(InternationalParticipation.answer, true)
+  @UI.enabled(When<Is<InternationalParticipation.answer, "eq", true>>)
+  @Validation.required(When<Is<InternationalParticipation.answer, "eq", true>>)
   @UI.widget(Rendering.Widget.TextArea)
   @minLength(1)
   @maxLength(2000)

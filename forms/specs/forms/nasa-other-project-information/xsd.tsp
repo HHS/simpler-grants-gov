@@ -33,21 +33,21 @@ enum Namespaces {
 @name("NASA_OtherProjectInformation")
 @ns(Namespaces.NASA_OtherProjectInformation)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NASA_OtherProjectInformation-V1.0.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
-  @Mapping.from(grantsGovXml, Form.civilService)
+  @Mapping.from(Form.civilService)
   @name("NASACivilServicePersonnel")
   nasaCivilServicePersonnel: NASACivilServicePersonnel;
 
-  @Mapping.from(grantsGovXml, Form.historicImpact)
+  @Mapping.from(Form.historicImpact)
   @name("HistoricImpact")
   historicImpact: HistoricImpactElements;
 
-  @Mapping.from(grantsGovXml, Form.projectInternationalParticipation)
+  @Mapping.from(Form.projectInternationalParticipation)
   @name("InternationalParticipation")
   internationalParticipation: InternationalParticipationElements;
 
-  @Mapping.from(grantsGovXml, Form.programSpecificData)
+  @Mapping.from(Form.programSpecificData)
   @name("PSDataAttach")
   programSpecificData?: Att.AttachedFileDataType;
 
@@ -65,164 +65,214 @@ model Root {
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model NASACivilServicePersonnel {
-  @Mapping.from(grantsGovXml, CivilService.answer)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(Transform<Transformation.booleanToYesNo, CivilService.answer>)
   @name("CivilServicePersonnel")
   answer: string;
 
-  @Mapping.when(CivilService.answer, Operator.equals, true)
   @name("FYFTE1")
   year1?: FiscalYearEffort1;
 
-  @Mapping.when(CivilService.answer, Operator.equals, true)
   @name("FYFTE2")
   year2?: FiscalYearEffort2;
 
-  @Mapping.when(CivilService.answer, Operator.equals, true)
   @name("FYFTE3")
   year3?: FiscalYearEffort3;
 
-  @Mapping.when(CivilService.answer, Operator.equals, true)
   @name("FYFTE4")
   year4?: FiscalYearEffort4;
 
-  @Mapping.when(CivilService.answer, Operator.equals, true)
   @name("FYFTE5")
   year5?: FiscalYearEffort5;
 
-  @Mapping.when(CivilService.answer, Operator.equals, true)
   @name("FYFTE6")
   year6?: FiscalYearEffort6;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model FiscalYearEffort1 {
-  @Mapping.from(grantsGovXml, CivilService.fiscalYear1)
+  @Mapping.from(
+    CivilService.fiscalYear1,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FY1")
   fiscalYear?: string;
 
-  @Mapping.from(grantsGovXml, CivilService.fullTimeEquivalents1)
+  @Mapping.from(
+    CivilService.fullTimeEquivalents1,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FTE1")
   fullTimeEquivalents?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model FiscalYearEffort2 {
-  @Mapping.from(grantsGovXml, CivilService.fiscalYear2)
+  @Mapping.from(
+    CivilService.fiscalYear2,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FY2")
   fiscalYear?: string;
 
-  @Mapping.from(grantsGovXml, CivilService.fullTimeEquivalents2)
+  @Mapping.from(
+    CivilService.fullTimeEquivalents2,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FTE2")
   fullTimeEquivalents?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model FiscalYearEffort3 {
-  @Mapping.from(grantsGovXml, CivilService.fiscalYear3)
+  @Mapping.from(
+    CivilService.fiscalYear3,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FY3")
   fiscalYear?: string;
 
-  @Mapping.from(grantsGovXml, CivilService.fullTimeEquivalents3)
+  @Mapping.from(
+    CivilService.fullTimeEquivalents3,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FTE3")
   fullTimeEquivalents?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model FiscalYearEffort4 {
-  @Mapping.from(grantsGovXml, CivilService.fiscalYear4)
+  @Mapping.from(
+    CivilService.fiscalYear4,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FY4")
   fiscalYear?: string;
 
-  @Mapping.from(grantsGovXml, CivilService.fullTimeEquivalents4)
+  @Mapping.from(
+    CivilService.fullTimeEquivalents4,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FTE4")
   fullTimeEquivalents?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model FiscalYearEffort5 {
-  @Mapping.from(grantsGovXml, CivilService.fiscalYear5)
+  @Mapping.from(
+    CivilService.fiscalYear5,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FY5")
   fiscalYear?: string;
 
-  @Mapping.from(grantsGovXml, CivilService.fullTimeEquivalents5)
+  @Mapping.from(
+    CivilService.fullTimeEquivalents5,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FTE5")
   fullTimeEquivalents?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model FiscalYearEffort6 {
-  @Mapping.from(grantsGovXml, CivilService.fiscalYear6)
+  @Mapping.from(
+    CivilService.fiscalYear6,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FY6")
   fiscalYear?: string;
 
-  @Mapping.from(grantsGovXml, CivilService.fullTimeEquivalents6)
+  @Mapping.from(
+    CivilService.fullTimeEquivalents6,
+    When<Is<CivilService.answer, "eq", true>>
+  )
   @name("FTE6")
   fullTimeEquivalents?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model HistoricImpactElements {
-  @Mapping.from(grantsGovXml, HistoricImpact.answer)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(Transform<Transformation.booleanToYesNo, HistoricImpact.answer>)
   @name("HistoricImpactQ")
   answer: string;
 
-  @Mapping.from(grantsGovXml, HistoricImpact.explanation)
-  @Mapping.when(HistoricImpact.answer, Operator.equals, true)
+  @Mapping.from(
+    HistoricImpact.explanation,
+    When<Is<HistoricImpact.answer, "eq", true>>
+  )
   @name("HistoricImpactEx")
   explanation?: string;
 }
 
 @ns(Namespaces.NASA_OtherProjectInformation)
 model InternationalParticipationElements {
-  @Mapping.from(grantsGovXml, InternationalParticipation.answer)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, InternationalParticipation.answer>
+  )
   @name("InternationalParticipationQ")
   answer: string;
 
-  @Mapping.when(InternationalParticipation.answer, Operator.equals, true)
-  @Mapping.when(InternationalParticipation.roles, Operator.contains, "PI")
+  @Mapping.from(
+    "Y: Yes",
+    When<And<[
+      Is<InternationalParticipation.answer, "eq", true>,
+      Is<"PI", "in", InternationalParticipation.roles>
+    ]>>
+  )
   @name("InternationalParticipationPI")
   principalInvestigator?: "Y: Yes";
 
-  @Mapping.when(InternationalParticipation.answer, Operator.equals, true)
-  @Mapping.when(InternationalParticipation.roles, Operator.contains, "Co-I")
+  @Mapping.from(
+    "Y: Yes",
+    When<And<[
+      Is<InternationalParticipation.answer, "eq", true>,
+      Is<"Co-I", "in", InternationalParticipation.roles>
+    ]>>
+  )
   @name("InternationalParticipationCo-I")
   coInvestigator?: "Y: Yes";
 
-  @Mapping.when(InternationalParticipation.answer, Operator.equals, true)
-  @Mapping.when(
-    InternationalParticipation.roles,
-    Operator.contains,
-    "Collaborator"
+  @Mapping.from(
+    "Y: Yes",
+    When<And<[
+      Is<InternationalParticipation.answer, "eq", true>,
+      Is<"Collaborator", "in", InternationalParticipation.roles>
+    ]>>
   )
   @name("InternationalParticipationCollaborator")
   collaborator?: "Y: Yes";
 
-  @Mapping.when(InternationalParticipation.answer, Operator.equals, true)
-  @Mapping.when(
-    InternationalParticipation.roles,
-    Operator.contains,
-    "Equipment"
+  @Mapping.from(
+    "Y: Yes",
+    When<And<[
+      Is<InternationalParticipation.answer, "eq", true>,
+      Is<"Equipment", "in", InternationalParticipation.roles>
+    ]>>
   )
   @name("InternationalParticipationEquipment")
   equipment?: "Y: Yes";
 
-  @Mapping.when(InternationalParticipation.answer, Operator.equals, true)
-  @Mapping.when(InternationalParticipation.roles, Operator.contains, "Facility")
+  @Mapping.from(
+    "Y: Yes",
+    When<And<[
+      Is<InternationalParticipation.answer, "eq", true>,
+      Is<"Facility", "in", InternationalParticipation.roles>
+    ]>>
+  )
   @name("InternationalParticipationFacility")
   facility?: "Y: Yes";
 
-  @Mapping.from(grantsGovXml, InternationalParticipation.explanation)
-  @Mapping.when(InternationalParticipation.answer, Operator.equals, true)
+  @Mapping.from(
+    InternationalParticipation.explanation,
+    When<Is<InternationalParticipation.answer, "eq", true>>
+  )
   @name("InternationalParticipatioEx")
   explanation?: string;
 }
 
 @ns(Namespaces.att)
 model Appendices {
-  @Mapping.from(grantsGovXml, Form.appendices)
+  @Mapping.from(Form.appendices)
   @name("AttachedFile")
   @maxItems(100)
   attachedFile?: Att.AttachedFileDataType[];
@@ -230,7 +280,7 @@ model Appendices {
 
 @ns(Namespaces.att)
 model EndorsementLetters {
-  @Mapping.from(grantsGovXml, Form.endorsementLetters)
+  @Mapping.from(Form.endorsementLetters)
   @name("AttachedFile")
   @maxItems(100)
   attachedFile?: Att.AttachedFileDataType[];
@@ -238,7 +288,7 @@ model EndorsementLetters {
 
 @ns(Namespaces.att)
 model IrbAndAcucLetters {
-  @Mapping.from(grantsGovXml, Form.irbAndAcucLetters)
+  @Mapping.from(Form.irbAndAcucLetters)
   @name("AttachedFile")
   @maxItems(100)
   attachedFile?: Att.AttachedFileDataType[];

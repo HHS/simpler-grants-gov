@@ -107,8 +107,8 @@ export function rewriteValue(node: Json): Value {
       return {
         $when: {
           condition: rewriteCondition(arg.condition),
-          then: rewriteBranch(arg.then),
-          ...(arg.else === undefined ? {} : { else: rewriteBranch(arg.else) }),
+          then: rewriteValue(arg.then),
+          ...(arg.else === undefined ? {} : { else: rewriteValue(arg.else) }),
         },
       };
     case undefined:
@@ -117,7 +117,7 @@ export function rewriteValue(node: Json): Value {
   throw new Unwritable(`uses ${name ?? JSON.stringify(node)}`);
 }
 
-/** Return a `$when` or `$match` branch: a plain string, number, or boolean stays as is. */
+/** Return a `$match` default: a plain string, number, or boolean stays as is. */
 function rewriteBranch(node: Json): Branch {
   return isScalar(node) ? node : rewriteValue(node);
 }
