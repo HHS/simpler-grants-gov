@@ -1,5 +1,6 @@
 import "simpler-forms";
 
+import "#common-model/mappings.tsp";
 import "#mapping/targets.tsp";
 
 import "./form.tsp";
@@ -19,6 +20,9 @@ model SF424Short {
 
   @Mapping.from(F.SF424Short.project)
   project?: Project;
+
+  @Mapping.from(F.SF424Short.contacts)
+  contacts?: Contacts;
 }
 
 model Applicant {
@@ -33,5 +37,18 @@ model ApplicantOrganization {
 
 model Project {
   @Mapping.from(F.ShortProject.title)
+  title?: string;
+}
+
+model Contacts {
+  @Mapping.from(F.ShortContacts.authorizedRepresentative)
+  authorizedRepresentative?: Contact;
+}
+
+model Contact {
+  @Mapping.from(F.ShortRepresentative.name)
+  name?: Common.Name;
+
+  @Mapping.from(F.ShortRepresentative.title)
   title?: string;
 }
