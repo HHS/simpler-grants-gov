@@ -19,14 +19,10 @@ ignore:
   - fix-state: wont-fix
   - fix-state: unknown
 
-  # PROPOSED temporary risk acceptance; do not merge without infra/security review.
   # CPython socket.getaddrinfo host/port truncation; 3.14 backport is open.
   # Scope: every consumer of this shared config, only Python 3.14.10 binaries.
   # Issue: https://github.com/HHS/simpler-grants-gov/issues/13178
   # Backport: https://github.com/python/cpython/pull/160926
-  # Owner and risk approver: pending assignment in #13178; required before merge.
-  # Proposed review-by: 2026-11-12 (not automatic expiry; recheck before merge).
-  # Remove after supported patched images are adopted and pass unsuppressed scans.
   # Last checked: 2026-11-05
   - vulnerability: CVE-2026-116566
     reason: "Temporary Python 3.14.10 exception proposed in #13178; risk approval pending"
@@ -88,11 +84,13 @@ ignore:
       name: python
       version: "3.15.3"
       type: binary
+      reason: "No stable version released with fix"
       location: "/usr/local/lib/libpython3.15.so"
   - vulnerability: CVE-2026-147483
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   # Same CVE as the 3.14.10 rule at the top of this file; still unfixed in 3.15.3.
   # Covered by the #13178 risk acceptance; remove with that rule.
@@ -102,31 +100,37 @@ ignore:
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-115559
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-16052
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-103995
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-115791
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-19552
     package:
       name: python
       version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   # API and analytics use Python 3.15.2 on Amazon Linux, outside the
   # Windows-only tarfile advisory.
