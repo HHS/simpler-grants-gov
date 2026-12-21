@@ -13,7 +13,9 @@ model PersonalDataLayout {
   directors: {
     @UI.field(PersonalData.projectDirector)
     projectDirector: {
-      @UI.flatten name: Director.name;
+      @UI.flatten
+      @UI.field(Director.name)
+      name: CommonModel.PrefillHelp.Locked.ProjectDirectorNameLayout;
     };
 
     @UI.field(PersonalData.coProjectDirectors)

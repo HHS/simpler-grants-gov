@@ -1,5 +1,5 @@
 import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
-import { SHARED_HELP } from "./common.ts";
+import { PREFILLED_HELP, SHARED_HELP } from "./common.ts";
 
 const choice: Recorded = {
   category: "intentional",
@@ -70,32 +70,32 @@ export const DIFF: FormDiff = {
     },
     differingHelp: {
       "01-01": {
-        ...SHARED_HELP,
-        plan: "Enter the prefix.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's prefix.",
         source:
           "Enter the prefix (e.g., Mr., Mrs., Rev.) for the name of the PD/PI. Pre-populated from SF 424 R&R.",
       },
       "01-02": {
-        ...SHARED_HELP,
-        plan: "Enter the first name.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's first name.",
         source:
           "Enter the first (given) name of the PD/PI. This field is required. Pre-populated from SF 424 R&R.",
       },
       "01-03": {
-        ...SHARED_HELP,
-        plan: "Enter the middle name.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's middle name.",
         source:
           "Enter the middle name of the PD/PI. Pre-populated from SF 424 R&R.",
       },
       "01-04": {
-        ...SHARED_HELP,
-        plan: "Enter the last name.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's last name.",
         source:
           "Enter the last (family) name of the PD/PI. This field is required. Pre-populated from SF-424 R&R.",
       },
       "01-05": {
-        ...SHARED_HELP,
-        plan: "Enter the suffix.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's suffix.",
         source:
           "Enter the suffix (e.g., Jr, Sr, PhD) for the name of the PD/PI. Pre-populated from SF 424 R&R.",
       },

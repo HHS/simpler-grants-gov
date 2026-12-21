@@ -12,6 +12,7 @@
               "scope": "#/properties/project_director/properties/name/properties/prefix",
               "label": "Prefix",
               "options": {
+                "description": "Pre-populated from the Application cover sheet. The PD/PI's prefix.",
                 "readonly": true
               }
             },
@@ -20,6 +21,7 @@
               "scope": "#/properties/project_director/properties/name/properties/first_name",
               "label": "First Name",
               "options": {
+                "description": "Pre-populated from the Application cover sheet. The PD/PI's first name.",
                 "readonly": true
               }
             },
@@ -28,6 +30,7 @@
               "scope": "#/properties/project_director/properties/name/properties/middle_name",
               "label": "Middle Name",
               "options": {
+                "description": "Pre-populated from the Application cover sheet. The PD/PI's middle name.",
                 "readonly": true
               }
             },
@@ -36,6 +39,7 @@
               "scope": "#/properties/project_director/properties/name/properties/last_name",
               "label": "Last Name",
               "options": {
+                "description": "Pre-populated from the Application cover sheet. The PD/PI's last name.",
                 "readonly": true
               }
             },
@@ -44,6 +48,7 @@
               "scope": "#/properties/project_director/properties/name/properties/suffix",
               "label": "Suffix",
               "options": {
+                "description": "Pre-populated from the Application cover sheet. The PD/PI's suffix.",
                 "readonly": true
               }
             },
