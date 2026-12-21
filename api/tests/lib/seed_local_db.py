@@ -20,6 +20,10 @@ from src.form_schema.forms import (
     get_forms_for_all_forms_competition,
     init_form_registry,
 )
+from src.task.opportunities.build_automatic_opportunities import (
+    PREFILL_COVER_SHEETS,
+    forms_that_prefill_from,
+)
 from src.util.local import error_if_not_local
 from tests.lib.seed_agencies import _build_agencies
 from tests.lib.seed_agencies_and_users import _build_agencies_and_users
@@ -1014,6 +1018,47 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
                 CompetitionOpenToApplicant.ORGANIZATION,
             ],
         )
+
+        if sgg_agency:
+            competition.opportunity.agency_code = "SGG"
+            competition.opportunity.agency_id = sgg_agency.agency_id
+
+        for aln in competition.opportunity.opportunity_assistance_listings:
+            aln.assistance_listing_number = "10.960"
+            aln.program_title = "Technical Agricultural Assistance"
+
+        db_session.flush()
+
+    _build_prefill_competitions(db_session, forms, sgg_agency)
+
+
+def _build_prefill_competitions(
+    db_session: db.Session, forms: dict[str, Form], sgg_agency: Agency | None
+) -> None:
+    """Create the E2E-PREFILL-* opportunities that build_automatic_opportunities.py creates:
+    one for each generated cover sheet, with every form that prefills from it."""
+    for prefix, cover_sheet in PREFILL_COVER_SHEETS:
+        title = f"E2E prefill from {cover_sheet.form_name}"
+        dependent_ids = forms_that_prefill_from(cover_sheet, list(forms.values()))
+        form_requirements = [(cover_sheet, True)] + [
+            (form, False) for form in forms.values() if form.form_id in dependent_ids
+        ]
+        for form, is_required in form_requirements:
+            competition = _build_seeded_competition_for_form(
+                db_session,
+                form,
+                opportunity_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS, f"simpler-grants-gov.prefill.{cover_sheet.form_id}"
+                ),
+                opportunity_number=f"E2E-PREFILL-{prefix}",
+                opportunity_title=title,
+                competition_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS,
+                    f"simpler-grants-gov.prefill-competition.{cover_sheet.form_id}",
+                ),
+                competition_title=title,
+                is_required=is_required,
+            )
 
         if sgg_agency:
             competition.opportunity.agency_code = "SGG"

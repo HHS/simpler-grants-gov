@@ -1,3 +1,4 @@
+import dataclasses
 import uuid
 from copy import deepcopy
 
@@ -8,11 +9,15 @@ from sqlalchemy import select
 from src.db.models.opportunity_models import Opportunity
 from src.form_schema.forms import (
     BudgetNarrativeAttachment_v1_2,
+    KeyContactsGenerated_v2_0,
     ProjectAbstractSummary_v2_0,
     ProjectNarrativeAttachment_v1_2,
+    RRKeyPersonGenerated_v3_0,
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
+    SF424RRGenerated_v5_0,
+    SF424ShortGenerated_v3_0,
     SFLLL_v2_0,
     get_active_forms,
 )
@@ -22,6 +27,7 @@ from src.task.opportunities.build_automatic_opportunities import (
     BuildAutomaticOpportunitiesTask,
     build_competition_title,
     build_public_competition_id,
+    forms_that_prefill_from,
 )
 
 # These are forms that we use in the build logic
@@ -64,7 +70,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
 
     # Grab the opportunities created from the task itself
     opportunities = task.opportunities
-    assert len(opportunities) == 80
+    assert len(opportunities) == 84
 
     # Figure out the forms we added to each opportunity
     opp_form_ids_for_opps = set()
@@ -81,7 +87,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # There should also be one opportunity with every form
     assert all_form_ids in opp_form_ids_for_opps
 
-    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 80
+    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 84
     assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 0
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
 
@@ -111,7 +117,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     assert len(task.opportunities) == 0
 
     assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 0
-    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 80
+    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 84
     # Nothing is missing, so nothing is backfilled or changed
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
     assert [c.public_competition_id for c in competitions] == public_competition_ids
@@ -368,3 +374,29 @@ def test_does_not_work_in_prod(db_session, monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "prod")
     with pytest.raises(Exception, match="This task is not meant to be run in production"):
         BuildAutomaticOpportunitiesTask(db_session).run()
+
+
+# Build the dependents here, because the forms in the registry gain prefill sources in later PRs
+KEY_CONTACTS = dataclasses.replace(
+    KeyContactsGenerated_v2_0,
+    prefill_sources=[SF424RRGenerated_v5_0.form_id, SF424ShortGenerated_v3_0.form_id],
+)
+KEY_PERSON = dataclasses.replace(
+    RRKeyPersonGenerated_v3_0, prefill_sources=[SF424RRGenerated_v5_0.form_id]
+)
+
+
+@pytest.mark.parametrize(
+    "cover_sheet,expected",
+    [
+        pytest.param(
+            SF424RRGenerated_v5_0,
+            [KEY_CONTACTS.form_id, KEY_PERSON.form_id],
+            id="SF-424 R&R",
+        ),
+        pytest.param(SF424ShortGenerated_v3_0, [KEY_CONTACTS.form_id], id="SF-424 Short"),
+    ],
+)
+def test_forms_that_prefill_from_cover_sheet(cover_sheet, expected):
+    forms = [KEY_CONTACTS, KEY_PERSON, SF424_v4_0]
+    assert forms_that_prefill_from(cover_sheet, forms) == expected
