@@ -1,9 +1,11 @@
 import path from "path";
+import { withoutPrefilledFields } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type {
   FieldType,
   FormFillFieldDefinitions,
 } from "tests/e2e/utils/common/types";
 import type { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
+import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
 // Shared by the Senior/Key Person forms generated from forms/specs. Each person's answers
 // sit under the same paths, e.g. principal_investigator--name--first_name or
@@ -137,4 +139,62 @@ export function principalInvestigatorRequiredErrors(
     fieldId: `principal_investigator--${field}`,
     message: `${title} is required`,
   }));
+}
+
+/**
+ * The PD/PI's answers that prefill copies from the SF-424 (R&R) project director, as the
+ * SF-424 (R&R) happy-path test data fills them.
+ */
+const PREFILLED_PRINCIPAL_INVESTIGATOR: Record<string, string | RegExp> = {
+  "name--prefix": "Dr.",
+  "name--first_name": /^PD FIRST \d+$/,
+  "name--middle_name": "M",
+  "name--last_name": /^PD LAST \d+$/,
+  "name--suffix": "Jr.",
+  title: "PD TITLE",
+  organization_name: "PD ORGANIZATION",
+  department: "PD DEPARTMENT",
+  division: "PD DIVISION",
+  "address--street1": "PD STREET",
+  "address--street2": "Suite 100",
+  "address--city": "Boston",
+  "address--county": "Suffolk",
+  "address--zip_code": "02108-1234",
+  phone: "6175550100",
+  fax: "6175550199",
+  email: "simpler-grants-e2e-tester@navapbc.com",
+};
+
+/** Prefilled PD/PI dropdowns. The print view has no test ID for a dropdown, so specs skip them. */
+const PREFILLED_PRINCIPAL_INVESTIGATOR_DROPDOWNS = [
+  "address--state",
+  "address--country",
+];
+
+/**
+ * The expected prefilled PD/PI answers for a Senior/Key Person form on E2E-PREFILL-SF424RR,
+ * and a test data builder that leaves them out. Prefill locks them, so a spec can't fill
+ * them.
+ */
+export function prefilledPrincipalInvestigator(
+  buildTestData: (suffix: number) => Record<string, string>,
+): Pick<
+  PrintViewFormData,
+  "expectedPrepopulatedFields" | "prefilledFields" | "buildTestData"
+> {
+  const person = (field: string) => `principal_investigator--${field}`;
+  const prefilledFields = [
+    ...Object.keys(PREFILLED_PRINCIPAL_INVESTIGATOR),
+    ...PREFILLED_PRINCIPAL_INVESTIGATOR_DROPDOWNS,
+  ].map(person);
+  return {
+    expectedPrepopulatedFields: Object.fromEntries(
+      Object.entries(PREFILLED_PRINCIPAL_INVESTIGATOR).map(([field, value]) => [
+        person(field),
+        value,
+      ]),
+    ),
+    prefilledFields,
+    buildTestData: withoutPrefilledFields(buildTestData, prefilledFields),
+  };
 }
