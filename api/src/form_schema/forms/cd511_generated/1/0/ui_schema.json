@@ -39,7 +39,16 @@
         {
           "type": "Control",
           "scope": "#/properties/organization_name",
-          "label": "Name of Applicant"
+          "label": "Name of Applicant",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -85,7 +94,16 @@
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/title",
-          "label": "Title"
+          "label": "Title",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         }
       ],
       "label": "2. Contact Person"

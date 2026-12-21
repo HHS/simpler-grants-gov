@@ -1,5 +1,5 @@
 import type { FormDiff } from "../harness/model.ts";
-import { FORWARD_POPULATED } from "./attestation.ts";
+import { coverSheetFlag, PREFILLED } from "./attestation.ts";
 import { SHARED_HELP } from "./common.ts";
 
 export const DIFF: FormDiff = {
@@ -13,7 +13,7 @@ export const DIFF: FormDiff = {
           "Completed by Grants.gov upon submission. This is a required field.",
       },
       "1-13": {
-        ...FORWARD_POPULATED,
+        ...PREFILLED,
         plan: "Enter the position title.",
         source:
           "Pre-populated from the Application cover sheet. This is a required field.",
@@ -37,4 +37,5 @@ export const DIFF: FormDiff = {
       },
     },
   },
+  ...coverSheetFlag,
 };

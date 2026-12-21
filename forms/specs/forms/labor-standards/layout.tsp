@@ -23,6 +23,9 @@ model LaborStandardsLayout {
   @UI.label("Assurances as to Labor Standards")
   institution: {
     organizationName: LaborStandards.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: LaborStandards.coverSheetHasOrgName;
   };
 
   /**

@@ -1,5 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { FORWARD_POPULATED } from "./attestation.ts";
+import { coverSheetFlag, PREFILLED } from "./attestation.ts";
 import { SHARED_HELP } from "./common.ts";
 
 const COVER_SHEET = "Pre-populated from the Application cover sheet.";
@@ -7,7 +7,7 @@ const REQUIRED = " This field is required.";
 
 /** Help for an answer Grants.gov copies from the SF-424, pinned word for word. */
 const forwardPopulated = (plan: string, required: boolean): Pinned => ({
-  ...FORWARD_POPULATED,
+  ...PREFILLED,
   plan,
   source: required ? COVER_SHEET + REQUIRED : COVER_SHEET,
 });
@@ -36,4 +36,5 @@ export const DIFF: FormDiff = {
       "5-2": submitted,
     },
   },
+  ...coverSheetFlag,
 };

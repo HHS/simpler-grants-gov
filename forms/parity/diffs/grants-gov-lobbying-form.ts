@@ -1,11 +1,11 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { FORWARD_POPULATED, PAPER_COPY_HELP } from "./attestation.ts";
+import { coverSheetFlag, PAPER_COPY_HELP, PREFILLED } from "./attestation.ts";
 
 const SF_424 = "Pre-populated from the SF 424.";
 
 /** Help for an answer Grants.gov copies from the SF-424, pinned word for word. */
 const forwardPopulated = (plan: string, source: string): Pinned => ({
-  ...FORWARD_POPULATED,
+  ...PREFILLED,
   plan,
   source: `${SF_424} ${source}`,
 });
@@ -57,4 +57,5 @@ export const DIFF: FormDiff = {
       },
     },
   },
+  ...coverSheetFlag,
 };

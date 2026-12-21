@@ -24,6 +24,10 @@ model AD3030Layout {
   @UI.label("Part A - Applicant")
   applicant: {
     organizationName: AD3030.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: AD3030.coverSheetHasOrgName;
+
     applicantAddress: AD3030.applicantAddress;
     taxIdNumber: AD3030.taxIdNumber;
     applicantFelony: AD3030.applicantFelony;

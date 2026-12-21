@@ -34,6 +34,10 @@ model AD1047Layout {
   @UI.label("Certification")
   certification: {
     organizationName: AD1047.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: AD1047.coverSheetHasOrgName;
+
     projectName: AD1047.projectName;
   };
 
