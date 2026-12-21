@@ -23,13 +23,20 @@ const role = (role_id: string, role_name: string) => ({
   privileges: [],
 });
 
-describe("toManagedUserPermissions", () => {
-  const logContext = { organizationId: "org-1", userId: "user-1" };
+const user = {
+  user_id: "user-1",
+  email: "taylor@example.com",
+  profile: { first_name: "Taylor", middle_name: null, last_name: "Reed" },
+};
 
-  it("returns the base role ID and name", () => {
+const logContext = { organizationId: "org-1", userId: "user-1" };
+
+describe("toManagedUserPermissions", () => {
+  it("returns the user's name and base role", () => {
     expect(
       toManagedUserPermissions(
         {
+          user,
           roles: [
             role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
             role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
@@ -40,6 +47,7 @@ describe("toManagedUserPermissions", () => {
         logContext,
       ),
     ).toEqual({
+      name: "Taylor Reed",
       baseRoleId: ORG_COLLABORATOR_ROLE_ID,
       roleName: "Collaborator",
       isExternal: false,
@@ -48,10 +56,25 @@ describe("toManagedUserPermissions", () => {
     });
   });
 
+  it("falls back to the user's email when they have no profile", () => {
+    expect(
+      toManagedUserPermissions(
+        {
+          user: { ...user, profile: null },
+          roles: [role(ORG_COLLABORATOR_ROLE_ID, "Collaborator")],
+          individual_application_roles: [],
+          is_external: false,
+        },
+        logContext,
+      ).name,
+    ).toBe("taylor@example.com");
+  });
+
   it("loads limited access when Submit is the only granular role granted organization-wide", () => {
     expect(
       toManagedUserPermissions(
         {
+          user,
           roles: [
             role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
             role(SUBMIT_APPLICATIONS_ROLE_ID, "Submit Applications"),
@@ -79,6 +102,7 @@ describe("toManagedUserPermissions", () => {
     expect(
       toManagedUserPermissions(
         {
+          user,
           roles: [
             role(ORG_COLLABORATOR_ROLE_ID, "Collaborator"),
             role(VIEW_APPLICATIONS_ROLE_ID, "View Applications"),
