@@ -3,13 +3,17 @@ import "simpler-forms";
 import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
+import "#forms/sf424-r-r/form.tsp";
 
 import "./examples.tsp";
 import "./fragments.tsp";
 
 using SimplerForms;
+using CommonModel;
 
 namespace Forms.RRPersonalData;
+
+alias Sources = Population.Sources;
 
 /** Voluntary demographic information for the project director and up to four co-directors. */
 @Sgg.sync(#{
@@ -29,8 +33,19 @@ namespace Forms.RRPersonalData;
   expirationDate: "2029-01-31",
 })
 @example(Examples.threeDirectors)
+@Sgg.priority(Forms.SF424Research.ResearchCover)
 model PersonalData {
   @UI.label("Project Director/Principal Investigator")
+  @UI.readOnly(Director.name)
+  @Populate.value(
+    Director.name,
+    Path<[
+      Sources.common,
+      Proposal.contacts,
+      Contacts.projectDirector,
+      Contact.name
+    ]>
+  )
   projectDirector: Director;
 
   @UI.label("Co-Project Director/Co-Principal Investigator")
