@@ -24,6 +24,10 @@
           "readOnly": true
         }
       }
+    },
+    "cover_sheet_has_org_name": {
+      "type": "boolean",
+      "description": "Whether the SF-424, R&R, or Mandatory cover sheet has the applicant's legal name."
     }
   },
   "required": [

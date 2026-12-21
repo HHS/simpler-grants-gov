@@ -74,6 +74,9 @@ model SF424DMandatoryLayout {
     title: Questions.Certifications.AssuranceSigner.title;
     organizationName: SF424DMandatory.organizationName;
 
+    @UI.omit
+    coverSheetHasOrgName: SF424DMandatory.coverSheetHasOrgName;
+
     @UI.label("Date Submitted")
     dateSigned: Questions.Certifications.AssuranceSigner.dateSigned;
   };
