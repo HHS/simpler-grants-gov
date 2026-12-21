@@ -15,6 +15,7 @@ using CommonModel;
 namespace Forms.SF424DMandatory;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -52,6 +53,7 @@ alias CoverSheetSignerTitle = Path<[
 )
 @Sgg.priority(Forms.SF424Regular.SF424, Forms.SF424Mandatory.SF424Mandatory)
 model SF424DMandatory {
+  @doc(Help.Applicant.name)
   @UI.label("Applicant Organization")
   @UI.readOnly(When<SF424DMandatory.coverSheetHasOrgName>)
   @Populate.value(CoverSheetOrgName, When<SF424DMandatory.coverSheetHasOrgName>)

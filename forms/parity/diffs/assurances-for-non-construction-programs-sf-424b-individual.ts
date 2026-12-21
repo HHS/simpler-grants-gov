@@ -14,9 +14,5 @@ export const DIFF = assuranceDiff(
     ],
     date: ["19-3", "Completed on submission to Grants.gov."],
   },
-  {
-    title: "Enter the position title.",
-    organization: "Enter the name of the applicant.",
-  },
-  { copied: false, formVersionIdentifier: false },
+  { formVersionIdentifier: false },
 );

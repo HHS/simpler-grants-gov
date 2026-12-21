@@ -92,4 +92,8 @@ namespace Editable {
   namespace Applicant {
     const name = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.";
   }
+
+  namespace AuthorizedRepresentative {
+    const title = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.";
+  }
 }

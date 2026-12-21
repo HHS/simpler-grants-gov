@@ -24,6 +24,9 @@
           "type": "Control",
           "scope": "#/properties/signer/properties/title",
           "label": "Title",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title."
+          },
           "rule": {
             "effect": "DISABLE",
             "condition": {
