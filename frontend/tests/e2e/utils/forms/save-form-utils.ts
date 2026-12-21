@@ -38,6 +38,10 @@ export async function saveForm(page: Page, expectErrors = false) {
   );
   await clickSaveButton(page);
   await saveResponse;
+  await expect(page.getByTestId(FORM_DEFAULTS.saveButtonTestId)).not.toHaveText(
+    /saving/i,
+    { timeout: SAVE_TIMEOUT },
+  );
 
   // Always check for form saved message, which appears for both validation
   // and successful saves. Use a generous timeout on staging — the save API
