@@ -8,6 +8,7 @@
           "$ref": "#/$defs/organization.name"
         }
       ],
+      "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
       "title": "Applicant's Organization"
     },
     "signer": {

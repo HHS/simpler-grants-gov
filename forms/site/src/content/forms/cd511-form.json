@@ -55,7 +55,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter legal name of applicant, which will undertake the assistance activity.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
           "constraints": "minLength 1, maxLength 60",
           "json_path": "organization_name",
           "xml_path": "CD511:OrganizationName"
@@ -100,7 +100,7 @@
           "required": false,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the prefix.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix.",
           "constraints": "minLength 1, maxLength 10",
           "json_path": "signer.name.prefix",
           "xml_path": "CD511:ContactName/globLib:PrefixName"
@@ -113,7 +113,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the first name.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name.",
           "constraints": "minLength 1, maxLength 35",
           "json_path": "signer.name.first_name",
           "xml_path": "CD511:ContactName/globLib:FirstName"
@@ -126,7 +126,7 @@
           "required": false,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the middle name.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name.",
           "constraints": "minLength 1, maxLength 25",
           "json_path": "signer.name.middle_name",
           "xml_path": "CD511:ContactName/globLib:MiddleName"
@@ -139,7 +139,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the last name.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name.",
           "constraints": "minLength 1, maxLength 60",
           "json_path": "signer.name.last_name",
           "xml_path": "CD511:ContactName/globLib:LastName"
@@ -152,7 +152,7 @@
           "required": false,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the suffix.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix.",
           "constraints": "minLength 1, maxLength 10",
           "json_path": "signer.name.suffix",
           "xml_path": "CD511:ContactName/globLib:SuffixName"
@@ -165,7 +165,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the position title.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.",
           "constraints": "minLength 1, maxLength 45",
           "json_path": "signer.title",
           "xml_path": "CD511:Title"

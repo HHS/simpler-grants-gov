@@ -17,6 +17,7 @@ using CommonModel;
 namespace Forms.AD1047;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -50,12 +51,13 @@ alias CoverSheetSignerTitle = Path<[
 @example(Examples.form, #{ title: "A university's certification" })
 @Sgg.priority(Forms.SF424Regular.SF424, Forms.SF424Research.ResearchCover)
 model AD1047 {
+  @doc(Help.Applicant.name)
   @UI.readOnly(When<AD1047.coverSheetHasOrgName>)
   @Populate.value(CoverSheetOrgName, When<AD1047.coverSheetHasOrgName>)
   organizationName: Questions.Organizations.OrgName;
 
   // Ask for the PR/Award Number or Project Name in one field.
-  /** Enter the PR/Award Number or Project Name. This field is required. */
+  /** Enter the PR/Award Number or Project Name. */
   @UI.label("PR/Award Number or Project Name")
   projectName: Questions.Projects.ProjectName;
 
