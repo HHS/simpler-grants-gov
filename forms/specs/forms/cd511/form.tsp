@@ -40,6 +40,14 @@ alias CoverSheetSignerTitle = Path<[
   Contact.title
 ]>;
 
+// Put a read-only rule on each part of the signer's name. A rule on the whole name doesn't reach
+// the parts that the layout flattens.
+alias Name = Questions.People.PersonName;
+alias SignerNamePart<Part extends Reflection.ModelProperty> = Path<[
+  Questions.Certifications.Signer.name,
+  Part
+]>;
+
 // The data only: how an applicant is shown it is `CD511Layout`, in layout.tsp.
 /** CD511 Form, Grants.gov version 1.1. */
 @Sgg.sync(#{
@@ -91,10 +99,14 @@ model CD511 {
   @UI.label("Project Name")
   projectName?: Questions.Projects.ProjectName;
 
+  @UI.readOnly(SignerNamePart<Name.prefix>, When<CD511.coverSheetHasOrgName>)
+  @UI.readOnly(SignerNamePart<Name.firstName>, When<CD511.coverSheetHasOrgName>)
   @UI.readOnly(
-    Questions.Certifications.Signer.name,
+    SignerNamePart<Name.middleName>,
     When<CD511.coverSheetHasOrgName>
   )
+  @UI.readOnly(SignerNamePart<Name.lastName>, When<CD511.coverSheetHasOrgName>)
+  @UI.readOnly(SignerNamePart<Name.suffix>, When<CD511.coverSheetHasOrgName>)
   @Populate.value(
     Questions.Certifications.Signer.name,
     CoverSheetSignerName,

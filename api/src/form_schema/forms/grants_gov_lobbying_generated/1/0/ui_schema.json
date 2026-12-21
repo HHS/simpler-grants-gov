@@ -38,6 +38,15 @@
           "label": "Prefix",
           "options": {
             "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
           }
         },
         {
@@ -46,6 +55,15 @@
           "label": "First Name",
           "options": {
             "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
           }
         },
         {
@@ -54,6 +72,15 @@
           "label": "Middle Name",
           "options": {
             "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
           }
         },
         {
@@ -62,6 +89,15 @@
           "label": "Last Name",
           "options": {
             "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
           }
         },
         {
@@ -70,6 +106,15 @@
           "label": "Suffix",
           "options": {
             "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
           }
         },
         {
