@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { axe } from "jest-axe";
 import SavedSearchQueries from "src/app/[locale]/(base)/workspace/saved-search-queries/page";
+import { InternalServerError, UnauthorizedError } from "src/errors";
 import { fakeSavedSearch } from "src/utils/testing/fixtures";
 import { localeParams, mockUseTranslations } from "src/utils/testing/intlMocks";
 
@@ -27,6 +28,15 @@ jest.mock("src/components/core/Breadcrumbs", () => ({
     mockBreadcrumbs(props);
     return <nav data-testid="mock-breadcrumbs" />;
   },
+}));
+
+jest.mock("src/components/core/UnauthenticatedMessage", () => ({
+  UnauthenticatedMessage: () => <div>SHARED SIGNED OUT MESSAGE</div>,
+}));
+
+jest.mock("src/components/core/GeneralErrorAlert", () => ({
+  __esModule: true,
+  default: () => <div>GENERAL ERROR</div>,
 }));
 
 const savedSearches = [
@@ -85,6 +95,32 @@ describe("Saved Searches page", () => {
     render(component);
 
     expect(screen.getByText("heading")).toBeInTheDocument();
+  });
+
+  it("renders the shared signed-out message when the API rejects the session", async () => {
+    mockFetchSavedSearchesPage.mockRejectedValueOnce(
+      new UnauthorizedError("unauthorized"),
+    );
+
+    const component = await SavedSearchQueries({ params: localeParams });
+    render(component);
+
+    expect(screen.getByText("SHARED SIGNED OUT MESSAGE")).toBeInTheDocument();
+    expect(screen.queryByText("GENERAL ERROR")).not.toBeInTheDocument();
+  });
+
+  it("still renders the general error for other failures", async () => {
+    mockFetchSavedSearchesPage.mockRejectedValueOnce(
+      new InternalServerError("server error"),
+    );
+
+    const component = await SavedSearchQueries({ params: localeParams });
+    render(component);
+
+    expect(screen.getByText("GENERAL ERROR")).toBeInTheDocument();
+    expect(
+      screen.queryByText("SHARED SIGNED OUT MESSAGE"),
+    ).not.toBeInTheDocument();
   });
 
   it("passes the correct breadcrumbs", async () => {

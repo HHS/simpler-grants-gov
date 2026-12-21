@@ -156,7 +156,13 @@ release-smoke-test: # Run the release image with ECS restrictions against the lo
 	@for i in $$(seq 1 30); do \
 	  if curl -fsS http://localhost:8091/health; then \
 	    echo; echo "Release image is healthy"; \
+	    status=$$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8091/user/login); \
 	    docker compose --profile release stop cms-release; \
+	    if [ "$$status" != 400 ]; then \
+	      echo "Expected 400 for an untrusted host name, got $$status"; \
+	      exit 1; \
+	    fi; \
+	    echo "Untrusted host names are rejected"; \
 	    exit 0; \
 	  fi; \
 	  sleep 2; \

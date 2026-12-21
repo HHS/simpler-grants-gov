@@ -1,7 +1,8 @@
 import { RJSFSchema } from "@rjsf/utils";
+import Ajv from "ajv";
 import { JSONSchema7 } from "json-schema";
 import mergeAllOf from "json-schema-merge-allof";
-import { isObject } from "lodash";
+import { get, isObject } from "lodash";
 import {
   FormattedFormValidationWarning,
   FormValidationWarning,
@@ -10,7 +11,10 @@ import {
   UiSchemaField,
   UiSchemaNode,
 } from "src/types/applyForm/types";
-import { extricateConditionalValidationRules } from "src/utils/applyForm/formSchemaProcessors";
+import {
+  ConditionalValidationRules,
+  extricateConditionalValidationRules,
+} from "src/utils/applyForm/formSchemaProcessors";
 import { formDataToObject } from "src/utils/formData/formDataToJson";
 import {
   FORM_DATA_NESTING_DELIMITER,
@@ -20,7 +24,34 @@ import {
 } from "src/utils/formData/formDataUtils";
 import { isBasicallyAnObject } from "src/utils/generalUtils";
 
+/** Optional arguments for buildWarningTree and findValidationErrors. */
+export type WarningContext = {
+  rootUiSchema?: UiSchema;
+  /** The if/then rules that processFormSchema removes from the schema. */
+  conditionalValidationRules?: ConditionalValidationRules;
+  /** The saved form data, used to check whether a rule's `if` matches. */
+  formData?: object;
+};
+
+let ruleAjv: Ajv | undefined;
+
+// Return false if Ajv can't compile the condition, so the warning stays on the parent object.
+const conditionHolds = (condition: unknown, data: object): boolean => {
+  try {
+    // Disable strict mode so Ajv doesn't throw on unknown keywords in form schemas.
+    ruleAjv = ruleAjv ?? new Ajv({ strict: false });
+    return ruleAjv.validate(condition as object, data);
+  } catch {
+    return false;
+  } finally {
+    // Remove the condition from Ajv's cache. Ajv caches by object identity, and each
+    // request parses a new schema, so a cached condition is never reused.
+    if (isObject(condition)) ruleAjv?.removeSchema(condition);
+  }
+};
+
 const nestedWarningsForField = ({
+  context: { conditionalValidationRules = {}, formData } = {},
   definition,
   errors,
   fieldName,
@@ -29,6 +60,7 @@ const nestedWarningsForField = ({
   path,
   uiSchema,
 }: {
+  context?: WarningContext;
   definition: string;
   errors: FormValidationWarning[];
   fieldName: string;
@@ -48,7 +80,39 @@ const nestedWarningsForField = ({
     return [];
   }
 
+  // Check for an if/then rule that requires both the parent object and this field.
+  // The API reports only the missing parent, e.g. $.application.revision.
+  const parentName = parent.split(JSON_SCHEMA_NESTING_DELIMITER).at(-1) ?? "";
+  const ruleKey = parent
+    .replace(/\/properties\/\w+$/, "")
+    .replace(/^\/properties\//, "");
+  const ruleData: unknown = get(formData, ruleKey.split("/properties/"));
+  // Only check rules when the API reported the parent missing.
+  const parentWarning = errors.some(
+    ({ field }) => path === `${field}.${fieldName}`,
+  );
+  // Strip allOf[n] from rule keys. Rules from a model's allOf use keys like application/allOf[0].
+  const conditionallyRequired =
+    parentWarning &&
+    isObject(ruleData) &&
+    Object.entries(conditionalValidationRules)
+      .filter(([key]) => key.replace(/\/allOf\[\d+\]/g, "") === ruleKey)
+      .flatMap(([, rules]) => rules)
+      .some(({ if: condition, then }) => {
+        const branch = then as RJSFSchema | undefined;
+        const parentSchema = branch?.properties?.[parentName];
+        return (
+          !!branch?.required?.includes(parentName) &&
+          isObject(parentSchema) &&
+          !!parentSchema.required?.includes(fieldName) &&
+          conditionHolds(condition, ruleData)
+        );
+      });
+
   const matchingErrors = errors.filter(({ field }) => {
+    if (conditionallyRequired && path === `${field}.${fieldName}`) {
+      return true;
+    }
     if (
       path.includes(field) &&
       path !== field &&
@@ -109,12 +173,37 @@ export const formatValidationWarning = (
 ): string => {
   return validationWarningOverrides(message, fieldName, fieldSchema?.title);
 };
+
+const exclusiveChoiceWarning = (
+  warning: FormValidationWarning,
+  schema?: SchemaField,
+  formData?: object,
+) => {
+  const exclusive = schema?.["x-exclusive-values"];
+  if (warning.type !== "maxItems" || !exclusive?.length) return;
+
+  // A list can also exceed its ordinary size limit. Check for a conflict
+  // at this row, but only quote labels from the schema in the warning.
+  const choices: unknown = get(formData, warning.field.replace(/^\$\./, ""));
+  if (
+    !Array.isArray(choices) ||
+    !exclusive.some((item) => choices.includes(item))
+  )
+    return;
+
+  const options = new Intl.ListFormat("en", { type: "disjunction" }).format(
+    exclusive.map((item) => `“${item}”`),
+  );
+  return `For ${schema?.title ?? "this question"}, select ${options} by itself or choose other options instead.`;
+};
+
 export const findValidationErrors = (
   errors: FormValidationWarning[],
   definition: string | undefined,
   schema: SchemaField | undefined,
   formSchema: RJSFSchema,
   uiSchema: UiSchema,
+  context: WarningContext = {},
 ): FormattedFormValidationWarning[] => {
   const fieldSchema = getFieldSchema({
     definition,
@@ -154,11 +243,9 @@ export const findValidationErrors = (
         definition,
         uiSchema,
       });
-      const formatted = formatValidationWarning(
-        fieldName,
-        directWarning.message,
-        fieldSchema,
-      );
+      const formatted =
+        exclusiveChoiceWarning(directWarning, fieldSchema, context.formData) ??
+        formatValidationWarning(fieldName, directWarning.message, fieldSchema);
       const htmlField = getHtmlFieldForWarning({
         definition,
         field: directWarning.field,
@@ -176,6 +263,7 @@ export const findValidationErrors = (
   }
   if (fieldSchema && definition) {
     return nestedWarningsForField({
+      context,
       path,
       definition,
       fieldName,
@@ -208,10 +296,11 @@ export const buildWarningTree = (
   parent: UiSchema | UiSchemaField[] | UiSchemaNode | null,
   formValidationWarnings: FormValidationWarning[],
   formSchema: RJSFSchema,
-  rootUiSchema?: UiSchema,
+  context: WarningContext = {},
 ): FormattedFormValidationWarning[] => {
   const resolvedRootUiSchema =
-    rootUiSchema ?? (Array.isArray(uiSchema) ? uiSchema : []);
+    context.rootUiSchema ?? (Array.isArray(uiSchema) ? uiSchema : []);
+  const childContext = { ...context, rootUiSchema: resolvedRootUiSchema };
   if (
     !Array.isArray(uiSchema) &&
     typeof uiSchema === "object" &&
@@ -222,7 +311,7 @@ export const buildWarningTree = (
       uiSchema,
       formValidationWarnings,
       formSchema,
-      resolvedRootUiSchema,
+      childContext,
     );
   } else if (Array.isArray(uiSchema)) {
     const childErrors = uiSchema.reduce<FormattedFormValidationWarning[]>(
@@ -234,7 +323,7 @@ export const buildWarningTree = (
             uiSchema,
             formValidationWarnings,
             formSchema,
-            resolvedRootUiSchema,
+            childContext,
           );
           return errors.concat(nodeError);
         } else if (!parent && isDefinitionBackedFieldNode(node)) {
@@ -246,6 +335,7 @@ export const buildWarningTree = (
             node.schema,
             formSchema,
             resolvedRootUiSchema,
+            context,
           );
           if (matchingWarnings.length > 0) {
             return errors.concat(matchingWarnings);
@@ -264,7 +354,7 @@ export const buildWarningTree = (
               uiSchema,
               formValidationWarnings,
               formSchema,
-              resolvedRootUiSchema,
+              childContext,
             );
             return errors.concat(nodeError);
           } else if (isDefinitionBackedFieldNode(node)) {
@@ -276,6 +366,7 @@ export const buildWarningTree = (
               node.schema,
               formSchema,
               resolvedRootUiSchema,
+              context,
             );
             if (matchingWarnings.length > 0) {
               return errors.concat(matchingWarnings);
@@ -740,7 +831,7 @@ export const processFormSchema = (
   formSchema: RJSFSchema,
 ): {
   formSchema: RJSFSchema;
-  conditionalValidationRules: RJSFSchema;
+  conditionalValidationRules: ConditionalValidationRules;
 } => {
   try {
     const { propertiesWithoutComplexConditionals, conditionalValidationRules } =

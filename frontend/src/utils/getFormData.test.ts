@@ -116,6 +116,69 @@ describe("getFormData", () => {
     expect(result).toEqual({ error: "TopLevelError" });
   });
 
+  it.each([
+    ["missing", undefined],
+    ["null", null],
+    ["not a string", 12345],
+  ])(
+    "returns TopLevelError if application_form_id is %s",
+    async (_label, applicationFormId) => {
+      mockGetSession.mockResolvedValue({ token: "session-token" });
+      mockGetApplicationFormDetails.mockResolvedValue({
+        status_code: 200,
+        data: {
+          form: {
+            form_id: "form1",
+            form_name: "Test",
+            form_json_schema: {},
+            form_ui_schema: {},
+          },
+          application_form_id: applicationFormId,
+        },
+      });
+
+      const result = await getFormData({
+        applicationId: "app1",
+        appFormId: "form1",
+      });
+
+      expect(result).toEqual({ error: "TopLevelError" });
+      expect(mockLoggerError).toHaveBeenCalledWith(
+        {
+          applicationId: "app1",
+          appFormId: "form1",
+          responseAppFormId: applicationFormId,
+        },
+        "Application form ids do not match",
+      );
+    },
+  );
+
+  it("returns data when the route application form id differs from the response only in casing", async () => {
+    const applicationFormId = "c4d0d4ca-bc5b-45a7-a527-541bb50bc7d1";
+    mockGetSession.mockResolvedValue({ token: "session-token" });
+    mockGetApplicationFormDetails.mockResolvedValue({
+      status_code: 200,
+      data: {
+        form: {
+          form_id: "form1",
+          form_name: "Test",
+          form_json_schema: {},
+          form_ui_schema: {},
+        },
+        application_form_id: applicationFormId,
+      },
+    });
+
+    const result = await getFormData({
+      applicationId: "app1",
+      appFormId: applicationFormId.toUpperCase(),
+    });
+
+    expect(result.data).toBeDefined();
+    expect(result.error).toBeUndefined();
+  });
+
   it("returns TopLevelError if ui schema validation fails", async () => {
     mockGetSession.mockResolvedValue({ token: "session-token" });
     mockValidateUISchema.mockReturnValue([
@@ -260,6 +323,27 @@ describe("getFormData", () => {
     });
 
     expect(result).toEqual({ error: "TopLevelError" });
+    expect(mockLoggerError).not.toHaveBeenCalled();
+  });
+
+  it("returns TopLevelError and logs when the form-data response cannot be processed", async () => {
+    mockGetSession.mockResolvedValue({ token: "session-token" });
+    mockGetApplicationFormDetails.mockResolvedValue({ status_code: 200 });
+
+    const result = await getFormData({
+      applicationId: "app1",
+      appFormId: "form1",
+    });
+
+    expect(result).toEqual({ error: "TopLevelError" });
+    expect(mockLoggerError).toHaveBeenCalledWith(
+      {
+        err: expect.any(TypeError) as TypeError,
+        applicationId: "app1",
+        appFormId: "form1",
+      },
+      "Error retrieving form details",
+    );
   });
 
   it("returns TopLevelError when processFormSchema throws", async () => {
@@ -293,7 +377,11 @@ describe("getFormData", () => {
     mockGetSession.mockResolvedValue({ token: "session-token" });
     mockProcessFormSchema.mockReturnValue({
       formSchema: {},
-      conditionalValidationRules: {},
+      conditionalValidationRules: {
+        application: [
+          { if: { required: ["revision"] }, then: { required: ["type"] } },
+        ],
+      },
     });
     mockGetApplicationFormDetails.mockResolvedValue({
       status_code: 200,
@@ -301,6 +389,8 @@ describe("getFormData", () => {
         form: {
           form_id: "form1",
           form_name: "Test",
+          omb_number: "4040-0006",
+          expiration_date: "2028-06-30",
           form_json_schema: {},
           form_ui_schema: {},
         },
@@ -328,7 +418,14 @@ describe("getFormData", () => {
         applicationAttachments: ["fake attachment"],
         formId: "form1",
         formName: "Test",
+        ombNumber: "4040-0006",
+        expirationDate: "2028-06-30",
         formSchema: {},
+        conditionalValidationRules: {
+          application: [
+            { if: { required: ["revision"] }, then: { required: ["type"] } },
+          ],
+        },
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],
@@ -350,6 +447,8 @@ describe("getFormData", () => {
         form: {
           form_id: "form1",
           form_name: "Test",
+          omb_number: "4040-0006",
+          expiration_date: "2028-06-30",
           form_json_schema: {},
           form_ui_schema: {},
         },
@@ -383,7 +482,10 @@ describe("getFormData", () => {
         applicationAttachments: ["fake attachment"],
         formId: "form1",
         formName: "Test",
+        ombNumber: "4040-0006",
+        expirationDate: "2028-06-30",
         formSchema: {},
+        conditionalValidationRules: {},
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],

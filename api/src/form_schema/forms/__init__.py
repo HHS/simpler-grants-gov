@@ -8,13 +8,20 @@ from .attachments_generated import FORM as AttachmentsGenerated_v1_2
 from .budget_narrative_attachment import BudgetNarrativeAttachment_v1_2
 from .budget_narrative_generated import FORM as BudgetNarrativeGenerated_v1_2
 from .cd511 import CD511_v1_1
+from .cd511_generated import FORM as CD511Generated_v1_1
 from .ed_abstract_form_generated import FORM as EDAbstractGenerated_v1_1
 from .epa_form_4700_4 import EPA_FORM_4700_4_v5_0
 from .epa_key_contacts import EPA_KEY_CONTACT_v2_0
 from .epa_key_contacts_generated import FORM as EPAKeyContactsGenerated_v2_0
+from .fra_f_30_generated import FORM as FRAF30Generated_v1_0
 from .gg_lobbying_form import GG_LobbyingForm_v1_1
+from .grants_gov_lobbying_generated import FORM as GGLobbyingGenerated_v1_1
 from .key_contacts import KeyContacts_v2_0
 from .key_contacts_generated import FORM as KeyContactsGenerated_v2_0
+from .labor_standards_generated import FORM as LaborStandardsGenerated_v1_0
+from .nasa_other_project_information_generated import (
+    FORM as NasaOtherProjectInformationGenerated_v1_0,
+)
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
 from .nsf_deviation_authorization_generated import FORM as NSFDeviationAuthorization_v1_1
 from .nsf_key_person_expanded_generated import FORM as NSFKeyPersonExpandedGenerated_v3_3
@@ -36,8 +43,13 @@ from .project_abstract_summary_generated import FORM as ProjectAbstractSummaryGe
 from .project_narrative_attachment import ProjectNarrativeAttachment_v1_2
 from .project_narrative_generated import FORM as ProjectNarrativeGenerated_v1_2
 from .project_performance_site_location import ProjectPerformanceSiteLocation_v4_0
+from .research_and_related_other_project_information_generated import (
+    FORM as RROtherProjectInformationGenerated_v1_4,
+)
+from .research_related_personal_data_generated import FORM as RRPersonalDataGenerated_v1_2
 from .rr_key_person_expanded_generated import FORM as RRKeyPersonExpandedGenerated_v4_0
 from .rr_key_person_generated import FORM as RRKeyPersonGenerated_v3_0
+from .sbir_sttr_information_generated import FORM as SbirSttrInformationGenerated_v3_0
 from .sf424 import SF424_v4_0
 from .sf424_generated import FORM as SF424Generated_v4_0
 from .sf424_individual_generated import FORM as SF424IndividualGenerated_v2_0
@@ -48,8 +60,14 @@ from .sf424_short import SF424Short_v3_0
 from .sf424_short_generated import FORM as SF424ShortGenerated_v3_0
 from .sf424a import SF424a_v1_0
 from .sf424b import SF424b_v1_1
+from .sf424b_generated import FORM as SF424BGenerated_v1_1
+from .sf424b_individual_generated import FORM as SF424BIndividualGenerated_v1_1
+from .sf424b_mandatory_generated import FORM as SF424BMandatoryGenerated_v1_1
+from .sf424b_r_r_generated import FORM as SF424BRRGenerated_v1_1
 from .sf424c import SF424c_v2_0
 from .sf424d import SF424d_v1_1
+from .sf424d_generated import FORM as SF424DGenerated_v1_1
+from .sf424d_mandatory_generated import FORM as SF424DMandatoryGenerated_v1_1
 from .sflll import SFLLL_v2_0
 from .supplementary_neh_cover_sheet import SupplementaryNEHCoverSheet_v3_0
 
@@ -101,6 +119,20 @@ _ALL_FORMS: list[Form] = [
     SF424Generated_v4_0,
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
+    SF424BRRGenerated_v1_1,
+    SF424BMandatoryGenerated_v1_1,
+    SF424BIndividualGenerated_v1_1,
+    SF424BGenerated_v1_1,
+    SF424DMandatoryGenerated_v1_1,
+    SF424DGenerated_v1_1,
+    LaborStandardsGenerated_v1_0,
+    FRAF30Generated_v1_0,
+    GGLobbyingGenerated_v1_1,
+    CD511Generated_v1_1,
+    NasaOtherProjectInformationGenerated_v1_0,
+    RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
+    RRPersonalDataGenerated_v1_2,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -134,6 +166,20 @@ GENERATED_FORMS: list[Form] = [
     SF424Generated_v4_0,
     SF424RRGenerated_v5_0,
     SF424RRMultiProjectCoverGenerated_v4_0,
+    SF424BRRGenerated_v1_1,
+    SF424BMandatoryGenerated_v1_1,
+    SF424BIndividualGenerated_v1_1,
+    SF424BGenerated_v1_1,
+    SF424DMandatoryGenerated_v1_1,
+    SF424DGenerated_v1_1,
+    LaborStandardsGenerated_v1_0,
+    FRAF30Generated_v1_0,
+    GGLobbyingGenerated_v1_1,
+    CD511Generated_v1_1,
+    NasaOtherProjectInformationGenerated_v1_0,
+    RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
+    RRPersonalDataGenerated_v1_2,
 ]
 
 

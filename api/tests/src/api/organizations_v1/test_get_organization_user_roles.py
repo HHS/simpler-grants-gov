@@ -8,7 +8,6 @@ from src.constants.static_role_values import (
     MODIFY_APPLICATIONS_ID,
     ORG_ADMIN_ID,
     ORG_COLLABORATOR_ID,
-    ORG_MEMBER_ID,
     SUBMIT_APPLICATIONS_ID,
     VIEW_APPLICATIONS_ID,
 )
@@ -18,7 +17,12 @@ from tests.lib.organization_test_utils import (
     create_org_user_with_roles,
     create_user_in_org,
 )
-from tests.src.db.models.factories import ApplicationFactory, OrganizationFactory
+from tests.src.db.models.factories import (
+    ApplicationFactory,
+    LinkExternalUserFactory,
+    OrganizationFactory,
+    UserProfileFactory,
+)
 
 
 class TestGetOrganizationUserRoles:
@@ -40,6 +44,10 @@ class TestGetOrganizationUserRoles:
         _, org, token = admin
         org_user = create_org_user_with_roles(
             db_session, org, [ORG_COLLABORATOR_ID, MODIFY_APPLICATIONS_ID]
+        )
+        email = LinkExternalUserFactory.create(user=org_user.user).email
+        UserProfileFactory.create(
+            user=org_user.user, first_name="FRED", middle_name="MICHAEL", last_name="LARRY"
         )
         org_user.is_external = True
         application = ApplicationFactory.create(organization=org)
@@ -65,6 +73,60 @@ class TestGetOrganizationUserRoles:
             str(SUBMIT_APPLICATIONS_ID),
         }
         assert data["is_external"] is True
+
+        assert data["user"]["user_id"] == str(org_user.user_id)
+        assert data["user"]["email"] is not None
+        assert data["user"]["email"] == email
+        assert data["user"]["profile"]["first_name"] == "FRED"
+        assert data["user"]["profile"]["middle_name"] == "MICHAEL"
+        assert data["user"]["profile"]["last_name"] == "LARRY"
+
+    def test_get_organization_user_roles_returns_null_if_no_user_profile_exists(
+        self, client, db_session, admin
+    ):
+        """Should return the user's profile as None"""
+        _, org, token = admin
+        org_user = create_org_user_with_roles(
+            db_session, org, [ORG_COLLABORATOR_ID, MODIFY_APPLICATIONS_ID]
+        )
+        email = LinkExternalUserFactory.create(user=org_user.user).email
+        org_user.is_external = True
+        application = ApplicationFactory.create(organization=org)
+        create_application_roles(
+            db_session, application, org_user.user, [VIEW_APPLICATIONS_ID, SUBMIT_APPLICATIONS_ID]
+        )
+        db_session.commit()
+
+        resp = self.get_roles(client, token, org.organization_id, org_user.user_id)
+        data = resp.get_json()["data"]
+
+        assert resp.status_code == 200
+        assert data["user"]["user_id"] == str(org_user.user_id)
+        assert data["user"]["email"] is not None
+        assert data["user"]["email"] == email
+        assert data["user"]["profile"] is None
+
+    def test_get_organization_user_email_returns_null_if_no_external_link_user_exists(
+        self, client, db_session, admin
+    ):
+        """Should return the user's email as None"""
+        _, org, token = admin
+        org_user = create_org_user_with_roles(
+            db_session, org, [ORG_COLLABORATOR_ID, MODIFY_APPLICATIONS_ID]
+        )
+        org_user.is_external = True
+        application = ApplicationFactory.create(organization=org)
+        create_application_roles(
+            db_session, application, org_user.user, [VIEW_APPLICATIONS_ID, SUBMIT_APPLICATIONS_ID]
+        )
+        db_session.commit()
+
+        resp = self.get_roles(client, token, org.organization_id, org_user.user_id)
+        data = resp.get_json()["data"]
+
+        assert resp.status_code == 200
+        assert data["user"]["user_id"] == str(org_user.user_id)
+        assert data["user"]["email"] is None
 
     def test_get_organization_user_roles_matches_put_response(self, client, db_session, admin):
         """Should return the same data the PUT returns when nothing changed"""
@@ -125,13 +187,13 @@ class TestGetOrganizationUserRoles:
     def test_get_organization_user_roles_without_application_roles(self, client, db_session, admin):
         """Should return an empty application role list for a user without any"""
         _, org, token = admin
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_COLLABORATOR_ID])
 
         resp = self.get_roles(client, token, org.organization_id, org_user.user_id)
         data = resp.get_json()["data"]
 
         assert resp.status_code == 200
-        assert [role["role_id"] for role in data["roles"]] == [str(ORG_MEMBER_ID)]
+        assert [role["role_id"] for role in data["roles"]] == [str(ORG_COLLABORATOR_ID)]
         assert data["individual_application_roles"] == []
         assert data["is_external"] is False
 
@@ -147,7 +209,7 @@ class TestGetOrganizationUserRoles:
         """Should return 404 when the target user is not a member of the organization"""
         _, org, token = admin
         other_org_user = create_org_user_with_roles(
-            db_session, OrganizationFactory.create(), [ORG_MEMBER_ID]
+            db_session, OrganizationFactory.create(), [ORG_COLLABORATOR_ID]
         )
 
         resp = self.get_roles(client, token, org.organization_id, other_org_user.user_id)
@@ -160,7 +222,7 @@ class TestGetOrganizationUserRoles:
     ):
         """Should return 403 when the actor doesn't hold MANAGE_ORG_MEMBERS"""
         _, org, token = create_user_in_org(db_session=db_session, privileges=privileges)
-        org_user = create_org_user_with_roles(db_session, org, [ORG_MEMBER_ID])
+        org_user = create_org_user_with_roles(db_session, org, [ORG_COLLABORATOR_ID])
 
         resp = self.get_roles(client, token, org.organization_id, org_user.user_id)
 

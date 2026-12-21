@@ -11,6 +11,12 @@ import {
   BUDGET_NARRATIVE_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/budget-narrative-attachment-data";
 import { BUDGET_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/budget-narrative-attachment-field-definitions";
+import {
+  CD511_GENERATED_OPPORTUNITY_DATA,
+  CD511_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/cd511-data";
+import { CD511_FORM_CONFIG } from "tests/e2e/apply/fixtures/cd511-field-definitions";
+import { CD511_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/cd511-generated-field-definitions";
 import { ED_ABSTRACT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/ed-abstract-form-data";
 import { ED_ABSTRACT_FORM_CONFIG } from "tests/e2e/apply/fixtures/ed-abstract-form-field-definitions";
 import {
@@ -18,13 +24,23 @@ import {
   EPA_KEY_CONTACTS_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/epa-key-contacts-data";
 import { EPA_KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/epa-key-contacts-field-definitions";
-import { GRANTSGOV_LOBBYING_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
+import { FRA_F_30_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/fra-f-30-data";
+import { FRA_F_30_FORM_CONFIG } from "tests/e2e/apply/fixtures/fra-f-30-field-definitions";
+import {
+  GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
+  GRANTSGOV_LOBBYING_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
 import { GRANTSGOV_LOBBYING_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-field-definitions";
+import { GRANTSGOV_LOBBYING_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/grantsgov-lobbying-generated-field-definitions";
 import {
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   KEY_CONTACTS_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/key-contacts-data";
 import { KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/key-contacts-field-definitions";
+import { LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/labor-standards-data";
+import { LABOR_STANDARDS_FORM_CONFIG } from "tests/e2e/apply/fixtures/labor-standards-field-definitions";
+import { NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-other-project-information-data";
+import { NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-other-project-information-field-definitions";
 import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
@@ -68,6 +84,12 @@ import { RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtur
 import { RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
 import { RR_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-expanded-field-definitions";
 import { RR_KEY_PERSON_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-field-definitions";
+import { RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-other-project-information-data";
+import { RR_OTHER_PROJECT_INFO_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-other-project-information-field-definitions";
+import { RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-personal-data-data";
+import { RR_PERSONAL_DATA_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-personal-data-field-definitions";
+import { SBIR_STTR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sbir-sttr-information-data";
+import { SBIR_STTR_FORM_CONFIG } from "tests/e2e/apply/fixtures/sbir-sttr-information-field-definitions";
 import {
   SF424_GENERATED_OPPORTUNITY_DATA,
   SF424_OPPORTUNITY_DATA,
@@ -84,10 +106,28 @@ import { SF424_R_R_MULTI_PROJECT_COVER_GENERATED_OPPORTUNITY_DATA } from "tests/
 import { SF424_R_R_MULTI_PROJECT_COVER_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-r-r-multi-project-cover-field-definitions";
 import { SF424A_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424a-data";
 import { SF424A_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424a-field-definitions";
-import { SF424B_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424b-data";
+import {
+  SF424B_GENERATED_OPPORTUNITY_DATA,
+  SF424B_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/sf424b-data";
 import { SF424B_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-field-definitions";
+import { SF424B_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-generated-field-definitions";
+import { SF424B_INDIVIDUAL_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424b-individual-data";
+import { SF424B_INDIVIDUAL_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-individual-field-definitions";
+import { SF424B_MANDATORY_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424b-mandatory-data";
+import { SF424B_MANDATORY_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-mandatory-field-definitions";
+import { SF424B_R_R_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424b-r-r-data";
+import { SF424B_R_R_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424b-r-r-field-definitions";
 import { SF424C_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424c-data";
 import { SF424C_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424c-field-definitions";
+import {
+  SF424D_GENERATED_OPPORTUNITY_DATA,
+  SF424D_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/sf424d-data";
+import { SF424D_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424d-field-definitions";
+import { SF424D_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424d-generated-field-definitions";
+import { SF424D_MANDATORY_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sf424d-mandatory-data";
+import { SF424D_MANDATORY_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424d-mandatory-field-definitions";
 import {
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
@@ -120,7 +160,11 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA,
   NSF_SUGGESTED_REVIEWERS_OPPORTUNITY_DATA,
+  NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA,
   NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA,
+  SBIR_STTR_GENERATED_OPPORTUNITY_DATA,
   PPSL_OPPORTUNITY_DATA,
   PPSL_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA,
@@ -150,11 +194,23 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SF424_SHORT_OPPORTUNITY_DATA,
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
+  SF424B_R_R_OPPORTUNITY_DATA,
+  SF424B_MANDATORY_OPPORTUNITY_DATA,
+  SF424B_INDIVIDUAL_OPPORTUNITY_DATA,
+  SF424B_GENERATED_OPPORTUNITY_DATA,
+  SF424D_MANDATORY_OPPORTUNITY_DATA,
+  SF424D_GENERATED_OPPORTUNITY_DATA,
   SF424A_OPPORTUNITY_DATA,
   SF424B_OPPORTUNITY_DATA,
   SF424C_OPPORTUNITY_DATA,
+  SF424D_OPPORTUNITY_DATA,
   SFLLL_OPPORTUNITY_DATA,
   SUPP_COVER_SHEET_NEH_OPPORTUNITY_DATA,
+  LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA,
+  FRA_F_30_GENERATED_OPPORTUNITY_DATA,
+  GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
+  CD511_OPPORTUNITY_DATA,
+  CD511_GENERATED_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -169,7 +225,12 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   keyContactsGenerated: KEY_CONTACTS_FORM_CONFIG,
   nsfDeviationAuthorization: NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG,
   nsfSuggestedReviewers: NSF_SUGGESTED_REVIEWERS_FORM_CONFIG,
+  nasaOtherProjectInformationGenerated:
+    NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG,
   nasaPIAndAORGenerated: NASA_PI_AND_AOR_FORM_CONFIG,
+  rrPersonalDataGenerated: RR_PERSONAL_DATA_FORM_CONFIG,
+  rrOtherInfoGenerated: RR_OTHER_PROJECT_INFO_FORM_CONFIG,
+  sbirSttrGenerated: SBIR_STTR_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,
@@ -198,11 +259,23 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   sf424short: SF424_SHORT_FORM_CONFIG,
   sf424shortGenerated: SF424_SHORT_GENERATED_FORM_CONFIG,
   sf424MandatoryGenerated: SF424_MANDATORY_FORM_CONFIG,
+  sf424bRR: SF424B_R_R_FORM_CONFIG,
+  sf424bMandatory: SF424B_MANDATORY_FORM_CONFIG,
+  sf424bIndividual: SF424B_INDIVIDUAL_FORM_CONFIG,
+  sf424bGenerated: SF424B_GENERATED_FORM_CONFIG,
+  sf424dMandatory: SF424D_MANDATORY_FORM_CONFIG,
+  sf424dGenerated: SF424D_GENERATED_FORM_CONFIG,
   sf424a: SF424A_FORM_CONFIG,
   sf424b: SF424B_FORM_CONFIG,
   sf424c: SF424C_FORM_CONFIG,
+  sf424d: SF424D_FORM_CONFIG,
   sfLLL: SFLLL_FORM_CONFIG,
   suppCoverSheetNEH: SUPP_COVER_SHEET_NEH_FORM_CONFIG,
+  laborStandardsGenerated: LABOR_STANDARDS_FORM_CONFIG,
+  fraF30Generated: FRA_F_30_FORM_CONFIG,
+  grantsGovLobbyingGenerated: GRANTSGOV_LOBBYING_GENERATED_FORM_CONFIG,
+  cd511: CD511_FORM_CONFIG,
+  cd511Generated: CD511_GENERATED_FORM_CONFIG,
 };
 
 /**

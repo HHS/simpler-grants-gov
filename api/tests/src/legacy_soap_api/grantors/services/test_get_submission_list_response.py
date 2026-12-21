@@ -446,3 +446,71 @@ class TestGetSubmissionListPackageIDFilter(BaseTestClass):
             result.submission_info[0].grants_gov_tracking_number
             == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
         )
+
+
+# Fake legacy proxy response with 2 Workspace submissions,
+# reflecting what legacy returns when filtering by Web/Workspace.
+_LEGACY_WORKSPACE_PROXY_XML = (
+    b'<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"'
+    b' xmlns:ns2="http://apply.grants.gov/services/AgencyWebServices-V2.0">'
+    b"<soap:Body>"
+    b"<ns2:GetSubmissionListResponse>"
+    b"<ns2:SubmissionInfo>"
+    b"<GrantsGovTrackingNumber>GRANT9000001</GrantsGovTrackingNumber>"
+    b"<SubmissionMethod>Workspace</SubmissionMethod>"
+    b"</ns2:SubmissionInfo>"
+    b"<ns2:SubmissionInfo>"
+    b"<GrantsGovTrackingNumber>GRANT9000002</GrantsGovTrackingNumber>"
+    b"<SubmissionMethod>Workspace</SubmissionMethod>"
+    b"</ns2:SubmissionInfo>"
+    b"</ns2:GetSubmissionListResponse>"
+    b"</soap:Body>"
+    b"</soap:Envelope>"
+)
+
+
+class TestGetSubmissionListSubmissionMethodFilter(BaseTestClass):
+    @pytest.fixture(scope="class")
+    def setup_data(self, db_session, enable_factory_create):
+        agency = AgencyFactory.create()
+        for _ in range(3):
+            _setup_submission(agency)
+        _, _, soap_client_certificate, _ = setup_cert_user(agency, {Privilege.LEGACY_AGENCY_VIEWER})
+        return {
+            "agency": agency,
+            "soap_client_certificate": soap_client_certificate,
+        }
+
+    @pytest.mark.parametrize("filter_value", ["Web", "web", "WEB", "Workspace", "workspace"])
+    def test_get_submission_list_submission_method_web_or_workspace_returns_both_sources(
+        self, db_session, enable_factory_create, setup_data, filter_value
+    ):
+        """Web and Workspace both map to Simpler's web submissions.
+
+        Combined response: 3 Simpler (web) + 2 Legacy (Workspace) = 5.
+        """
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            filter_type="SubmissionMethod",
+            filter_value=filter_value,
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(
+                data=_LEGACY_WORKSPACE_PROXY_XML, status_code=200, headers={}
+            ),
+        )
+        assert result.success is True
+        assert result.available_application_number == 5
+        submission_methods = [s.submission_method for s in result.submission_info]
+        assert submission_methods.count("web") == 3
+        assert submission_methods.count("Workspace") == 2

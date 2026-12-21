@@ -70,6 +70,7 @@ export const fieldDefinitionsEPA47004: FormFillFieldDefinitions = {
 export const EPA4700_4_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "EPA Form 4700-4",
+  omb: { ombNumber: "2030-0020", expirationDate: "02/28/2029" },
   fields: fieldDefinitionsEPA47004,
 } as const;
 

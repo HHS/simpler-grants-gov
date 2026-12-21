@@ -1,4 +1,5 @@
 import { RJSFSchema } from "@rjsf/utils";
+import Ajv from "ajv";
 import { UiSchema } from "src/types/applyForm/types";
 import sflllSchema from "src/utils/applyForm/sflll.mock.json";
 
@@ -1334,6 +1335,40 @@ describe("addPrintWidgetToFields", () => {
   });
 
   describe("findValidationErrors", () => {
+    it("explains conflicts per row using only the configured options", () => {
+      const message = "The array is too long, expected a maximum length of 1";
+      const warnings = [0, 1].map((row) => ({
+        field: `$.people[${row}].choices`,
+        message,
+        type: "maxItems",
+        value: null,
+      }));
+      const results = findValidationErrors(
+        warnings,
+        "/properties/people/items/properties/choices",
+        {
+          title: "Choices",
+          type: "array",
+          "x-exclusive-values": ["None", "Skip"],
+        },
+        {},
+        [],
+        {
+          formData: {
+            people: [
+              { choices: ["Private", "None"] },
+              { choices: ["First", "Second"] },
+            ],
+          },
+        },
+      );
+
+      expect(results.map((warning) => warning.formatted)).toEqual([
+        "For Choices, select “None” or “Skip” by itself or choose other options instead.",
+        message,
+      ]);
+    });
+
     it("returns multiple row-aware warnings for the same FieldList child definition", () => {
       const warnings = [
         {
@@ -1460,6 +1495,123 @@ describe("addPrintWidgetToFields", () => {
             formatted: "Contact Person Last Name is required",
           }),
         ]);
+      });
+    });
+
+    describe("conditionally required object is missing", () => {
+      // Build processFormSchema's output by hand. This file mocks formSchemaProcessors.
+      const formSchema: RJSFSchema = {
+        type: "object",
+        properties: {
+          application: {
+            type: "object",
+            properties: {
+              application_type: { type: "string" },
+              revision: {
+                type: "object",
+                properties: {
+                  type: { type: "string", title: "Revision Type" },
+                  other_specify: { type: "string", title: "Other" },
+                },
+              },
+            },
+          },
+        },
+      };
+      const rule = {
+        if: { properties: { application_type: { const: "Revision" } } },
+        then: {
+          required: ["revision"],
+          properties: { revision: { required: ["type"] } },
+        },
+      };
+      const revision = { application: { application_type: "Revision" } };
+
+      const warnings = [
+        {
+          field: "$.application.revision",
+          message: "'revision' is a required property",
+          type: "required",
+          value: null,
+        },
+      ];
+      const revisionTypeWarning = [
+        expect.objectContaining({ formatted: "Revision Type is required" }),
+      ];
+
+      it.each([
+        [
+          "required field",
+          "type",
+          "application",
+          revision,
+          revisionTypeWarning,
+        ],
+        ["optional field", "other_specify", "application", revision, []],
+        [
+          "condition doesn't match",
+          "type",
+          "application",
+          { application: { application_type: "New" } },
+          [],
+        ],
+        [
+          "rule keyed by allOf[0]",
+          "type",
+          "application/allOf[0]",
+          revision,
+          revisionTypeWarning,
+        ],
+      ])(
+        "shows the warning only when the rule matches and requires the field (%s)",
+        (_case, fieldName, ruleKey, formData, expected) => {
+          const result = findValidationErrors(
+            warnings,
+            `/properties/application/properties/revision/properties/${fieldName}`,
+            undefined,
+            formSchema,
+            [],
+            { conditionalValidationRules: { [ruleKey]: [rule] }, formData },
+          );
+
+          expect(result).toEqual(expected);
+        },
+      );
+
+      const findRevisionTypeWarnings = (apiWarnings: typeof warnings) =>
+        findValidationErrors(
+          apiWarnings,
+          "/properties/application/properties/revision/properties/type",
+          undefined,
+          formSchema,
+          [],
+          {
+            // Parse a new copy of the rule. The server parses the schema on every request.
+            conditionalValidationRules: {
+              application: [JSON.parse(JSON.stringify(rule)) as typeof rule],
+            },
+            formData: revision,
+          },
+        );
+
+      afterEach(() => jest.restoreAllMocks());
+
+      it("skips the rule's condition when the parent has no warning", () => {
+        const validate = jest.spyOn(Ajv.prototype, "validate");
+
+        findRevisionTypeWarnings([]);
+
+        expect(validate).not.toHaveBeenCalled();
+      });
+
+      it("removes each checked condition from Ajv's cache", () => {
+        const removeSchema = jest.spyOn(Ajv.prototype, "removeSchema");
+
+        findRevisionTypeWarnings(warnings);
+        findRevisionTypeWarnings(warnings);
+
+        expect(removeSchema).toHaveBeenCalledTimes(2);
+        expect(removeSchema).toHaveBeenLastCalledWith(rule.if);
       });
     });
   });

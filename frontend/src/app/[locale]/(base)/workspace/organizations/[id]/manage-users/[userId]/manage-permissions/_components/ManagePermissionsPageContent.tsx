@@ -1,4 +1,5 @@
 import TopLevelError from "src/app/[locale]/(base)/error/page";
+import { getOrganizationDetails } from "src/services/fetch/fetchers/organizationsFetcher";
 import { logger } from "src/services/logger/simplerLogger";
 import { AuthorizedData, FetchedResource } from "src/types/authTypes";
 import {
@@ -14,8 +15,8 @@ import { GridContainer } from "@trussworks/react-uswds";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 import { CurrentPermissions } from "./CurrentPermissions";
-import { mockManagedUserDisplay } from "./mockPermissionsData";
 import { PermissionsPageNav } from "./PermissionsPageNav";
+import { SaveErrorAlert, SaveErrorProvider } from "./SaveErrorAlert";
 import { UpdatePermissionsForm } from "./UpdatePermissionsForm";
 import { toManagedUserPermissions } from "./userPermissions";
 
@@ -114,74 +115,84 @@ export async function ManagePermissionsPageContent({
 
   const t = await getTranslations("ManagePermissions");
   const tManageUsers = await getTranslations("ManageUsers");
-  const user = {
-    ...mockManagedUserDisplay,
-    ...toManagedUserPermissions(userRolesData),
-  };
+  const user = toManagedUserPermissions(userRolesData, {
+    organizationId,
+    userId,
+  });
+
+  // The breadcrumb falls back to a generic label if the organization can't be
+  // loaded, so the page still renders
+  let organizationName: string | undefined;
+  try {
+    const organization = await getOrganizationDetails(organizationId);
+    organizationName = organization?.sam_gov_entity?.legal_business_name;
+  } catch (e) {
+    logger.error(
+      { err: e, organizationId },
+      "Unable to fetch organization information",
+    );
+  }
 
   return (
     <GridContainer className="padding-bottom-6">
-      <Breadcrumbs
-        breadcrumbList={[
-          { title: tManageUsers("breadcrumbWorkspace"), path: "/workspace" },
-          {
-            title: tManageUsers("breadcrumbOrganizations"),
-            path: "/workspace/organizations",
-          },
-          {
-            title: t("breadcrumbOrganization"),
-            path: `/workspace/organizations/${organizationId}`,
-          },
-          {
-            title: tManageUsers("pageHeading"),
-            path: `/workspace/organizations/${organizationId}/manage-users`,
-          },
-          { title: t("pageHeading") },
-        ]}
-      />
-      {/* The External label is its own field and is never added to the name */}
-      <h1 className="margin-top-0 margin-bottom-1 font-sans-xl">
-        <span className="display-block margin-bottom-2 font-sans-md">
-          {t("pageHeading")}
-        </span>
-        {t("userSummary", { name: user.name, roleName: user.roleName })}
-      </h1>
-      <p
-        className="margin-top-0 margin-bottom-6 font-sans-2xs text-bold"
-        data-testid="role-last-updated"
-      >
-        {t("roleLastUpdated", {
-          name: user.roleLastUpdatedBy,
-          date: user.roleLastUpdatedAt,
-        })}
-      </p>
-      <div className="usa-in-page-nav-container">
-        <div className="order-2 width-full">
-          <CurrentPermissions roleName={user.roleName} />
-          <hr className="border-base-lighter margin-y-5" />
-          <UpdatePermissionsForm
-            initialValues={{
-              accessScope: user.accessScope,
-              selectedApplicationIds: user.selectedApplicationIds,
-              isExternal: user.isExternal,
-            }}
-            applications={applications}
-          />
-        </div>
-        <PermissionsPageNav
-          title={t("onThisPage")}
-          fields={[
+      <SaveErrorProvider>
+        <Breadcrumbs
+          breadcrumbList={[
+            { title: tManageUsers("breadcrumbWorkspace"), path: "/workspace" },
             {
-              href: "current-permissions",
-              text: t("currentPermissions.heading"),
+              title: tManageUsers("breadcrumbOrganizations"),
+              path: "/workspace/organizations",
             },
             {
-              href: "update-permissions",
-              text: t("updatePermissions.heading"),
+              title: organizationName ?? t("breadcrumbOrganization"),
+              path: `/workspace/organizations/${organizationId}`,
             },
+            {
+              title: tManageUsers("pageHeading"),
+              path: `/workspace/organizations/${organizationId}/manage-users`,
+            },
+            { title: t("pageHeading") },
           ]}
         />
-      </div>
+        <SaveErrorAlert />
+        {/* The External label is its own field and is never added to the name */}
+        <h1 className="margin-top-0 margin-bottom-6 font-sans-xl">
+          <span className="display-block margin-bottom-2 font-sans-md">
+            {t("pageHeading")}
+          </span>
+          {t("userSummary", { name: user.name, roleName: user.roleName })}
+        </h1>
+        <div className="usa-in-page-nav-container">
+          <div className="order-2 width-full">
+            <CurrentPermissions roleName={user.roleName} />
+            <hr className="border-base-lighter margin-y-5" />
+            <UpdatePermissionsForm
+              organizationId={organizationId}
+              userId={userId}
+              baseRoleId={user.baseRoleId}
+              initialValues={{
+                accessScope: user.accessScope,
+                selectedApplicationIds: user.selectedApplicationIds,
+                isExternal: user.isExternal,
+              }}
+              applications={applications}
+            />
+          </div>
+          <PermissionsPageNav
+            title={t("onThisPage")}
+            fields={[
+              {
+                href: "current-permissions",
+                text: t("currentPermissions.heading"),
+              },
+              {
+                href: "update-permissions",
+                text: t("updatePermissions.heading"),
+              },
+            ]}
+          />
+        </div>
+      </SaveErrorProvider>
     </GridContainer>
   );
 }

@@ -4,9 +4,11 @@ import playwrightEnv from "tests/e2e/playwright-env";
 const { targetEnv } = playwrightEnv;
 
 /**
- * Asserts that the Saved Opportunities page is fully rendered and the
- * opportunity link is visible. Called after the "newly saved" path to
- * confirm the page has settled before returning to the caller.
+ * Asserts that the Saved Opportunities page is fully rendered, the opportunity
+ * link is visible, and the opportunity is saved by the current user (its card
+ * shows the "Individual" tag with the "Saved by you" screen reader text).
+ * Called after the "newly saved" path to confirm the page has settled before
+ * returning to the caller.
  *
  * @param page  - Playwright Page instance
  * @param title - Exact opportunity title expected to be visible
@@ -26,6 +28,14 @@ async function assertSavedOpportunitiesPageReady(
   await expect(page.getByRole("link", { name: title })).toBeVisible({
     timeout,
   });
+
+  // An opportunity can be listed because it was shared to the user's
+  // organization without the user saving it, so the link alone is not enough.
+  await expect(
+    page
+      .getByRole("article", { name: title, exact: true })
+      .getByText("Saved by you"),
+  ).toBeAttached({ timeout });
 }
 
 /**
@@ -113,11 +123,15 @@ export async function ensureOpportunityIsSaved(
     timeout,
   });
 
+  // Check for the "Saved by you" tag, not just the link: the opportunity may be
+  // listed because it was shared to an organization, not saved by this user.
   let isAlreadySaved = false;
   try {
     await expect(
-      page.getByRole("link", { name: title, exact: true }),
-    ).toBeVisible({ timeout: 3000 });
+      page
+        .getByRole("article", { name: title, exact: true })
+        .getByText("Saved by you"),
+    ).toBeAttached({ timeout: 3000 });
     isAlreadySaved = true;
   } catch {
     isAlreadySaved = false;
@@ -128,4 +142,53 @@ export async function ensureOpportunityIsSaved(
   } else {
     await assertSavedOpportunitiesPageReady(page, title);
   }
+}
+
+/**
+ * Un-saves every opportunity saved by the currently-authenticated user.
+ *
+ * There is no list route for saved opportunities, so the opportunity IDs are read
+ * from the card links on the Saved Opportunities page and each is removed via
+ * DELETE /api/user/saved-opportunities. Repeats until the page shows no cards.
+ *
+ * Only removes opportunities saved by the user themselves. Opportunities shared
+ * to an organization are not removed and will hit the retry limit below.
+ *
+ * @param page - Playwright Page instance (already authenticated)
+ */
+export async function deleteAllSavedOpportunities(page: Page): Promise<void> {
+  for (let guard = 0; guard < 20; guard += 1) {
+    await page.goto("/saved-opportunities");
+
+    const hrefs = await page
+      .locator('article a[href^="/opportunity/"]')
+      .evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href") ?? ""),
+      );
+    const opportunityIds = [
+      ...new Set(hrefs.map((href) => href.replace("/opportunity/", ""))),
+    ].filter(Boolean);
+
+    if (opportunityIds.length === 0) {
+      return;
+    }
+
+    for (const opportunityId of opportunityIds) {
+      const deleteResponse = await page.request.delete(
+        "/api/user/saved-opportunities",
+        { data: { opportunityId } },
+      );
+      if (!deleteResponse.ok()) {
+        throw new Error(
+          `Failed to un-save opportunity ${opportunityId} during cleanup: ` +
+            `${deleteResponse.status()}`,
+        );
+      }
+    }
+  }
+
+  throw new Error(
+    "deleteAllSavedOpportunities: exceeded retry limit - saved opportunities " +
+      "may be shared to an organization or being created faster than this cleans them up",
+  );
 }

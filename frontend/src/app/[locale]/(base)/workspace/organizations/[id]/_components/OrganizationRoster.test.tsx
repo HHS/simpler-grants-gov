@@ -3,6 +3,13 @@ import {
   OrganizationRoster,
   OrganizationRosterSkeleton,
 } from "src/app/[locale]/(base)/workspace/organizations/[id]/_components/OrganizationRoster";
+import {
+  MODIFY_APPLICATIONS_ROLE_ID,
+  ORG_ADMIN_ROLE_ID,
+  ORG_COLLABORATOR_ROLE_ID,
+  SUBMIT_APPLICATIONS_ROLE_ID,
+  VIEW_APPLICATIONS_ROLE_ID,
+} from "src/constants/roles";
 import type { UserDetail } from "src/types/userTypes";
 import { useTranslationsMock } from "src/utils/testing/intlMocks";
 
@@ -34,7 +41,7 @@ const users: UserDetail[] = [
     email: "external@example.com",
     first_name: "Ext",
     last_name: "Ernal",
-    roles: [{ role_id: "role-1", role_name: "Admin", privileges: [] }],
+    roles: [{ role_id: ORG_ADMIN_ROLE_ID, role_name: "Admin", privileges: [] }],
     is_external: true,
   },
   {
@@ -42,7 +49,7 @@ const users: UserDetail[] = [
     email: "staff@example.com",
     first_name: "Staff",
     last_name: "Person",
-    roles: [{ role_id: "role-1", role_name: "Admin", privileges: [] }],
+    roles: [{ role_id: ORG_ADMIN_ROLE_ID, role_name: "Admin", privileges: [] }],
     is_external: false,
   },
 ];
@@ -67,6 +74,54 @@ describe("OrganizationRoster", () => {
     expect(screen.getByText("external@example.com")).toBeVisible();
     expect(screen.getByText("staff@example.com")).toBeVisible();
     expect(screen.getByText("Ext Ernal")).toBeVisible();
+  });
+
+  it("shows only the base role for each user", async () => {
+    getOrganizationUsersMock.mockResolvedValue([
+      ...users,
+      {
+        user_id: "user-3",
+        email: "collaborator@example.com",
+        first_name: "Colla",
+        last_name: "Borator",
+        roles: [
+          {
+            role_id: VIEW_APPLICATIONS_ROLE_ID,
+            role_name: "View Applications",
+            privileges: [],
+          },
+          {
+            role_id: SUBMIT_APPLICATIONS_ROLE_ID,
+            role_name: "Submit Applications",
+            privileges: [],
+          },
+          {
+            role_id: ORG_COLLABORATOR_ROLE_ID,
+            role_name: "Collaborator",
+            privileges: [],
+          },
+          {
+            role_id: MODIFY_APPLICATIONS_ROLE_ID,
+            role_name: "Modify Applications",
+            privileges: [],
+          },
+        ],
+        is_external: false,
+      },
+    ]);
+    await renderRoster();
+
+    expect(
+      screen.getByRole("columnheader", { name: "headings.role" }),
+    ).toBeVisible();
+    const [, adminRow, , collaboratorRow] = screen.getAllByRole("row");
+    expect(within(adminRow).getByRole("cell", { name: "Admin" })).toBeVisible();
+    expect(
+      within(collaboratorRow).getByRole("cell", { name: "Collaborator" }),
+    ).toBeVisible();
+    expect(screen.queryByText(/View Applications/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Modify Applications/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Submit Applications/)).not.toBeInTheDocument();
   });
 
   it("does not render the External column by default", async () => {

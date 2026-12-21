@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<personal:RR_PersonalData_1_2 xmlns:personal="http://apply.grants.gov/forms/RR_PersonalData_1_2-V1.2" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" personal:FormVersion="1.2">
+  <personal:ProjectDirector>
+    <personal:Name>
+      <globLib:PrefixName>Dr.</globLib:PrefixName>
+      <globLib:FirstName>Casey</globLib:FirstName>
+      <globLib:MiddleName>A</globLib:MiddleName>
+      <globLib:LastName>Example</globLib:LastName>
+      <globLib:SuffixName>Jr.</globLib:SuffixName>
+    </personal:Name>
+    <personal:Gender>Female</personal:Gender>
+    <personal:Race>Asian</personal:Race>
+    <personal:Race>White</personal:Race>
+    <personal:Ethnicity>Not Hispanic or Latino</personal:Ethnicity>
+    <personal:DisabilityStatus>Hearing</personal:DisabilityStatus>
+    <personal:DisabilityStatus>Visual</personal:DisabilityStatus>
+    <personal:Citizenship>US Citizen</personal:Citizenship>
+  </personal:ProjectDirector>
+  <personal:Co-ProjectDirector>
+    <personal:Name>
+      <globLib:FirstName>Alex</globLib:FirstName>
+      <globLib:LastName>Example</globLib:LastName>
+    </personal:Name>
+    <personal:Race>White</personal:Race>
+  </personal:Co-ProjectDirector>
+  <personal:Co-ProjectDirector>
+    <personal:Name>
+      <globLib:FirstName>Robin</globLib:FirstName>
+      <globLib:LastName>Example</globLib:LastName>
+    </personal:Name>
+    <personal:Race>Do Not Wish to Provide</personal:Race>
+  </personal:Co-ProjectDirector>
+</personal:RR_PersonalData_1_2>

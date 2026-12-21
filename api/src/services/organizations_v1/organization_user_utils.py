@@ -5,13 +5,20 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from src.adapters import db
 from src.api.route_utils import raise_flask_error
 from src.constants.static_role_values import GRANULAR_APPLICATION_ROLE_IDS
 from src.db.models.competition_models import Application
 from src.db.models.entity_models import Organization
-from src.db.models.user_models import ApplicationUser, ApplicationUserRole, OrganizationUser, Role
+from src.db.models.user_models import (
+    ApplicationUser,
+    ApplicationUserRole,
+    OrganizationUser,
+    Role,
+    User,
+)
 
 
 @dataclass
@@ -21,7 +28,22 @@ class IndividualApplicationRoles:
 
 
 @dataclass
+class OrganizationUserSummaryProfile:
+    first_name: str | None
+    middle_name: str | None
+    last_name: str | None
+
+
+@dataclass
+class OrganizationUserSummary:
+    user_id: UUID
+    email: str | None
+    profile: OrganizationUserSummaryProfile | None
+
+
+@dataclass
 class OrganizationUserRoles:
+    user: OrganizationUserSummary
     roles: list[Role]
     individual_application_roles: list[IndividualApplicationRoles]
     is_external: bool
@@ -47,6 +69,12 @@ def validate_organization_user_exists(
         select(OrganizationUser)
         .where(OrganizationUser.organization_id == organization.organization_id)
         .where(OrganizationUser.user_id == user_id)
+        .options(
+            selectinload(OrganizationUser.user).options(
+                selectinload(User.profile),
+                selectinload(User.linked_login_gov_external_user),
+            )
+        )
     ).scalar_one_or_none()
 
     if not org_user:
@@ -128,7 +156,24 @@ def build_organization_user_roles(
     db_session: db.Session, org_user: OrganizationUser
 ) -> OrganizationUserRoles:
     """Get the user's organization roles, per-application roles, and External label."""
+    user = org_user.user
+    user_summary = OrganizationUserSummary(
+        user_id=user.user_id,
+        profile=(
+            OrganizationUserSummaryProfile(
+                user.profile.first_name, user.profile.middle_name, user.profile.last_name
+            )
+            if user.profile
+            else None
+        ),
+        email=(
+            user.linked_login_gov_external_user.email
+            if user.linked_login_gov_external_user
+            else None
+        ),
+    )
     return OrganizationUserRoles(
+        user=user_summary,
         roles=org_user.roles,
         individual_application_roles=[
             IndividualApplicationRoles(application_id=application_id, roles=roles)

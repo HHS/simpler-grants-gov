@@ -35,7 +35,7 @@ To change configuration:
 2. Run `make config-export` to write it to `config/sync`.
 3. Commit the changed YAML files with the code that uses them.
 
-On deploy, `cms/bin/db-migrate` runs `drush deploy`, which applies database updates and imports `config/sync`. `make config-check` fails if the installed site differs from `config/sync`.
+On deploy, `cms/bin/db-migrate` runs `drush deploy`, which applies database updates and imports `config/sync`. On the first deploy to an empty database, it installs Drupal from `config/sync` instead. `make config-check` fails if the installed site differs from `config/sync`.
 
 `make site-install` reinstalls from `config/sync`, which is the quickest way to confirm a fresh environment comes up correctly.
 
@@ -106,7 +106,7 @@ Public file storage moves to S3 when the CMS is deployed to AWS. Until then, the
 
 **`/health` returns 503 `{"status":"unavailable"}`.** Drupal is running but can't query its database. Check that `docker compose ps` shows `cms-db` as healthy and that the `DB_*` values in `cms/.env.development` match it.
 
-**A request returns 400 "The provided host name is not valid for this server."** Drupal only answers host names that match `DRUPAL_TRUSTED_HOST_PATTERNS`, a comma-separated list of regular expressions in `cms/.env.development`. Add a pattern for any new host name, then run `make start` to apply it. If you run the image with `docker run --env-file`, pass this variable with `-e` instead: Docker Compose strips the single quotes around the value, but `docker run` keeps them as part of it.
+**A request returns 400 "The provided host name is not valid for this server."** Drupal only answers host names that match `DRUPAL_TRUSTED_HOST_PATTERNS`, a comma-separated list of regular expressions in `cms/.env.development`. Add a pattern for any new host name, then run `make start` to apply it. `/health` skips this check, because load balancer and container health checks call it by IP address or `localhost`. If you run the image with `docker run --env-file`, pass this variable with `-e` instead: Docker Compose strips the single quotes around the value, but `docker run` keeps them as part of it.
 
 **Your site's configuration differs from `config/sync`.** This shows up as `make config-check` failing, or as something a teammate committed missing from your admin UI. `make config-status` lists what differs. Export your own changes with `make config-export` and commit them. Apply a teammate's changes with `make config-import`, which overwrites any local change you haven't exported.
 

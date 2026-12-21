@@ -94,7 +94,7 @@ test(
       // --- Store form data and print URL for later validation ---
       filledForms.push({
         formKey: form.formKey,
-        formName: form.formConfig.formName,
+        formConfig: form.formConfig,
         testData,
         printUrl: buildPrintUrl(formUrl),
         expectedPrepopulatedFields: form.expectedPrepopulatedFields,

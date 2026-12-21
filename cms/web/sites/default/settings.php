@@ -44,8 +44,14 @@ $settings['hash_salt'] = getenv('DRUPAL_HASH_SALT') ?: '';
 $settings['config_sync_directory'] = '../config/sync';
 
 // Comma-separated regular expressions, e.g. "^localhost$,^cms\.example\.gov$".
+//
+// /health skips the check. The load balancer's health check sends the task's
+// IP address as the Host header and the container's health check sends
+// localhost, and neither matches the CMS domain. /health only reports whether
+// the database answers, so it never builds a link from the Host header.
 $trusted_host_patterns = getenv('DRUPAL_TRUSTED_HOST_PATTERNS');
-if ($trusted_host_patterns) {
+$is_health_check = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) === '/health';
+if ($trusted_host_patterns && !$is_health_check) {
   $settings['trusted_host_patterns'] = array_map('trim', explode(',', $trusted_host_patterns));
 }
 

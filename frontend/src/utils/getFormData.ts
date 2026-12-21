@@ -1,6 +1,6 @@
 import { RJSFSchema } from "@rjsf/utils";
 import { ErrorObject } from "ajv";
-import { ApiRequestError, parseErrorStatus } from "src/errors";
+import { ApiRequestError, NetworkError, parseErrorStatus } from "src/errors";
 import { getSession } from "src/services/auth/session";
 import {
   getApplicationFormDetails,
@@ -18,6 +18,7 @@ import { FormDetail, FormRenderer } from "src/types/formResponseTypes";
 import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms";
 import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/server";
 import { processFormSchema } from "./applyForm/applyFormUtils";
+import { ConditionalValidationRules } from "./applyForm/formSchemaProcessors";
 import { unimplementedRuleKeys } from "./applyForm/unimplementedRuleKeys";
 import { validateUiSchema } from "./applyForm/validateUiSchema";
 
@@ -31,7 +32,10 @@ type FormDataResult =
         applicationName: string;
         formId: string;
         formName: string;
+        ombNumber?: string | null;
+        expirationDate?: string | null;
         formSchema: RJSFSchema;
+        conditionalValidationRules: ConditionalValidationRules;
         formUiSchema: UiSchema;
         formRenderer: FormRenderer;
         // Present when formRenderer is "jsonforms"; formUiSchema is then its equivalent
@@ -123,12 +127,16 @@ export default async function getFormData({
       return { error: "TopLevelError" };
     }
 
-    if (applicationFormData.application_form_id !== appFormId) {
+    const responseAppFormId: unknown = applicationFormData.application_form_id;
+    if (
+      typeof responseAppFormId !== "string" ||
+      responseAppFormId.toLowerCase() !== appFormId.toLowerCase()
+    ) {
       logger.error(
         {
           applicationId,
           appFormId,
-          responseAppFormId: applicationFormData.application_form_id,
+          responseAppFormId,
         },
         "Application form ids do not match",
       );
@@ -136,8 +144,8 @@ export default async function getFormData({
     }
     formValidationWarnings =
       (response.warnings as unknown as FormValidationWarning[]) || null;
-  } catch (e) {
-    const errorStatus = parseErrorStatus(e as ApiRequestError);
+  } catch (error) {
+    const errorStatus = parseErrorStatus(error as ApiRequestError);
 
     if (errorStatus === 401) {
       return { error: "UnauthorizedError" };
@@ -145,10 +153,17 @@ export default async function getFormData({
 
     if (errorStatus === 404) {
       logger.error(
-        { err: e, applicationId, appFormId },
+        { err: error, applicationId, appFormId },
         "Error retrieving application details",
       );
       return { error: "NotFound" };
+    }
+
+    if (!(error instanceof ApiRequestError || error instanceof NetworkError)) {
+      logger.error(
+        { err: error, applicationId, appFormId },
+        "Error retrieving form details",
+      );
     }
     return { error: "TopLevelError" };
   }
@@ -206,7 +221,10 @@ export default async function getFormData({
         applicationName: applicationFormData.application_name,
         formId,
         formName,
+        ombNumber: formData.omb_number,
+        expirationDate: formData.expiration_date,
         formSchema: result.formSchema,
+        conditionalValidationRules: result.conditionalValidationRules,
         formUiSchema,
         formRenderer,
         jsonFormsUiSchema,
