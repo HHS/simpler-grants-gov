@@ -16,6 +16,7 @@ using CommonModel;
 namespace Forms.SF424BIndividual;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -54,7 +55,7 @@ alias CoverSheetSignerTitle = Path<[
   Forms.SF424Mandatory.SF424Mandatory
 )
 model SF424BIndividual {
-  /** Enter the name of the applicant. */
+  @doc(Help.Applicant.name)
   @UI.label("Applicant Name")
   @UI.readOnly(When<SF424BIndividual.coverSheetHasOrgName>)
   @Populate.value(
