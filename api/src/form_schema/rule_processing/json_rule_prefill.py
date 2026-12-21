@@ -9,9 +9,13 @@ The sources are ``common``, the common model built from the forms in the form's
 expression gives no value, the rule removes the field's answer.
 """
 
+import dataclasses
 import logging
+import re
+from collections.abc import Iterator
 from typing import Any
 
+from src.api.response import ValidationErrorDetail
 from src.db.models.competition_models import ApplicationForm
 from src.form_schema.expression import evaluate, to_json
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
@@ -32,8 +36,12 @@ from src.form_schema.rule_processing.json_rule_field_population import (
     population_func,
 )
 from src.services.xml_generation.expression_transforms import registered_transforms
+from src.util.dict_util import get_nested_value
 
 logger = logging.getLogger(__name__)
+
+# An array index in a path step: the "[0]" in "contacts[0]"
+_ARRAY_INDEX = re.compile(r"\[[0-9]+\]")
 
 # Read each source value with the population rule of the same name
 SOURCE_READERS: dict[str, dict[str, population_func]] = {
@@ -93,28 +101,33 @@ def build_common(application_form: ApplicationForm) -> dict[str, Any]:
     ``common_mapping``. Take each field from the first form with a value, and each list whole
     from one form.
     """
-    form_ids = application_form.form.prefill_sources or []
-    others = {
-        other.form_id: other
-        for other in application_form.application.application_forms
-        if other is not application_form
-    }
-
     common: dict[str, Any] = {}
-    for form_id in form_ids:
-        source = others.get(form_id)
-        if source is None or source.form.common_mapping is None:
-            continue
+    for source in common_sources(application_form):
         try:
-            mapped = map_to_common(source.form.common_mapping, source.application_response)
+            mapped = map_to_common(source.form.common_mapping or {}, source.application_response)
         except EVALUATION_ERRORS:
             logger.exception(
                 "Failed to map form answers to the common model",
-                extra={"application_form_id": source.application_form_id, "form_id": form_id},
+                extra={
+                    "application_form_id": source.application_form_id,
+                    "form_id": source.form_id,
+                },
             )
             continue
         common = _fill_missing(common, mapped)
     return common
+
+
+def common_sources(application_form: ApplicationForm) -> list[ApplicationForm]:
+    """Return the forms in ``prefill_sources`` that the application contains and that have a
+    ``common_mapping``, highest priority first."""
+    others = {
+        other.form_id: other
+        for other in application_form.application.application_forms
+        if other is not application_form and other.form.common_mapping is not None
+    }
+    form_ids = application_form.form.prefill_sources or []
+    return [others[form_id] for form_id in form_ids if form_id in others]
 
 
 def map_to_common(common_mapping: dict[str, Any], answers: dict[str, Any] | None) -> dict:
@@ -122,6 +135,49 @@ def map_to_common(common_mapping: dict[str, Any], answers: dict[str, Any] | None
     structure shaped like the common model."""
     mapped = evaluate(common_mapping["root"], answers or {}, transforms=registered_transforms())
     return to_json(mapped) if isinstance(mapped, dict) else {}
+
+
+# =============================================================================
+# VALIDATION MESSAGES
+# =============================================================================
+
+
+def name_prefill_source(
+    application_form: ApplicationForm, errors: list[ValidationErrorDetail]
+) -> list[ValidationErrorDetail]:
+    """Return the errors, with a source form's name added to each required-field error on a
+    prefilled field.
+
+    For example, "'title' is a required property. Enter it in the SF424 Mandatory Form." The
+    applicant can't edit a prefilled field, so the error names the first form in
+    ``prefill_sources`` that the application contains and that maps the field.
+    """
+    sources = common_sources(application_form)
+    if not sources:
+        return errors
+    rule_schema = application_form.form.form_rule_schema or {}
+
+    def source_name(error: ValidationErrorDetail) -> str | None:
+        if error.type != "required":
+            return None
+        path = (error.field or "").removeprefix("$.").split(".")
+        rule = get_nested_value(rule_schema, [*path, "gg_pre_population"])
+        if not isinstance(rule, dict) or rule.get("rule") != "prefill":
+            return None
+        paths = list(_common_paths(rule.get("expression")))
+        for source in sources:
+            root = (source.form.common_mapping or {}).get("root")
+            if any(_maps_path(root, path) for path in paths):
+                return source.form.form_name
+        return None
+
+    named = []
+    for error in errors:
+        name = source_name(error)
+        if name is not None:
+            error = dataclasses.replace(error, message=f"{error.message}. Enter it in the {name}.")
+        named.append(error)
+    return named
 
 
 # =============================================================================
@@ -139,3 +195,32 @@ def _fill_missing(base: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]
         elif isinstance(merged[key], dict) and isinstance(value, dict):
             merged[key] = _fill_missing(merged[key], value)
     return merged
+
+
+def _common_paths(expression: Any) -> Iterator[list[str]]:
+    """Yield the common model path of each ``$get`` in an expression, without its array
+    indexes. ``{"$get": "common.contacts[0].title"}`` gives ``["contacts", "title"]``."""
+    if isinstance(expression, list):
+        for item in expression:
+            yield from _common_paths(item)
+    elif isinstance(expression, dict):
+        get = expression.get("$get")
+        if isinstance(get, str) and get.startswith("common."):
+            yield [_ARRAY_INDEX.sub("", step) for step in get.split(".")[1:]]
+        for value in expression.values():
+            yield from _common_paths(value)
+
+
+def _maps_path(root: Any, path: list[str]) -> bool:
+    """Return whether a ``common_mapping`` root writes ``path``. The root is shaped like the
+    common model, so look up each step as a key until an expression writes the rest."""
+    node = root
+    for step in path:
+        if not isinstance(node, dict):
+            return False
+        if any(key.startswith("$") for key in node):
+            return True
+        if step not in node:
+            return False
+        node = node[step]
+    return True

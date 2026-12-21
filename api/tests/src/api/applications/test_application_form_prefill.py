@@ -97,3 +97,106 @@ def test_saving_unlisted_form_leaves_dependent_form_unchanged(
     assert response.status_code == 200
     db_session.refresh(dependent)
     assert dependent.application_response == {"animals_used": True}
+
+
+def test_required_prefilled_field_names_source_form(
+    client, enable_factory_create, seed_form_registry, db_session, create_test_form
+):
+    _user, application, token = create_user_in_app(
+        db_session, privileges=[Privilege.VIEW_APPLICATION]
+    )
+    source_form = create_test_form(form_name="Source Form")
+    source_form.common_mapping = {"root": {"signer": {"title": {"$get": "title"}}}}
+    signer_schema = {
+        "type": "object",
+        "required": ["name", "title"],
+        "properties": {"name": {"type": "string"}, "title": {"type": "string"}},
+    }
+    dependent_form = create_test_form(
+        form_name="Dependent Form",
+        form_json_schema={
+            "type": "object",
+            "required": ["signer"],
+            "properties": {"signer": signer_schema},
+        },
+        form_rule_schema={
+            "signer": {
+                "title": {
+                    "gg_pre_population": {
+                        "rule": "prefill",
+                        "expression": {"$get": "common.signer.title"},
+                    }
+                }
+            }
+        },
+    )
+    dependent_form.prefill_sources = [source_form.form_id]
+
+    add_application_form(application, source_form, {})
+    dependent = add_application_form(application, dependent_form, {"signer": {}})
+
+    response = client.get(
+        f"/alpha/applications/{application.application_id}/application_form/{dependent.application_form_id}",
+        headers={"X-SGG-Token": token},
+    )
+
+    assert response.status_code == 200
+    warnings = {w["field"]: w["message"] for w in response.json["warnings"]}
+    assert warnings == {
+        "$.signer.name": "'name' is a required property",
+        "$.signer.title": "'title' is a required property. Enter it in the Source Form.",
+    }
+
+
+def test_required_prefilled_field_names_form_that_maps_it(
+    client, enable_factory_create, seed_form_registry, db_session, create_test_form
+):
+    _user, application, token = create_user_in_app(
+        db_session, privileges=[Privilege.VIEW_APPLICATION]
+    )
+    cover_sheet = create_test_form(form_name="Cover Sheet")
+    cover_sheet.common_mapping = {"root": {"application": {"type": {"$get": "type"}}}}
+    research_form = create_test_form(form_name="Research Form")
+    research_form.common_mapping = {"root": {"research": {"$get": "research"}}}
+    dependent_form = create_test_form(
+        form_name="Dependent Form",
+        form_json_schema={
+            "type": "object",
+            "required": ["application_type", "animals_used"],
+            "properties": {
+                "application_type": {"type": "string"},
+                "animals_used": {"type": "boolean"},
+            },
+        },
+        form_rule_schema={
+            "application_type": {
+                "gg_pre_population": {
+                    "rule": "prefill",
+                    "expression": {"$get": "common.application.type"},
+                }
+            },
+            "animals_used": {
+                "gg_pre_population": {
+                    "rule": "prefill",
+                    "expression": {"$get": "common.research.animals_used"},
+                }
+            },
+        },
+    )
+    dependent_form.prefill_sources = [cover_sheet.form_id, research_form.form_id]
+
+    add_application_form(application, cover_sheet, {})
+    add_application_form(application, research_form, {})
+    dependent = add_application_form(application, dependent_form, {})
+
+    response = client.get(
+        f"/alpha/applications/{application.application_id}/application_form/{dependent.application_form_id}",
+        headers={"X-SGG-Token": token},
+    )
+
+    assert response.status_code == 200
+    warnings = {w["field"]: w["message"] for w in response.json["warnings"]}
+    assert warnings == {
+        "$.application_type": "'application_type' is a required property. Enter it in the Cover Sheet.",
+        "$.animals_used": "'animals_used' is a required property. Enter it in the Research Form.",
+    }
