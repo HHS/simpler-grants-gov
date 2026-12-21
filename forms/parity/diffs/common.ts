@@ -26,6 +26,20 @@ export const standardLabel = (plan: string, source: string): Pinned => ({
 /** Help text a shared question words once for every form, where this form's DAT words it differently. */
 export const SHARED_HELP: Recorded = BANK_HELP;
 
+/** Help for an answer that the form copies from the cover sheet. */
+export const PREFILLED_HELP: Recorded = {
+  category: "intentional",
+  reason:
+    "Every form that copies this answer from the cover sheet uses the same help. It says the answer is pre-populated from the Application cover sheet, then describes the answer, or says what to enter if the cover sheet doesn't include it.",
+};
+
+/** Help that leaves out the DAT's note that the field is required. */
+export const REQUIRED_NOTE_HELP: Recorded = {
+  category: "intentional",
+  reason:
+    "The form leaves out the DAT's note that the field is required. The form marks required fields, and its error message names any that are missing.",
+};
+
 /** Labels and help text taken from the question bank rather than worded after the DAT. */
 export const BANK_WORDING: Wording = { labels: BANK_LABEL, help: BANK_HELP };
 

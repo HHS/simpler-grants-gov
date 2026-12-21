@@ -6,7 +6,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 40,
-      "description": "SGG fills this from the selected funding opportunity.",
+      "description": "Pre-populated from the funding opportunity. The funding opportunity number.",
       "title": "Funding Opportunity Number",
       "readOnly": true
     },
@@ -14,7 +14,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 15,
-      "description": "SGG fills this when the competition or opportunity supplies an assistance listing.",
+      "description": "Pre-populated from the funding opportunity. The program's assistance listing number, if the opportunity has one.",
       "title": "Assistance Listing Number(s)",
       "readOnly": true
     },
@@ -24,7 +24,7 @@
           "$ref": "#/$defs/organization.name"
         }
       ],
-      "description": "This is the legal name of applicant which will undertake the assistance activity. This field is required.",
+      "description": "Pre-populated from the Application cover sheet. The legal name of the applicant organization.",
       "title": "Applicant Name",
       "readOnly": true
     },
@@ -32,7 +32,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 250,
-      "description": "This is the project title or brief description of the project. This field is required.",
+      "description": "Pre-populated from the Application cover sheet. The title of the project.",
       "title": "Descriptive Title of Applicant's Project",
       "readOnly": true
     },
@@ -40,7 +40,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 4000,
-      "description": "Enter a work summary or abstract of the work to be performed under this project. This field is required.",
+      "description": "Enter a work summary or abstract of the work to be performed under this project.",
       "title": "Project Abstract"
     }
   },
