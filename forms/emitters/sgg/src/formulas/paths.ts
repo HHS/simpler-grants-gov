@@ -1,4 +1,4 @@
-import type { Model, ModelProperty, Type } from "@typespec/compiler";
+import type { Model, ModelProperty } from "@typespec/compiler";
 
 /** An answer's location in the emitted data: its path, and whether any part of it is a list. */
 export interface Place {
@@ -17,16 +17,6 @@ export function origin(prop: ModelProperty): ModelProperty {
   while (prop.sourceProperty) prop = prop.sourceProperty;
   return prop;
 }
-
-/** Return a list's item type. */
-export function listItem(type: Type): Type | undefined {
-  return type.kind === "Model" && type.indexer?.key.name === "integer"
-    ? type.indexer.value
-    : undefined;
-}
-
-/** Return a field's type, or its item type when it's a list. */
-export const valueType = (type: Type): Type => listItem(type) ?? type;
 
 /** Remove list indexes from a path, so an answer can be matched to its calculation. */
 export const unindexed = (path: string) => path.replace(/\[[^\]]*\]/g, "");

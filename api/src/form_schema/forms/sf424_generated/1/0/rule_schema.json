@@ -84,15 +84,30 @@
     "funding_sources": {
       "total": {
         "gg_pre_population": {
-          "rule": "sum_monetary",
-          "fields": [
-            "@THIS.federal",
-            "@THIS.applicant",
-            "@THIS.state",
-            "@THIS.local",
-            "@THIS.other",
-            "@THIS.program_income"
-          ]
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "budget.funding_sources.federal"
+              },
+              {
+                "$get": "budget.funding_sources.applicant"
+              },
+              {
+                "$get": "budget.funding_sources.state"
+              },
+              {
+                "$get": "budget.funding_sources.local"
+              },
+              {
+                "$get": "budget.funding_sources.other"
+              },
+              {
+                "$get": "budget.funding_sources.program_income"
+              }
+            ]
+          }
         }
       }
     }

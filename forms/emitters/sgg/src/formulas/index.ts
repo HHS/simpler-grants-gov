@@ -1,10 +1,9 @@
 /*
-  simpler-forms' `@Populate.value` calculations, emitted as the API's named population rules.
+  simpler-forms' `@Populate.value` calculations, emitted as the API's `expression` rules.
 
   - index.ts   `Formulas`, which `ruleSchema()` asks for each field's rule as it walks the form
-  - check.ts   which calculations the API's rules can run
   - paths.ts   an answer's place in the emitted data
-  - rules.ts   the API rule for each calculation, and the value types it reads
+  - rules.ts   the API rule for each calculation, and how it writes the result
 */
 import type { Model, ModelProperty, Program } from "@typespec/compiler";
 import {
@@ -13,10 +12,9 @@ import {
   type Population,
 } from "simpler-forms";
 
-import { reportDiagnostic } from "../lib.js";
-import { calculationProblem, populated } from "./check.js";
+import { reportDiagnostic, stateKeys } from "../lib.js";
 import { origin, unindexed, type Place } from "./paths.js";
-import { apiRule, stageRule, type Json } from "./rules.js";
+import { expressionRule, stageRule, type Json } from "./rules.js";
 
 export type { Place, Scope } from "./paths.js";
 
@@ -58,14 +56,11 @@ export class Formulas {
       return undefined;
     }
     const stage = stageRule(population.stage);
-    const problem =
-      (stage ? undefined : `it runs in stage ${population.stage.name}`) ??
-      calculationProblem(this.p, population);
-    const rule = problem ? undefined : apiRule(population, this.key);
-    if (!stage || !rule) {
-      this.unsupported(prop, problem ?? "the API has no rule for it");
+    if (!stage) {
+      this.unsupported(prop, `it runs in stage ${population.stage.name}`);
       return undefined;
     }
+    const rule = expressionRule(this.p, population);
     if (population.order > 1) rule.order = population.order;
     return { [stage]: rule };
   }
@@ -99,4 +94,14 @@ export class Formulas {
     this.reported.add(original);
     report(original);
   }
+}
+
+/** The population phase of an answer the API fills itself, if it has one. */
+function populated(
+  p: Program,
+  prop: ModelProperty,
+): "pre" | "post" | undefined {
+  if (p.stateMap(stateKeys.prePopulation).has(prop)) return "pre";
+  if (p.stateMap(stateKeys.postPopulation).has(prop)) return "post";
+  return undefined;
 }

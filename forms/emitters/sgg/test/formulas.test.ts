@@ -55,13 +55,23 @@ const messages = (p: Program, code: string) =>
     .filter((d) => d.code === `simpler-forms-sgg/${code}`)
     .map((d) => [d.severity, d.message]);
 
-const rule = (name: string, config: object, order?: number) => ({
-  gg_pre_population: { rule: name, ...config, ...(order ? { order } : {}) },
+/** The API's `expression` rule, written as a money result unless `result` says otherwise. */
+const rule = (
+  expression: unknown,
+  { order, result = "money" }: { order?: number; result?: string | null } = {},
+) => ({
+  gg_pre_population: {
+    rule: "expression",
+    ...(result ? { result } : {}),
+    expression,
+    ...(order ? { order } : {}),
+  },
 });
-const sum = (fields: string[], order?: number) =>
-  rule("sum_monetary", { fields }, order);
-const subtract = (fields: string[], order?: number) =>
-  rule("subtract_monetary", { fields }, order);
+const get = (path: string) => ({ $get: path });
+const sum = (paths: string[], order?: number) =>
+  rule({ $sum: paths.map(get) }, { order });
+const subtract = (value: string, minus: string[]) =>
+  rule({ $subtract: { value: get(value), minus: minus.map(get) } });
 
 /** Check that a formula is reported as one the API can't run, for `reason`. */
 const expectUnsupported = async (body: string, reason: string) => {
@@ -92,7 +102,7 @@ describe("@Populate.value", () => {
         @Populate.value(Sum<Form.amounts>) total?: Money;
       `);
       expect(p.diagnostics).toEqual([]);
-      expect(rules).toEqual({ total: sum(["amounts[*]"]) });
+      expect(rules).toEqual({ total: rule({ $sum: get("amounts") }) });
     });
 
     it("orders a sum after the sums it reads (NEH cover sheet)", async () => {
@@ -140,42 +150,47 @@ describe("@Populate.value", () => {
       expect(rules.rowTotal).toEqual(sum(["row.renamedTotal"]));
     });
 
-    it("leaves out a sum the API can't run", async () => {
-      const { rules } = await emit(`
-        count?: Count;
-        @Populate.value(Sum<[Form.count]>) answer?: Money;
+    it.each([
+      ["integer", "Count", "integer"],
+      ["number", "float64", "number"],
+      ["string", "string", null],
+    ])(
+      "writes the result as the answer's type (%s)",
+      async (_, type, result) => {
+        const { p, rules } = await emit(`
+          count?: Count;
+          @Populate.value(Sum<[Form.count]>) answer?: ${type};
+        `);
+        expect(p.diagnostics).toEqual([]);
+        expect(rules).toEqual({
+          answer: rule({ $sum: [get("count")] }, { result }),
+        });
+      },
+    );
+
+    it("reads a list item's fields from the item and the form's fields from $$INPUT", async () => {
+      const { p, rules } = await emit(`
+        rate?: Money;
+        items?: Item[];
+      }
+      model Item {
+        amount?: Money;
+        inner?: Inner;
+        @Populate.value(Sum<[Item.amount, Form.rate]>) withRate?: Money;
+      }
+      model Inner {
+        @Populate.value(Sum<[Item.amount]>) answer?: Money;
       `);
-      expect(rules).toEqual({});
+      expect(p.diagnostics).toEqual([]);
+      expect(rules).toEqual({
+        items: {
+          gg_type: "array",
+          inner: { answer: sum(["amount"]) },
+          withRate: sum(["amount", "$$INPUT.rate"]),
+        },
+      });
     });
 
-    it.each([
-      [
-        "a sum of counts",
-        `count?: Count;
-         @Populate.value(Sum<[Form.count]>) answer?: Money;`,
-        "count isn't money",
-      ],
-      [
-        "an answer that isn't money",
-        `amount?: Money;
-         @Populate.value(Sum<[Form.amount]>) answer?: Count;`,
-        "the API only calculates money",
-      ],
-      [
-        "a field of a containing model inside a list",
-        `items?: Item[];
-       }
-       model Item {
-         amount?: Money;
-         inner?: Inner;
-       }
-       model Inner {
-         @Populate.value(Sum<[Item.amount]>) answer?: Money;`,
-        "it reads Item from inside a list, which the API can't read by absolute path",
-      ],
-    ])("reports %s as an error", (_, body, reason) =>
-      expectUnsupported(body, reason),
-    );
     it("reads a field of another model by its Path<> from the form's root", async () => {
       const { p, rules } = await emit(`
         inner?: Inner;
@@ -212,14 +227,14 @@ describe("@Populate.value", () => {
         "snake",
       );
       expect(p.diagnostics).toEqual([]);
-      const row = {
-        allowable: subtract(["@THIS.total", "@THIS.non_allowable"]),
-      };
+      const row = (at: string) => ({
+        allowable: subtract(`${at}total`, [`${at}non_allowable`]),
+      });
       expect(rules).toEqual({
-        land_costs: row,
-        site_work: row,
-        relocation: row,
-        other_rows: { gg_type: "array", ...row },
+        land_costs: row("land_costs."),
+        site_work: row("site_work."),
+        relocation: row("relocation."),
+        other_rows: { gg_type: "array", ...row("") },
       });
     });
 
@@ -233,21 +248,9 @@ describe("@Populate.value", () => {
       `);
       expect(p.diagnostics).toEqual([]);
       expect(rules.row).toEqual({
-        allowable: subtract(["@THIS.renamedTotal", "@THIS.nonAllowable"]),
+        allowable: subtract("row.renamedTotal", ["row.nonAllowable"]),
       });
     });
-
-    it.each([
-      [
-        "a subtraction from every item of a list",
-        `bases?: Money[];
-         amount?: Money;
-         @Populate.value(Subtract<Form.bases, [Form.amount]>) answer?: Money;`,
-        "bases is every item of a list, so there's no one amount to subtract from",
-      ],
-    ])("reports %s as an error", (_, body, reason) =>
-      expectUnsupported(body, reason),
-    );
   });
 
   describe("Multiply by a percentage", () => {
@@ -264,31 +267,17 @@ describe("@Populate.value", () => {
       expect(p.diagnostics).toEqual([]);
       expect(rules.funding.federalShare).toEqual(
         rule(
-          "multiply_by_percentage",
-          { amount: "@THIS.projectCosts", percentage: "@THIS.share" },
-          2,
+          {
+            $multiply: [
+              get("funding.projectCosts"),
+              get("funding.share"),
+              0.01,
+            ],
+          },
+          { order: 2 },
         ),
       );
     });
-
-    it.each([
-      [
-        "a percentage that isn't a whole number",
-        `base?: Money;
-         rate?: string;
-         @Populate.value(Multiply<[Form.base, Form.rate, 0.01]>) answer?: Money;`,
-        "the percentage rate isn't a whole number",
-      ],
-      [
-        "a percentage of every item of a list",
-        `bases?: Money[];
-         rate?: Percent;
-         @Populate.value(Multiply<[Form.bases, Form.rate, 0.01]>) answer?: Money;`,
-        "a percentage reads one amount and one percentage, not every item of a list",
-      ],
-    ])("reports %s as an error", (_, body, reason) =>
-      expectUnsupported(body, reason),
-    );
   });
 
   describe("@Populate.value with @Sgg.prePopulate", () => {
