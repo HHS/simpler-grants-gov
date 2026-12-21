@@ -138,7 +138,7 @@ def map_to_common(common_mapping: dict[str, Any], answers: dict[str, Any] | None
 # =============================================================================
 
 
-def name_prefill_source(
+def add_prefill_to_errors(
     application_form: ApplicationForm, errors: list[ValidationErrorDetail]
 ) -> list[ValidationErrorDetail]:
     """Return the errors, with a source form's name added to each required-field error on a

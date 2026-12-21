@@ -352,7 +352,7 @@ answer unchanged.
 A required-field error on a prefilled field names the form to fill in, such as "'title' is a
 required property. Enter it in the SF424 Mandatory Form." It's the first form in
 `prefill_sources` that the application contains and whose `common_mapping` writes the field
-(`name_prefill_source`, called from `services/applications/application_validation.py`).
+(`add_prefill_to_errors`, called from `services/applications/application_validation.py`).
 
 The rule is in `json_rule_prefill.py`, and the `expression` rule in `json_rule_expression.py`.
 Both are registered with the pre-population rules in `json_rule_processor.py`.
