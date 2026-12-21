@@ -10,27 +10,42 @@
             {
               "type": "Control",
               "scope": "#/properties/project_director/properties/name/properties/prefix",
-              "label": "Prefix"
+              "label": "Prefix",
+              "options": {
+                "readonly": true
+              }
             },
             {
               "type": "Control",
               "scope": "#/properties/project_director/properties/name/properties/first_name",
-              "label": "First Name"
+              "label": "First Name",
+              "options": {
+                "readonly": true
+              }
             },
             {
               "type": "Control",
               "scope": "#/properties/project_director/properties/name/properties/middle_name",
-              "label": "Middle Name"
+              "label": "Middle Name",
+              "options": {
+                "readonly": true
+              }
             },
             {
               "type": "Control",
               "scope": "#/properties/project_director/properties/name/properties/last_name",
-              "label": "Last Name"
+              "label": "Last Name",
+              "options": {
+                "readonly": true
+              }
             },
             {
               "type": "Control",
               "scope": "#/properties/project_director/properties/name/properties/suffix",
-              "label": "Suffix"
+              "label": "Suffix",
+              "options": {
+                "readonly": true
+              }
             },
             {
               "type": "Control",
