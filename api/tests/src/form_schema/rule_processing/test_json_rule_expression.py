@@ -443,7 +443,7 @@ class TestAttachmentCondition:
         process_rule_schema_for_context(context)
         return context.attachment_ids
 
-    def test_attachment_collected_when_condition_holds(self, enable_factory_create):
+    def test_attachment_collected_when_condition_is_true(self, enable_factory_create):
         attachment_id = str(uuid.uuid4())
         assert self.collected_ids("Resubmission", attachment_id) == {attachment_id}
 

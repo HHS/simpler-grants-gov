@@ -14,7 +14,6 @@ Rule processing imports the expression engine only in this module and ``json_rul
 
 import logging
 import re
-from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
@@ -32,9 +31,6 @@ _ARRAY_ITEM_STEP = re.compile(r".*\[[0-9]+\]$")
 
 # Match a decimal string for a numeric result: "12", "-3.50"
 _DECIMAL_STRING = re.compile(r"-?\d+(\.\d+)?")
-
-# Signature of a pre-population rule function, which returns the field's value
-PopulationRule = Callable[[JsonRuleContext, JsonRule], Any]
 
 # Errors from an expression that can't be evaluated, logged instead of raised
 EVALUATION_ERRORS = (ExpressionError, ValueTransformationError)
@@ -54,12 +50,13 @@ def evaluate_expression(context: JsonRuleContext, json_rule: JsonRule) -> Any:
     return evaluate_rule(context, json_rule, context.json_data, scope)
 
 
-def condition_holds(
-    context: JsonRuleContext, json_rule: JsonRule, condition: Any, default: bool
-) -> bool:
-    """Return whether ``condition`` is true for the rule's field. Inside ``gg_type: "array"``,
-    read paths from the array item that contains the field. Log an expression error and return
-    ``default``."""
+def condition_is_met(context: JsonRuleContext, json_rule: JsonRule, default: bool) -> bool:
+    """Return whether the rule's ``when`` condition is true, or True when the rule has no
+    ``when``. Inside ``gg_type: "array"``, read paths from the array item that contains the
+    field. Log an expression error and return ``default``."""
+    condition = json_rule.rule.get("when")
+    if condition is None:
+        return True
     try:
         scope = get_item_scope(context.json_data, json_rule.path)
         return holds(condition, context.json_data, scope=scope, transforms=registered_transforms())
@@ -72,29 +69,8 @@ def condition_holds(
         return default
 
 
-def rule_when_holds(context: JsonRuleContext, json_rule: JsonRule, default: bool = True) -> bool:
-    """Return whether the rule's ``when`` condition is true. Return True without ``when``, and
-    ``default`` when the condition can't be evaluated."""
-    condition = json_rule.rule.get("when")
-    if condition is None:
-        return True
-    return condition_holds(context, json_rule, condition, default=default)
-
-
-def only_when(rule_func: PopulationRule) -> PopulationRule:
-    """Return ``rule_func`` with a ``when`` check. When the condition is false, return the
-    field's current answer, which leaves the answer unchanged."""
-
-    def run(context: JsonRuleContext, json_rule: JsonRule) -> Any:
-        if not rule_when_holds(context, json_rule, default=False):
-            return get_nested_value(context.json_data, json_rule.path)
-        return rule_func(context, json_rule)
-
-    return run
-
-
 # Pre-population rules by code, merged into the processor's pre-population rules
-EXPRESSION_RULES = {"expression": only_when(evaluate_expression)}
+EXPRESSION_RULES = {"expression": evaluate_expression}
 
 
 # =============================================================================

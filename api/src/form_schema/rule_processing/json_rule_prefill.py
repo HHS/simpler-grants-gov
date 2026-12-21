@@ -19,11 +19,7 @@ from src.api.response import ValidationErrorDetail
 from src.db.models.competition_models import ApplicationForm
 from src.form_schema.expression import evaluate, to_json
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
-from src.form_schema.rule_processing.json_rule_expression import (
-    EVALUATION_ERRORS,
-    evaluate_rule,
-    only_when,
-)
+from src.form_schema.rule_processing.json_rule_expression import EVALUATION_ERRORS, evaluate_rule
 from src.form_schema.rule_processing.json_rule_field_population import (
     get_agency_name,
     get_assistance_listing_number,
@@ -86,7 +82,7 @@ def build_sources(context: JsonRuleContext, json_rule: JsonRule) -> dict[str, An
 
 
 # Pre-population rules by code, merged into the processor's pre-population rules
-PREFILL_RULES = {"prefill": only_when(prefill)}
+PREFILL_RULES = {"prefill": prefill}
 
 
 # =============================================================================

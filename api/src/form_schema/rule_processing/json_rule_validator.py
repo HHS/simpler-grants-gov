@@ -3,7 +3,7 @@ import typing
 
 from src.api.response import ValidationErrorDetail
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
-from src.form_schema.rule_processing.json_rule_expression import rule_when_holds
+from src.form_schema.rule_processing.json_rule_expression import condition_is_met
 from src.form_schema.rule_processing.json_rule_util import build_path_str
 from src.util.dict_util import get_nested_value
 from src.validation.validation_constants import ValidationErrorType
@@ -95,7 +95,7 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
         )
 
     # Drop the attachment's IDs from the submission when its `when` condition is false
-    if not rule_when_holds(context, json_rule):
+    if not condition_is_met(context, json_rule, default=True):
         context.attachment_ids.intersection_update(attachment_ids_before)
 
 

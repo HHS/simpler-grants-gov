@@ -2,7 +2,7 @@ import logging
 from collections.abc import Callable
 
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
-from src.form_schema.rule_processing.json_rule_expression import EXPRESSION_RULES
+from src.form_schema.rule_processing.json_rule_expression import EXPRESSION_RULES, condition_is_met
 from src.form_schema.rule_processing.json_rule_field_population import (
     POST_POPULATION_MAPPER,
     PRE_POPULATION_MAPPER,
@@ -17,7 +17,8 @@ logger = logging.getLogger(__name__)
 
 
 def handle_pre_population(context: JsonRuleContext, json_rule: JsonRule) -> None:
-    if context.config.do_pre_population:
+    # Skip the rule when its `when` condition is false, so the field's answer doesn't change
+    if context.config.do_pre_population and condition_is_met(context, json_rule, default=False):
         handle_field_population(
             context, json_rule, PRE_POPULATION_MAPPER | EXPRESSION_RULES | PREFILL_RULES
         )
