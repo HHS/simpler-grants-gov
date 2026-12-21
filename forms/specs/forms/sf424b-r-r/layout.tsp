@@ -72,6 +72,9 @@ model SF424BRRLayout {
     title: Questions.Certifications.AssuranceSigner.title;
     organizationName: SF424BRR.organizationName;
 
+    @UI.omit
+    coverSheetHasOrgName: SF424BRR.coverSheetHasOrgName;
+
     @UI.label("Date Submitted")
     dateSigned: Questions.Certifications.AssuranceSigner.dateSigned;
   };

@@ -35,6 +35,12 @@ FIELDS_NOT_IN_XML: dict[str, dict[str, str]] = {
         "the XSD has no element for it",
     },
     "key_contacts_generated": COVER_SHEET_FLAG,
+    "sf424b_generated": COVER_SHEET_FLAG,
+    "sf424b_individual_generated": COVER_SHEET_FLAG,
+    "sf424b_mandatory_generated": COVER_SHEET_FLAG,
+    "sf424b_r_r_generated": COVER_SHEET_FLAG,
+    "sf424d_generated": COVER_SHEET_FLAG,
+    "sf424d_mandatory_generated": COVER_SHEET_FLAG,
 }
 
 

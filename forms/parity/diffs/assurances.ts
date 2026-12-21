@@ -1,5 +1,5 @@
 import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
-import { FORWARD_POPULATED } from "./attestation.ts";
+import { PREFILLED } from "./attestation.ts";
 import { SHARED_HELP } from "./common.ts";
 
 // Differences the SF-424B and SF-424D assurances share. Every variant asks the same four
@@ -17,6 +17,13 @@ const DAT_REQUIRED: Recorded = {
   category: "upstream",
   reason:
     "The DAT requires this field, but the XSD makes it optional. The form follows the DAT.",
+};
+
+/** The hidden field that makes the title and organization read-only. */
+const COVER_SHEET_FLAG: Recorded = {
+  category: "intentional",
+  reason:
+    "Prefill sets this hidden field to true when the cover sheet has the applicant's legal name, which makes the title and organization read-only. The XML leaves it out.",
 };
 
 const requiredByDat: Pinned = { ...DAT_REQUIRED, plan: "yes", source: "no" };
@@ -44,7 +51,7 @@ export function assuranceDiff(
   plan: { title: string; organization: string },
   options: { copied: boolean; formVersionIdentifier: boolean },
 ): FormDiff {
-  const answered = options.copied ? FORWARD_POPULATED : SHARED_HELP;
+  const answered = options.copied ? PREFILLED : SHARED_HELP;
   const fixed = options.formVersionIdentifier
     ? { absentFromPlan: { FormVersionIdentifier: FORM_VERSION_IDENTIFIER } }
     : {};
@@ -83,5 +90,11 @@ export function assuranceDiff(
       },
     },
     xmlMappingVsXsd: fixed,
+    jsonSchema: {
+      absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+    },
+    xmlMappingVsJsonSchema: {
+      absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+    },
   };
 }
