@@ -59,21 +59,7 @@
           "then": {
             "required": [
               "revision"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "application_type": {
-                "const": "Revision"
-              }
-            },
-            "required": [
-              "application_type"
-            ]
-          },
-          "then": {
+            ],
             "properties": {
               "revision": {
                 "required": [
