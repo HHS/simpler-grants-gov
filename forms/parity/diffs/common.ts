@@ -50,13 +50,6 @@ export const FREE_TEXT_HELP: Recorded = {
     "Grants.gov offers a list of prefixes and suffixes alongside free text. The form uses a free-text field only, so its help does not mention a list.",
 };
 
-/** Help that only says the DAT pre-populates the field from another form. */
-export const PREPOPULATED_HELP: Recorded = {
-  category: "intentional",
-  reason:
-    "The DAT's help only says the field is pre-populated from the SF 424 (R&R). The form doesn't pre-populate it yet, so it uses the question bank's help.",
-};
-
 /** Labels and help kept from the existing SGG forms with a single attachment list. */
 export const SGG_ATTACHMENT_WORDING: Wording = {
   labels: {

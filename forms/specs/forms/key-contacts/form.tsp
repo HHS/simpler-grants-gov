@@ -18,6 +18,7 @@ using CommonModel;
 namespace Forms.KeyContacts;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -48,7 +49,7 @@ alias CoverSheetOrgName = Path<[
   Forms.SF424Short.SF424Short
 )
 model KeyContacts {
-  /** Enter the legal name of the applicant that will undertake the assistance activity. This field is required. */
+  @doc(Help.Applicant.name)
   @UI.label("Applicant Organization Name")
   @UI.readOnly(When<KeyContacts.coverSheetHasOrgName>)
   @Populate.value(CoverSheetOrgName, When<KeyContacts.coverSheetHasOrgName>)

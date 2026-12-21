@@ -151,6 +151,15 @@
           "description": "Enter the position title.",
           "title": "Title"
         },
+        "department": {
+          "$ref": "#/$defs/organization.department"
+        },
+        "organization_name": {
+          "$ref": "#/$defs/organization.name"
+        },
+        "division": {
+          "$ref": "#/$defs/organization.division"
+        },
         "address": {
           "allOf": [
             {
@@ -186,15 +195,6 @@
           ],
           "description": "Enter the email address.",
           "title": "Email"
-        },
-        "organization_name": {
-          "$ref": "#/$defs/organization.name"
-        },
-        "department": {
-          "$ref": "#/$defs/organization.department"
-        },
-        "division": {
-          "$ref": "#/$defs/organization.division"
         },
         "credential": {
           "$ref": "#/$defs/research.credential"
@@ -327,6 +327,27 @@
       "maxLength": 45,
       "description": "Enter the position title.",
       "title": "Title"
+    },
+    "organization.department": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Enter the name of the department, service, laboratory or equivalent within the organization.",
+      "title": "Department"
+    },
+    "organization.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the legal name of the organization.",
+      "title": "Organization Name"
+    },
+    "organization.division": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Enter the name of the division, office or major subdivision within the organization.",
+      "title": "Division"
     },
     "person.address": {
       "type": "object",
@@ -850,27 +871,6 @@
       "format": "email",
       "description": "Enter a valid email address.",
       "title": "Email"
-    },
-    "organization.name": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 60,
-      "description": "Enter the legal name of the organization.",
-      "title": "Organization Name"
-    },
-    "organization.department": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 100,
-      "description": "Enter the name of the department, service, laboratory or equivalent within the organization.",
-      "title": "Department"
-    },
-    "organization.division": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 100,
-      "description": "Enter the name of the division, office or major subdivision within the organization.",
-      "title": "Division"
     },
     "research.credential": {
       "type": "string",

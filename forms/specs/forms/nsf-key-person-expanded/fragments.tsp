@@ -13,11 +13,8 @@ namespace Forms.NSFKeyPersonExpanded;
 // PROFILES
 // =============================================================================
 
-/**
- * What the PD/PI's and each senior/key person's profiles share. They are different XSD
- * types that differ in one field: the organization's name, or its UEI.
- */
-model NSFProfileBase {
+/** The PD/PI's profile, which names the organization. */
+model NSFPrincipalInvestigatorProfile {
   /** Enter the person's name. First and last name are required. */
   @UI.label("Name")
   name: Questions.People.PersonName;
@@ -25,6 +22,10 @@ model NSFProfileBase {
   /** Enter the position title. */
   @UI.label("Title")
   title?: Questions.People.PersonTitle;
+
+  department?: Questions.Organizations.OrgDepartment;
+  organizationName?: Questions.Organizations.OrgName;
+  division?: Questions.Organizations.OrgDivision;
 
   /** Enter the person's complete address. */
   @UI.label("Address")
@@ -42,8 +43,6 @@ model NSFProfileBase {
   @UI.label("Email")
   email: Questions.People.PersonEmail;
 
-  department?: Questions.Organizations.OrgDepartment;
-  division?: Questions.Organizations.OrgDivision;
   projectRole: NSFProjectRole;
   nsfId?: NSFID;
   biographicalSketch: Questions.Research.BiographicalSketch;
@@ -52,16 +51,42 @@ model NSFProfileBase {
   synergisticActivities: Questions.Research.SynergisticActivities;
 }
 
-/** The PD/PI's profile, which names the organization. */
-model NSFPrincipalInvestigatorProfile {
-  ...NSFProfileBase;
-  organizationName?: Questions.Organizations.OrgName;
-}
-
 /** A senior/key person's profile, which gives the organization's UEI instead of its name. */
 model NSFSeniorKeyPersonProfile {
-  ...NSFProfileBase;
+  /** Enter the person's name. First and last name are required. */
+  @UI.label("Name")
+  name: Questions.People.PersonName;
+
+  /** Enter the position title. */
+  @UI.label("Title")
+  title?: Questions.People.PersonTitle;
+
+  department?: Questions.Organizations.OrgDepartment;
   organizationUei?: Questions.Organizations.OrgUei;
+  division?: Questions.Organizations.OrgDivision;
+
+  /** Enter the person's complete address. */
+  @UI.label("Address")
+  address: Questions.Types.AddressZipPlusFour;
+
+  /** Enter the phone number. */
+  @UI.label("Phone Number")
+  phone: Questions.People.PersonPhoneNumber;
+
+  /** Enter the fax number. */
+  @UI.label("Fax Number")
+  fax?: Questions.People.PersonFaxNumber;
+
+  /** Enter the email address. */
+  @UI.label("Email")
+  email: Questions.People.PersonEmail;
+
+  projectRole: NSFProjectRole;
+  nsfId?: NSFID;
+  biographicalSketch: Questions.Research.BiographicalSketch;
+  currentPendingSupport: Questions.Research.CurrentPendingSupport;
+  collaborators: Questions.Research.Collaborators;
+  synergisticActivities: Questions.Research.SynergisticActivities;
 }
 
 // =============================================================================

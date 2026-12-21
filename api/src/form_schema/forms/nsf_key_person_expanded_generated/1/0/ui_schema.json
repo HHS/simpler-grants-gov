@@ -9,6 +9,7 @@
           "scope": "#/properties/principal_investigator/properties/name/properties/prefix",
           "label": "Prefix",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's prefix.",
             "readonly": true
           }
         },
@@ -17,6 +18,7 @@
           "scope": "#/properties/principal_investigator/properties/name/properties/first_name",
           "label": "First Name",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's first name.",
             "readonly": true
           }
         },
@@ -25,6 +27,7 @@
           "scope": "#/properties/principal_investigator/properties/name/properties/middle_name",
           "label": "Middle Name",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's middle name.",
             "readonly": true
           }
         },
@@ -33,6 +36,7 @@
           "scope": "#/properties/principal_investigator/properties/name/properties/last_name",
           "label": "Last Name",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's last name.",
             "readonly": true
           }
         },
@@ -41,6 +45,7 @@
           "scope": "#/properties/principal_investigator/properties/name/properties/suffix",
           "label": "Suffix",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's suffix.",
             "readonly": true
           }
         },
@@ -49,6 +54,7 @@
           "scope": "#/properties/principal_investigator/properties/title",
           "label": "Title",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's position title.",
             "readonly": true
           }
         },
@@ -57,6 +63,7 @@
           "scope": "#/properties/principal_investigator/properties/organization_name",
           "label": "Organization Name",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The name of the PD/PI's organization.",
             "readonly": true
           }
         },
@@ -65,6 +72,7 @@
           "scope": "#/properties/principal_investigator/properties/department",
           "label": "Department",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's department.",
             "readonly": true
           }
         },
@@ -73,6 +81,7 @@
           "scope": "#/properties/principal_investigator/properties/division",
           "label": "Division",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's division.",
             "readonly": true
           }
         },
@@ -86,6 +95,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/street1",
           "label": "Street 1",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The first line of the PD/PI's street address.",
             "readonly": true
           }
         },
@@ -94,6 +104,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/street2",
           "label": "Street 2",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The second line of the PD/PI's street address.",
             "readonly": true
           }
         },
@@ -102,6 +113,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/city",
           "label": "City",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The city of the PD/PI's address.",
             "readonly": true
           }
         },
@@ -110,6 +122,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/county",
           "label": "County/Parish",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The county or parish of the PD/PI's address.",
             "readonly": true
           }
         },
@@ -118,6 +131,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/state",
           "label": "State",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The state of the PD/PI's address.",
             "readonly": true
           }
         },
@@ -125,6 +139,10 @@
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/address/properties/province",
           "label": "Province",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The province of the PD/PI's address.",
+            "readonly": true
+          },
           "rule": {
             "effect": "SHOW",
             "condition": {
@@ -156,9 +174,6 @@
               },
               "failWhenUndefined": true
             }
-          },
-          "options": {
-            "readonly": true
           }
         },
         {
@@ -166,6 +181,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/country",
           "label": "Country",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The country of the PD/PI's address.",
             "readonly": true
           }
         },
@@ -174,6 +190,7 @@
           "scope": "#/properties/principal_investigator/properties/address/properties/zip_code",
           "label": "Zip / Postal Code",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The ZIP or postal code of the PD/PI's address.",
             "readonly": true
           }
         },
@@ -182,6 +199,7 @@
           "scope": "#/properties/principal_investigator/properties/phone",
           "label": "Phone Number",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's phone number.",
             "readonly": true
           }
         },
@@ -190,6 +208,7 @@
           "scope": "#/properties/principal_investigator/properties/fax",
           "label": "Fax Number",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's fax number.",
             "readonly": true
           }
         },
@@ -198,6 +217,7 @@
           "scope": "#/properties/principal_investigator/properties/email",
           "label": "Email",
           "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's email address.",
             "readonly": true
           }
         },

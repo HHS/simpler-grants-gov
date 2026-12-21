@@ -3,8 +3,11 @@ import "simpler-forms";
 import "./form.tsp";
 
 using SimplerForms;
+using CommonModel;
 
 namespace Forms.NSFKeyPersonExpanded;
+
+alias PDPIHelp = PrefillHelp.Locked.ProjectDirector;
 
 // =============================================================================
 // FORM LAYOUT
@@ -39,25 +42,6 @@ model NSFKeyPersonExpandedLayout {
 // PROFILE LAYOUTS
 // =============================================================================
 
-/** The PD/PI's profile. */
-model NSFPrincipalInvestigatorProfileLayout {
-  @UI.flatten name: NSFPrincipalInvestigatorProfile.name;
-  title: NSFPrincipalInvestigatorProfile.title;
-  organizationName: NSFPrincipalInvestigatorProfile.organizationName;
-  department: NSFPrincipalInvestigatorProfile.department;
-  division: NSFPrincipalInvestigatorProfile.division;
-  projectRole: NSFPrincipalInvestigatorProfile.projectRole;
-  @UI.flatten address: NSFPrincipalInvestigatorProfile.address;
-  phone: NSFPrincipalInvestigatorProfile.phone;
-  fax: NSFPrincipalInvestigatorProfile.fax;
-  email: NSFPrincipalInvestigatorProfile.email;
-  nsfId: NSFPrincipalInvestigatorProfile.nsfId;
-  biographicalSketch: NSFPrincipalInvestigatorProfile.biographicalSketch;
-  currentPendingSupport: NSFPrincipalInvestigatorProfile.currentPendingSupport;
-  collaborators: NSFPrincipalInvestigatorProfile.collaborators;
-  synergisticActivities: NSFPrincipalInvestigatorProfile.synergisticActivities;
-}
-
 /** A senior/key person's profile. */
 model NSFSeniorKeyPersonProfileLayout {
   @UI.flatten name: NSFSeniorKeyPersonProfile.name;
@@ -75,4 +59,71 @@ model NSFSeniorKeyPersonProfileLayout {
   currentPendingSupport: NSFSeniorKeyPersonProfile.currentPendingSupport;
   collaborators: NSFSeniorKeyPersonProfile.collaborators;
   synergisticActivities: NSFSeniorKeyPersonProfile.synergisticActivities;
+}
+
+/** The PD/PI's profile, with prefill help on the answers that the form copies from the cover sheet. */
+model NSFPrincipalInvestigatorProfileLayout {
+  @UI.flatten
+  @UI.field(NSFPrincipalInvestigatorProfile.name)
+  name: PrefillHelp.Locked.ProjectDirectorNameLayout;
+
+  @doc(PDPIHelp.title)
+  title: NSFPrincipalInvestigatorProfile.title;
+
+  @doc(PDPIHelp.organizationName)
+  organizationName: NSFPrincipalInvestigatorProfile.organizationName;
+
+  @doc(PDPIHelp.department)
+  department: NSFPrincipalInvestigatorProfile.department;
+
+  @doc(PDPIHelp.division)
+  division: NSFPrincipalInvestigatorProfile.division;
+
+  projectRole: NSFPrincipalInvestigatorProfile.projectRole;
+
+  @UI.flatten
+  @UI.field(NSFPrincipalInvestigatorProfile.address)
+  address: NSFPDPIAddressLayout;
+
+  @doc(PDPIHelp.phone)
+  phone: NSFPrincipalInvestigatorProfile.phone;
+
+  @doc(PDPIHelp.fax)
+  fax: NSFPrincipalInvestigatorProfile.fax;
+
+  @doc(PDPIHelp.email)
+  email: NSFPrincipalInvestigatorProfile.email;
+
+  nsfId: NSFPrincipalInvestigatorProfile.nsfId;
+  biographicalSketch: NSFPrincipalInvestigatorProfile.biographicalSketch;
+  currentPendingSupport: NSFPrincipalInvestigatorProfile.currentPendingSupport;
+  collaborators: NSFPrincipalInvestigatorProfile.collaborators;
+  synergisticActivities: NSFPrincipalInvestigatorProfile.synergisticActivities;
+}
+
+/** The PD/PI's address. */
+model NSFPDPIAddressLayout {
+  @doc(PDPIHelp.street1)
+  street1: Questions.Types.AddressZipPlusFour.street1;
+
+  @doc(PDPIHelp.street2)
+  street2: Questions.Types.AddressZipPlusFour.street2;
+
+  @doc(PDPIHelp.city)
+  city: Questions.Types.AddressZipPlusFour.city;
+
+  @doc(PDPIHelp.county)
+  county: Questions.Types.AddressZipPlusFour.county;
+
+  @doc(PDPIHelp.state)
+  state: Questions.Types.AddressZipPlusFour.state;
+
+  @doc(PDPIHelp.province)
+  province: Questions.Types.AddressZipPlusFour.province;
+
+  @doc(PDPIHelp.country)
+  country: Questions.Types.AddressZipPlusFour.country;
+
+  @doc(PDPIHelp.zipCode)
+  zipCode: Questions.Types.AddressZipPlusFour.zipCode;
 }

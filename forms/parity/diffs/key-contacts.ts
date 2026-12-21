@@ -3,6 +3,7 @@ import {
   conditionalStar,
   emailMinLength,
   FREE_TEXT_HELP,
+  PREFILLED_HELP,
   SHARED_HELP,
   standardLabel,
 } from "./common.ts";
@@ -16,11 +17,17 @@ const KEY_CONTACT_HELP: Recorded = {
 const COVER_SHEET_FLAG: Recorded = {
   category: "intentional",
   reason:
-    "Prefill sets this hidden field to true when the SF-424 cover sheet has an organization name, which makes Organizational Affiliation read-only. The XML leaves it out.",
+    "Prefill sets this hidden field to true when the SF-424 cover sheet has an organization name, which makes Applicant Organization Name read-only. The XML leaves it out.",
 };
 
 /** Every help text that differs from the DAT, pinned word for word. */
 const help: Record<string, Pinned> = {
+  "5": {
+    ...PREFILLED_HELP,
+    plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
+    source:
+      "Enter the legal name of the applicant that will undertake the assistance activity. This field is required.",
+  },
   // key_contacts[].project_role
   "7-01": {
     ...KEY_CONTACT_HELP,

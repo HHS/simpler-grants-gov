@@ -16,14 +16,20 @@ model NasaPIAndAORLayout {
   @UI.label("Authorized Representative Name")
   @UI.field(NasaPIAndAOR.authorizedRepresentative)
   authorizedRepresentative: {
-    @UI.flatten name: NasaAuthorizedRepresentative.name;
+    @UI.flatten
+    @UI.field(NasaAuthorizedRepresentative.name)
+    name: CommonModel.PrefillHelp.Locked.AuthorizedRepresentativeNameLayout;
+
     nspiresUsername: NasaAuthorizedRepresentative.nspiresUsername;
   };
 
   @UI.label("Principal Investigator Name")
   @UI.field(NasaPIAndAOR.principalInvestigator)
   principalInvestigator: {
-    @UI.flatten name: NasaPrincipalInvestigator.name;
+    @UI.flatten
+    @UI.field(NasaPrincipalInvestigator.name)
+    name: CommonModel.PrefillHelp.Locked.ProjectDirectorNameLayout;
+
     usGovernmentParticipation: NasaPrincipalInvestigator.usGovernmentParticipation;
     federalAgency: NasaPrincipalInvestigator.federalAgency;
     federalAgencyDollar: NasaPrincipalInvestigator.federalAgencyDollar;

@@ -42,6 +42,10 @@ DIFF = FormDiff(
         ),
     },
     differing_text={
+        "applicant_organization_name/description": (
+            "The generated form uses the help that every form copying the applicant's legal "
+            "name from the cover sheet uses."
+        ),
         "key_contacts.[]/title": (
             "The hand-written form labels each entry Key Contact in its UI schema rather than "
             "its JSON Schema; the generated form puts the same label on the item."

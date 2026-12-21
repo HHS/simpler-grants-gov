@@ -16,6 +16,30 @@
         }
       }
     },
+    "department": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.department"
+        }
+      }
+    },
+    "organization_name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.name"
+        }
+      }
+    },
+    "division": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.division"
+        }
+      }
+    },
     "address": {
       "gg_pre_population": {
         "rule": "prefill",
@@ -45,30 +69,6 @@
         "rule": "prefill",
         "expression": {
           "$get": "common.contacts.project_director.email"
-        }
-      }
-    },
-    "organization_name": {
-      "gg_pre_population": {
-        "rule": "prefill",
-        "expression": {
-          "$get": "common.contacts.project_director.organization.name"
-        }
-      }
-    },
-    "department": {
-      "gg_pre_population": {
-        "rule": "prefill",
-        "expression": {
-          "$get": "common.contacts.project_director.organization.department"
-        }
-      }
-    },
-    "division": {
-      "gg_pre_population": {
-        "rule": "prefill",
-        "expression": {
-          "$get": "common.contacts.project_director.organization.division"
         }
       }
     },
