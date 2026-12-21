@@ -2114,6 +2114,6 @@ export const messages = {
   PaginatedTable: {
     noResults: "No results found.",
     loading: "Loading…",
-    lastPageNotice: "This is the last page of results.",
+    lastPageNotice: "The results have changed since this link was created. You're now viewing the last available page.",
   },
 };
