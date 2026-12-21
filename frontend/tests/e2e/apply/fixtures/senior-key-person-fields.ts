@@ -1,5 +1,4 @@
 import path from "path";
-import { withoutPrefilledFields } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type {
   FieldType,
   FormFillFieldDefinitions,
@@ -195,6 +194,13 @@ export function prefilledPrincipalInvestigator(
       ]),
     ),
     prefilledFields,
-    buildTestData: withoutPrefilledFields(buildTestData, prefilledFields),
+    // Filter here instead of importing withoutPrefilledFields: its module loads Playwright,
+    // and requiredFieldErrors.test.ts imports this file through the field definitions
+    buildTestData: (suffix: number) =>
+      Object.fromEntries(
+        Object.entries(buildTestData(suffix)).filter(
+          ([key]) => !prefilledFields.includes(key),
+        ),
+      ),
   };
 }
