@@ -11,6 +11,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import { OPPORTUNITY_ID } from "tests/e2e/apply/fixtures/general-apply-fixtures";
+import { PREFILL_SF424_OPPORTUNITY } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import { PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/project-abstract-summary-data";
 import {
   PROJECT_ABSTRACT_SUMMARY_FORM_MATCHER,
@@ -30,20 +31,52 @@ import {
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const { testOrgLabel } = playwrightEnv;
+const SF424_FORM_MATCHER =
+  /Application\s+for\s+Federal\s+Assistance\s+\(SF-424\)/i;
+
+// With an SF-424 in the application, the errors for the prefilled fields name it.
+const PREFILLED_FIELD_ERRORS =
+  PROJECT_ABSTRACT_SUMMARY_REQUIRED_FIELD_ERRORS.map((error) =>
+    error.fieldId === "project_abstract"
+      ? error
+      : {
+          ...error,
+          message: `${error.message}. Enter it in the Application for Federal Assistance (SF-424).`,
+        },
+  );
+
 const opportunities = [
-  ["handwritten", `/opportunity/${OPPORTUNITY_ID}`],
-  [
-    "generated",
-    `/opportunity/${PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA.opportunityId}`,
-  ],
-] as const;
+  {
+    variant: "handwritten",
+    opportunityUrl: `/opportunity/${OPPORTUNITY_ID}`,
+    saveCoverSheet: false,
+    expectedErrors: PROJECT_ABSTRACT_SUMMARY_REQUIRED_FIELD_ERRORS,
+  },
+  {
+    variant: "generated",
+    opportunityUrl: `/opportunity/${PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA.opportunityId}`,
+    saveCoverSheet: false,
+    expectedErrors: PROJECT_ABSTRACT_SUMMARY_REQUIRED_FIELD_ERRORS,
+  },
+  {
+    variant: "generated, with an empty SF-424",
+    opportunityUrl: `/opportunity/${PREFILL_SF424_OPPORTUNITY.opportunityId}`,
+    saveCoverSheet: true,
+    expectedErrors: PREFILLED_FIELD_ERRORS,
+  },
+];
 
 // Skip non-Chrome browsers in staging
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
 });
 
-for (const [variant, opportunityUrl] of opportunities) {
+for (const {
+  variant,
+  opportunityUrl,
+  saveCoverSheet,
+  expectedErrors,
+} of opportunities) {
   test(
     `Project Abstract Summary - error validation on empty save (${variant})`,
     { tag: [APPLY_FORMS, FULL_REGRESSION] },
@@ -68,6 +101,18 @@ for (const [variant, opportunityUrl] of opportunities) {
       await createApplication(page, opportunityUrl, testOrgLabel);
       const applicationUrl = page.url();
 
+      // And the user saves an empty SF-424, which adds it to the application
+      if (saveCoverSheet) {
+        if (!(await openForm(page, SF424_FORM_MATCHER))) {
+          throw new Error(
+            "Could not open the SF-424 on the application forms page",
+          );
+        }
+        await saveForm(page, true);
+        await page.goto(applicationUrl);
+        await page.waitForLoadState("domcontentloaded");
+      }
+
       // And the Application landing page loads with the "Project Abstract Summary" form link visible
       // And the user clicks on a form link
       // Then the form opens
@@ -85,11 +130,7 @@ for (const [variant, opportunityUrl] of opportunities) {
       await saveForm(page, true);
 
       // Then required field validation errors are shown on the form
-      await verifyFormStatusAfterSave(
-        page,
-        "incomplete",
-        PROJECT_ABSTRACT_SUMMARY_REQUIRED_FIELD_ERRORS,
-      );
+      await verifyFormStatusAfterSave(page, "incomplete", expectedErrors);
 
       // When the user navigates back to the application landing page
       // Then under the "Project Abstract Summary" form the status shows "Some issues found. Check your entries."

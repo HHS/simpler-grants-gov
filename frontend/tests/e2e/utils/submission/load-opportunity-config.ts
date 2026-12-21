@@ -72,6 +72,7 @@ import { PROJECT_ABSTRACT_FORM_CONFIG } from "tests/e2e/apply/fixtures/project-a
 import {
   PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA,
+  PROJECT_ABSTRACT_SUMMARY_PREFILL_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/project-abstract-summary-data";
 import { PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG } from "tests/e2e/apply/fixtures/project-abstract-summary-field-definitions";
 import {
@@ -218,6 +219,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   // List each prefill opportunity's cover sheet before its other forms. Specs fill the forms
   // in this order, and prefill copies the cover sheet's answers into the forms after it.
   PREFILL_SF424_COVER_SHEET_DATA,
+  PROJECT_ABSTRACT_SUMMARY_PREFILL_OPPORTUNITY_DATA,
   PREFILL_SF424_R_R_COVER_SHEET_DATA,
 ];
 

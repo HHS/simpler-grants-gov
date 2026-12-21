@@ -14,11 +14,13 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { PREFILL_SF424_OPPORTUNITY } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { chooseFormsForSubmission } from "tests/e2e/utils/forms/choose-forms-for-submission-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
@@ -44,8 +46,8 @@ const { testOrgLabel } = playwrightEnv;
 const applicantScenarios = [
   { label: "Project Abstract Summary", number: "TEST-PRINT-ORG-IND-ON01" },
   {
-    label: "generated Project Abstract Summary",
-    number: "E2E-PABSSG-ORG-IND-01",
+    label: "generated Project Abstract Summary, prefilled from the SF-424,",
+    number: PREFILL_SF424_OPPORTUNITY.opportunityNumber,
   },
 ].flatMap(({ label, number }) => {
   const opportunityConfig = loadOpportunityConfig(number);
@@ -121,13 +123,20 @@ for (const { testName, orgLabel, opportunityConfig } of applicantScenarios) {
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,
           userEnteredFieldTestIds: form.userEnteredFieldTestIds,
-          expectedSectionHeading: form.formConfig.formName,
+          expectedSectionHeading:
+            form.expectedSectionHeading ?? form.formConfig.formName,
         });
       }
 
       // --- Return to application landing page before submitting ---
       await page.goto(applicationUrl);
       await page.waitForLoadState("domcontentloaded");
+
+      // --- Answer "Submit with application?" for each optional form ---
+      await chooseFormsForSubmission(
+        page,
+        filledForms.map(({ formConfig }) => formConfig.formName),
+      );
 
       // --- Submit Application ---
       await submitApplicationAndVerify(page, "success");
