@@ -4,10 +4,17 @@ import "simpler-forms-sgg";
 import "#forms/index.tsp";
 import "./examples.tsp";
 import "#questions/organization/index.tsp";
+import "#forms/sf424/form.tsp";
+import "#forms/sf424-r-r/form.tsp";
+import "#forms/sf424-mandatory/form.tsp";
+import "#forms/sf424-short/form.tsp";
 
 using SimplerForms;
+using CommonModel;
 
 namespace Forms.ProjectAbstractSummary;
+
+alias Sources = Population.Sources;
 
 @Sgg.sync(#{ xml: "mapping" })
 @Meta.form(#{
@@ -24,6 +31,12 @@ namespace Forms.ProjectAbstractSummary;
 })
 @example(Examples.requiredFields, #{ title: "Required fields" })
 @example(Examples.allFields, #{ title: "All fields" })
+@Sgg.priority(
+  Forms.SF424Regular.SF424,
+  Forms.SF424Research.ResearchCover,
+  Forms.SF424Mandatory.SF424Mandatory,
+  Forms.SF424Short.SF424Short
+)
 model ProjectAbstractSummary {
   /** SGG fills this from the selected funding opportunity. */
   @UI.label("Funding Opportunity Number")
@@ -46,6 +59,15 @@ model ProjectAbstractSummary {
    */
   @UI.label("Applicant Name")
   @UI.widget(Rendering.Widget.Text)
+  @UI.readOnly
+  @Populate.value(
+    Path<[
+      Sources.common,
+      Proposal.applicant,
+      Applicant.organization,
+      ApplicantOrganization.name
+    ]>
+  )
   applicantName: Questions.Organizations.OrgName;
 
   /** This is the project title or brief description of the project. This field is required. */
@@ -53,6 +75,8 @@ model ProjectAbstractSummary {
   @minLength(1)
   @maxLength(250)
   @UI.widget(Rendering.Widget.Text)
+  @UI.readOnly
+  @Populate.value(Path<[Sources.common, Proposal.project, Project.title]>)
   projectTitle: string;
 
   /**

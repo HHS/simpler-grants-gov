@@ -23,14 +23,16 @@
         }
       ],
       "description": "This is the legal name of applicant which will undertake the assistance activity. This field is required.",
-      "title": "Applicant Name"
+      "title": "Applicant Name",
+      "readOnly": true
     },
     "project_title": {
       "type": "string",
       "minLength": 1,
       "maxLength": 250,
       "description": "This is the project title or brief description of the project. This field is required.",
-      "title": "Descriptive Title of Applicant's Project"
+      "title": "Descriptive Title of Applicant's Project",
+      "readOnly": true
     },
     "project_abstract": {
       "type": "string",

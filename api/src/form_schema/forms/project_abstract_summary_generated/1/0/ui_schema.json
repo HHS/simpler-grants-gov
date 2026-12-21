@@ -25,7 +25,8 @@
           "scope": "#/properties/applicant_name",
           "label": "Applicant Name",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {
@@ -33,7 +34,8 @@
           "scope": "#/properties/project_title",
           "label": "Descriptive Title of Applicant's Project",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {
