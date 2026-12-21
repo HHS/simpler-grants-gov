@@ -38,6 +38,14 @@ alias CoverSheetSignerTitle = Path<[
   Contact.title
 ]>;
 
+// Put a read-only rule on each part of the signer's name. A rule on the whole name doesn't reach
+// the parts that the layout flattens.
+alias Name = Questions.People.PersonName;
+alias SignerNamePart<Part extends Reflection.ModelProperty> = Path<[
+  Questions.Certifications.Signer.name,
+  Part
+]>;
+
 // The data only: how an applicant is shown it is `GrantsGovLobbyingLayout`, in layout.tsp.
 /** Grants.gov Lobbying Form, Grants.gov version 1.1. */
 @Sgg.sync(#{
@@ -71,7 +79,23 @@ model GrantsGovLobbying {
   organizationName: Questions.Organizations.OrgName;
 
   @UI.readOnly(
-    Questions.Certifications.Signer.name,
+    SignerNamePart<Name.prefix>,
+    When<GrantsGovLobbying.coverSheetHasOrgName>
+  )
+  @UI.readOnly(
+    SignerNamePart<Name.firstName>,
+    When<GrantsGovLobbying.coverSheetHasOrgName>
+  )
+  @UI.readOnly(
+    SignerNamePart<Name.middleName>,
+    When<GrantsGovLobbying.coverSheetHasOrgName>
+  )
+  @UI.readOnly(
+    SignerNamePart<Name.lastName>,
+    When<GrantsGovLobbying.coverSheetHasOrgName>
+  )
+  @UI.readOnly(
+    SignerNamePart<Name.suffix>,
     When<GrantsGovLobbying.coverSheetHasOrgName>
   )
   @Populate.value(

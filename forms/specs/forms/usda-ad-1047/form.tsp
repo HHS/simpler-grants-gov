@@ -37,6 +37,14 @@ alias CoverSheetSignerTitle = Path<[
   Contact.title
 ]>;
 
+// Put a read-only rule on each part of the signer's name. A rule on the whole name doesn't reach
+// the parts that the layout flattens.
+alias Name = Questions.People.PersonName;
+alias SignerNamePart<Part extends Reflection.ModelProperty> = Path<[
+  Questions.Certifications.Signer.name,
+  Part
+]>;
+
 // The data only: how an applicant is shown it is `AD1047Layout`, in layout.tsp.
 /** USDA AD-1047, Grants.gov version 1.0. */
 @Meta.form(#{ id: "usda-ad-1047", formName: "USDA AD-1047" })
@@ -61,10 +69,17 @@ model AD1047 {
   @UI.label("PR/Award Number or Project Name")
   projectName: Questions.Projects.ProjectName;
 
+  @UI.readOnly(SignerNamePart<Name.prefix>, When<AD1047.coverSheetHasOrgName>)
   @UI.readOnly(
-    Questions.Certifications.Signer.name,
+    SignerNamePart<Name.firstName>,
     When<AD1047.coverSheetHasOrgName>
   )
+  @UI.readOnly(
+    SignerNamePart<Name.middleName>,
+    When<AD1047.coverSheetHasOrgName>
+  )
+  @UI.readOnly(SignerNamePart<Name.lastName>, When<AD1047.coverSheetHasOrgName>)
+  @UI.readOnly(SignerNamePart<Name.suffix>, When<AD1047.coverSheetHasOrgName>)
   @Populate.value(
     Questions.Certifications.Signer.name,
     CoverSheetSignerName,
