@@ -220,8 +220,7 @@ RUN dnf install -y \
       shadow-utils-4.9-12.amzn2023.0.5 && \
     # Dec 21 ALAS batch: expat (3657), kernel6.18-headers (3661)
     dnf update -y --releasever=2023.12.20261221 \
-      expat-2.11.0-1.amzn2023.0.2 \
-      kernel6.18-headers-6.18.65-135.196.amzn2023 && \
+      expat-2.11.0-1.amzn2023.0.2 && \
     dnf clean all && \
     # Remove the system Python RPMs
     (dnf remove -y python3 python3-libs || rpm -e --nodeps python3 python3-libs || true) && \
