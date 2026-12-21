@@ -34,6 +34,13 @@ DIFF = FormDiff(
             "string, which the API writes as an empty element the XSD rejects."
         ),
     },
+    absent_from_source={
+        "cover_sheet_has_org_name": (
+            "A hidden flag that the API sets when the SF-424, R&R, Mandatory, or Short cover sheet "
+            "has the applicant's legal name. It makes Applicant Organization Name read-only and "
+            "copied while it's true. It isn't an answer, so the hand-written form doesn't have it."
+        ),
+    },
     differing_text={
         "key_contacts.[]/title": (
             "The hand-written form labels each entry Key Contact in its UI schema rather than "

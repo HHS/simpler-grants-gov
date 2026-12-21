@@ -21,6 +21,12 @@ from src.form_schema.forms.sf424 import FORM_JSON_SCHEMA, FORM_XML_TRANSFORM_RUL
 from src.services.xml_generation.mapping import is_xml_mapping, mapped_root_fields
 from src.services.xml_generation.transformers.base_transformer import FIELD_REFERENCE_PATTERN
 
+# The hidden flag that prefill sets on a generated form when the cover sheet has the
+# applicant's legal name, which makes the copied fields read-only
+COVER_SHEET_FLAG = {
+    "cover_sheet_has_org_name": "Hidden prefill flag, the XSD has no element for it"
+}
+
 # Schema fields that are intentionally not written to the XML, keyed by form package name.
 # Every entry needs a reason, and test_fields_not_in_xml_are_real keeps this list honest.
 FIELDS_NOT_IN_XML: dict[str, dict[str, str]] = {
@@ -28,6 +34,7 @@ FIELDS_NOT_IN_XML: dict[str, dict[str, str]] = {
         "confirmation": "'Is this form complete?' checkbox only exists in our UI, "
         "the XSD has no element for it",
     },
+    "key_contacts_generated": COVER_SHEET_FLAG,
 }
 
 

@@ -13,6 +13,12 @@ const KEY_CONTACT_HELP: Recorded = {
     "The form uses the help text of SGG's existing Key Contacts form, which is shorter than the DAT's. For Project Role it also leaves out “Additional contacts are optional.”",
 };
 
+const COVER_SHEET_FLAG: Recorded = {
+  category: "intentional",
+  reason:
+    "Prefill sets this hidden field to true when the SF-424 cover sheet has an organization name, which makes Organizational Affiliation read-only. The XML leaves it out.",
+};
+
 /** Every help text that differs from the DAT, pinned word for word. */
 const help: Record<string, Pinned> = {
   // key_contacts[].project_role
@@ -133,4 +139,10 @@ export const DIFF: FormDiff = {
     outOfOrder: { "7-08": ROLE_FIRST, "7-09": ROLE_FIRST },
   },
   xsd: { differingRules: emailMinLength(["RoleOnProject/ContactEmail"]) },
+  jsonSchema: {
+    absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+  },
+  xmlMappingVsJsonSchema: {
+    absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+  },
 };
