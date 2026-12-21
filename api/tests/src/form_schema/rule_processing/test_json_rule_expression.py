@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 import pytest
 
@@ -11,7 +12,7 @@ def field(path: str) -> dict:
     return {"$get": path}
 
 
-def expression_rule(expression: dict, **settings) -> dict:
+def expression_rule(expression: Any, **settings) -> dict:
     return {"gg_pre_population": {"rule": "expression", "expression": expression, **settings}}
 
 
@@ -365,6 +366,56 @@ class TestPrefillRule:
         process_rule_schema_for_context(context)
 
         assert "animals_used" not in context.json_data
+
+
+class TestPopulationCondition:
+    COPIED = {"$is": {"left": field("copied"), "operator": "eq", "right": True}}
+    BLANK = {"$not": {"$exists": field("title")}}
+
+    @pytest.mark.parametrize(
+        "copied,expected",
+        [
+            pytest.param(True, "Copied", id="condition true"),
+            pytest.param(False, "Typed", id="condition false"),
+        ],
+    )
+    def test_writes_value_only_when_condition_is_true(
+        self, enable_factory_create, copied, expected
+    ):
+        result = run_rules(
+            {"copied": copied, "title": "Typed"},
+            {"title": expression_rule("Copied", when=self.COPIED)},
+        )
+        assert result["title"] == expected
+
+    def test_false_condition_leaves_answer_when_prefill_has_no_value(self, enable_factory_create):
+        rule = prefill_rule(field("opportunity.competition_title"))
+        rule["gg_pre_population"]["when"] = self.COPIED
+        result = run_rules(
+            {"copied": False, "title": "Typed"}, {"title": rule}, competition_title=None
+        )
+        assert result["title"] == "Typed"
+
+    @pytest.mark.parametrize(
+        "data,expected",
+        [
+            pytest.param({}, "Default", id="blank answer"),
+            pytest.param({"title": "Typed"}, "Typed", id="answered"),
+        ],
+    )
+    def test_condition_uses_answer_before_rule_runs(self, enable_factory_create, data, expected):
+        result = run_rules(data, {"title": expression_rule("Default", when=self.BLANK)})
+        assert result["title"] == expected
+
+    def test_condition_uses_field_populated_by_earlier_rule(self, enable_factory_create):
+        result = run_rules(
+            {"title": "Typed"},
+            {
+                "copied": expression_rule(True),
+                "title": expression_rule("Copied", when=self.COPIED, order=2),
+            },
+        )
+        assert result == {"copied": True, "title": "Copied"}
 
 
 class TestAttachmentCondition:
