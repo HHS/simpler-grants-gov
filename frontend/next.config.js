@@ -141,9 +141,9 @@ const headers = [
   // cache static files
   {
     source:
-      this.env?.NEXT_BUILD !== "true" // don't mess with _next caching when running locally
+      process.env.NEXT_BUILD !== "true" // don't mess with _next caching when running locally
         ? "/_next-not-real"
-        : "/_next/(static|image)*",
+        : "/_next/:asset(static|image)/:path*",
     headers: [
       {
         key: "Cache-Control",
