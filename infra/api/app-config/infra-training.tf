@@ -56,6 +56,8 @@ module "infra_training_config" {
   service_override_extra_environment_variables = {
     SAM_GOV_BASE_URL = "https://api.sam.gov"
 
+    LEGACY_SEARCH_API_URL = "https://api.training.grants.gov/v1/api/search2"
+
     LOGIN_GOV_CLIENT_ID = "urn:gov:gsa:openidconnect.profiles:sp:sso:hhs-training-simpler-grants-gov"
 
     # Email notification

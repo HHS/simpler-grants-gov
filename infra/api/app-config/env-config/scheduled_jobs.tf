@@ -201,6 +201,19 @@ locals {
     "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
   }
+  opportunity-sync-check-state = {
+    dev              = "ENABLED"
+    "infra-dev"      = "ENABLED"
+    staging          = "ENABLED"
+    "infra-staging"  = "ENABLED"
+    "infra-training" = "ENABLED"
+    "infra-sgg2"     = "DISABLED"
+    "infra-sgg3"     = "DISABLED"
+    grantee2         = "DISABLED"
+    grantor1         = "DISABLED"
+    "infra-sgg1"     = "DISABLED"
+    prod             = "ENABLED"
+  }
   scheduled_jobs = {
     load-transform = {
       task_command = local.load-transform-args[var.environment]
@@ -352,6 +365,16 @@ locals {
       cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    opportunity-sync-check = {
+      task_command = ["flask", "task", "opportunity-sync-check"]
+      # Every hour.
+      schedule_expression = "cron(0 * * * ? *)"
+      # Enabled in dev/staging/training/prod
+      state            = local.opportunity-sync-check-state[var.environment]
+      cpu              = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
     }
   }
 }
