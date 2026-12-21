@@ -3,7 +3,7 @@ import typing
 
 from src.api.response import ValidationErrorDetail
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
-from src.form_schema.rule_processing.json_rule_expression import condition_holds
+from src.form_schema.rule_processing.json_rule_expression import rule_when_holds
 from src.form_schema.rule_processing.json_rule_util import build_path_str
 from src.util.dict_util import get_nested_value
 from src.validation.validation_constants import ValidationErrorType
@@ -17,7 +17,6 @@ def _validate_attachment_value(
     value: typing.Any,
     path: list[str],
     index: int | None = None,
-    is_active: bool = True,
 ) -> None:
     """Helper function for validating attachment value"""
 
@@ -35,10 +34,8 @@ def _validate_attachment_value(
         )
         return
 
-    # Collect the attachment ID regardless of whether it passes validation. Skip an
-    # inactive one, so the submission leaves out its file.
-    if is_active:
-        context.attachment_ids.add(value)
+    # Collect the attachment ID regardless of whether it passes validation
+    context.attachment_ids.add(value)
 
     # If the value isn't in the attachment ID list
     # then add a validation error.
@@ -65,6 +62,8 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
         for application_attachment in context.application_form.application.application_attachments
     ]
 
+    attachment_ids_before = set(context.attachment_ids)
+
     # Fetch the value
     value = get_nested_value(context.json_data, json_rule.path)
 
@@ -73,8 +72,6 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
     # validation will handle flagging that where appropriate.
     if value is None:
         return
-
-    is_active = _attachment_is_active(context, json_rule)
 
     # If the value we're validating is a list
     # we need to check each value individually
@@ -86,7 +83,6 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
                 value=v,
                 path=json_rule.path,
                 index=index,
-                is_active=is_active,
             )
     else:
         # Otherwise we just need to check the value itself
@@ -96,20 +92,11 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
             value=value,
             path=json_rule.path,
             index=None,
-            is_active=is_active,
         )
 
-
-def _attachment_is_active(context: JsonRuleContext, json_rule: JsonRule) -> bool:
-    """Return whether the rule's ``when`` condition holds, or True without one.
-
-    ``when`` is the XML mapping's condition for the attachment, evaluated like an
-    ``expression`` rule. The submission leaves out an attachment whose condition is false.
-    """
-    condition = json_rule.rule.get("when")
-    if condition is None:
-        return True
-    return condition_holds(context, json_rule, condition, default=True)
+    # Drop the attachment's IDs from the submission when its `when` condition is false
+    if not rule_when_holds(context, json_rule):
+        context.attachment_ids.intersection_update(attachment_ids_before)
 
 
 VALIDATION_RULES = {"attachment": validate_attachments}

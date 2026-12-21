@@ -321,8 +321,8 @@ are read from the array item that contains the field, and `$$INPUT.` paths from 
 The `prefill` rule evaluates an expression against the form's sources instead of its answers:
 
 * `common` - the common model, built from the forms listed in the form's `prefill_sources`
-  (form IDs, highest priority first). Each listed form the application has is mapped through
-  its `common_mapping` (`common_mapping.json`, whose `root` is shaped like the common model).
+  (form IDs, highest priority first). Each form in that list that the application contains
+  is mapped through its `common_mapping` (`common_mapping.json`, whose `root` is shaped like the common model).
   Each field comes from the first form with a value, and a list comes whole from one form.
 * `organization` - `uei`, read like the `uei` rule.
 * `opportunity` - `opportunity_number`, `opportunity_title`, `agency_name`,
@@ -340,9 +340,13 @@ The `prefill` rule evaluates an expression against the form's sources instead of
 }
 ```
 
-The field is rewritten every time pre-population runs, and removed when the source has no
-value. Saving a form reruns pre-population and validation on every form in the application
-that lists it in `prefill_sources`.
+The field is rewritten every time pre-population runs. When the source has no value, the
+answer that's saved in the field, such as one the applicant typed, is unchanged. Saving a form reruns
+pre-population and validation on every form in the application that lists it in
+`prefill_sources` (`services/applications/revalidate_dependent_forms.py`).
+
+The rule is in `json_rule_prefill.py`, and the `expression` rule in `json_rule_expression.py`.
+Both are registered with the pre-population rules in `json_rule_processor.py`.
 
 # Validation
 

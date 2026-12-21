@@ -10,7 +10,6 @@ from src.auth.endpoint_access_util import check_user_access
 from src.constants.lookup_constants import ApplicationAuditEvent, Privilege, SubmissionIssue
 from src.db.models.competition_models import ApplicationForm, CompetitionForm
 from src.db.models.user_models import User
-from src.form_schema.rule_processing.json_rule_expression import dependent_application_forms
 from src.services.applications.application_audit import add_audit_event
 from src.services.applications.application_validation import (
     ApplicationAction,
@@ -21,6 +20,7 @@ from src.services.applications.get_application import get_application
 from src.services.applications.process_application_attachment_changes import (
     process_application_attachment_changes,
 )
+from src.services.applications.revalidate_dependent_forms import revalidate_dependent_forms
 
 logger = logging.getLogger(__name__)
 
@@ -137,11 +137,9 @@ def update_application_form(
     # Always validate because inclusion status affects validation requirements
     warnings = validate_application_form(application_form, ApplicationAction.MODIFY)
 
-    # Rerun pre-population and validation on the forms that prefill from this one, so their
-    # copied answers and status match the saved answers.
+    # Rerun pre-population and validation on the forms that prefill from this one
     if application_response is not None:
-        for dependent_form in dependent_application_forms(application_form):
-            validate_application_form(dependent_form, ApplicationAction.MODIFY)
+        revalidate_dependent_forms(application_form)
 
     operation_type = []
     if application_response is not None:
