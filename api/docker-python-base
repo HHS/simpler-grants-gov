@@ -9,7 +9,7 @@ FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 #==============================================
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS amazonlinux-builder
 
-ARG PYTHON_VERSION=3.15.2
+ARG PYTHON_VERSION=3.15.3
 ARG PY_MM=3.15
 ARG PIP_VERSION=26.0
 
@@ -215,12 +215,13 @@ RUN dnf install -y \
       glibc-minimal-langpack-2.34-231.amzn2023.0.8 \
       libyaml-0.2.5-5.amzn2023.0.3 \
       kernel6.18-headers-6.18.65-133.194.amzn2023 && \
-    # Dec 10 ALAS batch: expat (3614)
-    dnf update -y --releasever=2023.12.20261210 \
-      expat-2.11.0-1.amzn2023.0.1 && \
     # Dec 15 ALAS batch: shadow-utils (3631)
     dnf update -y --releasever=2023.12.20261215 \
       shadow-utils-4.9-12.amzn2023.0.5 && \
+    # Dec 21 ALAS batch: expat (3657), kernel6.18-headers (3661)
+    dnf update -y --releasever=2023.12.20261210 \
+      expat-2.11.0-1.amzn2023.0.2 \
+      kernel6.18-headers-6.18.65-135.195.amzn2023 && \
     dnf clean all && \
     # Remove the system Python RPMs
     (dnf remove -y python3 python3-libs || rpm -e --nodeps python3 python3-libs || true) && \
