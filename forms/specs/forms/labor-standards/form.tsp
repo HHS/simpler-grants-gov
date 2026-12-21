@@ -15,6 +15,7 @@ using CommonModel;
 namespace Forms.LaborStandards;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -43,6 +44,7 @@ alias CoverSheetOrgName = Path<[
 @example(Examples.form, #{ title: "A university's assurances" })
 @Sgg.priority(Forms.SF424Short.SF424Short)
 model LaborStandards {
+  @doc(Help.Applicant.name)
   @UI.label("Institution Name")
   @UI.readOnly(When<LaborStandards.coverSheetHasOrgName>)
   @Populate.value(CoverSheetOrgName, When<LaborStandards.coverSheetHasOrgName>)

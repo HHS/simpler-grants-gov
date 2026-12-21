@@ -29,13 +29,6 @@ export const coverSheetFlag: Pick<
   },
 };
 
-/** An answer that the form copies from the cover sheet. */
-export const PREFILLED: Recorded = {
-  category: "intentional",
-  reason:
-    "The form copies this answer from the cover sheet, as Grants.gov does. It uses the question bank's help, which applies when there's no cover sheet answer to copy.",
-};
-
 /** The help of a signature or date, which explains how to fill it in on a paper copy. */
 export const PAPER_COPY_HELP: Recorded = {
   category: "intentional",

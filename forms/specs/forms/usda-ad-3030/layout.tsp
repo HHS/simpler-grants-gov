@@ -41,7 +41,10 @@ model AD3030Layout {
   @UI.field(AD3030.signer)
   signer: {
     signature: AD3030Signer.signature;
+
+    @doc(Help.AuthorizedRepresentative.title)
     title: AD3030Signer.title;
+
     dateSigned: AD3030Signer.dateSigned;
   };
 

@@ -20,6 +20,7 @@ using CommonModel;
 namespace Forms.CD511;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -76,7 +77,7 @@ alias CoverSheetSignerTitle = Path<[
   Forms.SF424Short.SF424Short
 )
 model CD511 {
-  /** Enter legal name of applicant, which will undertake the assistance activity. */
+  @doc(Help.Applicant.name)
   @UI.label("Name of Applicant")
   @UI.readOnly(When<CD511.coverSheetHasOrgName>)
   @Populate.value(CoverSheetOrgName, When<CD511.coverSheetHasOrgName>)

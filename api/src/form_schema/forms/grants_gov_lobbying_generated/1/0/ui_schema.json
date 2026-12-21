@@ -35,32 +35,50 @@
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/prefix",
-          "label": "Prefix"
+          "label": "Prefix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix."
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/first_name",
-          "label": "First Name"
+          "label": "First Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name."
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/middle_name",
-          "label": "Middle Name"
+          "label": "Middle Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name."
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/last_name",
-          "label": "Last Name"
+          "label": "Last Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name."
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/suffix",
-          "label": "Suffix"
+          "label": "Suffix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix."
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/title",
           "label": "Title",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title."
+          },
           "rule": {
             "effect": "DISABLE",
             "condition": {

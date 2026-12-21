@@ -18,6 +18,7 @@ using CommonModel;
 namespace Forms.GrantsGovLobbying;
 
 alias Sources = Population.Sources;
+alias Help = PrefillHelp.Editable;
 alias CoverSheetOrgName = Path<[
   Sources.common,
   Proposal.applicant,
@@ -60,6 +61,7 @@ alias CoverSheetSignerTitle = Path<[
   Forms.SF424Short.SF424Short
 )
 model GrantsGovLobbying {
+  @doc(Help.Applicant.name)
   @UI.label("Applicant's Organization")
   @UI.readOnly(When<GrantsGovLobbying.coverSheetHasOrgName>)
   @Populate.value(

@@ -94,6 +94,22 @@ namespace Editable {
   }
 
   namespace AuthorizedRepresentative {
+    const prefix = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix.";
+    const firstName = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name.";
+    const middleName = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name.";
+    const lastName = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name.";
+    const suffix = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix.";
     const title = "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.";
+  }
+
+  alias Name = Questions.People.PersonName;
+
+  /** The name of the authorized representative who signs the form. */
+  model SignerNameLayout {
+    @doc(AuthorizedRepresentative.prefix) prefix: Name.prefix;
+    @doc(AuthorizedRepresentative.firstName) firstName: Name.firstName;
+    @doc(AuthorizedRepresentative.middleName) middleName: Name.middleName;
+    @doc(AuthorizedRepresentative.lastName) lastName: Name.lastName;
+    @doc(AuthorizedRepresentative.suffix) suffix: Name.suffix;
   }
 }

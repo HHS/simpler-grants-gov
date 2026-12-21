@@ -43,7 +43,11 @@ model GrantsGovLobbyingLayout {
   @UI.label("3. Authorized Representative")
   @UI.field(GrantsGovLobbying.signer)
   signer: {
-    @UI.flatten name: Questions.Certifications.Signer.name;
+    @UI.flatten
+    @UI.field(Questions.Certifications.Signer.name)
+    name: CommonModel.PrefillHelp.Editable.SignerNameLayout;
+
+    @doc(Help.AuthorizedRepresentative.title)
     title: Questions.Certifications.Signer.title;
   };
 

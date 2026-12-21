@@ -8,7 +8,7 @@
           "$ref": "#/$defs/organization.name"
         }
       ],
-      "description": "Enter legal name of applicant, which will undertake the assistance activity.",
+      "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
       "title": "Name of Applicant"
     },
     "award_number": {
