@@ -1,3 +1,7 @@
+import {
+  PREFILL_SF424_R_R_OPPORTUNITY,
+  withoutPrefilledFields,
+} from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
 export const RR_PERSONAL_DATA_CO_DIRECTORS = [
@@ -20,4 +24,22 @@ export const RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA: PrintViewFormData = {
   formKey: "rrPersonalDataGenerated",
   expectedPrepopulatedFields: {},
   buildTestData: buildRRPersonalDataHappyPathTestData,
+};
+
+/**
+ * Opportunity data for the form on E2E-PREFILL-SF424RR, after the SF-424 (R&R). Prefill
+ * copies the PD/PI's name from the SF-424 (R&R) and locks it, so the test data leaves it out.
+ */
+export const RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA: PrintViewFormData = {
+  ...RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  ...PREFILL_SF424_R_R_OPPORTUNITY,
+  expectedPrepopulatedFields: {
+    "project_director--name--first_name": /^PD FIRST \d+$/,
+    "project_director--name--last_name": /^PD LAST \d+$/,
+  },
+  prefilledFields: ["firstName", "lastName"],
+  buildTestData: withoutPrefilledFields(buildRRPersonalDataHappyPathTestData, [
+    "firstName",
+    "lastName",
+  ]),
 };
