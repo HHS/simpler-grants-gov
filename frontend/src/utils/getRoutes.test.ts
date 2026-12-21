@@ -9,6 +9,7 @@ describe("getNextRoutes", () => {
 
     expect(result).toEqual([
       "/(base)/[...not-found]",
+      "/(base)/cms-demo",
       "/(base)/dev/feature-flags",
       "/(base)/developers/api-dashboard",
       "/(base)/developers",
