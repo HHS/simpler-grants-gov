@@ -1,5 +1,9 @@
 import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
-import { PAPER_COPY_HELP, POST_POPULATED } from "./attestation.ts";
+import {
+  coverSheetFlag,
+  PAPER_COPY_HELP,
+  POST_POPULATED,
+} from "./attestation.ts";
 import { FREE_TEXT_HELP, SHARED_HELP } from "./common.ts";
 
 /** Award Number and Project Name, one of which is required. */
@@ -97,4 +101,5 @@ export const DIFF: FormDiff = {
       "ContactName/LastName/required": CONTACT_NAME,
     },
   },
+  ...coverSheetFlag,
 };

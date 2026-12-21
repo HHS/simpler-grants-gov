@@ -7,5 +7,10 @@
   "sgg_version": "1.0",
   "agency_code": "SGG",
   "legacy_form_id": 276,
-  "form_instruction_id": "19378c21-5bc4-4253-aa23-25027daf3f06"
+  "form_instruction_id": "19378c21-5bc4-4253-aa23-25027daf3f06",
+  "prefill_sources": [
+    "cc8629d5-1ab5-5da2-87a4-214509f8af39",
+    "fd860b1c-c4e6-5713-a3ce-042d793f3952",
+    "ad4f20f4-87af-5ac1-8ef7-cf7a35e96526"
+  ]
 }

@@ -35,6 +35,9 @@ model GrantsGovLobbyingLayout {
   @UI.label("2. Applicant's Organization")
   applicantsOrganization: {
     organizationName: GrantsGovLobbying.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: GrantsGovLobbying.coverSheetHasOrgName;
   };
 
   @UI.label("3. Authorized Representative")

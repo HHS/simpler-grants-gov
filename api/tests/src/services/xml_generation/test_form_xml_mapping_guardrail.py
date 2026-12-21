@@ -41,6 +41,9 @@ FIELDS_NOT_IN_XML: dict[str, dict[str, str]] = {
     "sf424b_r_r_generated": COVER_SHEET_FLAG,
     "sf424d_generated": COVER_SHEET_FLAG,
     "sf424d_mandatory_generated": COVER_SHEET_FLAG,
+    "cd511_generated": COVER_SHEET_FLAG,
+    "grants_gov_lobbying_generated": COVER_SHEET_FLAG,
+    "labor_standards_generated": COVER_SHEET_FLAG,
 }
 
 

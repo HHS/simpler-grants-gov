@@ -3,6 +3,8 @@ import "simpler-forms";
 import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
+import "#forms/sf424/form.tsp";
+import "#forms/sf424-r-r/form.tsp";
 import "#questions/organization/index.tsp";
 import "#questions/project/index.tsp";
 import "#questions/certification/signer.tsp";
@@ -10,8 +12,29 @@ import "#questions/certification/signer.tsp";
 import "./examples.tsp";
 
 using SimplerForms;
+using CommonModel;
 
 namespace Forms.AD1047;
+
+alias Sources = Population.Sources;
+alias CoverSheetOrgName = Path<[
+  Sources.common,
+  Proposal.applicant,
+  Applicant.organization,
+  ApplicantOrganization.name
+]>;
+alias CoverSheetSignerName = Path<[
+  Sources.common,
+  Proposal.contacts,
+  Contacts.authorizedRepresentative,
+  Contact.name
+]>;
+alias CoverSheetSignerTitle = Path<[
+  Sources.common,
+  Proposal.contacts,
+  Contacts.authorizedRepresentative,
+  Contact.title
+]>;
 
 // The data only: how an applicant is shown it is `AD1047Layout`, in layout.tsp.
 /** USDA AD-1047, Grants.gov version 1.0. */
@@ -25,7 +48,10 @@ namespace Forms.AD1047;
   expirationDate: "2025-09-30",
 })
 @example(Examples.form, #{ title: "A university's certification" })
+@Sgg.priority(Forms.SF424Regular.SF424, Forms.SF424Research.ResearchCover)
 model AD1047 {
+  @UI.readOnly(When<AD1047.coverSheetHasOrgName>)
+  @Populate.value(CoverSheetOrgName, When<AD1047.coverSheetHasOrgName>)
   organizationName: Questions.Organizations.OrgName;
 
   // Ask for the PR/Award Number or Project Name in one field.
@@ -33,5 +59,27 @@ model AD1047 {
   @UI.label("PR/Award Number or Project Name")
   projectName: Questions.Projects.ProjectName;
 
+  @UI.readOnly(
+    Questions.Certifications.Signer.name,
+    When<AD1047.coverSheetHasOrgName>
+  )
+  @Populate.value(
+    Questions.Certifications.Signer.name,
+    CoverSheetSignerName,
+    When<AD1047.coverSheetHasOrgName>
+  )
+  @UI.readOnly(
+    Questions.Certifications.Signer.title,
+    When<AD1047.coverSheetHasOrgName>
+  )
+  @Populate.value(
+    Questions.Certifications.Signer.title,
+    CoverSheetSignerTitle,
+    When<AD1047.coverSheetHasOrgName>
+  )
   signer: Questions.Certifications.Signer;
+
+  /** Whether the SF-424 or R&R cover sheet has the applicant's legal name. */
+  @Populate.value(Exists<CoverSheetOrgName>)
+  coverSheetHasOrgName?: boolean;
 }

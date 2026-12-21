@@ -53,6 +53,10 @@ model CD511Layout {
   @UI.label("1. Applicant Information")
   award: {
     organizationName: CD511.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: CD511.coverSheetHasOrgName;
+
     awardNumber: CD511.awardNumber;
     projectName: CD511.projectName;
   };

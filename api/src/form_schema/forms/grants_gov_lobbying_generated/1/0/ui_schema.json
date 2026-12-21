@@ -15,7 +15,16 @@
         {
           "type": "Control",
           "scope": "#/properties/organization_name",
-          "label": "Applicant's Organization"
+          "label": "Applicant's Organization",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         }
       ],
       "label": "2. Applicant's Organization"
@@ -51,7 +60,16 @@
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/title",
-          "label": "Title"
+          "label": "Title",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         }
       ],
       "label": "3. Authorized Representative"
