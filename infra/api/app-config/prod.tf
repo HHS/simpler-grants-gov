@@ -94,6 +94,9 @@ module "prod_config" {
     # Sam.gov
     SAM_GOV_BASE_URL = "https://api.sam.gov"
 
+    # grants.gov search API used by the opportunity-sync-check task
+    LEGACY_SEARCH_API_URL = "https://api.grants.gov/v1/api/search2"
+
     # Email notification
     RESET_EMAILS_WITHOUT_SENDING               = "false"
     ENABLE_ORG_SAVED_OPPORTUNITY_NOTIFICATIONS = "true"

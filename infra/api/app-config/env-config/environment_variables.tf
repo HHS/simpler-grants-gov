@@ -33,6 +33,10 @@ locals {
     # Sam.gov
     SAM_GOV_BASE_URL = "https://api-alpha.sam.gov"
 
+    # grants.gov search API used by the opportunity-sync-check task.
+    # Dev, staging, and the sgg environments point to the test subdomain.
+    LEGACY_SEARCH_API_URL = "https://api.test.grants.gov/v1/api/search2"
+
     # PDF Generation Configuration
     DOCRAPTOR_TEST_MODE                  = "true" # Default to test mode for safety
     DOCRAPTOR_API_URL                    = "https://docraptor.com/docs"
