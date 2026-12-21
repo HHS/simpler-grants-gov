@@ -17,9 +17,13 @@ from typing import Any
 
 from src.api.response import ValidationErrorDetail
 from src.db.models.competition_models import ApplicationForm
-from src.form_schema.expression import evaluate, to_json
+from src.form_schema.expression import evaluate, holds, to_json
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
-from src.form_schema.rule_processing.json_rule_expression import EVALUATION_ERRORS, evaluate_rule
+from src.form_schema.rule_processing.json_rule_expression import (
+    EVALUATION_ERRORS,
+    evaluate_rule,
+    get_item_scope,
+)
 from src.form_schema.rule_processing.json_rule_field_population import (
     get_agency_name,
     get_assistance_listing_number,
@@ -146,24 +150,31 @@ def add_prefill_to_errors(
 
     For example, "'title' is a required property. Enter it in the SF424 Mandatory Form." The
     applicant can't edit a prefilled field, so the error names the first form in
-    ``prefill_sources`` that the application contains and that maps the field.
+    ``prefill_sources`` that the application contains and that maps the field. A field inside a
+    prefilled object, like ``signer.name.last_name``, uses the object's rule. A rule whose
+    ``when`` condition is false names no form, since the applicant can answer the field here.
     """
     sources = common_sources(application_form)
     if not sources:
         return errors
     rule_schema = application_form.form.form_rule_schema or {}
+    answers = application_form.application_response or {}
 
     def source_name(error: ValidationErrorDetail) -> str | None:
         if error.type != "required":
             return None
         path = (error.field or "").removeprefix("$.").split(".")
-        rule = get_nested_value(rule_schema, [*path, "gg_pre_population"])
-        if not isinstance(rule, dict) or rule.get("rule") != "prefill":
+        prefilled = _prefill_rule_above(rule_schema, path)
+        if prefilled is None:
             return None
-        paths = list(_common_paths(rule.get("expression")))
+        depth, rule = prefilled
+        if not _when_is_met(rule, answers, path[:depth]):
+            return None
+        below = [_ARRAY_INDEX.sub("", step) for step in path[depth:]]
+        paths = [common + below for common in _common_paths(rule.get("expression"))]
         for source in sources:
             root = (source.form.common_mapping or {}).get("root")
-            if any(_maps_path(root, path) for path in paths):
+            if any(_maps_path(root, common) for common in paths):
                 return source.form.form_name
         return None
 
@@ -179,6 +190,31 @@ def add_prefill_to_errors(
 # =============================================================================
 # HELPERS
 # =============================================================================
+
+
+def _prefill_rule_above(rule_schema: dict, path: list[str]) -> tuple[int, dict] | None:
+    """Return the ``prefill`` rule on ``path`` or the nearest object that contains it, with the
+    number of path steps to that rule. For ``["signer", "name", "last_name"]``, return the rule
+    on ``signer.name`` when ``last_name`` has none. Rule schemas leave out array indexes."""
+    keys = [_ARRAY_INDEX.sub("", step) for step in path]
+    for depth in range(len(keys), 0, -1):
+        rule = get_nested_value(rule_schema, [*keys[:depth], "gg_pre_population"])
+        if isinstance(rule, dict) and rule.get("rule") == "prefill":
+            return depth, rule
+    return None
+
+
+def _when_is_met(rule: dict, answers: dict, path: list[str]) -> bool:
+    """Return whether a rule's ``when`` condition is true for the answers, or True without one.
+    Return False when the condition can't be evaluated."""
+    condition = rule.get("when")
+    if condition is None:
+        return True
+    try:
+        scope = get_item_scope(answers, path)
+        return holds(condition, answers, scope=scope, transforms=registered_transforms())
+    except EVALUATION_ERRORS:
+        return False
 
 
 def _fill_missing(base: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:

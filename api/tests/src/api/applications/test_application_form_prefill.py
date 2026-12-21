@@ -1,3 +1,5 @@
+import pytest
+
 from src.constants.lookup_constants import Privilege
 from tests.lib.application_test_utils import create_user_in_app
 from tests.src.db.models.factories import ApplicationFormFactory, CompetitionFormFactory
@@ -200,3 +202,73 @@ def test_required_prefilled_field_names_form_that_maps_it(
         "$.application_type": "'application_type' is a required property. Enter it in the Cover Sheet.",
         "$.animals_used": "'animals_used' is a required property. Enter it in the Research Form.",
     }
+
+
+@pytest.mark.parametrize(
+    "dependent_answers,expected",
+    [
+        pytest.param(
+            {"signer": {"name": {"first_name": "Ann"}}, "locked": True},
+            "'last_name' is a required property. Enter it in the Source Form.",
+            id="field inside a prefilled object",
+        ),
+        pytest.param(
+            {"signer": {"name": {"first_name": "Ann"}}, "locked": False},
+            "'last_name' is a required property",
+            id="when condition is false",
+        ),
+    ],
+)
+def test_required_field_inside_prefilled_object(
+    client,
+    enable_factory_create,
+    seed_form_registry,
+    db_session,
+    create_test_form,
+    dependent_answers,
+    expected,
+):
+    _user, application, token = create_user_in_app(
+        db_session, privileges=[Privilege.VIEW_APPLICATION]
+    )
+    source_form = create_test_form(form_name="Source Form")
+    source_form.common_mapping = {"root": {"signer": {"name": {"$get": "rep.name"}}}}
+    name_schema = {
+        "type": "object",
+        "required": ["first_name", "last_name"],
+        "properties": {"first_name": {"type": "string"}, "last_name": {"type": "string"}},
+    }
+    dependent_form = create_test_form(
+        form_name="Dependent Form",
+        form_json_schema={
+            "type": "object",
+            "properties": {
+                "locked": {"type": "boolean"},
+                "signer": {"type": "object", "properties": {"name": name_schema}},
+            },
+        },
+        form_rule_schema={
+            "signer": {
+                "name": {
+                    "gg_pre_population": {
+                        "rule": "prefill",
+                        "expression": {"$get": "common.signer.name"},
+                        "when": {"$get": "locked"},
+                    }
+                }
+            }
+        },
+    )
+    dependent_form.prefill_sources = [source_form.form_id]
+
+    add_application_form(application, source_form, {"rep": {"name": {"first_name": "Ann"}}})
+    dependent = add_application_form(application, dependent_form, dependent_answers)
+
+    response = client.get(
+        f"/alpha/applications/{application.application_id}/application_form/{dependent.application_form_id}",
+        headers={"X-SGG-Token": token},
+    )
+
+    assert response.status_code == 200
+    warnings = {w["field"]: w["message"] for w in response.json["warnings"]}
+    assert warnings == {"$.signer.name.last_name": expected}
