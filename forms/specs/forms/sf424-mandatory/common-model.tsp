@@ -1,0 +1,37 @@
+import "simpler-forms";
+
+import "#mapping/targets.tsp";
+
+import "./form.tsp";
+
+using SimplerForms;
+
+namespace Common.SF424Mandatory;
+
+alias commonModel = Mappings.Target.commonModel;
+alias F = Forms.SF424Mandatory;
+
+/** SF-424 Mandatory's answers in the common model. */
+@Mapping.for(commonModel, F.SF424Mandatory)
+model SF424Mandatory {
+  @Mapping.from(F.SF424Mandatory.applicant)
+  applicant?: Applicant;
+
+  @Mapping.from(F.SF424Mandatory.project)
+  project?: Project;
+}
+
+model Applicant {
+  @Mapping.from(F.MandatoryApplicant.organization)
+  organization?: ApplicantOrganization;
+}
+
+model ApplicantOrganization {
+  @Mapping.from(F.MandatoryApplicantOrganization.name)
+  name?: string;
+}
+
+model Project {
+  @Mapping.from(F.MandatoryProject.title)
+  title?: string;
+}

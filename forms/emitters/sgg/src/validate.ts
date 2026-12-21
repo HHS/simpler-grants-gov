@@ -8,6 +8,7 @@ import {
 import { formIdentities } from "form-library-xml";
 import { readBlock } from "simpler-forms";
 
+import { checkCommonModel } from "./common-model.js";
 import { reportDiagnostic, stateKeys } from "./lib.js";
 import { modelSync } from "./model.js";
 
@@ -35,6 +36,7 @@ function dateOnly(program: Program, property: ModelProperty): boolean {
  * than `allBlocks`, because a model that is neither a question nor a form is not a block.
  */
 export function $onValidate(program: Program): void {
+  checkCommonModel(program);
   for (const bindings of [stateKeys.prePopulation, stateKeys.postPopulation])
     for (const [target, rule] of program.stateMap(bindings)) {
       const property = target as ModelProperty;

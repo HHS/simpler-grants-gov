@@ -1,0 +1,16 @@
+{
+  "root": {
+    "applicant": {
+      "organization": {
+        "name": {
+          "$get": "applicant.organization.name"
+        }
+      }
+    },
+    "project": {
+      "title": {
+        "$get": "project.title"
+      }
+    }
+  }
+}

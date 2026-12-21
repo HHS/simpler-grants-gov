@@ -11,6 +11,7 @@
   ],
   "imports": {
     "#catalogue/*": "./specs/catalogue/*",
+    "#common-model/*": "./specs/common-model/*",
     "#forms/*": "./specs/forms/*",
     "#questions/*": "./specs/questions/*",
     "#xsd/*": "./specs/xsd/*",

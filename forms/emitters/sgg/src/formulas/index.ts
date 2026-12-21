@@ -1,5 +1,5 @@
 /*
-  simpler-forms' `@Populate.value` calculations, emitted as the API's `expression` rules.
+  simpler-forms' `@Populate.value` values, emitted as the API's `expression` and `prefill` rules.
 
   - index.ts   `Formulas`, which `ruleSchema()` asks for each field's rule as it walks the form
   - paths.ts   an answer's place in the emitted data
@@ -7,6 +7,8 @@
 */
 import type { Model, ModelProperty, Program } from "@typespec/compiler";
 import {
+  expressionFields,
+  expressionJson,
   jsonPropertyName,
   resolvePopulation,
   type Population,
@@ -30,7 +32,7 @@ export class Formulas {
 
   constructor(
     private readonly p: Program,
-    form: Model,
+    private readonly form: Model,
     casing: "preserve" | "snake",
   ) {
     this.key = (prop) => jsonPropertyName(p, prop, casing);
@@ -56,13 +58,71 @@ export class Formulas {
       return undefined;
     }
     const stage = stageRule(population.stage);
+    if (population.when && this.conditionReadsSources(population)) {
+      this.unsupported(
+        prop,
+        "its condition reads Sources, and the API checks a condition against the form's answers",
+      );
+      return undefined;
+    }
+    if (stage && population.sources.length)
+      return this.prefill(prop, population, stage);
     if (!stage) {
       this.unsupported(prop, `it runs in stage ${population.stage.name}`);
       return undefined;
     }
     const rule = expressionRule(this.p, population);
     if (population.order > 1) rule.order = population.order;
-    return { [stage]: rule };
+    return { [stage]: { ...rule, ...this.condition(population) } };
+  }
+
+  /** Return the rule's `when`: the value's condition, if it has one. */
+  private condition(population: Population): Json {
+    return population.when ? { when: population.when.json as Json } : {};
+  }
+
+  private conditionReadsSources(population: Population): boolean {
+    const sources = population.sources[0]?.model;
+    return expressionFields(population.when!.expression).some(
+      (f) => f.input === sources,
+    );
+  }
+
+  /**
+   * Return the `prefill` rule for a value read from `Sources`, which the API evaluates
+   * against the sources alone. Report a value that also reads the form's answers.
+   */
+  private prefill(
+    prop: ModelProperty,
+    population: Population,
+    stage: string,
+  ): Json | undefined {
+    const sources = population.sources[0].model;
+    if (
+      expressionFields(population.expression).some((f) => f.input !== sources)
+    ) {
+      this.unsupported(
+        prop,
+        "it reads the form's answers and Sources together, and the prefill rule reads only Sources",
+      );
+      return undefined;
+    }
+    if (!this.p.stateMap(stateKeys.priority).has(this.form))
+      this.once(prop, (target) =>
+        reportDiagnostic(this.p, {
+          code: "prefill-without-priority",
+          target,
+          format: { name: prop.name },
+        }),
+      );
+    return {
+      [stage]: {
+        rule: "prefill",
+        expression: expressionJson(population.expression, { name: this.key }),
+        ...(population.order > 1 ? { order: population.order } : {}),
+        ...this.condition(population),
+      },
+    };
   }
 
   /** Report a calculation on an attachment, whose answer is an upload's id. */
