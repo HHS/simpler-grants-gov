@@ -103,7 +103,10 @@ import { RR_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-
 import { RR_KEY_PERSON_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-field-definitions";
 import { RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-other-project-information-data";
 import { RR_OTHER_PROJECT_INFO_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-other-project-information-field-definitions";
-import { RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-personal-data-data";
+import {
+  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-personal-data-data";
 import { RR_PERSONAL_DATA_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-personal-data-field-definitions";
 import { SBIR_STTR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sbir-sttr-information-data";
 import { SBIR_STTR_FORM_CONFIG } from "tests/e2e/apply/fixtures/sbir-sttr-information-field-definitions";
@@ -237,6 +240,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   RR_KEY_PERSON_PREFILL_OPPORTUNITY_DATA,
   RR_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
   NSF_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA,
 ];
 
 /**
