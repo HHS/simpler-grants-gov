@@ -6,7 +6,7 @@ The rule evaluates a ``$``-JSON expression against the form's sources instead of
 
 The sources are ``common``, the common model built from the forms in the form's
 ``prefill_sources``, ``organization``, and ``opportunity`` (``build_sources``). When the
-expression gives no value, the answer that's saved in the field is unchanged.
+expression gives no value, the rule removes the field's answer.
 """
 
 import logging
@@ -32,7 +32,6 @@ from src.form_schema.rule_processing.json_rule_field_population import (
     population_func,
 )
 from src.services.xml_generation.expression_transforms import registered_transforms
-from src.util.dict_util import get_nested_value
 
 logger = logging.getLogger(__name__)
 
@@ -58,15 +57,13 @@ SOURCE_READERS: dict[str, dict[str, population_func]] = {
 def prefill(context: JsonRuleContext, json_rule: JsonRule) -> Any:
     """Evaluate the rule's expression against the form's sources (``build_sources``).
 
-    When the expression gives no value, return the answer that's saved in the field, such as
-    one the applicant typed or a default from an earlier run.
+    Return None when the expression gives no value, which removes the field's answer. While
+    the rule's ``when`` condition is false, the rule doesn't run, so an answer the applicant
+    typed doesn't change.
     """
     if context.sources is None:
         context.sources = build_sources(context, json_rule)
-    value = evaluate_rule(context, json_rule, context.sources)
-    if value is None:
-        return get_nested_value(context.json_data, json_rule.path)
-    return value
+    return evaluate_rule(context, json_rule, context.sources)
 
 
 def build_sources(context: JsonRuleContext, json_rule: JsonRule) -> dict[str, Any]:

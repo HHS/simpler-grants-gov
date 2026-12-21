@@ -281,17 +281,16 @@ class TestPrefillRule:
         )
         assert result["number"] == "ABC-123"
 
-    def test_missing_opportunity_value_keeps_saved_answer(self, enable_factory_create):
+    @pytest.mark.parametrize(
+        "data",
+        [
+            pytest.param({"title": "stale"}, id="saved answer"),
+            pytest.param({}, id="blank answer"),
+        ],
+    )
+    def test_missing_opportunity_value_removes_field(self, enable_factory_create, data):
         result = run_rules(
-            {"title": "typed"},
-            {"title": prefill_rule(field("opportunity.competition_title"))},
-            competition_title=None,
-        )
-        assert result["title"] == "typed"
-
-    def test_missing_opportunity_value_leaves_unanswered_field_out(self, enable_factory_create):
-        result = run_rules(
-            {},
+            data,
             {"title": prefill_rule(field("opportunity.competition_title"))},
             competition_title=None,
         )
@@ -332,6 +331,20 @@ class TestPrefillRule:
 
         assert context.json_data == {"animals_used": True, "humans_used": False}
 
+    def test_skips_listed_form_not_in_application(
+        self, enable_factory_create, add_source_form, create_test_form
+    ):
+        context = setup_context(
+            {}, {"animals_used": prefill_rule(field("common.research.animals_used"))}
+        )
+        missing = create_test_form(form_name="Missing Form").form_id
+        present = add_source_form(context, ANIMALS_COMMON, {"animals": {"used": True}})
+        context.application_form.form.prefill_sources = [missing, present]
+
+        process_rule_schema_for_context(context)
+
+        assert context.json_data["animals_used"] is True
+
     def test_list_comes_whole_from_one_form(self, enable_factory_create, add_source_form):
         context = setup_context({}, {"contacts": prefill_rule(field("common.contacts"))})
         common = {"contacts": field("contacts")}
@@ -345,7 +358,7 @@ class TestPrefillRule:
 
         assert context.json_data["contacts"] == [{"name": "Ada"}]
 
-    def test_unanswered_source_keeps_saved_answer(self, enable_factory_create, add_source_form):
+    def test_unanswered_source_removes_saved_answer(self, enable_factory_create, add_source_form):
         context = setup_context(
             {"animals_used": True},
             {"animals_used": prefill_rule(field("common.research.animals_used"))},
@@ -355,7 +368,7 @@ class TestPrefillRule:
 
         process_rule_schema_for_context(context)
 
-        assert context.json_data["animals_used"] is True
+        assert "animals_used" not in context.json_data
 
     def test_unlisted_form_is_ignored(self, enable_factory_create, add_source_form):
         context = setup_context(
