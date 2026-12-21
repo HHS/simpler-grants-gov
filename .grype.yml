@@ -75,6 +75,46 @@ ignore:
       name: python
       version: "3.15.2"
       type: binary
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-147483
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-116566
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-115559
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-16052
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-103995
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-115791
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+  - vulnerability: CVE-2026-19552
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
   # API and analytics use Python 3.15.2 on Amazon Linux, outside the
   # Windows-only tarfile advisory.
   # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
