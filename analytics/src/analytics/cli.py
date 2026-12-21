@@ -103,6 +103,28 @@ def export_github_data(
     logger.info("extract workflow done")
 
 
+@export_app.command(name="gh_delivery_data")
+@ecs_background_task("gh_delivery_data")
+def export_github_data(
+    config_file: Annotated[str, CONFIG_FILE_ARG],
+    output_file: Annotated[str, OUTPUT_FILE_ARG],
+    temp_dir: Annotated[str, TMP_DIR_ARG],
+) -> None:
+    """Export and flatten metadata about GitHub issues used for delivery metrics."""
+    # Configure ETL pipeline
+    config_path = Path(config_file)
+    if not config_path.exists():
+        typer.echo(f"Not a path to a valid config file: {config_path}")
+    config = load_config(config_path, GitHubProjectConfig)
+    config.temp_dir = temp_dir
+    config.output_file = output_file
+
+    # Run ETL pipeline
+    logger.info("running extract workflow")
+    GitHubProjectETL(config).run()
+    logger.info("extract workflow done")
+
+
 # ===========================================================
 # Diagnostic commands
 # ===========================================================
