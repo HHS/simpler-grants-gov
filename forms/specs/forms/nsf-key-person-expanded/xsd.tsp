@@ -36,14 +36,14 @@ enum Namespaces {
 
 @name("NSF_KeyPersonExpanded_3_3")
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NSF_KeyPersonExpanded_3_3-V3.3.xsd")
-@Mapping.from(grantsGovXml, KeyPersonForm)
+@Mapping.for(grantsGovXml, KeyPersonForm)
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model Root {
-  @Mapping.from(grantsGovXml, KeyPersonForm.principalInvestigator)
+  @Mapping.from(KeyPersonForm.principalInvestigator)
   @name("PDPI")
   pdpi: PDPIProfileDataType;
 
-  @Mapping.from(grantsGovXml, KeyPersonForm.seniorKeyPersons)
+  @Mapping.from(KeyPersonForm.seniorKeyPersons)
   @name("KeyPerson")
   @maxItems(99)
   keyPerson?: PersonProfileDataType[];
@@ -87,47 +87,47 @@ model PersonProfileDataType {
 /** The PD/PI's profile, which names the organization. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model PDPIProfile {
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.name)
+  @Mapping.from(PrincipalInvestigatorProfile.name)
   @name("Name")
   name: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.title)
+  @Mapping.from(PrincipalInvestigatorProfile.title)
   @name("Title")
   title?: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.address)
+  @Mapping.from(PrincipalInvestigatorProfile.address)
   @name("Address")
   address: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.phone)
+  @Mapping.from(PrincipalInvestigatorProfile.phone)
   @name("Phone")
   phone: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.fax)
+  @Mapping.from(PrincipalInvestigatorProfile.fax)
   @name("Fax")
   fax?: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.email)
+  @Mapping.from(PrincipalInvestigatorProfile.email)
   @name("Email")
   email: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.organizationName)
+  @Mapping.from(PrincipalInvestigatorProfile.organizationName)
   @name("OrganizationName")
   organizationName?: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.department)
+  @Mapping.from(PrincipalInvestigatorProfile.department)
   @name("Department")
   department?: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.division)
+  @Mapping.from(PrincipalInvestigatorProfile.division)
   @name("Division")
   division?: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.projectRole)
+  @Mapping.from(PrincipalInvestigatorProfile.projectRole)
   @name("ProjectRole")
   projectRole: string;
 
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.nsfId)
+  @Mapping.from(PrincipalInvestigatorProfile.nsfId)
   @name("NSFID")
   nsfId?: string;
 
@@ -137,47 +137,47 @@ model PDPIProfile {
 /** A senior/key person's profile, which gives the organization's UEI. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model PersonProfile {
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.name)
+  @Mapping.from(SeniorKeyPersonProfile.name)
   @name("Name")
   name: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.title)
+  @Mapping.from(SeniorKeyPersonProfile.title)
   @name("Title")
   title?: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.address)
+  @Mapping.from(SeniorKeyPersonProfile.address)
   @name("Address")
   address: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.phone)
+  @Mapping.from(SeniorKeyPersonProfile.phone)
   @name("Phone")
   phone: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.fax)
+  @Mapping.from(SeniorKeyPersonProfile.fax)
   @name("Fax")
   fax?: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.email)
+  @Mapping.from(SeniorKeyPersonProfile.email)
   @name("Email")
   email: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.organizationUei)
+  @Mapping.from(SeniorKeyPersonProfile.organizationUei)
   @name("OrganizationUEIID")
   organizationUeiId?: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.department)
+  @Mapping.from(SeniorKeyPersonProfile.department)
   @name("Department")
   department?: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.division)
+  @Mapping.from(SeniorKeyPersonProfile.division)
   @name("Division")
   division?: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.projectRole)
+  @Mapping.from(SeniorKeyPersonProfile.projectRole)
   @name("ProjectRole")
   projectRole: string;
 
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.nsfId)
+  @Mapping.from(SeniorKeyPersonProfile.nsfId)
   @name("NSFID")
   nsfId?: string;
 
@@ -206,8 +206,8 @@ model ProfileAttachments {
 /** The profile's biographical sketch. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model BioSketchsAttached {
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.biographicalSketch)
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.biographicalSketch)
+  @Mapping.from(PrincipalInvestigatorProfile.biographicalSketch)
+  @Mapping.from(SeniorKeyPersonProfile.biographicalSketch)
   @name("BioSketchAttached")
   bioSketchAttached: Att.AttachedFileDataType;
 }
@@ -215,11 +215,8 @@ model BioSketchsAttached {
 /** The profile's current and pending (other) support. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model SupportsAttached {
-  @Mapping.from(
-    grantsGovXml,
-    PrincipalInvestigatorProfile.currentPendingSupport
-  )
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.currentPendingSupport)
+  @Mapping.from(PrincipalInvestigatorProfile.currentPendingSupport)
+  @Mapping.from(SeniorKeyPersonProfile.currentPendingSupport)
   @name("SupportAttached")
   supportAttached: Att.AttachedFileDataType;
 }
@@ -227,8 +224,8 @@ model SupportsAttached {
 /** The profile's collaborators and other affiliations. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model CollaboratorsAttached {
-  @Mapping.from(grantsGovXml, PrincipalInvestigatorProfile.collaborators)
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.collaborators)
+  @Mapping.from(PrincipalInvestigatorProfile.collaborators)
+  @Mapping.from(SeniorKeyPersonProfile.collaborators)
   @name("CollaboratorAttached")
   collaboratorAttached: Att.AttachedFileDataType;
 }
@@ -236,11 +233,8 @@ model CollaboratorsAttached {
 /** The profile's synergistic activities. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model SynergisticActivitiesAttached {
-  @Mapping.from(
-    grantsGovXml,
-    PrincipalInvestigatorProfile.synergisticActivities
-  )
-  @Mapping.from(grantsGovXml, SeniorKeyPersonProfile.synergisticActivities)
+  @Mapping.from(PrincipalInvestigatorProfile.synergisticActivities)
+  @Mapping.from(SeniorKeyPersonProfile.synergisticActivities)
   @name("SynergisticAttached")
   synergisticAttached: Att.AttachedFileDataType;
 }
@@ -248,7 +242,7 @@ model SynergisticActivitiesAttached {
 /** Profiles of senior/key persons the form has no room for. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model AdditionalProfilesAttached {
-  @Mapping.from(grantsGovXml, KeyPersonForm.additionalProfiles)
+  @Mapping.from(KeyPersonForm.additionalProfiles)
   @name("AdditionalProfileAttached")
   additionalProfileAttached?: Att.AttachedFileDataType;
 }
@@ -256,7 +250,7 @@ model AdditionalProfilesAttached {
 /** Biographical sketches of senior/key persons the form has no room for. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model AdditionalBioSketchsAttached {
-  @Mapping.from(grantsGovXml, KeyPersonForm.additionalBiographicalSketches)
+  @Mapping.from(KeyPersonForm.additionalBiographicalSketches)
   @name("BioSketchAttached")
   bioSketchAttached?: Att.AttachedFileDataType;
 }
@@ -264,7 +258,7 @@ model AdditionalBioSketchsAttached {
 /** Current and pending (other) support of senior/key persons the form has no room for. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model AdditionalSupportsAttached {
-  @Mapping.from(grantsGovXml, KeyPersonForm.additionalCurrentPendingSupport)
+  @Mapping.from(KeyPersonForm.additionalCurrentPendingSupport)
   @name("SupportAttached")
   supportAttached?: Att.AttachedFileDataType;
 }
@@ -272,7 +266,7 @@ model AdditionalSupportsAttached {
 /** Collaborators and other affiliations of senior/key persons the form has no room for. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model AdditionalCollaboratorsAttached {
-  @Mapping.from(grantsGovXml, KeyPersonForm.additionalCollaborators)
+  @Mapping.from(KeyPersonForm.additionalCollaborators)
   @name("CollaboratorAttached")
   collaboratorAttached?: Att.AttachedFileDataType;
 }
@@ -280,7 +274,7 @@ model AdditionalCollaboratorsAttached {
 /** Synergistic activities of senior/key persons the form has no room for. */
 @ns(Namespaces.NSF_KeyPersonExpanded_3_3)
 model AdditionalSynergisticActivitiesAttached {
-  @Mapping.from(grantsGovXml, KeyPersonForm.additionalSynergisticActivities)
+  @Mapping.from(KeyPersonForm.additionalSynergisticActivities)
   @name("SynergisticAttached")
   synergisticAttached?: Att.AttachedFileDataType;
 }

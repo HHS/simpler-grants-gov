@@ -25,7 +25,7 @@ const ATTACHMENT_RULE = { gg_validation: { rule: "attachment" } };
 /**
  * Rules follow the emitted answer paths and property names, including snake casing.
  * The schema records attachment ownership, pre- or post-population rules, and
- * formulas. A list of objects uses `gg_type: "array"` so the API applies its rules
+ * calculations. A list of objects uses `gg_type: "array"` so the API applies its rules
  * per item.
  */
 export function ruleSchema(
@@ -33,12 +33,10 @@ export function ruleSchema(
   model: Model,
   casing: "preserve" | "snake",
 ): Record<string, unknown> {
-  const formulas = new Formulas(p, casing);
-  const rules = modelRules(p, model, casing, formulas, [
+  const formulas = new Formulas(p, model, casing);
+  return modelRules(p, model, casing, formulas, [
     { model, place: { at: [], inList: false } },
   ]);
-  formulas.finish();
-  return rules;
 }
 
 function modelRules(
@@ -62,18 +60,16 @@ function modelRules(
     if (pre) fieldRules.gg_pre_population = { rule: pre };
     if (post) fieldRules.gg_post_population = { rule: post };
     if (isAttachment(p, item)) {
-      formulas.rejectAttachment(prop);
+      formulas.rejectAttachment(prop, here);
       rules[name] = { ...fieldRules, ...ATTACHMENT_RULE };
       continue;
     }
-    Object.assign(fieldRules, formulas.rules(prop, here, scopes));
+    Object.assign(fieldRules, formulas.rules(prop, here));
     if (item.kind === "Model" && !scopes.some((s) => s.model === item)) {
       const inner = modelRules(p, item, casing, formulas, [
         ...scopes,
         { model: item, place: { at: here.at, inList: here.inList || array } },
       ]);
-      // A block answer with a formula adds up the fields it doesn't calculate itself.
-      merge(inner, formulas.blockRules(prop, here, scopes) ?? {});
       if (Object.keys(inner).length)
         Object.assign(
           fieldRules,
@@ -83,17 +79,4 @@ function modelRules(
     if (Object.keys(fieldRules).length) rules[name] = fieldRules;
   }
   return rules;
-}
-
-/** Copy `from`'s rules into `into`, merging the rules of fields both have. */
-function merge(into: Record<string, unknown>, from: Record<string, unknown>) {
-  for (const [key, value] of Object.entries(from)) {
-    const existing = into[key];
-    if (existing && typeof existing === "object" && typeof value === "object")
-      merge(
-        existing as Record<string, unknown>,
-        value as Record<string, unknown>,
-      );
-    else into[key] = value;
-  }
 }

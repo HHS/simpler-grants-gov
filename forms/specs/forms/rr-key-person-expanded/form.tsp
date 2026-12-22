@@ -33,7 +33,7 @@ namespace Forms.RRKeyPersonExpanded;
 @example(Examples.form)
 model RRKeyPersonExpanded {
   // The XSD makes every sketch optional; the form requires the PD/PI's, as the DAT does.
-  @Validation.requiredPaths("biographicalSketch")
+  @Validation.required(RRExpandedKeyPersonProfile.biographicalSketch)
   principalInvestigator: RRExpandedKeyPersonProfile;
 
   @maxItems(99)

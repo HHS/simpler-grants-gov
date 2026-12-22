@@ -49,10 +49,12 @@ model Layout {
   };
 
   /** Questions 9 and 10 apply only to SBIR applications. If you are submitting ONLY an STTR application, leave questions 9 and 10 blank and proceed to question 11. */
-  @UI.enabledWhenAny(
-    SbirSttrInformation.program::type.type,
-    SbirProgramType.SBIR,
-    SbirProgramType.Both
+  @UI.enabled(
+    When<Is<
+      Path<[SbirSttrInformation.program, Program.type]>,
+      "in",
+      [SbirProgramType.SBIR, SbirProgramType.Both]
+    >>
   )
   @UI.label("SBIR-Specific Questions")
   sbir: {
@@ -62,10 +64,12 @@ model Layout {
   };
 
   /** Questions 11 - 13 apply only to STTR applications. If you are submitting ONLY an SBIR application, leave questions 11 - 13 blank. */
-  @UI.enabledWhenAny(
-    SbirSttrInformation.program::type.type,
-    SbirProgramType.STTR,
-    SbirProgramType.Both
+  @UI.enabled(
+    When<Is<
+      Path<[SbirSttrInformation.program, Program.type]>,
+      "in",
+      [SbirProgramType.STTR, SbirProgramType.Both]
+    >>
   )
   @UI.label("STTR-Specific Questions")
   sttr: {

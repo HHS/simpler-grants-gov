@@ -46,13 +46,19 @@ model MandatoryApplication {
   @minLength(1)
   @maxLength(50)
   @UI.widget(Rendering.Widget.TextArea)
-  @UI.enabledWhen(
-    MandatoryApplication.submissionType,
-    MandatorySubmissionType.Other
+  @UI.enabled(
+    When<Is<
+      MandatoryApplication.submissionType,
+      "eq",
+      MandatorySubmissionType.Other
+    >>
   )
-  @Validation.requiredWhen(
-    MandatoryApplication.submissionType,
-    MandatorySubmissionType.Other
+  @Validation.required(
+    When<Is<
+      MandatoryApplication.submissionType,
+      "eq",
+      MandatorySubmissionType.Other
+    >>
   )
   submissionTypeOther?: string;
 
@@ -91,10 +97,11 @@ model MandatoryFrequency {
   @minLength(1)
   @maxLength(50)
   @UI.widget(Rendering.Widget.TextArea)
-  @UI.enabledWhen(MandatoryFrequency.code, MandatoryFrequencyCode.Other)
-  @Validation.requiredWhen(
-    MandatoryFrequency.code,
-    MandatoryFrequencyCode.Other
+  @UI.enabled(
+    When<Is<MandatoryFrequency.code, "eq", MandatoryFrequencyCode.Other>>
+  )
+  @Validation.required(
+    When<Is<MandatoryFrequency.code, "eq", MandatoryFrequencyCode.Other>>
   )
   other?: string;
 }
@@ -108,8 +115,10 @@ model MandatoryConsolidatedRequest {
   @minLength(1)
   @maxLength(4000)
   @UI.widget(Rendering.Widget.TextArea)
-  @UI.enabledWhen(MandatoryConsolidatedRequest.answer, true)
-  @Validation.requiredWhen(MandatoryConsolidatedRequest.answer, true)
+  @UI.enabled(When<Is<MandatoryConsolidatedRequest.answer, "eq", true>>)
+  @Validation.required(
+    When<Is<MandatoryConsolidatedRequest.answer, "eq", true>>
+  )
   explanation?: string;
 }
 
@@ -129,13 +138,19 @@ model MandatoryStateReview {
   status: MandatoryStateReviewStatus;
 
   /** Enter the date the submission was provided to the State for review.  Enter in the format mm/dd/yyyy. */
-  @UI.enabledWhen(
-    MandatoryStateReview.status,
-    MandatoryStateReviewStatus.Available
+  @UI.enabled(
+    When<Is<
+      MandatoryStateReview.status,
+      "eq",
+      MandatoryStateReviewStatus.Available
+    >>
   )
-  @Validation.requiredWhen(
-    MandatoryStateReview.status,
-    MandatoryStateReviewStatus.Available
+  @Validation.required(
+    When<Is<
+      MandatoryStateReview.status,
+      "eq",
+      MandatoryStateReviewStatus.Available
+    >>
   )
   date?: plainDate;
 }
@@ -214,13 +229,19 @@ model MandatoryApplicantType {
   /** If you selected "Other" in 8a, specify your applicant type here. */
   @minLength(1)
   @maxLength(50)
-  @UI.enabledWhen(
-    MandatoryApplicantType.code,
-    Questions.Organizations.ApplicantType.X
+  @UI.enabled(
+    When<Is<
+      MandatoryApplicantType.code,
+      "eq",
+      Questions.Organizations.ApplicantType.X
+    >>
   )
-  @Validation.requiredWhen(
-    MandatoryApplicantType.code,
-    Questions.Organizations.ApplicantType.X
+  @Validation.required(
+    When<Is<
+      MandatoryApplicantType.code,
+      "eq",
+      Questions.Organizations.ApplicantType.X
+    >>
   )
   otherSpecify?: string;
 
@@ -240,8 +261,10 @@ model MandatoryDelinquentFederalDebt {
   @minLength(1)
   @maxLength(4000)
   @UI.widget(Rendering.Widget.TextArea)
-  @UI.enabledWhen(MandatoryDelinquentFederalDebt.answer, true)
-  @Validation.requiredWhen(MandatoryDelinquentFederalDebt.answer, true)
+  @UI.enabled(When<Is<MandatoryDelinquentFederalDebt.answer, "eq", true>>)
+  @Validation.required(
+    When<Is<MandatoryDelinquentFederalDebt.answer, "eq", true>>
+  )
   explanation?: string;
 }
 

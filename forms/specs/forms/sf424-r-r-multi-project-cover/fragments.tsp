@@ -72,9 +72,12 @@ model MultiProjectRevision {
 
   /** Explain the revision if you selected E, Other. */
   @UI.label("Other Revision Explanation")
-  @UI.enabledWhen(
-    MultiProjectRevision.type,
-    Forms.SF424Research.ResearchRevisionCode.E
+  @UI.enabled(
+    When<Is<
+      MultiProjectRevision.type,
+      "eq",
+      Forms.SF424Research.ResearchRevisionCode.E
+    >>
   )
   @minLength(1)
   @maxLength(45)
@@ -86,7 +89,7 @@ model MultiProjectOtherAgencies {
 
   /** Enter the name of the other agency. */
   @UI.label("Which other agencies?")
-  @UI.enabledWhen(MultiProjectOtherAgencies.submitted, true)
+  @UI.enabled(When<Is<MultiProjectOtherAgencies.submitted, "eq", true>>)
   @minLength(1)
   @maxLength(20)
   explanation?: string;
@@ -135,9 +138,12 @@ model MultiProjectApplicantType {
   ...OptionalProperties<PickProperties<ApplicantType, "code">>;
 
   @UI.label("Other Applicant Type")
-  @UI.enabledWhen(
-    MultiProjectApplicantType.code,
-    Questions.Organizations.ApplicantType.X
+  @UI.enabled(
+    When<Is<
+      MultiProjectApplicantType.code,
+      "eq",
+      Questions.Organizations.ApplicantType.X
+    >>
   )
   @minLength(1)
   @maxLength(50)
@@ -221,10 +227,15 @@ model MultiProjectAddress {
   @UI.label("State")
   // Name the question's Country: this model's copy comes from the spread below. The rule
   // reads the sibling of that name.
-  @UI.enabledWhen(
-    Questions.Types.AddressZipPlusFour.country,
-    Questions.Types.CountryCode.USA,
-    #{ whileUnanswered: true }
+  @UI.enabled(
+    When<Or<[
+      Not<Answered<Questions.Types.AddressZipPlusFour.country>>,
+      Is<
+        Questions.Types.AddressZipPlusFour.country,
+        "eq",
+        Questions.Types.CountryCode.USA
+      >
+    ]>>
   )
   state?: Questions.Types.StateCode;
 
@@ -235,10 +246,9 @@ model MultiProjectAddress {
 
   /** Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4). */
   @UI.label("Zip / Postal Code")
-  @Validation.constraintsWhen(
-    MultiProjectAddress.country,
-    Questions.Types.CountryCode.USA,
-    #{ minLength: 9 }
+  @Validation.constraints(
+    #{ minLength: 9 },
+    When<Is<MultiProjectAddress.country, "eq", Questions.Types.CountryCode.USA>>
   )
   zipCode?: Questions.Types.AddressParts.ZipCode;
 }

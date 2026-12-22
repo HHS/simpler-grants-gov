@@ -18,25 +18,25 @@ enum Namespaces {
 @name("Project_AbstractSummary_2_0")
 @ns(Namespaces.Project_AbstractSummary_2_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/Project_AbstractSummary_2_0-V2.0.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
-  @Mapping.from(grantsGovXml, Form.fundingOpportunityNumber)
+  @Mapping.from(Form.fundingOpportunityNumber)
   @name("FundingOpportunityNumber")
   fundingOpportunityNumber: string;
 
-  @Mapping.from(grantsGovXml, Form.assistanceListingNumber)
+  @Mapping.from(Form.assistanceListingNumber)
   @name("CFDANumber")
   assistanceListingNumber?: string;
 
-  @Mapping.from(grantsGovXml, Form.applicantName)
+  @Mapping.from(Form.applicantName)
   @name("OrganizationName")
   applicantName: string;
 
-  @Mapping.from(grantsGovXml, Form.projectTitle)
+  @Mapping.from(Form.projectTitle)
   @name("ProjectTitle")
   projectTitle: string;
 
-  @Mapping.from(grantsGovXml, Form.projectAbstract)
+  @Mapping.from(Form.projectAbstract)
   @name("ProjectAbstract")
   projectAbstract: string;
 

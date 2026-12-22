@@ -272,6 +272,7 @@
             {
               "type": "Control",
               "scope": "#/properties/applicant/properties/person/properties/citizenship/properties/country",
+              "label": "If foreign national, enter country of citizenship",
               "rule": {
                 "effect": "ENABLE",
                 "condition": {
@@ -280,8 +281,7 @@
                     "const": false
                   }
                 }
-              },
-              "label": "If foreign national, enter country of citizenship"
+              }
             },
             {
               "type": "Control",

@@ -712,9 +712,7 @@
           }
         },
         {
-          "type": "Control",
-          "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/province",
-          "label": "Province",
+          "type": "VerticalLayout",
           "rule": {
             "effect": "SHOW",
             "condition": {
@@ -759,7 +757,25 @@
                 }
               ]
             }
-          }
+          },
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/contacts/properties/point_of_contact/properties/address/properties/province",
+              "label": "Province",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/contacts/properties/point_of_contact/properties/same_as_project_director",
+                  "schema": {
+                    "not": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "Control",

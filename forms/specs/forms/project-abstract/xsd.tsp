@@ -19,7 +19,7 @@ enum Namespaces {
 @name("Project_Abstract_1_2")
 @ns(Namespaces.Project_Abstract_1_2)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/Project_Abstract_1_2-V1.2.xsd")
-@Mapping.from(grantsGovXml, ProjectAbstract)
+@Mapping.for(grantsGovXml, ProjectAbstract)
 model Root {
   @name("ProjectAbstractAddAttachment")
   projectAbstractAddAttachment: File;
@@ -29,7 +29,7 @@ model Root {
 
 @ns(Namespaces.Project_Abstract_1_2)
 model File {
-  @Mapping.from(grantsGovXml, ProjectAbstract.attachment)
+  @Mapping.from(ProjectAbstract.attachment)
   @name("AttachedFile")
   attachment: XSD.Att.AttachedFileDataType;
 }

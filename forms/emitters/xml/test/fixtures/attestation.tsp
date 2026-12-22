@@ -78,22 +78,21 @@ namespace XSD.Attestation {
 
   @name("Attestation")
   @ns(Namespaces.Attestation)
-  @Mapping.from(grantsGovXml, Attestation)
+  @Mapping.for(grantsGovXml, Attestation)
   model Root {
-    @Mapping.from(grantsGovXml, Attestation.organizationName)
+    @Mapping.from(Attestation.organizationName)
     @name("OrganizationName")
     organizationName: string;
 
-    @Mapping.from(grantsGovXml, Attestation.convictedOfFelony)
-    @Mapping.transform(Mappings.Transforms.Transformation.booleanToYesNo)
+    @Mapping.from(Transform<Mappings.Transforms.Transformation.booleanToYesNo, Attestation.convictedOfFelony>)
     @name("ConvictedOfFelony")
     convictedOfFelony: string;
 
-    @Mapping.from(grantsGovXml, Attestation.signature)
+    @Mapping.from(Attestation.signature)
     @name("Signature")
     signature: string;
 
-    @Mapping.from(grantsGovXml, Attestation.submittedDate)
+    @Mapping.from(Attestation.submittedDate)
     @name("SubmittedDate")
     submittedDate: plainDate;
 

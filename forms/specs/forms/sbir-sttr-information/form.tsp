@@ -94,12 +94,11 @@ model Application {
   @UI.label("Other Agency")
   @minLength(0)
   @maxLength(20)
-  @Validation.requiredWhen(Application.agency, SbirAgency.Other)
-  @UI.enabledWhen(Application.agency, SbirAgency.Other)
-  @Validation.constraintsWhen(
-    Application.agency,
-    SbirAgency.Other,
-    #{ minLength: 1 }
+  @Validation.required(When<Is<Application.agency, "eq", SbirAgency.Other>>)
+  @UI.enabled(When<Is<Application.agency, "eq", SbirAgency.Other>>)
+  @Validation.constraints(
+    #{ minLength: 1 },
+    When<Is<Application.agency, "eq", SbirAgency.Other>>
   )
   otherAgency?: string;
 
@@ -118,11 +117,10 @@ model Application {
   @UI.label("Agency Topic/Subtopic")
   @minLength(0)
   @maxLength(10)
-  @Validation.requiredWhen(Application.agency, SbirAgency.DOE)
-  @Validation.constraintsWhen(
-    Application.agency,
-    SbirAgency.DOE,
-    #{ minLength: 1 }
+  @Validation.required(When<Is<Application.agency, "eq", SbirAgency.DOE>>)
+  @Validation.constraints(
+    #{ minLength: 1 },
+    When<Is<Application.agency, "eq", SbirAgency.DOE>>
   )
   agencyTopicSubtopic?: string;
 
@@ -187,38 +185,43 @@ model Program {
 
   /** This field is required for Program Type SBIR or Both. */
   @UI.label("9. Have you received SBIR Phase II awards from the Federal Government? If yes, provide a company commercialization history in accordance with agency-specific instructions using this attachment")
-  @Validation.requiredWhen(Program.type, SbirProgramType.SBIR)
-  @Validation.requiredWhen(Program.type, SbirProgramType.Both)
+  @Validation.required(
+    When<Is<Program.type, "in", [SbirProgramType.SBIR, SbirProgramType.Both]>>
+  )
   phaseIIAwardsReceived?: Questions.Types.YesNo;
 
   /** If you have answered "Yes" to question 9 above, please prepare a commercialization history in accordance with agency specific instructions, in a separate file. Saving the form removes this file if you select STTR only or answer No to question 9. */
   @UI.label("SBIR commercialization history")
   @UI.widget(Rendering.Widget.Attachment)
-  @UI.enabledWhen(Program.phaseIIAwardsReceived, true)
+  @UI.enabled(When<Is<Program.phaseIIAwardsReceived, "eq", true>>)
   commercializationHistory?: Questions.Types.Attachment;
 
   /** This field is required for Program Type SBIR or Both. */
   @UI.label("10. Will the Project Director/Principal Investigator have his/her primary employment with the small business at the time of award?")
-  @Validation.requiredWhen(Program.type, SbirProgramType.SBIR)
-  @Validation.requiredWhen(Program.type, SbirProgramType.Both)
+  @Validation.required(
+    When<Is<Program.type, "in", [SbirProgramType.SBIR, SbirProgramType.Both]>>
+  )
   principalInvestigatorPrimaryEmployment?: Questions.Types.YesNo;
 
   /** This field is required for Program Type STTR or Both. */
   @UI.label("11. Please indicate whether the answer to BOTH of the following questions is TRUE: (1) Does the Project Director/Principal Investigator have a formal appointment or commitment either with the small business directly (as an employee or a contractor) OR as an employee of the Research Institution, which in turn has made a commitment to the small business through the STTR application process; AND (2) Will the Project Director/Principal Investigator devote at least 10% effort to the proposed project?")
-  @Validation.requiredWhen(Program.type, SbirProgramType.STTR)
-  @Validation.requiredWhen(Program.type, SbirProgramType.Both)
+  @Validation.required(
+    When<Is<Program.type, "in", [SbirProgramType.STTR, SbirProgramType.Both]>>
+  )
   appointmentAndMinimumEffortCertified?: Questions.Types.YesNo;
 
   /** This field is required for Program Type STTR or Both. */
   @UI.label("12. In the joint research and development proposed in this project, does the small business perform at least 40% of the work and the research institution named in the application perform at least 30% of the work?")
-  @Validation.requiredWhen(Program.type, SbirProgramType.STTR)
-  @Validation.requiredWhen(Program.type, SbirProgramType.Both)
+  @Validation.required(
+    When<Is<Program.type, "in", [SbirProgramType.STTR, SbirProgramType.Both]>>
+  )
   smallBusinessAndInstitutionWorkSharesCertified?: Questions.Types.YesNo;
 
   /** Enter the UEI of the non-profit research partner for STTR. This field is required for Program Type STTR or Both. */
   @UI.label("13. Provide UEI of non-profit research partner for STTR")
-  @Validation.requiredWhen(Program.type, SbirProgramType.STTR)
-  @Validation.requiredWhen(Program.type, SbirProgramType.Both)
+  @Validation.required(
+    When<Is<Program.type, "in", [SbirProgramType.STTR, SbirProgramType.Both]>>
+  )
   researchPartnerUei?: Questions.Organizations.OrgUei;
 }
 
@@ -245,12 +248,11 @@ model FederalSubcontracts {
   @UI.label("If yes, insert the names of the Federal laboratories/agencies")
   @minLength(0)
   @maxLength(250)
-  @Validation.requiredWhen(FederalSubcontracts.answer, true)
-  @UI.enabledWhen(FederalSubcontracts.answer, true)
-  @Validation.constraintsWhen(
-    FederalSubcontracts.answer,
-    true,
-    #{ minLength: 1 }
+  @Validation.required(When<Is<FederalSubcontracts.answer, "eq", true>>)
+  @UI.enabled(When<Is<FederalSubcontracts.answer, "eq", true>>)
+  @Validation.constraints(
+    #{ minLength: 1 },
+    When<Is<FederalSubcontracts.answer, "eq", true>>
   )
   laboratoryOrAgencyNames?: string;
 }
@@ -263,8 +265,8 @@ model DomesticResearch {
   /** If you have answered "no" to question 4 above, please prepare an explanation of the research and development that is being performed outside the United States, in a separate file. If you change your answer to question 4 to Yes, saving the form removes this file. */
   @UI.label("Explanation for work outside the United States")
   @UI.widget(Rendering.Widget.Attachment)
-  @Validation.requiredWhen(DomesticResearch.answer, false)
-  @UI.enabledWhen(DomesticResearch.answer, false)
+  @Validation.required(When<Is<DomesticResearch.answer, "eq", false>>)
+  @UI.enabled(When<Is<DomesticResearch.answer, "eq", false>>)
   explanation?: Questions.Types.Attachment;
 }
 
@@ -277,12 +279,11 @@ model EquivalentFederalWork {
   @UI.label("If yes, insert the names of the other Federal agencies")
   @minLength(0)
   @maxLength(250)
-  @Validation.requiredWhen(EquivalentFederalWork.answer, true)
-  @UI.enabledWhen(EquivalentFederalWork.answer, true)
-  @Validation.constraintsWhen(
-    EquivalentFederalWork.answer,
-    true,
-    #{ minLength: 1 }
+  @Validation.required(When<Is<EquivalentFederalWork.answer, "eq", true>>)
+  @UI.enabled(When<Is<EquivalentFederalWork.answer, "eq", true>>)
+  @Validation.constraints(
+    #{ minLength: 1 },
+    When<Is<EquivalentFederalWork.answer, "eq", true>>
   )
   agencies?: string;
 }

@@ -24,102 +24,156 @@
           }
         },
         "FYFTE1": {
-          "$when": {
-            "condition": {
-              "field": "civil_service.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "FY1": {
-                "$field": "civil_service.fiscal_year1"
+          "FY1": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
               },
-              "FTE1": {
+              "then": {
+                "$field": "civil_service.fiscal_year1"
+              }
+            }
+          },
+          "FTE1": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$field": "civil_service.full_time_equivalents1"
               }
             }
           }
         },
         "FYFTE2": {
-          "$when": {
-            "condition": {
-              "field": "civil_service.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "FY2": {
-                "$field": "civil_service.fiscal_year2"
+          "FY2": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
               },
-              "FTE2": {
+              "then": {
+                "$field": "civil_service.fiscal_year2"
+              }
+            }
+          },
+          "FTE2": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$field": "civil_service.full_time_equivalents2"
               }
             }
           }
         },
         "FYFTE3": {
-          "$when": {
-            "condition": {
-              "field": "civil_service.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "FY3": {
-                "$field": "civil_service.fiscal_year3"
+          "FY3": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
               },
-              "FTE3": {
+              "then": {
+                "$field": "civil_service.fiscal_year3"
+              }
+            }
+          },
+          "FTE3": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$field": "civil_service.full_time_equivalents3"
               }
             }
           }
         },
         "FYFTE4": {
-          "$when": {
-            "condition": {
-              "field": "civil_service.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "FY4": {
-                "$field": "civil_service.fiscal_year4"
+          "FY4": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
               },
-              "FTE4": {
+              "then": {
+                "$field": "civil_service.fiscal_year4"
+              }
+            }
+          },
+          "FTE4": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$field": "civil_service.full_time_equivalents4"
               }
             }
           }
         },
         "FYFTE5": {
-          "$when": {
-            "condition": {
-              "field": "civil_service.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "FY5": {
-                "$field": "civil_service.fiscal_year5"
+          "FY5": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
               },
-              "FTE5": {
+              "then": {
+                "$field": "civil_service.fiscal_year5"
+              }
+            }
+          },
+          "FTE5": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$field": "civil_service.full_time_equivalents5"
               }
             }
           }
         },
         "FYFTE6": {
-          "$when": {
-            "condition": {
-              "field": "civil_service.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "FY6": {
-                "$field": "civil_service.fiscal_year6"
+          "FY6": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
               },
-              "FTE6": {
+              "then": {
+                "$field": "civil_service.fiscal_year6"
+              }
+            }
+          },
+          "FTE6": {
+            "$when": {
+              "condition": {
+                "field": "civil_service.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$field": "civil_service.full_time_equivalents6"
               }
             }
