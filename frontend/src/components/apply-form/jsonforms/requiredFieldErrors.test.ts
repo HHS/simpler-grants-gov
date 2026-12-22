@@ -62,12 +62,16 @@ const dereference = (node: unknown, root: Json): unknown => {
   );
 };
 
-/** The answers the API fills in before it validates a save. */
+/**
+ * The answers the API fills in before it validates a save. Skip prefill rules: they copy
+ * answers from a cover sheet, and the e2e failure paths run without one.
+ */
 const prePopulated = (rules: Json): Json => {
   const answers: Json = {};
   for (const [key, rule] of Object.entries(rules)) {
     if (!rule || typeof rule !== "object" || key.startsWith("gg_")) continue;
-    if ("gg_pre_population" in rule) {
+    const population = (rule as Json).gg_pre_population as Json | undefined;
+    if (population && population.rule !== "prefill") {
       answers[key] = "pre-populated";
       continue;
     }

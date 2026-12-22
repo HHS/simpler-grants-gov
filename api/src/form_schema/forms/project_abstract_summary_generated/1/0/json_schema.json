@@ -6,15 +6,17 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 40,
-      "description": "SGG fills this from the selected funding opportunity.",
-      "title": "Funding Opportunity Number"
+      "description": "Pre-populated from the funding opportunity. The funding opportunity number.",
+      "title": "Funding Opportunity Number",
+      "readOnly": true
     },
     "assistance_listing_number": {
       "type": "string",
       "minLength": 1,
       "maxLength": 15,
-      "description": "SGG fills this when the competition or opportunity supplies an assistance listing.",
-      "title": "Assistance Listing Number(s)"
+      "description": "Pre-populated from the funding opportunity. The program's assistance listing number, if the opportunity has one.",
+      "title": "Assistance Listing Number(s)",
+      "readOnly": true
     },
     "applicant_name": {
       "allOf": [
@@ -22,21 +24,23 @@
           "$ref": "#/$defs/organization.name"
         }
       ],
-      "description": "This is the legal name of applicant which will undertake the assistance activity. This field is required.",
-      "title": "Applicant Name"
+      "description": "Pre-populated from the Application cover sheet. The legal name of the applicant organization.",
+      "title": "Applicant Name",
+      "readOnly": true
     },
     "project_title": {
       "type": "string",
       "minLength": 1,
       "maxLength": 250,
-      "description": "This is the project title or brief description of the project. This field is required.",
-      "title": "Descriptive Title of Applicant's Project"
+      "description": "Pre-populated from the Application cover sheet. The title of the project.",
+      "title": "Descriptive Title of Applicant's Project",
+      "readOnly": true
     },
     "project_abstract": {
       "type": "string",
       "minLength": 1,
       "maxLength": 4000,
-      "description": "Enter a work summary or abstract of the work to be performed under this project. This field is required.",
+      "description": "Enter a work summary or abstract of the work to be performed under this project.",
       "title": "Project Abstract"
     }
   },

@@ -1,5 +1,7 @@
 import "#questions/organization/index.tsp";
 
+import "./prefill-help.tsp";
+
 /**
  * The common model: one model of an application's answers that every source form maps into,
  * so a form can copy an answer from whichever source form the application has.
