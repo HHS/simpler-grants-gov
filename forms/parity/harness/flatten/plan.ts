@@ -65,10 +65,12 @@ export interface Plan<F extends PlanField = PlanField> {
   children?: PlanNode<F>[];
 }
 
+const occurrences = (outer: MaxItems, inner: MaxItems = 1): MaxItems =>
+  outer === "unbounded" || inner === "unbounded" ? "unbounded" : outer * inner;
+
 /**
- * Every field under `nodes`, depth first in plan order, with how many times it can occur: its
- * own `max_items`, else its nearest repeating ancestor's, else 1. `entryItems` leaves out the
- * field's own `max_items`: how many times one entry of a list field can occur.
+ * Count a field across every entry of its enclosing lists, as the JSON and XSD readers do.
+ * For a list split into individual source fields, entryItems excludes the list's own limit.
  */
 export function walkFields<F extends PlanField>(
   nodes: PlanNode<F>[] = [],
@@ -76,11 +78,11 @@ export function walkFields<F extends PlanField>(
 ): { field: F; maxItems: MaxItems; entryItems: MaxItems }[] {
   return nodes.flatMap((node) =>
     node.kind === "section"
-      ? walkFields(node.children, node.max_items ?? inherited)
+      ? walkFields(node.children, occurrences(inherited, node.max_items))
       : [
           {
             field: node,
-            maxItems: node.max_items ?? inherited,
+            maxItems: occurrences(inherited, node.max_items),
             entryItems: inherited,
           },
         ],

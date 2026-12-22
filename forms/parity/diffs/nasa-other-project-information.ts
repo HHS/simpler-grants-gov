@@ -91,18 +91,6 @@ export const DIFF: FormDiff = {
       "6-1/maxOccurs": optionalUploadGroup,
       "6-2/maxOccurs": optionalUploadGroup,
       "6-3/maxOccurs": optionalUploadGroup,
-      ...Object.fromEntries(
-        YEARS.map((year) => [
-          `2-${year + 1}-2/maxLength`,
-          {
-            plan: null,
-            source: 99999.99,
-            category: "gap",
-            reason:
-              "The DAT reader treats the FTE maximum as a character limit. The decimal pattern enforces the numeric maximum of 99999.99.",
-          } satisfies Pinned,
-        ]),
-      ),
     },
   },
   xsd: {

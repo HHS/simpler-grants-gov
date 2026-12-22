@@ -256,7 +256,45 @@ describe("planFields", () => {
       expect(occurs("contacts[].address.city")).toBe(4);
     });
 
-    it("lets a field override its section", () => {
+    it("counts four indirect costs in each of five periods", () => {
+      const plan: Plan = {
+        slug: "budget",
+        children: [
+          {
+            kind: "section",
+            label: "Period",
+            max_items: 5,
+            children: [
+              {
+                kind: "section",
+                label: "Indirect costs",
+                max_items: 4,
+                children: [
+                  {
+                    kind: "field",
+                    label: "Type",
+                    required: true,
+                    json_path: "type",
+                  },
+                  {
+                    kind: "field",
+                    label: "Files",
+                    required: false,
+                    json_path: "files[]",
+                    max_items: 2,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      const fields = planFields(plan, "json_path");
+      expect(fields.get("type")?.rules.maxOccurs).toBe(20);
+      expect(fields.get("files[]")?.rules.maxOccurs).toBe(40);
+    });
+
+    it("allows an unbounded list in a bounded section", () => {
       expect(occurs("contacts[].files[]")).toBe("unbounded");
     });
 
