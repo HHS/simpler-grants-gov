@@ -74,10 +74,10 @@ class TestUpdateUserOrganizationRoles:
         ) as record_custom_event:
             yield record_custom_event
 
-    def put_roles(self, client, token, organization, user_id, json):
+    def put_roles(self, client, token, organization, user_id, json, headers=None):
         return client.put(
             f"/v1/organizations/{organization.organization_id}/users/{user_id}",
-            headers={"X-SGG-Token": token},
+            headers={"X-SGG-Token": token, **(headers or {})},
             json=json,
         )
 
@@ -592,7 +592,12 @@ class TestUpdateUserOrganizationRoles:
         org_user = create_org_user_with_roles(db_session, org, [ORG_ADMIN_ID])
 
         resp = self.put_roles(
-            client, token, org, org_user.user_id, {"role_ids": [str(ORG_COLLABORATOR_ID)]}
+            client,
+            token,
+            org,
+            org_user.user_id,
+            {"role_ids": [str(ORG_COLLABORATOR_ID)]},
+            headers={"X-Correlation-Id": "browser-correlation-id"},
         )
 
         assert resp.status_code == 200
@@ -613,7 +618,7 @@ class TestUpdateUserOrganizationRoles:
             ],
             "source": "api",
             "revision_id": None,
-            "request_id": params["correlation_id"],
+            "request_id": params["request_id"],
         }
         assert event_type == "permission_update"
         assert params == {
@@ -625,10 +630,29 @@ class TestUpdateUserOrganizationRoles:
             "field": "role_ids",
             "roles_added": str(ORG_COLLABORATOR_ID),
             "roles_removed": str(ORG_ADMIN_ID),
+            "roles_added_names": "Collaborator",
+            "roles_removed_names": "Admin",
+            "previous_value": None,
+            "new_value": None,
             "result": "success",
-            "correlation_id": params["correlation_id"],
+            "request_id": params["request_id"],
+            "correlation_id": "browser-correlation-id",
         }
-        assert params["correlation_id"] is not None
+        assert params["request_id"] is not None
+
+    def test_update_user_organization_roles_event_without_correlation_id(
+        self, client, db_session, admin, record_custom_event
+    ):
+        """Direct API calls without the frontend header send no correlation_id"""
+        _, org, token = admin
+        org_user = create_org_user_with_roles(db_session, org, [ORG_ADMIN_ID])
+
+        resp = self.put_roles(
+            client, token, org, org_user.user_id, {"role_ids": [str(ORG_COLLABORATOR_ID)]}
+        )
+
+        assert resp.status_code == 200
+        assert record_custom_event.call_args.args[1]["correlation_id"] is None
 
     def test_update_user_organization_roles_audits_is_external_change(
         self, client, db_session, admin, record_custom_event
@@ -656,10 +680,13 @@ class TestUpdateUserOrganizationRoles:
             "changes": [{"field": "is_external", "previous": False, "new": True}],
             "source": "api",
             "revision_id": None,
-            "request_id": record_custom_event.call_args.args[1]["correlation_id"],
+            "request_id": record_custom_event.call_args.args[1]["request_id"],
         }
         record_custom_event.assert_called_once()
-        assert record_custom_event.call_args.args[1]["field"] == "is_external"
+        params = record_custom_event.call_args.args[1]
+        assert params["field"] == "is_external"
+        assert params["previous_value"] is False
+        assert params["new_value"] is True
 
     @pytest.mark.parametrize("is_external", [False, None])
     def test_update_user_organization_roles_no_audit_when_is_external_unchanged(
@@ -750,7 +777,7 @@ class TestUpdateUserOrganizationRoles:
             ],
             "source": "api",
             "revision_id": None,
-            "request_id": record_custom_event.call_args.args[1]["correlation_id"],
+            "request_id": record_custom_event.call_args.args[1]["request_id"],
         }
 
         removed = audits[removed_application.application_id]
@@ -773,6 +800,18 @@ class TestUpdateUserOrganizationRoles:
         }
         assert {call.args[1]["scope"] for call in record_custom_event.call_args_list} == {
             "application"
+        }
+        # role names are sent next to the IDs so the dashboard can show them
+        assert {
+            call.args[1]["application_id"]: (
+                call.args[1]["roles_added_names"],
+                call.args[1]["roles_removed_names"],
+            )
+            for call in record_custom_event.call_args_list
+        } == {
+            str(changed_application.application_id): ("Submit Applications", ""),
+            str(removed_application.application_id): ("", "View Applications"),
+            str(added_application.application_id): ("Modify Applications", ""),
         }
 
     def test_update_user_organization_roles_no_audit_when_nothing_changed(
@@ -854,6 +893,6 @@ class TestUpdateUserOrganizationRoles:
         request_ids = {
             audit.audit_metadata["request_id"]
             for audit in [*org.organization_audits, *application_audits.values()]
-        } | {call.args[1]["correlation_id"] for call in record_custom_event.call_args_list}
+        } | {call.args[1]["request_id"] for call in record_custom_event.call_args_list}
         assert len(request_ids) == 1
         assert None not in request_ids
