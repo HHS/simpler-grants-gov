@@ -1,5 +1,8 @@
 {
   "root": {
+    "application_type": {
+      "$get": "application.application_type"
+    },
     "applicant": {
       "organization": {
         "name": {
