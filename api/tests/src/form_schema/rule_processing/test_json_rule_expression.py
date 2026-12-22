@@ -449,3 +449,33 @@ class TestAttachmentCondition:
 
     def test_attachment_skipped_when_condition_fails(self, enable_factory_create):
         assert self.collected_ids("New", str(uuid.uuid4())) == set()
+
+    @pytest.mark.parametrize(
+        "condition_path,data_for",
+        [
+            ("type", lambda kind: {"people": [{"type": kind}]}),
+            ("$$INPUT.type", lambda kind: {"type": kind, "people": [{}]}),
+        ],
+        ids=["item field", "form field"],
+    )
+    def test_attachment_in_list_follows_condition(
+        self, enable_factory_create, condition_path, data_for
+    ):
+        condition = {
+            "$is": {"left": field(condition_path), "operator": "eq", "right": "Resubmission"}
+        }
+        rule_schema = {
+            "people": {
+                "gg_type": "array",
+                "biosketch": {"gg_validation": {"rule": "attachment", "when": condition}},
+            }
+        }
+        collected = {}
+        for kind in ["Resubmission", "New"]:
+            attachment_id = str(uuid.uuid4())
+            data = data_for(kind)
+            data["people"][0]["biosketch"] = attachment_id
+            context = setup_context(data, rule_schema, attachment_ids=[attachment_id])
+            process_rule_schema_for_context(context)
+            collected[kind] = context.attachment_ids == {attachment_id}
+        assert collected == {"Resubmission": True, "New": False}
