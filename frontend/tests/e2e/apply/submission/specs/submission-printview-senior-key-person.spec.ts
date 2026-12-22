@@ -91,7 +91,9 @@ for (const {
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000); // 5-min timeout
+      // Each person attaches up to four documents, and each upload takes up to a minute
+      // in CI
+      test.setTimeout(900_000); // 15-min timeout
 
       const isMobile = testInfo.project.name.match(/[Mm]obile/);
 

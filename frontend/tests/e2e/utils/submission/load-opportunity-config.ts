@@ -364,6 +364,7 @@ export function loadOpportunityConfig(
       submissionFields: entry.submissionFields,
       expectedSectionHeading: entry.expectedSectionHeading,
       prefilledFields: entry.prefilledFields,
+      skippedFields: entry.skippedFields,
     };
   });
 

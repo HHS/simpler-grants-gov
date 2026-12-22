@@ -133,6 +133,7 @@ export function buildHappyPathTestData(
   // This ensures the builder stays in sync with field definition changes automatically
   // - no manual list to maintain.
   // Skip prefilled fields: prefill fills them from a cover sheet and locks them.
+  // Skip skippedFields. Specs leave those optional answers out on purpose.
   const missingKeys = Object.entries(form.formConfig.fields)
     .filter(
       ([key, def]) =>
@@ -140,6 +141,7 @@ export function buildHappyPathTestData(
         !def.dependsOn &&
         (def.testId || def.selector) && // Only check user-entered fields
         !form.prefilledFields?.includes(key) &&
+        !form.skippedFields?.includes(key) &&
         rawData[key] === undefined,
     )
     .map(([key, def]) => `${key} (${def.field})`);
