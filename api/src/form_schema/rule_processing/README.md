@@ -109,6 +109,8 @@ rules currently implemented:
 * `sum_monetary` - calculated based on other fields in the JSON, see Monetary Summation section below for further details
 * `multiply_by_percentage` - a monetary amount multiplied by a whole-number percentage, see Multiply by Percentage section below for further details
 * `subtract_monetary` - calculated based on other fields in the JSON, see Monetary Subtraction section below for further details
+* `expression` - calculated from other fields in the JSON with a `$` expression, see Expressions section below
+* `prefill` - copied from other forms in the application, the organization, or the opportunity, see Prefill section below
 
 For post-population, this rule group is `gg_post_population` with the following
 rules currently implemented:
@@ -288,6 +290,73 @@ to specify what amounts to:
 * `my_array[1].my_nested_obj.x` + `my_array[1].my_nested_obj.y`
 * `my_array[2].my_nested_obj.x` + `my_array[2].my_nested_obj.y`
 
+## Expressions
+
+The `expression` rule evaluates a `$`-JSON expression (see `src/form_schema/expression/`)
+against the form's answers and writes the result. Inside `gg_type: "array"`, `$get` paths
+are read from the array item that contains the field, and `$$INPUT.` paths from the whole form.
+
+```json
+{
+  "total": {
+    "gg_pre_population": {
+      "rule": "expression",
+      "expression": {"$sum": [{"$get": "federal"}, {"$get": "non_federal"}]},
+      "result": "money",
+      "order": 2
+    }
+  }
+}
+```
+
+* `result` sets how a number is written: `money` (a string with two decimal places, rounded
+  half up, like `sum_monetary`), `integer`, or `number`. Without it, the value is written as is.
+* Every arithmetic word counts an input that isn't a number, such as a blank, as 0, so money
+  results for blank inputs match `sum_monetary`, `subtract_monetary`, and
+  `multiply_by_percentage`. Only `$divide` by 0 gives no value.
+* When the expression gives no value, or can't be evaluated, the field is removed.
+
+## Prefill
+
+The `prefill` rule evaluates an expression against the form's sources instead of its answers:
+
+* `common` - the common model, built from the forms listed in the form's `prefill_sources`
+  (form IDs, highest priority first). Each form in that list that the application contains
+  is mapped through its `common_mapping` (`common_mapping.json`, whose `root` is shaped like the common model).
+  Each field comes from the first form with a value, and a list comes whole from one form.
+* `organization` - `uei`, read like the `uei` rule.
+* `opportunity` - `opportunity_number`, `opportunity_title`, `agency_name`,
+  `assistance_listing_number`, `assistance_listing_program_title`, `public_competition_id`,
+  and `competition_title`, read like the rules of the same names.
+
+```json
+{
+  "animals_used": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {"$get": "common.research.animals_used"}
+    }
+  }
+}
+```
+
+The field is rewritten every time pre-population runs, and removed when the source has no
+value. Saving a form reruns
+pre-population and validation on every form in the application that lists it in
+`prefill_sources` (`services/applications/revalidate_dependent_forms.py`).
+
+Both `expression` and `prefill` rules take an optional `when` condition, which is evaluated
+against the form's answers before the rule runs. When it's false, the rule leaves the field's
+answer unchanged.
+
+A required-field error on a prefilled field names the form to fill in, such as "'title' is a
+required property. Enter it in the SF424 Mandatory Form." It's the first form in
+`prefill_sources` that the application contains and whose `common_mapping` writes the field
+(`add_prefill_to_errors`, called from `services/applications/application_validation.py`).
+
+The rule is in `json_rule_prefill.py`, and the `expression` rule in `json_rule_expression.py`.
+Both are registered with the pre-population rules in `json_rule_processor.py`.
+
 # Validation
 
 Validation is used for validating things about the data that are too complex
@@ -303,6 +372,7 @@ For validation, this rule group is `gg_validation` with the following
 rules currently implemented:
 
 * `attachment` - verifies that the field representing an attachment ID corresponds to an attachment ID on the application itself.
+  An optional `when` expression is the XML mapping's condition for the attachment. When it's false, the submission leaves out the file.
 
 # Future Work
 

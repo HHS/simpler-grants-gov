@@ -2,11 +2,13 @@ import logging
 from collections.abc import Callable
 
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
+from src.form_schema.rule_processing.json_rule_expression import EXPRESSION_RULES, condition_is_met
 from src.form_schema.rule_processing.json_rule_field_population import (
     POST_POPULATION_MAPPER,
     PRE_POPULATION_MAPPER,
     handle_field_population,
 )
+from src.form_schema.rule_processing.json_rule_prefill import PREFILL_RULES
 from src.form_schema.rule_processing.json_rule_util import build_path_str
 from src.form_schema.rule_processing.json_rule_validator import handle_validation
 from src.util.dict_util import get_nested_value
@@ -15,8 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 def handle_pre_population(context: JsonRuleContext, json_rule: JsonRule) -> None:
-    if context.config.do_pre_population:
-        handle_field_population(context, json_rule, PRE_POPULATION_MAPPER)
+    # Skip the rule when its `when` condition is false, so the field's answer doesn't change
+    if context.config.do_pre_population and condition_is_met(context, json_rule, default=False):
+        handle_field_population(
+            context, json_rule, PRE_POPULATION_MAPPER | EXPRESSION_RULES | PREFILL_RULES
+        )
 
 
 def handle_post_population(context: JsonRuleContext, json_rule: JsonRule) -> None:
