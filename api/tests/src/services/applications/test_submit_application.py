@@ -8,6 +8,13 @@ import boto3
 import pytest
 
 from src.constants.lookup_constants import ApplicationStatus, CompetitionOpenToApplicant, Privilege
+from src.constants.static_role_values import (
+    MODIFY_APPLICATIONS_ID,
+    ORG_COLLABORATOR_ID,
+    SUBMIT_APPLICATIONS_ID,
+    VIEW_APPLICATIONS_ID,
+)
+from src.db.models.user_models import Role
 from src.form_schema.rule_processing.json_rule_field_population import UNKNOWN_VALUE
 from src.services.applications.submit_application import submit_application
 from src.util.datetime_util import get_now_us_eastern_date
@@ -20,6 +27,9 @@ from tests.src.db.models.factories import (
     CompetitionFactory,
     CompetitionFormFactory,
     LinkExternalUserFactory,
+    OrganizationFactory,
+    OrganizationUserFactory,
+    OrganizationUserRoleFactory,
     RoleFactory,
     UserFactory,
 )
@@ -108,6 +118,55 @@ def test_submit_application_requires_view_privilege(enable_factory_create, db_se
 
     db_session.refresh(application)
     assert application.application_status == ApplicationStatus.IN_PROGRESS
+
+
+def test_submit_application_blocked_without_view_on_application(enable_factory_create, db_session):
+    """A Collaborator with org-wide Submit access but View/Modify access limited to
+    Application A should not be able to submit Application B in the same org (#13921)."""
+    organization = OrganizationFactory.create()
+    competition = CompetitionFactory.create(competition_forms=[])
+    application_a = ApplicationFactory.create(
+        application_status=ApplicationStatus.IN_PROGRESS,
+        competition=competition,
+        organization=organization,
+    )
+    application_b = ApplicationFactory.create(
+        application_status=ApplicationStatus.IN_PROGRESS,
+        competition=competition,
+        organization=organization,
+    )
+
+    user = UserFactory.create()
+    org_user = OrganizationUserFactory.create(user=user, organization=organization)
+    OrganizationUserRoleFactory.create(
+        organization_user=org_user, role=db_session.get(Role, ORG_COLLABORATOR_ID)
+    )
+    OrganizationUserRoleFactory.create(
+        organization_user=org_user, role=db_session.get(Role, SUBMIT_APPLICATIONS_ID)
+    )
+
+    # Per-application View/Modify access limited to Application A only
+    app_user_a = ApplicationUserFactory.create(user=user, application=application_a)
+    ApplicationUserRoleFactory.create(
+        application_user=app_user_a, role=db_session.get(Role, VIEW_APPLICATIONS_ID)
+    )
+    ApplicationUserRoleFactory.create(
+        application_user=app_user_a, role=db_session.get(Role, MODIFY_APPLICATIONS_ID)
+    )
+
+    # Submitting Application A succeeds - View is granted there
+    submitted_a = submit_application(db_session, application_a.application_id, user)
+    assert submitted_a.application_status == ApplicationStatus.SUBMITTED
+
+    # Submitting Application B is blocked - org-wide Submit alone isn't enough
+    # without View access on B specifically
+    with pytest.raises(apiflask.exceptions.HTTPError) as excinfo:
+        submit_application(db_session, application_b.application_id, user)
+
+    assert excinfo.value.status_code == 403
+
+    db_session.refresh(application_b)
+    assert application_b.application_status == ApplicationStatus.IN_PROGRESS
 
 
 def test_submit_application_with_missing_required_form(
