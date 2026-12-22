@@ -132,12 +132,14 @@ export function buildHappyPathTestData(
   // signature/date) have only printTestId and are skipped.
   // This ensures the builder stays in sync with field definition changes automatically
   // - no manual list to maintain.
+  // Skip prefilled fields: prefill fills them from a cover sheet and locks them.
   const missingKeys = Object.entries(form.formConfig.fields)
     .filter(
       ([key, def]) =>
         def.type !== "file" &&
         !def.dependsOn &&
         (def.testId || def.selector) && // Only check user-entered fields
+        !form.prefilledFields?.includes(key) &&
         rawData[key] === undefined,
     )
     .map(([key, def]) => `${key} (${def.field})`);

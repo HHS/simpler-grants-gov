@@ -27,6 +27,10 @@ export interface PrintViewFormData {
    * post-populated fields (e.g. signature) supplied by the spec at runtime.
    */
   submissionFields?: SubmissionFieldMap;
+  /** First section heading in the print view. Specs default to the form name. */
+  expectedSectionHeading?: string;
+  /** Fill-data keys that prefill fills from a cover sheet and locks, so specs leave them out. */
+  prefilledFields?: string[];
 }
 
 // Resolved form returned by the loader after mapping formKey -> FillFormConfig
@@ -45,6 +49,10 @@ export interface ResolvedPrintViewForm {
   userEnteredFieldTestIds: Record<string, string>;
   /** Passed through from PrintViewFormData for the submission zip spec. */
   submissionFields?: SubmissionFieldMap;
+  /** First section heading in the print view. Specs default to the form name. */
+  expectedSectionHeading?: string;
+  /** Fill-data keys that prefill fills from a cover sheet and locks, so specs leave them out. */
+  prefilledFields?: string[];
 }
 
 // Resolved opportunity config returned by loadOpportunityConfig()

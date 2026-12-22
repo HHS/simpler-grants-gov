@@ -20,7 +20,12 @@ from src.constants.lookup_constants import (
     OpportunityCategory,
     OpportunityStatus,
 )
-from src.db.models.competition_models import Competition, CompetitionForm, CompetitionInstruction
+from src.db.models.competition_models import (
+    Competition,
+    CompetitionForm,
+    CompetitionInstruction,
+    Form,
+)
 from src.db.models.opportunity_models import (
     CurrentOpportunitySummary,
     Opportunity,
@@ -107,6 +112,15 @@ PUBLIC_COMPETITION_ID_MAX_LENGTH = 40
 # A new ALL-forms opportunity is created each day, with the date after this prefix
 ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX = "SGG-ALL-Forms-"
 
+# The generated cover sheets that other forms prefill from, each with the suffix of its
+# opportunity number: E2E-PREFILL-SF424RR
+PREFILL_COVER_SHEETS: list[tuple[str, Form]] = [
+    ("SF424", SF424Generated_v4_0),
+    ("SF424RR", SF424RRGenerated_v5_0),
+    ("SF424M", SF424MandatoryGenerated_v3_0),
+    ("SF424S", SF424ShortGenerated_v3_0),
+]
+
 
 def build_public_competition_id(opportunity_number: str, competition_number: int) -> str:
     """Build a stable, uppercase public competition ID from the opportunity
@@ -127,6 +141,11 @@ def build_competition_title(opportunity_number: str, title: str) -> str:
     if opportunity_number.startswith(ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX):
         return f"ALL-Forms {DEFAULT_COMPETITION_TITLE}"
     return f"{opportunity_number.removeprefix('SGG-')} {DEFAULT_COMPETITION_TITLE}"
+
+
+def forms_that_prefill_from(cover_sheet: Form, forms: list[Form]) -> list[uuid.UUID]:
+    """Return the IDs of the forms that list ``cover_sheet`` in their ``prefill_sources``."""
+    return [form.form_id for form in forms if cover_sheet.form_id in (form.prefill_sources or [])]
 
 
 @dataclasses.dataclass
@@ -315,6 +334,33 @@ class BuildAutomaticOpportunitiesTask(Task):
 
         # Create various other specific scenarios
         self._create_opportunity_scenarios()
+        self._create_prefill_opportunities(forms)
+
+    def _create_prefill_opportunities(self, forms: list[Form]) -> None:
+        """Create an opportunity for each generated cover sheet, with every form that prefills
+        from it, which allows a tester to fill in the cover sheet and check the answers that
+        prefill copies into the other forms.
+
+        The forms come from each form's ``prefill_sources``, so a form that adds a cover sheet
+        to its sources joins that cover sheet's opportunity.
+        """
+        for prefix, cover_sheet in PREFILL_COVER_SHEETS:
+            self.create_opportunity(
+                OpportunityContainer(
+                    opportunity_title=f"E2E prefill from {cover_sheet.form_name}",
+                    opportunity_number=f"E2E-PREFILL-{prefix}",
+                    opportunity_id=uuid.uuid5(
+                        uuid.NAMESPACE_DNS, f"simpler-grants-gov.prefill.{cover_sheet.form_id}"
+                    ),
+                ),
+                competitions=[
+                    CompetitionContainer(
+                        competition_title=f"E2E prefill from {cover_sheet.form_name}",
+                        required_form_ids=[cover_sheet.form_id],
+                        optional_form_ids=forms_that_prefill_from(cover_sheet, forms),
+                    )
+                ],
+            )
 
     def _create_isolated_form_opportunity(
         self, prefix: str, form_label: str, form_id: uuid.UUID, opportunity_id: uuid.UUID

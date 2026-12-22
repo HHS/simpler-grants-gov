@@ -61,6 +61,10 @@ import { PHS_RESEARCH_PLAN_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-rese
 import { PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-training-data";
 import { PHS_RESEARCH_TRAINING_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-research-training-field-definitions";
 import {
+  PREFILL_SF424_COVER_SHEET_DATA,
+  PREFILL_SF424_R_R_COVER_SHEET_DATA,
+} from "tests/e2e/apply/fixtures/prefill-opportunities-data";
+import {
   PROJECT_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/project-abstract-data";
@@ -211,6 +215,10 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
   CD511_OPPORTUNITY_DATA,
   CD511_GENERATED_OPPORTUNITY_DATA,
+  // List each prefill opportunity's cover sheet before its other forms. Specs fill the forms
+  // in this order, and prefill copies the cover sheet's answers into the forms after it.
+  PREFILL_SF424_COVER_SHEET_DATA,
+  PREFILL_SF424_R_R_COVER_SHEET_DATA,
 ];
 
 /**
@@ -336,6 +344,8 @@ export function loadOpportunityConfig(
       expectedPrepopulatedFields: entry.expectedPrepopulatedFields,
       userEnteredFieldTestIds,
       submissionFields: entry.submissionFields,
+      expectedSectionHeading: entry.expectedSectionHeading,
+      prefilledFields: entry.prefilledFields,
     };
   });
 
@@ -345,4 +355,28 @@ export function loadOpportunityConfig(
     opportunityUrl: `/opportunity/${opportunityId}`,
     forms,
   };
+}
+
+/**
+ * Resolves a prefill opportunity with only its cover sheet and the form with `formKey`, in
+ * that order. Specs fill the cover sheet first, then check the answers that prefill copies
+ * into the form.
+ *
+ * @throws if the opportunity has no form with the given formKey
+ */
+export function loadPrefillOpportunityConfig(
+  opportunityNumber: string,
+  formKey: string,
+): ResolvedPrintViewOpportunityConfig {
+  const opportunityConfig = loadOpportunityConfig(opportunityNumber);
+  const [coverSheet] = opportunityConfig.forms;
+  const form = opportunityConfig.forms.find(
+    (candidate) => candidate.formKey === formKey,
+  );
+  if (!form) {
+    throw new Error(
+      `Prefill opportunity "${opportunityNumber}" has no form with formKey "${formKey}".`,
+    );
+  }
+  return { ...opportunityConfig, forms: [coverSheet, form] };
 }
