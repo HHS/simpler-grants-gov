@@ -104,7 +104,9 @@ describe("application landing page", () => {
   });
 
   it("renders the unauthorized message when the API returns 403", async () => {
-    mockGetApplicationDetails.mockRejectedValue(new ForbiddenError("forbidden"));
+    mockGetApplicationDetails.mockRejectedValue(
+      new ForbiddenError("forbidden"),
+    );
 
     await renderApplicationPage();
 
