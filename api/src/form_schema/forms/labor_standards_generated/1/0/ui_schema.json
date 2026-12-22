@@ -7,7 +7,16 @@
         {
           "type": "Control",
           "scope": "#/properties/organization_name",
-          "label": "Institution Name"
+          "label": "Institution Name",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         }
       ],
       "label": "Assurances as to Labor Standards",

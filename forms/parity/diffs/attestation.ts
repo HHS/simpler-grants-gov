@@ -1,4 +1,4 @@
-import type { Recorded } from "../harness/model.ts";
+import type { FormDiff, Recorded } from "../harness/model.ts";
 
 // Differences the attestation and certification forms share.
 
@@ -9,18 +9,24 @@ export const POST_POPULATED: Recorded = {
     "Grants.gov fills this in on submission, and so does the API's post-population rule (`signature` or `current_date`). The form shows it read-only and leaves it optional, since the applicant can't answer it. The rule fills it before the XML is written.",
 };
 
-/** An answer Grants.gov copies from another form in the package, which the applicant enters here. */
-export const FORWARD_POPULATED: Recorded = {
+/** The hidden `cover_sheet_has_org_name` field, which makes the answers that the form copies read-only. */
+const COVER_SHEET_FLAG: Recorded = {
   category: "intentional",
   reason:
-    "Grants.gov copies this answer from the SF-424. The API has no rule that does that, so the applicant enters it, as on SGG's Lobbying form, with the question bank's help.",
+    "Prefill sets this hidden field to true when the cover sheet has the applicant's legal name, which makes the answers that the form copies from it read-only. The XML leaves it out.",
 };
 
-/** An answer that the form copies from the cover sheet. */
-export const PREFILLED: Recorded = {
-  category: "intentional",
-  reason:
-    "The form copies this answer from the cover sheet, as Grants.gov does. It uses the question bank's help, which applies when there's no cover sheet answer to copy.",
+/** The records of the hidden `cover_sheet_has_org_name` field. */
+export const coverSheetFlag: Pick<
+  FormDiff,
+  "jsonSchema" | "xmlMappingVsJsonSchema"
+> = {
+  jsonSchema: {
+    absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+  },
+  xmlMappingVsJsonSchema: {
+    absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+  },
 };
 
 /** The help of a signature or date, which explains how to fill it in on a paper copy. */
