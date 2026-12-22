@@ -66,6 +66,10 @@ const applicantScenarios = [
   },
 ] as const;
 
+// Wait up to 90 seconds for the cover sheet's save. Saving a prefill source
+// re-validates every form that prefills from it.
+const COVER_SHEET_SAVE_TIMEOUT = 90_000;
+
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
@@ -102,7 +106,14 @@ for (const { testName, orgLabel } of applicantScenarios) {
         await fillForm(testInfo, page, form.formConfig, testData, false);
 
         // --- Verify save succeeded while still on the form page ---
-        await verifyFormStatusAfterSave(page, "complete");
+        // Wait longer for the cover sheet, which is the first form.
+        await verifyFormStatusAfterSave(
+          page,
+          "complete",
+          undefined,
+          undefined,
+          index === 0 ? COVER_SHEET_SAVE_TIMEOUT : undefined,
+        );
         await verifyFormOmb(page, form.formConfig.omb);
 
         // --- Capture the form URL ---
