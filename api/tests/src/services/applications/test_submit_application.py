@@ -68,7 +68,9 @@ def test_submit_application_success(
     user = UserFactory.create()
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Call the function and get the updated application
@@ -89,6 +91,25 @@ def test_submit_application_success(
     assert application.submitted_by == user.user_id
 
 
+def test_submit_application_requires_view_privilege(enable_factory_create, db_session):
+    """A user with only SUBMIT_APPLICATION (no VIEW_APPLICATION) must be blocked."""
+    application = ApplicationFactory.create(application_status=ApplicationStatus.IN_PROGRESS)
+
+    user = UserFactory.create()
+    ApplicationUserRoleFactory.create(
+        application_user=ApplicationUserFactory.create(user=user, application=application),
+        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+    )
+
+    with pytest.raises(apiflask.exceptions.HTTPError) as excinfo:
+        submit_application(db_session, application.application_id, user)
+
+    assert excinfo.value.status_code == 403
+
+    db_session.refresh(application)
+    assert application.application_status == ApplicationStatus.IN_PROGRESS
+
+
 def test_submit_application_with_missing_required_form(
     enable_factory_create, db_session, create_test_form
 ):
@@ -107,7 +128,9 @@ def test_submit_application_with_missing_required_form(
     user = UserFactory.create()
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     with pytest.raises(apiflask.exceptions.HTTPError) as excinfo:
@@ -139,7 +162,9 @@ def test_submit_application_with_invalid_required_form(
     # Create a user and associate with the application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     with pytest.raises(apiflask.exceptions.HTTPError) as excinfo:
@@ -174,7 +199,9 @@ def test_submit_application_with_invalid_field(enable_factory_create, db_session
     user = UserFactory.create()
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     with pytest.raises(apiflask.exceptions.HTTPError) as excinfo:
@@ -230,7 +257,9 @@ def test_submit_application_organization_required_but_missing(
     user = UserFactory.create()
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Attempt to submit should fail with 422
@@ -288,7 +317,9 @@ def test_submit_application_signature_post_processing(
         application_user=ApplicationUserFactory.create(
             user=submitting_user_with_email, application=application1
         ),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     submitted_application1 = submit_application(
@@ -312,7 +343,9 @@ def test_submit_application_signature_post_processing(
         application_user=ApplicationUserFactory.create(
             user=submitting_user_without_email, application=application2
         ),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     submitted_application2 = submit_application(
@@ -345,7 +378,9 @@ def test_submit_application_puts_application_message_on_queue(
     user = UserFactory.create()
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
     sqs = boto3.client("sqs", region_name="us-east-1")
 
@@ -389,7 +424,9 @@ def test_exceptions_raised_by_sending_message_to_queue_are_logged_but_not_raised
     user = UserFactory.create()
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
     monkeypatch.setenv("WORKFLOW_QUEUE_URL", "QueueDoesNotExist.com")
     sqs = boto3.client("sqs", region_name="us-east-1")

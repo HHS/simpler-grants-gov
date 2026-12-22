@@ -1969,7 +1969,9 @@ def test_application_submit_success(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     response = client.post(
@@ -2030,7 +2032,9 @@ def test_application_submit_logging_enhancement(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Set log level to capture INFO messages
@@ -2101,7 +2105,9 @@ def test_application_submit_validation_issues(
 
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     response = client.post(
@@ -2178,7 +2184,9 @@ def test_application_submit_rule_validation_issue(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     response = client.post(
@@ -2243,7 +2251,9 @@ def test_application_submit_invalid_required_form(
 
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Setup an application form without any answers yet
@@ -2327,7 +2337,9 @@ def test_application_submit_forbidden_not_in_progress(
     """Test submission fails if application is not in IN_PROGRESS status"""
     # Create an application with a status other than IN_PROGRESS
     user, application, token = create_user_in_app(
-        db_session, privileges=[Privilege.SUBMIT_APPLICATION], status=initial_status
+        db_session,
+        privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION],
+        status=initial_status,
     )
     application_id = str(application.application_id)
 
@@ -2654,7 +2666,9 @@ def test_application_submit_success_when_associated(
     # Create ApplicationUser association
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
     response = client.post(
         f"/alpha/applications/{application.application_id}/submit",
@@ -4513,7 +4527,11 @@ def test_application_submit_fails_with_expired_org(
     )
     user, organization, token = create_user_in_org(
         db_session=db_session,
-        privileges=[Privilege.START_APPLICATION, Privilege.SUBMIT_APPLICATION],
+        privileges=[
+            Privilege.START_APPLICATION,
+            Privilege.SUBMIT_APPLICATION,
+            Privilege.VIEW_APPLICATION,
+        ],
         sam_gov_entity=sam_gov_entity,
     )
 
@@ -4534,7 +4552,9 @@ def test_application_submit_fails_with_expired_org(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Add a valid form response
