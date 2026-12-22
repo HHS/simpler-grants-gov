@@ -11,18 +11,25 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
-import { RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-personal-data-data";
+import { PREFILL_SF424_R_R_COVER_SHEET_DATA } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import {
-  RR_PERSONAL_DATA_FORM_CONFIG,
+  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-personal-data-data";
+import {
   RR_PERSONAL_DATA_FORM_MATCHER,
   RR_PERSONAL_DATA_REQUIRED_FIELD_ERRORS,
 } from "tests/e2e/apply/fixtures/rr-personal-data-field-definitions";
+import { SF424_R_R_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-r-r-field-definitions";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
-import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
+import {
+  buildFlexibleFormNameRegex,
+  openForm,
+} from "tests/e2e/utils/forms/form-navigation-utils";
 import { fillFormPartial } from "tests/e2e/utils/forms/general-forms-filling";
 import { saveForm } from "tests/e2e/utils/forms/save-form-utils";
 import {
@@ -33,6 +40,39 @@ import {
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const { testOrgLabel } = playwrightEnv;
 const OPPORTUNITY_URL = `/opportunity/${RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA.opportunityId}`;
+const PREFILL_OPPORTUNITY_URL = `/opportunity/${RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA.opportunityId}`;
+
+const PD_NAME_FIELDS = [
+  "contacts--project_director--name--first_name",
+  "contacts--project_director--name--last_name",
+];
+
+/**
+ * Create an application on E2E-PREFILL-SF424RR and save the PD/PI's name on its
+ * SF-424 (R&R).
+ */
+async function createPrefillApplication(
+  page: Page,
+  testInfo: TestInfo,
+): Promise<void> {
+  await createApplication(page, PREFILL_OPPORTUNITY_URL, testOrgLabel);
+  const applicationUrl = page.url();
+  const coverSheetData = PREFILL_SF424_R_R_COVER_SHEET_DATA.buildTestData(
+    Date.now(),
+  );
+  await openForm(
+    page,
+    buildFlexibleFormNameRegex(SF424_R_R_FORM_CONFIG.formName),
+  );
+  await fillFormPartial(
+    testInfo,
+    page,
+    SF424_R_R_FORM_CONFIG.fields,
+    Object.fromEntries(PD_NAME_FIELDS.map((key) => [key, coverSheetData[key]])),
+  );
+  await saveForm(page, true);
+  await page.goto(applicationUrl);
+}
 
 // Skip non-Chrome browsers in staging
 test.beforeEach(({ page: _ }, testInfo) => {
@@ -92,11 +132,11 @@ test(
       applicationUrl,
     );
 
+    // Check conflicting selections on the prefill opportunity, where the SF-424 (R&R)
+    // fills in the PD/PI's name. The name fields are read-only on this form, so save
+    // only the PD/PI's name on the SF-424 (R&R) first.
+    await createPrefillApplication(page, testInfo);
     await openForm(page, RR_PERSONAL_DATA_FORM_MATCHER);
-    await fillFormPartial(testInfo, page, RR_PERSONAL_DATA_FORM_CONFIG.fields, {
-      firstName: "Avery",
-      lastName: "Example",
-    });
 
     // A refusal must be the only choice for that question.
     for (const [field, choice, exclusive] of [
@@ -143,5 +183,10 @@ test(
     await expect(
       page.getByRole("button", { name: "Remove None pill" }),
     ).toBeVisible();
+    for (const [field, value] of Object.entries(
+      RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA.expectedPrepopulatedFields,
+    )) {
+      await expect(page.getByTestId(field)).toHaveValue(value);
+    }
   },
 );
