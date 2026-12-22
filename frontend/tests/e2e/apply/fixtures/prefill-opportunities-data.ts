@@ -33,10 +33,24 @@ export const PREFILL_SF424_COVER_SHEET_DATA: PrintViewFormData = {
   expectedSectionHeading: "1. Type of Submission",
 };
 
+// Skip the SF-424 (R&R)'s optional uploads, which its own specs check. Three more uploads
+// push the prefill specs past their timeout in CI.
+const SF424_R_R_OPTIONAL_UPLOADS = [
+  "attachments--lobbying_disclosure",
+  "attachments--pre_application",
+  "attachments--cover_letter",
+];
+
 export const PREFILL_SF424_R_R_COVER_SHEET_DATA: PrintViewFormData = {
   ...SF424_R_R_GENERATED_OPPORTUNITY_DATA,
   ...PREFILL_SF424_R_R_OPPORTUNITY,
   expectedSectionHeading: "1. Type of Submission",
+  buildTestData: (suffix) =>
+    Object.fromEntries(
+      Object.entries(
+        SF424_R_R_GENERATED_OPPORTUNITY_DATA.buildTestData(suffix),
+      ).filter(([key]) => !SF424_R_R_OPTIONAL_UPLOADS.includes(key)),
+    ),
 };
 
 /**
