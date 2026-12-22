@@ -87,9 +87,9 @@ test.describe("auth-gated pages", () => {
 
 test.describe("public pages", () => {
   const publicCachePolicies = {
-    "/search": "s-maxage=3600, stale-while-revalidate=60, stale-if-error=300",
-    "/opportunity/123":
-      "s-maxage=600, stale-while-revalidate=60, stale-if-error=300",
+    "/search": "no-store, max-age=0",
+    "/opportunity/123": "no-store, max-age=0",
+    "/vision": "no-store, max-age=0",
   };
 
   test(
@@ -115,7 +115,7 @@ test.describe("public pages", () => {
           maxRedirects: 0,
         });
         expect(response.headers()["cache-control"], path).toBe(
-          "no-store, max-age=0",
+          "no-store, must-revalidate",
         );
         expect(response.headers()["x-robots-tag"], path).toBeUndefined();
       }
