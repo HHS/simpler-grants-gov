@@ -640,6 +640,37 @@ class TestUpdateUserOrganizationRoles:
         }
         assert params["request_id"] is not None
 
+    def test_update_user_organization_roles_event_lists_every_changed_role(
+        self, client, db_session, admin, record_custom_event
+    ):
+        """Every role that changes is listed, including the granular roles sent with Collaborator"""
+        _, org, token = admin
+        org_user = create_org_user_with_roles(db_session, org, [ORG_ADMIN_ID])
+        collaborator_role_ids = [ORG_COLLABORATOR_ID, *GRANULAR_APPLICATION_ROLE_IDS]
+        expected_ids = ",".join(sorted(to_str(collaborator_role_ids)))
+        expected_names = ",".join(
+            role["name"] for role in named_roles(db_session, collaborator_role_ids)
+        )
+
+        to_collaborator = self.put_roles(
+            client, token, org, org_user.user_id, {"role_ids": to_str(collaborator_role_ids)}
+        )
+        to_admin = self.put_roles(
+            client, token, org, org_user.user_id, {"role_ids": [str(ORG_ADMIN_ID)]}
+        )
+
+        assert to_collaborator.status_code == 200
+        assert to_admin.status_code == 200
+        [(_, collaborator_event), (_, admin_event)] = [
+            call.args for call in record_custom_event.call_args_list
+        ]
+        assert collaborator_event["roles_added"] == expected_ids
+        assert collaborator_event["roles_added_names"] == expected_names
+        assert collaborator_event["roles_removed_names"] == "Admin"
+        assert admin_event["roles_added_names"] == "Admin"
+        assert admin_event["roles_removed"] == expected_ids
+        assert admin_event["roles_removed_names"] == expected_names
+
     def test_update_user_organization_roles_event_without_correlation_id(
         self, client, db_session, admin, record_custom_event
     ):
