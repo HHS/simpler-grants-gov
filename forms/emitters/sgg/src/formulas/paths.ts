@@ -4,6 +4,8 @@ import type { Model, ModelProperty } from "@typespec/compiler";
 export interface Place {
   at: string[];
   inList: boolean;
+  /** The path of the innermost list whose item contains the answer, if any. */
+  list?: string[];
 }
 
 /** A model the walk is inside, and where. The last one is the model a field is on. */
