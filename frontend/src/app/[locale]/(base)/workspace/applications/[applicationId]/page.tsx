@@ -5,6 +5,7 @@ import { ApplicationHistoryCardProps } from "src/app/[locale]/(base)/workspace/a
 import { ApplicationDetailsCardProps } from "src/app/[locale]/(base)/workspace/applications/[applicationId]/_components/InformationCard";
 import {
   ApiRequestError,
+  ForbiddenError,
   MissingAuthError,
   parseErrorStatus,
   UnauthorizedError,
@@ -25,6 +26,7 @@ import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
+import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +83,9 @@ async function ApplicationLandingPage({ params }: ApplicationLandingPageProps) {
   } catch (e) {
     if (e instanceof MissingAuthError || e instanceof UnauthorizedError) {
       return <UnauthenticatedMessage />;
+    }
+    if (e instanceof ForbiddenError) {
+      return <UnauthorizedMessage />;
     }
     if (parseErrorStatus(e as ApiRequestError) === 404) {
       logger.error(
