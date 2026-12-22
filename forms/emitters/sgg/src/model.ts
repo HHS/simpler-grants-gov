@@ -9,6 +9,10 @@ import { stateKeys } from "./lib.js";
 export const modelSync = (p: Program, model: Model) =>
   p.stateMap(stateKeys.sync).get(model) as SyncOptions | undefined;
 
+/** The forms that `model` copies answers from, highest priority first, from `@Sgg.priority`. */
+export const modelPriority = (p: Program, model: Model) =>
+  (p.stateMap(stateKeys.priority).get(model) as Model[] | undefined) ?? [];
+
 /** Whether `type` is an `@Sgg.attachment` question, or a scalar that extends one. */
 function isAttachment(p: Program, type: Type): boolean {
   for (

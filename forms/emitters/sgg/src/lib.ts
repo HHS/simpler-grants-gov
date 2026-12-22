@@ -71,6 +71,42 @@ export const $lib = createTypeSpecLibrary({
         default: paramMessage`${"name"} isn't calculated by the API: ${"reason"}.`,
       },
     },
+    "priority-form-not-synced": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"}'s @Sgg.priority lists ${"form"}, which has no @Sgg.sync, so the API has no such form to copy from.`,
+      },
+    },
+    "priority-form-without-common-model": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"}'s @Sgg.priority lists ${"form"}, which has no @Mapping.for model for the common model, so it has no answers to copy.`,
+      },
+    },
+    "common-model-mismatch": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"} ${"reason"} in the common model's ${"model"}. Shape each model that a form maps into the common model like the part of the common model that it fills.`,
+      },
+    },
+    "common-model-empty-object": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"path"} doesn't copy any fields into the common model. Add a @Mapping.from to each field of its model, like Common.Name.`,
+      },
+    },
+    "common-model-source-name": {
+      severity: "error",
+      messages: {
+        default: paramMessage`The common model source is named ${"name"}, but the API reads it as common. Name the property common.`,
+      },
+    },
+    "prefill-without-priority": {
+      severity: "error",
+      messages: {
+        default: paramMessage`${"name"} copies an answer from Sources.common, but its form has no @Sgg.priority, so the API has no forms to copy from.`,
+      },
+    },
     "conflicting-formula": {
       severity: "error",
       messages: {
@@ -83,6 +119,8 @@ export const $lib = createTypeSpecLibrary({
     attachment: {},
     prePopulation: {},
     postPopulation: {},
+    priority: {},
+    commonModel: {},
   },
   emitter: {
     options: {

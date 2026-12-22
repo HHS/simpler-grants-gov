@@ -9,4 +9,5 @@ using SimplerForms;
 /** Forms are declarations too; hosting base is supplied at build time. */
 @JsonSchema.jsonSchema
 @Populate.stages(Population.Stage)
+@Populate.sources(Population.Sources)
 namespace Forms;
