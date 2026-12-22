@@ -28826,11 +28826,64 @@ const mainACM = async () => {
             setFailed(`${domain}, ${latest?.expireDaysLeft < 0 ? "EXPIRED" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
         }
     });
+    const daysResults = daysLeftGather(domainResults, [200, 60, 30, 14, 7, 0]);
+    reportByDays(daysResults);
     if (errors.length > 0) {
         setFailed("Had errors checking certificates for issues:");
         for (const error of errors) {
             console.dir(error);
         }
     }
+};
+const daysLeftGather = (domainResults, dayBuckets) => {
+    const daysResults = {};
+    Object.keys(domainResults).forEach((domain) => {
+        const result = domainResults[domain];
+        let priorDays = -1;
+        dayBuckets
+            .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? -1 : 1))
+            .values()
+            .forEach((days) => {
+            if (!daysResults[days]) {
+                daysResults[days] = [];
+            }
+            console.log("check", priorDays, result.latestResult?.expireDaysLeft, days);
+            if (result.inUse &&
+                result.latestResult?.expireDaysLeft <= days &&
+                result.latestResult?.expireDaysLeft > priorDays) {
+                daysResults[days].push(result);
+            }
+            priorDays = days;
+        });
+    });
+    return daysResults;
+};
+const reportByDays = (domainResults) => {
+    info("\n===============");
+    info("Summary report:");
+    info("---------------");
+    Object.keys(domainResults)
+        .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? 1 : -1))
+        .forEach((days) => {
+        info(`Expire inside ${days} days`);
+        const results = domainResults[days];
+        if (results.length === 0) {
+            info("\tNone");
+        }
+        results.forEach((domainResult) => {
+            const formattedDays = domainResult.latestResult?.expireDaysLeft
+                .toString()
+                .padStart(3, " ");
+            if (domainResult.latestResult?.expireDaysLeft <= 5) {
+                setFailed(`\t${formattedDays} days: ${domainResult.domainName}`);
+            }
+            else if (domainResult.latestResult?.expireDaysLeft <= 14) {
+                warning(`\t${formattedDays} days: ${domainResult.domainName}`);
+            }
+            else {
+                info(`\t${formattedDays} days: ${domainResult.domainName}`);
+            }
+        });
+    });
 };
 mainACM();

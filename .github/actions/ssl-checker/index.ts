@@ -115,12 +115,75 @@ const mainACM = async () => {
     }
   });
 
+  const daysResults = daysLeftGather(domainResults, [200, 60, 30, 14, 7, 0]);
+  reportByDays(daysResults);
+
   if (errors.length > 0) {
     core.setFailed("Had errors checking certificates for issues:");
     for (const error of errors) {
       console.dir(error);
     }
   }
+};
+
+const daysLeftGather = (
+  domainResults: Record<string, DomainResult>,
+  dayBuckets: number[],
+): Record<number, DomainResult[]> => {
+  const daysResults: Record<number, DomainResult[]> = {};
+  Object.keys(domainResults).forEach((domain) => {
+    const result = domainResults[domain];
+    let priorDays = -1;
+    dayBuckets
+      .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? -1 : 1))
+      .values()
+      .forEach((days: number) => {
+        if (!daysResults[days]) {
+          daysResults[days] = [];
+        }
+
+        if (
+          result.inUse &&
+          result.latestResult?.expireDaysLeft <= days &&
+          result.latestResult?.expireDaysLeft > priorDays
+        ) {
+          daysResults[days].push(result);
+        }
+
+        priorDays = days;
+      });
+  });
+
+  return daysResults;
+};
+
+const reportByDays = (domainResults: Record<number, DomainResult[]>) => {
+  core.info("\n===============");
+  core.info("Summary report:");
+  core.info("---------------");
+  Object.keys(domainResults)
+    .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? 1 : -1))
+    .forEach((days: number) => {
+      core.info(`Expire inside ${days} days`);
+      const results = domainResults[days];
+
+      if (results.length === 0) {
+        core.info("\tNone");
+      }
+      results.forEach((domainResult) => {
+        const formattedDays = domainResult.latestResult?.expireDaysLeft
+          .toString()
+          .padStart(3, " ");
+
+        if (domainResult.latestResult?.expireDaysLeft <= 5) {
+          core.setFailed(`\t${formattedDays} days: ${domainResult.domainName}`);
+        } else if (domainResult.latestResult?.expireDaysLeft <= 14) {
+          core.warning(`\t${formattedDays} days: ${domainResult.domainName}`);
+        } else {
+          core.info(`\t${formattedDays} days: ${domainResult.domainName}`);
+        }
+      });
+    });
 };
 
 mainACM();
