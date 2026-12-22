@@ -1,7 +1,11 @@
+import { PREFILL_SF424_R_R_OPPORTUNITY } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
 import { NSF_KEY_PERSON_EXPANDED_DOCUMENTS } from "./nsf-key-person-expanded-field-definitions";
-import { personAnswers } from "./senior-key-person-fields";
+import {
+  personAnswers,
+  prefilledPrincipalInvestigator,
+} from "./senior-key-person-fields";
 
 // The NSF Senior/Key Person Profile (Expanded) generated from forms/specs. It has no
 // hand-written form, so it has an opportunity of its own (E2E-NSFKPEG).
@@ -37,4 +41,14 @@ export const NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA: PrintViewFormDa
     formKey: "nsfKeyPersonExpandedGenerated",
     expectedPrepopulatedFields: {},
     buildTestData: buildNSFKeyPersonExpandedHappyPathTestData,
+  };
+
+/** Opportunity data for the form on E2E-PREFILL-SF424RR, after the SF-424 (R&R). */
+export const NSF_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA: PrintViewFormData =
+  {
+    ...NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
+    ...PREFILL_SF424_R_R_OPPORTUNITY,
+    ...prefilledPrincipalInvestigator(
+      buildNSFKeyPersonExpandedHappyPathTestData,
+    ),
   };

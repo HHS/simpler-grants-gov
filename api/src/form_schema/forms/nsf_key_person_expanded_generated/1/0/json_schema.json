@@ -3,7 +3,40 @@
   "type": "object",
   "properties": {
     "principal_investigator": {
-      "$ref": "#/$defs/NSFPrincipalInvestigatorProfile"
+      "allOf": [
+        {
+          "$ref": "#/$defs/NSFPrincipalInvestigatorProfile"
+        }
+      ],
+      "properties": {
+        "division": {
+          "readOnly": true
+        },
+        "department": {
+          "readOnly": true
+        },
+        "organization_name": {
+          "readOnly": true
+        },
+        "email": {
+          "readOnly": true
+        },
+        "fax": {
+          "readOnly": true
+        },
+        "phone": {
+          "readOnly": true
+        },
+        "address": {
+          "readOnly": true
+        },
+        "title": {
+          "readOnly": true
+        },
+        "name": {
+          "readOnly": true
+        }
+      }
     },
     "senior_key_persons": {
       "type": "array",
@@ -125,6 +158,15 @@
           "description": "Enter the position title.",
           "title": "Title"
         },
+        "department": {
+          "$ref": "#/$defs/organization.department"
+        },
+        "organization_name": {
+          "$ref": "#/$defs/organization.name"
+        },
+        "division": {
+          "$ref": "#/$defs/organization.division"
+        },
         "address": {
           "allOf": [
             {
@@ -161,12 +203,6 @@
           "description": "Enter the email address.",
           "title": "Email"
         },
-        "department": {
-          "$ref": "#/$defs/organization.department"
-        },
-        "division": {
-          "$ref": "#/$defs/organization.division"
-        },
         "project_role": {
           "$ref": "#/$defs/NSFProjectRole"
         },
@@ -184,9 +220,6 @@
         },
         "synergistic_activities": {
           "$ref": "#/$defs/research.synergistic-activities"
-        },
-        "organization_name": {
-          "$ref": "#/$defs/organization.name"
         }
       },
       "required": [
@@ -223,6 +256,15 @@
           "description": "Enter the position title.",
           "title": "Title"
         },
+        "department": {
+          "$ref": "#/$defs/organization.department"
+        },
+        "organization_uei": {
+          "$ref": "#/$defs/organization.uei"
+        },
+        "division": {
+          "$ref": "#/$defs/organization.division"
+        },
         "address": {
           "allOf": [
             {
@@ -259,12 +301,6 @@
           "description": "Enter the email address.",
           "title": "Email"
         },
-        "department": {
-          "$ref": "#/$defs/organization.department"
-        },
-        "division": {
-          "$ref": "#/$defs/organization.division"
-        },
         "project_role": {
           "$ref": "#/$defs/NSFProjectRole"
         },
@@ -282,9 +318,6 @@
         },
         "synergistic_activities": {
           "$ref": "#/$defs/research.synergistic-activities"
-        },
-        "organization_uei": {
-          "$ref": "#/$defs/organization.uei"
         }
       },
       "required": [
@@ -417,6 +450,27 @@
       "maxLength": 45,
       "description": "Enter the position title.",
       "title": "Title"
+    },
+    "organization.department": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Enter the name of the department, service, laboratory or equivalent within the organization.",
+      "title": "Department"
+    },
+    "organization.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the legal name of the organization.",
+      "title": "Organization Name"
+    },
+    "organization.division": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Enter the name of the division, office or major subdivision within the organization.",
+      "title": "Division"
     },
     "types.address.zip-plus-four": {
       "type": "object",
@@ -960,20 +1014,6 @@
       "description": "Enter a valid email address.",
       "title": "Email"
     },
-    "organization.department": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 100,
-      "description": "Enter the name of the department, service, laboratory or equivalent within the organization.",
-      "title": "Department"
-    },
-    "organization.division": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 100,
-      "description": "Enter the name of the division, office or major subdivision within the organization.",
-      "title": "Division"
-    },
     "research.biographical-sketch": {
       "type": "string",
       "format": "uuid",
@@ -997,13 +1037,6 @@
       "format": "uuid",
       "description": "Attach a description of synergistic activities.",
       "title": "Synergistic Activities"
-    },
-    "organization.name": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 60,
-      "description": "Enter the legal name of the organization.",
-      "title": "Organization Name"
     },
     "organization.uei": {
       "type": "string",

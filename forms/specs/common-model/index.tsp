@@ -1,4 +1,6 @@
 import "#questions/organization/index.tsp";
+import "#questions/person/index.tsp";
+import "#questions/types/address.tsp";
 
 import "./prefill-help.tsp";
 
@@ -12,6 +14,7 @@ namespace CommonModel;
 model Proposal {
   applicant?: Applicant;
   project?: Project;
+  contacts?: Contacts;
 }
 
 /** The applicant. */
@@ -23,6 +26,33 @@ model Applicant {
 model ApplicantOrganization {
   /** The applicant's legal name. */
   name?: Questions.Organizations.OrgName;
+}
+
+/** The application's contacts, by role. */
+model Contacts {
+  /** The project director or principal investigator (PD/PI). */
+  projectDirector?: Contact;
+
+  /** The authorized representative (AOR). */
+  authorizedRepresentative?: Contact;
+}
+
+/** A person, with the organization that they work for. */
+model Contact {
+  name?: Questions.People.PersonName;
+  title?: string;
+  organization?: ContactOrganization;
+  address?: Questions.Types.Address;
+  phone?: string;
+  fax?: string;
+  email?: string;
+}
+
+/** The organization that a contact works for. */
+model ContactOrganization {
+  name?: string;
+  department?: string;
+  division?: string;
 }
 
 /** The project the application proposes. */

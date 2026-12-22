@@ -1,7 +1,11 @@
+import { PREFILL_SF424_R_R_OPPORTUNITY } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
 import { RR_KEY_PERSON_EXPANDED_DOCUMENTS } from "./rr-key-person-expanded-field-definitions";
-import { personAnswers } from "./senior-key-person-fields";
+import {
+  personAnswers,
+  prefilledPrincipalInvestigator,
+} from "./senior-key-person-fields";
 
 // The R&R Senior/Key Person Profile (Expanded) generated from forms/specs. It has no
 // hand-written form, so it has an opportunity of its own (E2E-RRKPEG).
@@ -44,4 +48,14 @@ export const RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA: PrintViewFormDat
     formKey: "rrKeyPersonExpandedGenerated",
     expectedPrepopulatedFields: {},
     buildTestData: buildRRKeyPersonExpandedHappyPathTestData,
+  };
+
+/** Opportunity data for the form on E2E-PREFILL-SF424RR, after the SF-424 (R&R). */
+export const RR_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA: PrintViewFormData =
+  {
+    ...RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
+    ...PREFILL_SF424_R_R_OPPORTUNITY,
+    ...prefilledPrincipalInvestigator(
+      buildRRKeyPersonExpandedHappyPathTestData,
+    ),
   };

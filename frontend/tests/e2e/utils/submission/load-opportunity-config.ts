@@ -41,11 +41,17 @@ import { LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixt
 import { LABOR_STANDARDS_FORM_CONFIG } from "tests/e2e/apply/fixtures/labor-standards-field-definitions";
 import { NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-other-project-information-data";
 import { NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-other-project-information-field-definitions";
-import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
+import {
+  NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA,
+  NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
 import { NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-field-definitions";
-import { NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-key-person-expanded-data";
+import {
+  NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
+  NSF_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/nsf-key-person-expanded-data";
 import { NSF_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-key-person-expanded-field-definitions";
 import { NSF_SUGGESTED_REVIEWERS_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-suggested-reviewers-data";
 import { NSF_SUGGESTED_REVIEWERS_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-suggested-reviewers-field-definitions";
@@ -85,8 +91,14 @@ import {
   PPSL_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/project-performance-site-location-data";
 import { PPSL_FORM_CONFIG } from "tests/e2e/apply/fixtures/project-performance-site-location-field-definitions";
-import { RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-data";
-import { RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
+import {
+  RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-key-person-data";
+import {
+  RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
 import { RR_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-expanded-field-definitions";
 import { RR_KEY_PERSON_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-field-definitions";
 import { RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-other-project-information-data";
@@ -221,6 +233,10 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   PREFILL_SF424_COVER_SHEET_DATA,
   PROJECT_ABSTRACT_SUMMARY_PREFILL_OPPORTUNITY_DATA,
   PREFILL_SF424_R_R_COVER_SHEET_DATA,
+  NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_PREFILL_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+  NSF_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -348,6 +364,7 @@ export function loadOpportunityConfig(
       submissionFields: entry.submissionFields,
       expectedSectionHeading: entry.expectedSectionHeading,
       prefilledFields: entry.prefilledFields,
+      skippedFields: entry.skippedFields,
     };
   });
 

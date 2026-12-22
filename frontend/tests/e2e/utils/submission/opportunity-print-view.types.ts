@@ -31,6 +31,8 @@ export interface PrintViewFormData {
   expectedSectionHeading?: string;
   /** Fill-data keys that prefill fills from a cover sheet and locks, so specs leave them out. */
   prefilledFields?: string[];
+  /** Fill-data keys for optional answers that specs leave out to save time. */
+  skippedFields?: string[];
 }
 
 // Resolved form returned by the loader after mapping formKey -> FillFormConfig
@@ -53,6 +55,8 @@ export interface ResolvedPrintViewForm {
   expectedSectionHeading?: string;
   /** Fill-data keys that prefill fills from a cover sheet and locks, so specs leave them out. */
   prefilledFields?: string[];
+  /** Fill-data keys for optional answers that specs leave out to save time. */
+  skippedFields?: string[];
 }
 
 // Resolved opportunity config returned by loadOpportunityConfig()

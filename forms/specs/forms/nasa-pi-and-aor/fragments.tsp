@@ -6,8 +6,11 @@ import "#questions/types/budget.tsp";
 import "#questions/types/yes-no.tsp";
 
 using SimplerForms;
+using CommonModel;
 
 namespace Forms.NasaPIAndAOR;
+
+alias Sources = Population.Sources;
 
 // =============================================================================
 // PEOPLE
@@ -17,6 +20,15 @@ namespace Forms.NasaPIAndAOR;
 model NasaAuthorizedRepresentative {
   /** Enter the person's name. First and last name are required. */
   @UI.label("Name")
+  @UI.readOnly
+  @Populate.value(
+    Path<[
+      Sources.common,
+      Proposal.contacts,
+      Contacts.authorizedRepresentative,
+      Contact.name
+    ]>
+  )
   name: Questions.People.PersonName;
 
   /** If registered with NSPIRES, enter your username. */
@@ -28,6 +40,15 @@ model NasaAuthorizedRepresentative {
 model NasaPrincipalInvestigator {
   /** Enter the person's name. First and last name are required. */
   @UI.label("Name")
+  @UI.readOnly
+  @Populate.value(
+    Path<[
+      Sources.common,
+      Proposal.contacts,
+      Contacts.projectDirector,
+      Contact.name
+    ]>
+  )
   name: Questions.People.PersonName;
 
   @UI.label("Is this person participating in this project as an employee of the U.S. Government?")
