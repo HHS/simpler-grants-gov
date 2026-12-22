@@ -126,7 +126,8 @@
     "source-map-js": "^1.2.2",
     "postcss": "8.5.23",
     "undici": "^7.30.1",
-    "dompurify": "^3.5.1"
+    "dompurify": "^3.5.1",
+    "parse5": "^8.1.1"
   },
   "devEngines": {
     "packageManager": {
