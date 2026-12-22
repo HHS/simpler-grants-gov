@@ -7,6 +7,7 @@ import {
   ApiRequestError,
   ForbiddenError,
   MissingAuthError,
+  NetworkError,
   parseErrorStatus,
   UnauthorizedError,
 } from "src/errors";
@@ -80,19 +81,28 @@ async function ApplicationLandingPage({ params }: ApplicationLandingPageProps) {
       return <TopLevelError />;
     }
     opportunity = opportunityResponse.data;
-  } catch (e) {
-    if (e instanceof MissingAuthError || e instanceof UnauthorizedError) {
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
       return <UnauthenticatedMessage />;
     }
-    if (e instanceof ForbiddenError) {
+    if (error instanceof ForbiddenError) {
       return <UnauthorizedMessage />;
     }
-    if (parseErrorStatus(e as ApiRequestError) === 404) {
+    if (parseErrorStatus(error as ApiRequestError) === 404) {
       logger.error(
-        { err: e, applicationId },
+        { err: error, applicationId },
         "Error retrieving application details",
       );
       notFound();
+    }
+    if (!(error instanceof ApiRequestError || error instanceof NetworkError)) {
+      logger.error(
+        { err: error, applicationId },
+        "Error retrieving application details",
+      );
     }
     return <TopLevelError />;
   }

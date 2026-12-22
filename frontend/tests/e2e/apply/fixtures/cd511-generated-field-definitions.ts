@@ -31,6 +31,7 @@ export const fieldDefinitionsCD511Generated: FormFillFieldDefinitions = {
 export const CD511_GENERATED_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "CD511 Form",
+  omb: { ombNumber: null, expirationDate: null },
   fields: fieldDefinitionsCD511Generated,
 } as const;
 

@@ -355,12 +355,14 @@ class JobType(StrEnum):
     COUNT_SUBMITTED_APPLICATIONS = "count-submitted-applications"
     DAILY_APPLICATION_SUBMISSION_COUNTS = "daily-application-submission-counts"
     BACKFILL_API_GATEWAY_KEYS = "backfill-api-gateway-keys"
+    SAVED_SEARCH_NOTIFICATION = "saved-search-notification"
 
 
 class NotificationType(StrEnum):
     ALL_NEW_OPPORTUNITIES = "all_new_opportunities"
     SEARCH_UPDATES = "search_updates"
     OPPORTUNITY_UPDATES = "opportunity_updates"
+    CLOSING_DATE_REMINDER = "closing_date_reminder"
 
 
 class NotificationQueueStatus(StrEnum):

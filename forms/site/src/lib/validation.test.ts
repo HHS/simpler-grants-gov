@@ -8,6 +8,7 @@ const schema = {
     contacts: {
       type: "array",
       minItems: 1,
+      maxItems: 1,
       items: {
         type: "object",
         properties: {
@@ -53,6 +54,19 @@ describe("toValidationWarnings", () => {
     ).toEqual([
       ["$.contacts[0].firstName", "'Susan' is too long"],
       ["$.contacts[0].email", "'nope' is not a 'email'"],
+    ]);
+  });
+
+  it("omits the answers from a list limit warning, like the API", () => {
+    expect(
+      warnings({ contacts: [{ firstName: "Sue" }, { firstName: "Ann" }] }),
+    ).toEqual([
+      {
+        field: "$.contacts",
+        message: "The array is too long, expected a maximum length of 1",
+        type: "maxItems",
+        value: null,
+      },
     ]);
   });
 

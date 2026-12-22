@@ -97,7 +97,7 @@ for (const { userType, orgLabel } of APPLICANTS) {
       await validateAllPrintViews(page, [
         {
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

@@ -37,8 +37,8 @@ def test_header_generation_example_output(enable_factory_create, db_session: db.
 
     application = ApplicationFactory.create(competition=competition, application_name="Test App")
 
-    # Generate the header XML
-    header_xml = generate_application_header_xml(application)
+    # Generate the header XML (hash is always required; use a placeholder for this integration test)
+    header_xml = generate_application_header_xml(application, hash_value="dGVzdA==")
 
     # Verify key elements are present
     assert "SIMP-TESTING-092225" in header_xml

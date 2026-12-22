@@ -43,6 +43,7 @@ export const fieldDefinitionsNSFKeyPersonExpanded = {
 export const NSF_KEY_PERSON_EXPANDED_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "NSF Senior/Key Person Profile (Expanded)",
+  omb: { ombNumber: "3145-0058", expirationDate: "11/30/2026" },
   fields: fieldDefinitionsNSFKeyPersonExpanded,
 } as const;
 

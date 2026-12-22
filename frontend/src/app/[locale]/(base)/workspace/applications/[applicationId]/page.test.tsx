@@ -13,6 +13,7 @@ import { JSX } from "react";
 const mockGetApplicationDetails = jest.fn();
 const mockRedirect = jest.fn();
 const mockNotFound = jest.fn();
+const mockLoggerError = jest.fn();
 
 jest.mock("src/services/featureFlags/withFeatureFlag", () => ({
   __esModule: true,
@@ -31,7 +32,9 @@ jest.mock("src/services/fetch/fetchers/opportunityFetcher", () => ({
 }));
 
 jest.mock("src/services/logger/simplerLogger", () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: (...args: unknown[]): unknown => mockLoggerError(...args),
+  },
 }));
 
 jest.mock("next-intl/server", () => ({
@@ -127,6 +130,19 @@ describe("application landing page", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText("APPLICATION")).not.toBeInTheDocument();
     expect(mockNotFound).not.toHaveBeenCalled();
+    expect(mockLoggerError).not.toHaveBeenCalled();
+  });
+
+  it("renders the error page and logs when the application details response cannot be processed", async () => {
+    mockGetApplicationDetails.mockResolvedValue({ status_code: 200, data: {} });
+
+    await renderApplicationPage();
+
+    expect(screen.getByText("TOP LEVEL ERROR")).toBeInTheDocument();
+    expect(mockLoggerError).toHaveBeenCalledWith(
+      { err: expect.any(TypeError) as TypeError, applicationId: "app-1" },
+      "Error retrieving application details",
+    );
   });
 
   it("still calls notFound for a 404", async () => {

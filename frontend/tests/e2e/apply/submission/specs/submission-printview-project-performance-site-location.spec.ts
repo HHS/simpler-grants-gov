@@ -16,6 +16,7 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
@@ -103,6 +104,7 @@ for (const {
 
         // Verify save succeeded while still on the form page
         await verifyFormStatusAfterSave(page, "complete");
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // Capture the form URL now - verifyFormStatusOnApplication navigates away
         const formUrl = page.url();
@@ -116,7 +118,7 @@ for (const {
 
         filledForms.push({
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

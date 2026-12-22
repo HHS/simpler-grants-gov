@@ -40,8 +40,9 @@ const pythonMessage = (error: ErrorObject): string => {
   const params = error.params as Record<string, unknown>;
   switch (error.keyword) {
     case "maxLength":
-    case "maxItems":
       return `${quoted(value)} is too long`;
+    case "maxItems":
+      return `The array ${params.limit === 0 ? "is expected to be empty" : "is too long"}, expected a maximum length of ${params.limit}`;
     case "minLength":
       return `${quoted(value)} is too short`;
     case "minItems":

@@ -19,6 +19,9 @@ from .grants_gov_lobbying_generated import FORM as GGLobbyingGenerated_v1_1
 from .key_contacts import KeyContacts_v2_0
 from .key_contacts_generated import FORM as KeyContactsGenerated_v2_0
 from .labor_standards_generated import FORM as LaborStandardsGenerated_v1_0
+from .nasa_other_project_information_generated import (
+    FORM as NasaOtherProjectInformationGenerated_v1_0,
+)
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
 from .nsf_deviation_authorization_generated import FORM as NSFDeviationAuthorization_v1_1
 from .nsf_key_person_expanded_generated import FORM as NSFKeyPersonExpandedGenerated_v3_3
@@ -40,8 +43,13 @@ from .project_abstract_summary_generated import FORM as ProjectAbstractSummaryGe
 from .project_narrative_attachment import ProjectNarrativeAttachment_v1_2
 from .project_narrative_generated import FORM as ProjectNarrativeGenerated_v1_2
 from .project_performance_site_location import ProjectPerformanceSiteLocation_v4_0
+from .research_and_related_other_project_information_generated import (
+    FORM as RROtherProjectInformationGenerated_v1_4,
+)
+from .research_related_personal_data_generated import FORM as RRPersonalDataGenerated_v1_2
 from .rr_key_person_expanded_generated import FORM as RRKeyPersonExpandedGenerated_v4_0
 from .rr_key_person_generated import FORM as RRKeyPersonGenerated_v3_0
+from .sbir_sttr_information_generated import FORM as SbirSttrInformationGenerated_v3_0
 from .sf424 import SF424_v4_0
 from .sf424_generated import FORM as SF424Generated_v4_0
 from .sf424_individual_generated import FORM as SF424IndividualGenerated_v2_0
@@ -121,6 +129,10 @@ _ALL_FORMS: list[Form] = [
     FRAF30Generated_v1_0,
     GGLobbyingGenerated_v1_1,
     CD511Generated_v1_1,
+    NasaOtherProjectInformationGenerated_v1_0,
+    RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
+    RRPersonalDataGenerated_v1_2,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -164,6 +176,10 @@ GENERATED_FORMS: list[Form] = [
     FRAF30Generated_v1_0,
     GGLobbyingGenerated_v1_1,
     CD511Generated_v1_1,
+    NasaOtherProjectInformationGenerated_v1_0,
+    RROtherProjectInformationGenerated_v1_4,
+    SbirSttrInformationGenerated_v3_0,
+    RRPersonalDataGenerated_v1_2,
 ]
 
 

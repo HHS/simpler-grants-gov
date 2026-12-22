@@ -401,7 +401,7 @@ test.describe("Key Contacts FieldList", () => {
         const filledForms: FilledFormEntry[] = [
           {
             formKey: keyContactsForm.formKey,
-            formName: keyContactsForm.formConfig.formName,
+            formConfig: keyContactsForm.formConfig,
             testData,
             printUrl,
             expectedPrepopulatedFields:

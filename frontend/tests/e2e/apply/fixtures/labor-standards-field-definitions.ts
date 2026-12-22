@@ -18,6 +18,7 @@ export const fieldDefinitionsLaborStandards: FormFillFieldDefinitions = {
 export const LABOR_STANDARDS_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "ASSURANCES AS TO LABOR STANDARDS",
+  omb: { ombNumber: "3136-0134", expirationDate: "10/31/2027" },
   fields: fieldDefinitionsLaborStandards,
 } as const;
 
