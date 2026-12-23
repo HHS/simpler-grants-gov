@@ -68,10 +68,28 @@ model NSFCoverPageLayout {
 
   @UI.label("10. Potential Impacts on Tribal Nations")
   tribalImpacts: {
-    @UI.enabledWhen(NSFCoverPage.otherInformation::type.tribalImpacts, true)
+    @UI.enabled(
+      When<Is<
+        Path<[
+          NSFCoverPage.otherInformation,
+          NSFOtherInformation.tribalImpacts
+        ]>,
+        "eq",
+        true
+      >>
+    )
     tribalImpacts1: NSFCoverPage.attachments::type.tribalImpacts1;
 
-    @UI.enabledWhen(NSFCoverPage.otherInformation::type.tribalImpacts, true)
+    @UI.enabled(
+      When<Is<
+        Path<[
+          NSFCoverPage.otherInformation,
+          NSFOtherInformation.tribalImpacts
+        ]>,
+        "eq",
+        true
+      >>
+    )
     tribalImpacts2: NSFCoverPage.attachments::type.tribalImpacts2;
   };
 

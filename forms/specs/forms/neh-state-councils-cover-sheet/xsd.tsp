@@ -83,18 +83,30 @@ const councilCodes = #{
   `Wyoming Humanities Council`: "701919",
 };
 
+@Mapping.for(xml, F.NEHStateCouncilsCoverSheet)
 @name("SupplementaryCoverSheetforNEHStateCouncils")
 @ns(Namespaces.SupplementaryCoverSheetforNEHStateCouncils)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/SupplementaryCoverSheetforNEHStateCouncils-V1.0.xsd")
-@Mapping.from(xml, F.NEHStateCouncilsCoverSheet)
 model Root {
-  @Mapping.from(xml, F.NEHProjectDirector.fieldOfStudy)
-  @Mapping.match(XSD.NEH.fieldOfStudyCodes)
+  @Mapping.from(
+    Lookup<
+      Path<[
+        F.NEHStateCouncilsCoverSheet.contacts,
+        F.NEHContacts.projectDirector,
+        F.NEHProjectDirector.fieldOfStudy
+      ]>,
+      In = XSD.NEH.fieldOfStudyCodes
+    >
+  )
   @name("PDMajorField")
   pdMajorField: string;
 
-  @Mapping.from(xml, F.NEHApplicant.type)
-  @Mapping.match(councilCodes)
+  @Mapping.from(
+    Lookup<
+      Path<[F.NEHStateCouncilsCoverSheet.applicant, F.NEHApplicant.type]>,
+      In = councilCodes
+    >
+  )
   @name("OrganizationType")
   organizationType: string;
 
@@ -106,26 +118,63 @@ model Root {
 
 @ns(Namespaces.SupplementaryCoverSheetforNEHStateCouncils)
 model ApplicationInfoGroup {
-  @Mapping.from(xml, F.NEHApplication.type)
+  @Mapping.from(
+    Path<[F.NEHStateCouncilsCoverSheet.application, F.NEHApplication.type]>
+  )
   @name("TypeofApplication")
   typeofApplication: string;
 
-  @Mapping.from(xml, F.NEHApplication.priorAwardNumber)
+  @Mapping.from(
+    Path<[
+      F.NEHStateCouncilsCoverSheet.application,
+      F.NEHApplication.priorAwardNumber
+    ]>
+  )
   @name("SupGrantNumber")
   supGrantNumber?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.NEHClassification.disciplines, 0>)
-  @Mapping.match(XSD.NEH.disciplineCodes)
+  @Mapping.from(
+    Lookup<
+      Item<
+        Path<[
+          F.NEHStateCouncilsCoverSheet.classification,
+          F.NEHClassification.disciplines
+        ]>,
+        0
+      >,
+      In = XSD.NEH.disciplineCodes
+    >
+  )
   @name("ProjFieldCode")
   projFieldCode: string;
 
-  @Mapping.from(xml, Mapping.Item<F.NEHClassification.disciplines, 1>)
-  @Mapping.match(XSD.NEH.disciplineCodes)
+  @Mapping.from(
+    Lookup<
+      Item<
+        Path<[
+          F.NEHStateCouncilsCoverSheet.classification,
+          F.NEHClassification.disciplines
+        ]>,
+        1
+      >,
+      In = XSD.NEH.disciplineCodes
+    >
+  )
   @name("ProjFieldCode2")
   projFieldCode2?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.NEHClassification.disciplines, 2>)
-  @Mapping.match(XSD.NEH.disciplineCodes)
+  @Mapping.from(
+    Lookup<
+      Item<
+        Path<[
+          F.NEHStateCouncilsCoverSheet.classification,
+          F.NEHClassification.disciplines
+        ]>,
+        2
+      >,
+      In = XSD.NEH.disciplineCodes
+    >
+  )
   @name("ProjFieldCode3")
   projFieldCode3?: string;
 }

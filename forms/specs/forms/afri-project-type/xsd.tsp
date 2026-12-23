@@ -22,16 +22,16 @@ enum Namespaces {
   codes: "http://apply.grants.gov/system/UniversalCodes-V2.0",
 }
 
+@Mapping.for(xml, F.AFRIProjectType)
 @name("AFRI_Project_Type_2_0")
 @ns(Namespaces.AFRI_Project_Type_2_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/AFRI_Project_Type_2_0-V2.0.xsd")
-@Mapping.from(xml, F.AFRIProjectType)
 model Root {
-  @Mapping.from(xml, F.AFRIProjectType.projectType)
+  @Mapping.from(F.AFRIProjectType.projectType)
   @name("ProjectType")
   projectType: string;
 
-  @Mapping.from(xml, F.AFRIProjectType.grant)
+  @Mapping.from(F.AFRIProjectType.grant)
   @name("GrantType_Group")
   grantTypeGroup: GrantTypeGroup;
 
@@ -40,19 +40,19 @@ model Root {
 
 @ns(Namespaces.AFRI_Project_Type_2_0)
 model GrantTypeGroup {
-  @Mapping.from(xml, F.AFRIGrant.type)
+  @Mapping.from(F.AFRIGrant.type)
   @name("GrantType")
   grantType: string;
 
-  @Mapping.from(xml, F.AFRIGrant.faseType)
+  @Mapping.from(F.AFRIGrant.faseType)
   @name("FASEType")
   faseType?: string;
 
-  @Mapping.from(xml, F.AFRIGrant.strengtheningType)
+  @Mapping.from(F.AFRIGrant.strengtheningType)
   @name("StrengtheningType")
   strengtheningType?: string;
 
-  @Mapping.from(xml, F.AFRIGrant.otherDescription)
+  @Mapping.from(F.AFRIGrant.otherDescription)
   @name("OtherDescription")
   otherDescription?: string;
 }

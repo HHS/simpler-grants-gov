@@ -21,60 +21,60 @@ enum Namespaces {
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
 }
 
+@Mapping.for(xml, F)
 @name("PHS_AssignmentRequestForm_4_0")
 @ns(Namespaces.PHS_AssignmentRequestForm_4_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS_AssignmentRequestForm_4_0-V4.0.xsd")
-@Mapping.from(xml, F)
 model Root {
-  @Mapping.from(xml, Mapping.Item<F.awardingComponents, 0>)
+  @Mapping.from(Item<F.awardingComponents, 0>)
   @name("SuggestedAwardingComponent1")
   suggestedAwardingComponent1?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.awardingComponents, 1>)
+  @Mapping.from(Item<F.awardingComponents, 1>)
   @name("SuggestedAwardingComponent2")
   suggestedAwardingComponent2?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.awardingComponents, 2>)
+  @Mapping.from(Item<F.awardingComponents, 2>)
   @name("SuggestedAwardingComponent3")
   suggestedAwardingComponent3?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.studySections, 0>)
+  @Mapping.from(Item<F.studySections, 0>)
   @name("SuggestedStudySection1")
   suggestedStudySection1?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.studySections, 1>)
+  @Mapping.from(Item<F.studySections, 1>)
   @name("SuggestedStudySection2")
   suggestedStudySection2?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.studySections, 2>)
+  @Mapping.from(Item<F.studySections, 2>)
   @name("SuggestedStudySection3")
   suggestedStudySection3?: string;
 
-  @Mapping.from(xml, F.rationale)
+  @Mapping.from(F.rationale)
   @name("RationaleSuggestions")
   rationaleSuggestions?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.expertise, 0>)
+  @Mapping.from(Item<F.expertise, 0>)
   @name("Expertise1")
   expertise1?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.expertise, 1>)
+  @Mapping.from(Item<F.expertise, 1>)
   @name("Expertise2")
   expertise2?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.expertise, 2>)
+  @Mapping.from(Item<F.expertise, 2>)
   @name("Expertise3")
   expertise3?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.expertise, 3>)
+  @Mapping.from(Item<F.expertise, 3>)
   @name("Expertise4")
   expertise4?: string;
 
-  @Mapping.from(xml, Mapping.Item<F.expertise, 4>)
+  @Mapping.from(Item<F.expertise, 4>)
   @name("Expertise5")
   expertise5?: string;
 
-  @Mapping.from(xml, F.reviewersToAvoid)
+  @Mapping.from(F.reviewersToAvoid)
   @name("NotReview")
   notReview?: string;
 
