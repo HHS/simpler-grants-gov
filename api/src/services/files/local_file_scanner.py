@@ -94,10 +94,7 @@ def setup_local_file_scanner() -> None:
     if env.werkzeug_run_main != "true":
         return
 
-    s3_config = S3Config()
-    bucket_name = file_util.get_s3_bucket(s3_config.file_scan_bucket_path)
-    watch_path = Path(config.local_s3_store_path) / bucket_name
-    watch_path.mkdir(parents=True, exist_ok=True)
+    watch_path = _get_watch_path(config)
 
     logger.info(
         "Starting local file scanner background thread",
@@ -111,6 +108,21 @@ def setup_local_file_scanner() -> None:
         daemon=True,
     )
     thread.start()
+
+
+def _get_watch_path(config: LocalFileScannerConfig) -> Path:
+    s3_config = S3Config()
+    bucket_name = file_util.get_s3_bucket(s3_config.file_scan_bucket_path)
+    watch_path = Path(config.local_s3_store_path) / bucket_name
+    watch_path.mkdir(parents=True, exist_ok=True)
+    return watch_path
+
+
+def run_local_file_scanner() -> None:
+    """Run the mock scanner in the foreground, in its own process."""
+    watch_path = _get_watch_path(LocalFileScannerConfig())
+    logger.info("Starting local file scanner process", extra={"watch_path": watch_path})
+    _run_scanner(watch_path)
 
 
 def _run_scanner(watch_path: Path) -> None:

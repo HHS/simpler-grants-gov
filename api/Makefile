@@ -367,6 +367,9 @@ run-submission-consumer: ## Run the application submission consumer
 run-submission-consumer-async: ## Run the application submission consumer without blocking
 	docker compose run --detach --rm grants-api flask submission-consumer run
 
+run-local-file-scanner-async: ## Run the mock file scanner as its own process without blocking
+	docker compose run --detach --rm --name grants-file-scanner grants-api flask local-file-scanner run
+
 run-email-notifications: ## Send email notifications
 	$(FLASK_CMD) task email-notifications $(args)
 

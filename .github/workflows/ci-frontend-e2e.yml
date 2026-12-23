@@ -362,6 +362,7 @@ jobs:
 
           make db-seed-local-with-agencies populate-search-opportunities populate-search-agencies start
           make run-submission-consumer-async
+          make run-local-file-scanner-async
           cd ../frontend
 
           # Ensure the API wait script is executable
