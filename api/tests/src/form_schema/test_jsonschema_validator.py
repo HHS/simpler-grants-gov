@@ -1,4 +1,5 @@
 import uuid
+from unittest import mock
 
 import jsonschema
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from src.api.response import ValidationErrorDetail
 from src.constants.lookup_constants import FormType
 from src.db.models.competition_models import Form
+from src.form_schema import jsonschema_validator
 from src.form_schema.jsonschema_validator import validate_json_schema, validate_json_schema_for_form
 
 # Form with a fairly simple JsonSchema
@@ -340,3 +342,25 @@ def test_validate_json_schema_title_ignored_outside_table_validator():
             field="$.construction.total_cost",
         )
     ]
+
+
+def test_validate_json_schema_checks_each_schema_once(monkeypatch):
+    check_schema = mock.Mock(wraps=jsonschema_validator.OUR_VALIDATOR.check_schema)
+    monkeypatch.setattr(jsonschema_validator.OUR_VALIDATOR, "check_schema", check_schema)
+    jsonschema_validator._get_cached_validator.cache_clear()
+    schema = {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}
+
+    first = validate_json_schema({}, schema)
+    second = validate_json_schema({}, {**schema})
+    validate_json_schema({}, {**schema, "required": []})
+
+    assert (
+        first
+        == second
+        == [
+            ValidationErrorDetail(
+                message="'name' is a required property", type="required", field="$.name"
+            )
+        ]
+    )
+    assert check_schema.call_count == 2
