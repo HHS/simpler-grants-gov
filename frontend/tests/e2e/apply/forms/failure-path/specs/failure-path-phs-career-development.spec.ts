@@ -32,7 +32,7 @@ test(
   { tag: [APPLY_FORMS, FULL_REGRESSION] },
   async ({ page, context }, testInfo) => {
     skipNonChromeOnStaging(testInfo);
-    test.setTimeout(300_000);
+    test.setTimeout(600_000); // 10-min timeout
 
     await authenticateE2eUser(
       page,

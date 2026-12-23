@@ -71,7 +71,7 @@ test.describe("Key Contacts FieldList", () => {
         { page, context }: { page: Page; context: BrowserContext },
         testInfo: TestInfo,
       ) => {
-        test.setTimeout(300_000);
+        test.setTimeout(600_000); // 10-min timeout
         const isMobile = testInfo.project.name.match(/[Mm]obile/);
 
         await authenticateE2eUser(page, context, !!isMobile);

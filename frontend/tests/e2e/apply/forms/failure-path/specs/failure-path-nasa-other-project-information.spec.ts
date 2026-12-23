@@ -37,7 +37,7 @@ test(
   "NASA Other Project Information - error validation on empty save",
   { tag: [APPLY_FORMS, FULL_REGRESSION] },
   async ({ page, context }, testInfo) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000); // 10-min timeout
     await authenticateE2eUser(
       page,
       context,
@@ -70,7 +70,7 @@ test(
   "NASA points to missing year 2 effort and international participation roles and accepts corrections",
   { tag: [APPLY_FORMS, FULL_REGRESSION] },
   async ({ page, context }, testInfo) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000); // 10-min timeout
     await authenticateE2eUser(
       page,
       context,

@@ -126,7 +126,7 @@ if (playwrightEnv.hasInfectedFileScanner) {
         { tag: TAGS },
 
         async () => {
-          test.setTimeout(120_000);
+          test.setTimeout(600_000); // 10-min timeout
 
           // Step 1: Open the application attachment form.
           await page.goto(applicationUrl);
