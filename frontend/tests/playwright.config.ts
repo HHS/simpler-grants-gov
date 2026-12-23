@@ -103,7 +103,8 @@ export default defineConfig({
     ? parseInt(process.env.PLAYWRIGHT_WORKERS)
     : 10,
   // Use 'blob' for CI to allow merging of reports. See https://playwright.dev/docs/test-reporters
-  reporter: isCi ? "blob" : "html",
+  // Add 'list' in CI to print each test's result to the job log as it finishes.
+  reporter: isCi ? [["blob"], ["list"]] : "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
