@@ -339,6 +339,9 @@ jobs:
           make init-ci-cd
 
       - name: Start API Server for e2e tests
+        env:
+          # Run the API with gunicorn instead of the flask dev server
+          COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
         run: |
           cd ../api
           # Enable core dumps for debugging segfaults
