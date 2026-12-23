@@ -1,12 +1,247 @@
 {
   "title": "PHS Assignment Request Form",
   "slug": "phs-assignment-request-form",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["R&R"],
   "category": "Agency-Specific Supplement Forms",
   "apps_count": 237461,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/833",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/PHS_AssignmentRequestForm_4_0-V4.0_F833.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS_AssignmentRequestForm_4_0-V4.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS_AssignmentRequestForm_4_0-V4.0_F833.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS_AssignmentRequestForm_4_0-V4.0_F833.xls",
+  "spec_id": "phs-assignment-request",
+  "omb_number": "0925-0001",
+  "expiration_date": "12/31/2027",
+  "widgets": ["FieldListWidget", "TextWidget", "TextAreaWidget"],
+  "description": "Applicants to NIH and other PHS agencies suggest the awarding components and study sections that should review the application, the scientific expertise the review needs, and anyone who shouldn't review it. Every question is optional.",
+  "notes": [
+    "The DAT gives three numbered boxes for awarding components and study sections, and five for areas of expertise. The form asks each as a list of up to that many entries, written to the numbered XSD elements in order (`SuggestedAwardingComponent1` to `3`, and so on).",
+    "Each part's instructions from the DAT are its section's description, with the NIH links the DAT names.",
+    "The DAT gives the numbered boxes no label of their own. The form labels each list after its part."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "Awarding Component Assignment Suggestions (optional)",
+      "children": [
+        {
+          "kind": "field",
+          "id": "awarding-components",
+          "label": "Suggested Awarding Components",
+          "required": false,
+          "type": "List of short text",
+          "widget": "FieldListWidget",
+          "help_text": "Enter suggestion for awarding component (e.g., NCI). All requests will be considered; however, assignment requests cannot always be honored.",
+          "constraints": "minLength 1, maxLength 7",
+          "json_path": "awarding_components[]",
+          "max_items": 3,
+          "source_bindings": {
+            "at": "awarding_components",
+            "dat": [
+              {
+                "kind": "slot",
+                "path": "A-2-2",
+                "index": 0
+              },
+              {
+                "kind": "slot",
+                "path": "A-2-3",
+                "index": 1
+              },
+              {
+                "kind": "slot",
+                "path": "A-2-4",
+                "index": 2
+              }
+            ],
+            "xml": [
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent1",
+                "index": 0
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent2",
+                "index": 1
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:SuggestedAwardingComponent3",
+                "index": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Study Section Assignment Suggestions (optional)",
+      "children": [
+        {
+          "kind": "field",
+          "id": "study-sections",
+          "label": "Suggested Study Sections",
+          "required": false,
+          "type": "List of short text",
+          "widget": "FieldListWidget",
+          "help_text": "Enter suggested study section (e.g., AIRT). All suggestions will be considered; however, study section requests cannot always be honored. Entry limited to 20 characters.",
+          "constraints": "minLength 1, maxLength 20",
+          "json_path": "study_sections[]",
+          "max_items": 3,
+          "source_bindings": {
+            "at": "study_sections",
+            "dat": [
+              {
+                "kind": "slot",
+                "path": "A-3-2",
+                "index": 0
+              },
+              {
+                "kind": "slot",
+                "path": "A-3-3",
+                "index": 1
+              },
+              {
+                "kind": "slot",
+                "path": "A-3-4",
+                "index": 2
+              }
+            ],
+            "xml": [
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:SuggestedStudySection1",
+                "index": 0
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:SuggestedStudySection2",
+                "index": 1
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:SuggestedStudySection3",
+                "index": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Rationale for assignment suggestions (optional)",
+      "children": [
+        {
+          "kind": "field",
+          "id": "rationale",
+          "label": "Explain why you think the suggestions are appropriate. If you contacted NIH staff, list their name(s).",
+          "dat_field": "A-4-1",
+          "required": false,
+          "type": "Text area",
+          "widget": "TextAreaWidget",
+          "help_text": "Entry is limited to 1000 characters.",
+          "constraints": "minLength 1, maxLength 1000",
+          "json_path": "rationale",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:RationaleSuggestions"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Identify scientific areas of expertise needed to review your application (optional)",
+      "children": [
+        {
+          "kind": "field",
+          "id": "expertise",
+          "label": "Scientific Areas of Expertise",
+          "required": false,
+          "type": "List of short text",
+          "widget": "FieldListWidget",
+          "help_text": "Enter scientific area of expertise needed to review your application.",
+          "constraints": "minLength 1, maxLength 40",
+          "json_path": "expertise[]",
+          "max_items": 5,
+          "source_bindings": {
+            "at": "expertise",
+            "dat": [
+              {
+                "kind": "slot",
+                "path": "A-5-2",
+                "index": 0
+              },
+              {
+                "kind": "slot",
+                "path": "A-5-3",
+                "index": 1
+              },
+              {
+                "kind": "slot",
+                "path": "A-5-4",
+                "index": 2
+              },
+              {
+                "kind": "slot",
+                "path": "A-5-5",
+                "index": 3
+              },
+              {
+                "kind": "slot",
+                "path": "A-5-6",
+                "index": 4
+              }
+            ],
+            "xml": [
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:Expertise1",
+                "index": 0
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:Expertise2",
+                "index": 1
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:Expertise3",
+                "index": 2
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:Expertise4",
+                "index": 3
+              },
+              {
+                "kind": "slot",
+                "path": "PHS_AssignmentRequestForm_4_0:Expertise5",
+                "index": 4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "List individuals who should not review your application and why (optional)",
+      "children": [
+        {
+          "kind": "field",
+          "id": "reviewers-to-avoid",
+          "label": "Individuals who should not review your application and why",
+          "dat_field": "A-6-1",
+          "required": false,
+          "type": "Text area",
+          "widget": "TextAreaWidget",
+          "help_text": "Entry is limited to 1000 characters.",
+          "constraints": "minLength 1, maxLength 1000",
+          "json_path": "reviewers_to_avoid",
+          "xml_path": "PHS_AssignmentRequestForm_4_0:NotReview"
+        }
+      ]
+    }
+  ]
 }
