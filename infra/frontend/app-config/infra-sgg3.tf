@@ -16,10 +16,9 @@ module "infra_sgg3_config" {
   enable_identity_provider        = local.enable_identity_provider
   enable_notifications            = local.enable_notifications
 
-  # Sizing carried over from infra-grantee2.
-  instance_desired_instance_count = 4
-  instance_scaling_min_capacity   = 4
-  instance_scaling_max_capacity   = 20
+  instance_desired_instance_count = 1
+  instance_scaling_min_capacity   = 1
+  instance_scaling_max_capacity   = 4
 
   instance_cpu    = 1024
   instance_memory = 2048
