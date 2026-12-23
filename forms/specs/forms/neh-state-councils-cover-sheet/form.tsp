@@ -13,6 +13,10 @@ namespace Forms.NEHStateCouncils;
 
 // The data only: how an applicant is shown it is `NEHStateCouncilsLayout`, in layout.tsp.
 /** Supplementary Cover Sheet for NEH State Councils, Grants.gov version 1.0. */
+@Sgg.sync(#{
+  instructions: "aedb4995-18ef-4305-bcaa-04adbdc97e86",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "neh-state-councils-cover-sheet",
   formName: "Supplementary Cover Sheet for NEH State Councils",

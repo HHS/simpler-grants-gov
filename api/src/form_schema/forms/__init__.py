@@ -24,6 +24,7 @@ from .nasa_other_project_information_generated import (
     FORM as NasaOtherProjectInformationGenerated_v1_0,
 )
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
+from .neh_state_councils_cover_sheet_generated import FORM as NEHStateCouncilsGenerated_v1_0
 from .nsf_deviation_authorization_generated import FORM as NSFDeviationAuthorization_v1_1
 from .nsf_key_person_expanded_generated import FORM as NSFKeyPersonExpandedGenerated_v3_3
 from .nsf_suggested_reviewers_generated import FORM as NSFSuggestedReviewers_v1_1
@@ -137,6 +138,7 @@ _ALL_FORMS: list[Form] = [
     RRPersonalDataGenerated_v1_2,
     AFRIProjectTypeGenerated_v2_0,
     PHSAssignmentRequestGenerated_v4_0,
+    NEHStateCouncilsGenerated_v1_0,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -186,6 +188,7 @@ GENERATED_FORMS: list[Form] = [
     RRPersonalDataGenerated_v1_2,
     AFRIProjectTypeGenerated_v2_0,
     PHSAssignmentRequestGenerated_v4_0,
+    NEHStateCouncilsGenerated_v1_0,
 ]
 
 

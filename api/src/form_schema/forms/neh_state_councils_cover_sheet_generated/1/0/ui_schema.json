@@ -1,0 +1,67 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/contacts/properties/project_director/properties/field_of_study",
+          "label": "Major Field of Study",
+          "options": {
+            "widget": "Select"
+          }
+        }
+      ],
+      "label": "1. Project Director"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/type",
+          "label": "Organization Type",
+          "options": {
+            "widget": "Select"
+          }
+        }
+      ],
+      "label": "2. Institution Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/application/properties/type",
+          "label": "Type of Application",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/application/properties/prior_award_number",
+          "label": "If supplement, list current grant number(s).",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/application/properties/type",
+              "schema": {
+                "const": "Supplement"
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/classification/properties/disciplines",
+          "label": "Project Fields"
+        }
+      ],
+      "label": "3. Application Information"
+    }
+  ],
+  "label": "Supplementary Cover Sheet for NEH State Councils, Grants.gov version 1.0."
+}
