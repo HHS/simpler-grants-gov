@@ -5,7 +5,7 @@ import "#questions/index.tsp";
 using SimplerForms;
 
 // The humanities fields NEH classifies people and projects by. Each value is the field's label,
-// as the DAT shows it; each form's XML writes NEH's numeric code for it with `@Mapping.match`,
+// as the DAT shows it; each form's XML writes NEH's numeric code for it with `Lookup<>`,
 // from the tables in `specs/xsd/neh.tsp`.
 namespace Questions.Humanities;
 

@@ -25,10 +25,10 @@ enum Namespaces {
   att: "http://apply.grants.gov/system/Attachments-V1.0",
 }
 
+@Mapping.for(xml, F.NIFASupplementalInfo)
 @name("NIFA_Supplemental_Info_1_2")
 @ns(Namespaces.NIFA_Supplemental_Info_1_2)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NIFA_Supplemental_Info_1_2-V1.2.xsd")
-@Mapping.from(xml, F.NIFASupplementalInfo)
 model Root {
   @name("FundingOpportunity")
   fundingOpportunity: FundingOpportunity;
@@ -36,22 +36,26 @@ model Root {
   @name("ProgramGroup")
   programGroup: ProgramGroup;
 
-  @Mapping.from(xml, F.NIFAApplicant.type)
+  @Mapping.from(Path<[F.NIFASupplementalInfo.applicant, F.NIFAApplicant.type]>)
   @name("ApplicantTypeCode")
   applicantTypeCode: string;
 
-  @Mapping.from(xml, F.NIFAApplicant.additionalType)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.applicant, F.NIFAApplicant.additionalType]>
+  )
   @name("AdditionalApplicantTypes")
   additionalApplicantTypes?: string;
 
-  @Mapping.from(xml, F.NIFAApplicant.supplementalTypes)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.applicant, F.NIFAApplicant.supplementalTypes]>
+  )
   @name("SupplementalApplicantType")
   supplementalApplicantType?: SupplementalApplicantType;
 
   @name("ASAP_Recipient_Info")
   asapRecipientInfo: ASAPRecipientInfo;
 
-  @Mapping.from(xml, F.NIFASupplementalInfo.keywords)
+  @Mapping.from(F.NIFASupplementalInfo.keywords)
   @name("KeyWords")
   keyWords: string;
 
@@ -63,110 +67,136 @@ model Root {
 
 @ns(Namespaces.NIFA_Supplemental_Info_1_2)
 model FundingOpportunity {
-  @Mapping.from(xml, F.NIFAOpportunity.title)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.opportunity, F.NIFAOpportunity.title]>
+  )
   @name("FundingOpportunityTitle")
   fundingOpportunityTitle: string;
 
-  @Mapping.from(xml, F.NIFAOpportunity.number)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.opportunity, F.NIFAOpportunity.number]>
+  )
   @name("FundingOpportunityNumber")
   fundingOpportunityNumber: string;
 }
 
 @ns(Namespaces.NIFA_Supplemental_Info_1_2)
 model ProgramGroup {
-  @Mapping.from(xml, F.NIFAOpportunity.programName)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.opportunity, F.NIFAOpportunity.programName]>
+  )
   @name("ProgramCodeName")
   programCodeName: string;
 
-  @Mapping.from(xml, F.NIFAOpportunity.programCode)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.opportunity, F.NIFAOpportunity.programCode]>
+  )
   @name("ProgramCode")
   programCode: string;
 }
 
 @ns(Namespaces.NIFA_Supplemental_Info_1_2)
 model SupplementalApplicantType {
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.alaskaNativeServing)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.alaskaNativeServing>
+  )
   @name("AlaskaNativeServingInstitution")
   alaskaNativeServingInstitution?: string;
 
   @Mapping.from(
-    xml,
-    F.NIFASupplementalApplicantTypes.cooperativeExtensionService
+    Transform<
+      yesNo,
+      F.NIFASupplementalApplicantTypes.cooperativeExtensionService
+    >
   )
-  @Mapping.transform(yesNo)
   @name("CooperativeExtensionService")
   cooperativeExtensionService?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.hispanicServing)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.hispanicServing>
+  )
   @name("HispanicServingInstitution")
   hispanicServingInstitution?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.historicallyBlack)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.historicallyBlack>
+  )
   @name("HistoricallyBlackCollegeorUniversity")
   historicallyBlackCollegeorUniversity?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.minorityServing)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.minorityServing>
+  )
   @name("MinorityServingInstitution")
   minorityServingInstitution?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.nativeHawaiianServing)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.nativeHawaiianServing>
+  )
   @name("NativeHawaiianServingInstitution")
   nativeHawaiianServingInstitution?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.communityCollege)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.communityCollege>
+  )
   @name("PublicNonprofitJuniororCommunityCollege")
   publicNonprofitJuniororCommunityCollege?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.publicSecondarySchool)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.publicSecondarySchool>
+  )
   @name("PublicSecondarySchool")
   publicSecondarySchool?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.schoolOfForestry)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.schoolOfForestry>
+  )
   @name("SchoolofForestry")
   schoolofForestry?: string;
 
   @Mapping.from(
-    xml,
-    F.NIFASupplementalApplicantTypes.agriculturalExperimentStation
+    Transform<
+      yesNo,
+      F.NIFASupplementalApplicantTypes.agriculturalExperimentStation
+    >
   )
-  @Mapping.transform(yesNo)
   @name("StateAgriculturalExperimentStation")
   stateAgriculturalExperimentStation?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.tribalCollege)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.tribalCollege>
+  )
   @name("TribalCollege")
   tribalCollege?: string;
 
-  @Mapping.from(xml, F.NIFASupplementalApplicantTypes.veterinarySchool)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<yesNo, F.NIFASupplementalApplicantTypes.veterinarySchool>
+  )
   @name("VeterinarySchoolorCollege")
   veterinarySchoolorCollege?: string;
 }
 
 @ns(Namespaces.NIFA_Supplemental_Info_1_2)
 model ASAPRecipientInfo {
-  @Mapping.from(xml, F.NIFAApplicant.hasAsapId)
-  @Mapping.transform(yesNo)
+  @Mapping.from(
+    Transform<
+      yesNo,
+      Path<[F.NIFASupplementalInfo.applicant, F.NIFAApplicant.hasAsapId]>
+    >
+  )
   @name("ASAPID")
   asapId: string;
 
-  @Mapping.from(xml, F.NIFAApplicant.asapRecipientId)
+  @Mapping.from(
+    Path<[F.NIFASupplementalInfo.applicant, F.NIFAApplicant.asapRecipientId]>
+  )
   @name("RecipientID")
   recipientId?: string;
 }
 
 @ns(Namespaces.NIFA_Supplemental_Info_1_2)
 model ConflictofInterestList {
-  @Mapping.from(xml, F.NIFASupplementalInfo.conflictOfInterestList)
+  @Mapping.from(F.NIFASupplementalInfo.conflictOfInterestList)
   @name("AttachedFile")
   attachedFile?: XSD.Att.AttachedFileDataType;
 }

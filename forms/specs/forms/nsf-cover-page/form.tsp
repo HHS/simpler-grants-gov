@@ -28,30 +28,25 @@ namespace Forms.NSFCoverPage;
   #{ title: "EAGER proposal with tribal impacts" }
 )
 // The attachments some answers require: a type of proposal, or a checked other item.
-@Validation.requiredPathWhen(
-  "attachments.goaliLetter",
-  "proposalType",
-  NSFProposalType.GOALI
+@Validation.required(
+  Path<[NSFCoverPage.attachments, NSFAttachments.goaliLetter]>,
+  When<Is<NSFCoverPage.proposalType, "eq", NSFProposalType.GOALI>>
 )
-@Validation.requiredPathWhen(
-  "attachments.concurrenceEmail",
-  "proposalType",
-  NSFProposalType.RAPID
+@Validation.required(
+  Path<[NSFCoverPage.attachments, NSFAttachments.concurrenceEmail]>,
+  When<Is<
+    NSFCoverPage.proposalType,
+    "in",
+    [NSFProposalType.RAPID, NSFProposalType.EAGER, NSFProposalType.RAISE]
+  >>
 )
-@Validation.requiredPathWhen(
-  "attachments.concurrenceEmail",
-  "proposalType",
-  NSFProposalType.EAGER
-)
-@Validation.requiredPathWhen(
-  "attachments.concurrenceEmail",
-  "proposalType",
-  NSFProposalType.RAISE
-)
-@Validation.requiredPathWhen(
-  "attachments.tribalImpacts1",
-  "otherInformation.tribalImpacts",
-  true
+@Validation.required(
+  Path<[NSFCoverPage.attachments, NSFAttachments.tribalImpacts1]>,
+  When<Is<
+    Path<[NSFCoverPage.otherInformation, NSFOtherInformation.tribalImpacts]>,
+    "eq",
+    true
+  >>
 )
 model NSFCoverPage {
   opportunity: NSFOpportunity;

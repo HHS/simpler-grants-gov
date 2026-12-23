@@ -105,9 +105,13 @@ model NEHApplication {
   type: NEHApplicationType;
 
   /** If this application is a supplement, enter the current grant number(s). This field is required if application is a supplement. */
+  @UI.visible(
+    When<Is<NEHApplication.type, "eq", NEHApplicationType.supplement>>
+  )
+  @Validation.required(
+    When<Is<NEHApplication.type, "eq", NEHApplicationType.supplement>>
+  )
   @UI.label("If supplement, list current grant number(s).")
-  @UI.visibleWhen(NEHApplication.type, NEHApplicationType.supplement)
-  @Validation.requiredWhen(NEHApplication.type, NEHApplicationType.supplement)
   @minLength(1)
   @maxLength(50)
   priorAwardNumber?: string;

@@ -20,21 +20,26 @@ model AFRIGrant {
   type: AFRIGrantType;
 
   /** Select one option. */
+  @UI.visible(When<Is<AFRIGrant.type, "eq", AFRIGrantType.FASE>>)
   @UI.label("FASE Grant Type")
   @UI.widget(Rendering.Widget.Radio)
-  @UI.visibleWhen(AFRIGrant.type, AFRIGrantType.FASE)
   faseType?: AFRIFASEType;
 
   /** Select one option. */
+  @UI.visible(
+    When<And<[
+      Is<AFRIGrant.type, "eq", AFRIGrantType.FASE>,
+      Is<AFRIGrant.faseType, "eq", AFRIFASEType.Strengthening>
+    ]>>
+  )
   @UI.label("Strengthening Grant Type")
   @UI.widget(Rendering.Widget.Radio)
-  @UI.visibleWhen(AFRIGrant.faseType, AFRIFASEType.Strengthening)
   strengtheningType?: AFRIStrengtheningType;
 
   /** Insert the name of the "Other" Grant Type. (Refer to the funding opportunity for available options to this field.) */
+  @UI.visible(When<Is<AFRIGrant.type, "eq", AFRIGrantType.Other>>)
+  @Validation.required(When<Is<AFRIGrant.type, "eq", AFRIGrantType.Other>>)
   @UI.label("Other Grant Type")
-  @UI.visibleWhen(AFRIGrant.type, AFRIGrantType.Other)
-  @Validation.requiredWhen(AFRIGrant.type, AFRIGrantType.Other)
   @minLength(1)
   @maxLength(60)
   otherDescription?: string;

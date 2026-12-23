@@ -24,47 +24,65 @@ enum Namespaces {
   glob: "http://apply.grants.gov/system/Global-V1.0",
 }
 
+@Mapping.for(xml, F.NEHInstitutionalProfile)
 @name("NEHInstitutionalProfile")
 @ns(Namespaces.NEHInstitutionalProfile)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NEHInstitutionalProfile-V1.0.xsd")
-@Mapping.from(xml, F.NEHInstitutionalProfile)
 model Root {
-  @Mapping.from(xml, F.NEHProfile.operatingBudget)
+  @Mapping.from(
+    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.operatingBudget]>
+  )
   @name("OperatingBudget")
   operatingBudget: string;
 
-  @Mapping.from(xml, F.NEHProfile.fullTimeStaff)
+  @Mapping.from(
+    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.fullTimeStaff]>
+  )
   @name("FullTimeStaff")
   fullTimeStaff: string;
 
-  @Mapping.from(xml, F.NEHProfile.partTimeStaff)
+  @Mapping.from(
+    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.partTimeStaff]>
+  )
   @name("PartTimeStaff")
   partTimeStaff: string;
 
-  @Mapping.from(xml, F.NEHProfile.volunteers)
+  @Mapping.from(
+    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.volunteers]>
+  )
   @name("Volunteers")
   volunteers: string;
 
-  @Mapping.from(xml, F.NEHProfile.daysOpen)
+  @Mapping.from(
+    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.daysOpen]>
+  )
   @name("DaysOpen")
   daysOpen: string;
 
   // An organization new to NEH is new to every NEH program, so both read the one answer.
-  @Mapping.from(xml, F.NEHInstitutionalProfile.previousApplications)
-  @Mapping.match(#{
-    `This application is the first submitted by the organization to NEH.`: "Y: Yes",
-    `This application is the first submitted by the organization to this NEH program.`: "N: No",
-    `The organization has applied to this NEH program before.`: "N: No",
-  })
+  @Mapping.from(
+    Lookup<
+      F.NEHInstitutionalProfile.previousApplications,
+      In = #{
+        `This application is the first submitted by the organization to NEH.`: "Y: Yes",
+        `This application is the first submitted by the organization to this NEH program.`: "N: No",
+        `The organization has applied to this NEH program before.`: "N: No",
+      }
+    >
+  )
   @name("NewToAgency")
   newToAgency?: string;
 
-  @Mapping.from(xml, F.NEHInstitutionalProfile.previousApplications)
-  @Mapping.match(#{
-    `This application is the first submitted by the organization to NEH.`: "Y: Yes",
-    `This application is the first submitted by the organization to this NEH program.`: "Y: Yes",
-    `The organization has applied to this NEH program before.`: "N: No",
-  })
+  @Mapping.from(
+    Lookup<
+      F.NEHInstitutionalProfile.previousApplications,
+      In = #{
+        `This application is the first submitted by the organization to NEH.`: "Y: Yes",
+        `This application is the first submitted by the organization to this NEH program.`: "Y: Yes",
+        `The organization has applied to this NEH program before.`: "N: No",
+      }
+    >
+  )
   @name("NewToProgram")
   newToProgram?: string;
 

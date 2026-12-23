@@ -58,21 +58,24 @@ model NIFAApplicant {
   type: Questions.Organizations.ApplicantType;
 
   /** Select one of the following options if the type of applicant is H: Public/State Controlled Institution of Higher Education or X: Other (specify). */
+  @UI.enabled(
+    When<Is<
+      NIFAApplicant.type,
+      "in",
+      [
+        Questions.Organizations.ApplicantType.H,
+        Questions.Organizations.ApplicantType.X
+      ]
+    >>
+  )
+  @Validation.required(
+    When<Or<[
+      Is<NIFAApplicant.type, "eq", Questions.Organizations.ApplicantType.H>,
+      Is<NIFAApplicant.type, "eq", Questions.Organizations.ApplicantType.X>
+    ]>>
+  )
   @UI.label("4. Additional Applicant Types")
   @UI.widget(Rendering.Widget.Select)
-  @UI.enabledWhenAny(
-    NIFAApplicant.type,
-    Questions.Organizations.ApplicantType.H,
-    Questions.Organizations.ApplicantType.X
-  )
-  @Validation.requiredWhen(
-    NIFAApplicant.type,
-    Questions.Organizations.ApplicantType.H
-  )
-  @Validation.requiredWhen(
-    NIFAApplicant.type,
-    Questions.Organizations.ApplicantType.X
-  )
   additionalType?: NIFAAdditionalApplicantType;
 
   @UI.label("5. Supplemental Applicant Types (Check all that apply)")
@@ -83,9 +86,9 @@ model NIFAApplicant {
   hasAsapId: Questions.Types.YesNo;
 
   /** Enter the ASAP ID to be used in the event of an award. */
+  @UI.visible(When<Is<NIFAApplicant.hasAsapId, "eq", true>>)
+  @Validation.required(When<Is<NIFAApplicant.hasAsapId, "eq", true>>)
   @UI.label("What is the ASAP Recipient ID (which corresponds with this applications's DUNS and EIN) to be used in the event of an award?")
-  @UI.visibleWhen(NIFAApplicant.hasAsapId, true)
-  @Validation.requiredWhen(NIFAApplicant.hasAsapId, true)
   @minLength(1)
   @maxLength(8)
   asapRecipientId?: string;

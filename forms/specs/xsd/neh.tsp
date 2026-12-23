@@ -3,7 +3,7 @@ import "simpler-forms";
 import "#questions/humanities/index.tsp";
 
 // What every NEH form's XSD writes for a humanities field: NEH's numeric code, keyed by the
-// label the form stores. Each form's `xsd.tsp` passes a table to `@Mapping.match`.
+// label the form stores. Each form's `xsd.tsp` passes a table to `Lookup<>`.
 namespace XSD.NEH;
 
 /** NEH's code for each `Questions.Humanities.Discipline`. */

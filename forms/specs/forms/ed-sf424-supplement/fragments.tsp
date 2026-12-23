@@ -86,12 +86,13 @@ model EDNoviceApplicant {
   answer: EDNoviceApplicantAnswer;
 
   /** Enter the number of points you are claiming for your application. This field is required. */
-  @UI.label("b. If the program competition NIA is giving competitive preference points for a new potential grantee or novice applicant, how many points are you claiming for your application? (the NIA will indicate how many are available)")
-  @UI.visibleWhen(EDNoviceApplicant.answer, EDNoviceApplicantAnswer.yes)
-  @Validation.requiredWhen(
-    EDNoviceApplicant.answer,
-    EDNoviceApplicantAnswer.yes
+  @UI.visible(
+    When<Is<EDNoviceApplicant.answer, "eq", EDNoviceApplicantAnswer.yes>>
   )
+  @Validation.required(
+    When<Is<EDNoviceApplicant.answer, "eq", EDNoviceApplicantAnswer.yes>>
+  )
+  @UI.label("b. If the program competition NIA is giving competitive preference points for a new potential grantee or novice applicant, how many points are you claiming for your application? (the NIA will indicate how many are available)")
   @minValue(1)
   @maxValue(99)
   preferencePoints?: int32;
@@ -118,29 +119,39 @@ model EDHumanSubjects {
   involved: Questions.Types.YesNo;
 
   /** Check "Yes" if all the research activities proposed are designated to be exempt from the regulations, and check the exemption numbers that apply. Check "No" if some or all of the planned research activities are covered (not exempt). */
+  @UI.enabled(When<Is<EDHumanSubjects.involved, "eq", true>>)
+  @Validation.required(When<Is<EDHumanSubjects.involved, "eq", true>>)
   @UI.label("b. Are ALL the research activities proposed designated to be exempt from the regulations?")
-  @UI.enabledWhen(EDHumanSubjects.involved, true)
-  @Validation.requiredWhen(EDHumanSubjects.involved, true)
   exempt?: Questions.Types.YesNo;
 
   // R&R asks the exemption numbers as one list. ED's XSD writes each as its own Y/N
   // element, and no mapping writes one element per value a list contains, so the form asks
   // eight checkboxes.
   /** Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. "Exemptions." */
+  @UI.enabled(
+    When<And<[
+      Is<EDHumanSubjects.involved, "eq", true>,
+      Is<EDHumanSubjects.exempt, "eq", true>
+    ]>>
+  )
   @UI.label("Provide Exemption(s) #(s)")
-  @UI.enabledWhen(EDHumanSubjects.exempt, true)
   exemptions?: EDExemptions;
 
   /** If the applicant has an approved Federal Wide (FWA) on file with the Office for Human Research Protections (OHRP), U.S. Department of Health and Human Services, that covers the specific activity, insert the number in the space provided. (A list of current FWAs is available at: http://ohrp.cit.nih.gov/search/search.aspx?styp=bsc.) If the applicant does not have an approved assurance on file with OHRP, enter "None." In this case, the applicant, by signature on the SF-424, is declaring that it will comply with 34 CFR part 97 and proceed to obtain the human subjects assurance upon request by the designated ED official. If the application is recommended/selected for funding, the designated ED official will request that the applicant obtain the assurance within 30 days after the specific formal request. */
+  @UI.enabled(
+    When<And<[
+      Is<EDHumanSubjects.involved, "eq", true>,
+      Is<EDHumanSubjects.exempt, "eq", false>
+    ]>>
+  )
   @UI.label("Provide Federal Wide Assurance #(s), if available")
-  @UI.enabledWhen(EDHumanSubjects.exempt, false)
   @minLength(1)
   @maxLength(255)
   assuranceNumber?: string;
 
   /** If applicable, please attach your "Exempt Research" or "Nonexempt Research" narrative to your submission of the U.S. Department of Education Supplemental Information for the SF-424 form as instructed in item II, “Instructions for Exempt and Nonexempt Human Subjects Research Narratives” in the attached page entitled “Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance.” */
+  @UI.enabled(When<Is<EDHumanSubjects.involved, "eq", true>>)
   @UI.label("c. If applicable, please attach your \"Exempt Research\" or \"Nonexempt Research\" narrative to this form as indicated in the definitions page in the attached instructions.")
-  @UI.enabledWhen(EDHumanSubjects.involved, true)
   narrative?: Questions.Types.Attachment;
 }
 
@@ -197,26 +208,34 @@ model EDBabaa {
   applicability?: EDBabaaApplicability;
 
   /** Check to select. */
+  @UI.enabled(
+    When<Is<EDBabaa.applicability, "eq", EDBabaaApplicability.subject>>
+  )
   @UI.label("Construction")
   @UI.widget(Rendering.Widget.Checkbox)
-  @UI.enabledWhen(EDBabaa.applicability, EDBabaaApplicability.subject)
   construction?: boolean;
 
   /** Check to select. */
+  @UI.enabled(
+    When<Is<EDBabaa.applicability, "eq", EDBabaaApplicability.subject>>
+  )
   @UI.label("Remodeling")
   @UI.widget(Rendering.Widget.Checkbox)
-  @UI.enabledWhen(EDBabaa.applicability, EDBabaaApplicability.subject)
   remodeling?: boolean;
 
   /** Check to select. */
+  @UI.enabled(
+    When<Is<EDBabaa.applicability, "eq", EDBabaaApplicability.subject>>
+  )
   @UI.label("Broadband Infrastructure")
   @UI.widget(Rendering.Widget.Checkbox)
-  @UI.enabledWhen(EDBabaa.applicability, EDBabaaApplicability.subject)
   broadbandInfrastructure?: boolean;
 
   /** If this application IS subject to the BABAA domestic sourcing requirements, please list the page numbers from within the application narrative where the proposed infrastructure project or activities are described. */
+  @UI.enabled(
+    When<Is<EDBabaa.applicability, "eq", EDBabaaApplicability.subject>>
+  )
   @UI.label("If this application IS subject to the BABAA domestic sourcing requirements, please list the page numbers from within the application narrative where the proposed infrastructure project or activities are described")
-  @UI.enabledWhen(EDBabaa.applicability, EDBabaaApplicability.subject)
   @minLength(1)
   @maxLength(255)
   pageNumbers?: string;
