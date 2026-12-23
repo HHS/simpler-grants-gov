@@ -48,10 +48,28 @@
             "$field": "contacts.project_director.address.county"
           },
           "globLib:State": {
-            "$field": "contacts.project_director.address.state"
+            "$when": {
+              "condition": {
+                "field": "contacts.project_director.address.country",
+                "operator": "equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "contacts.project_director.address.state"
+              }
+            }
           },
           "globLib:Province": {
-            "$field": "contacts.project_director.address.province"
+            "$when": {
+              "condition": {
+                "field": "contacts.project_director.address.country",
+                "operator": "not_equals",
+                "value": "USA: UNITED STATES"
+              },
+              "then": {
+                "$field": "contacts.project_director.address.province"
+              }
+            }
           },
           "globLib:ZipPostalCode": {
             "$field": "contacts.project_director.address.zip_code"
@@ -98,7 +116,7 @@
           "condition": {
             "field": "new_potential_grantee.answer",
             "operator": "equals",
-            "value": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”"
+            "value": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.” This item is not applicable when the program competition’s NIA does not include the definition."
           },
           "then": {
             "$match": {
@@ -106,7 +124,7 @@
                 "$field": "new_potential_grantee.answer"
               },
               "case": {
-                "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”": "Y: Yes"
+                "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.” This item is not applicable when the program competition’s NIA does not include the definition.": "Y: Yes"
               }
             }
           }
@@ -117,7 +135,7 @@
           "condition": {
             "field": "new_potential_grantee.answer",
             "operator": "not_equals",
-            "value": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”"
+            "value": "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.” This item is not applicable when the program competition’s NIA does not include the definition."
           },
           "then": {
             "$match": {
@@ -136,14 +154,14 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.involved"
+            "$field": "human_subjects.involved"
           }
         }
       },
       "IsHumanResearchExempt": {
         "$when": {
           "condition": {
-            "field": "compliance.human_subjects.involved",
+            "field": "human_subjects.involved",
             "operator": "equals",
             "value": true
           },
@@ -151,7 +169,7 @@
             "$transform": {
               "name": "boolean_to_yes_no",
               "value": {
-                "$field": "compliance.human_subjects.exempt"
+                "$field": "human_subjects.exempt"
               }
             }
           }
@@ -161,7 +179,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption1"
+            "$field": "human_subjects.exemptions.exemption1"
           }
         }
       },
@@ -169,7 +187,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption2"
+            "$field": "human_subjects.exemptions.exemption2"
           }
         }
       },
@@ -177,7 +195,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption3"
+            "$field": "human_subjects.exemptions.exemption3"
           }
         }
       },
@@ -185,7 +203,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption4"
+            "$field": "human_subjects.exemptions.exemption4"
           }
         }
       },
@@ -193,7 +211,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption5"
+            "$field": "human_subjects.exemptions.exemption5"
           }
         }
       },
@@ -201,7 +219,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption6"
+            "$field": "human_subjects.exemptions.exemption6"
           }
         }
       },
@@ -209,7 +227,7 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption7"
+            "$field": "human_subjects.exemptions.exemption7"
           }
         }
       },
@@ -217,15 +235,15 @@
         "$transform": {
           "name": "boolean_to_yes_no",
           "value": {
-            "$field": "compliance.human_subjects.exemptions.exemption8"
+            "$field": "human_subjects.exemptions.exemption8"
           }
         }
       },
       "AssuranceNumber": {
-        "$field": "compliance.human_subjects.assurance_number"
+        "$field": "human_subjects.assurance_number"
       },
       "Attachment": {
-        "$attachment": "compliance.human_subjects.narrative"
+        "$attachment": "human_subjects.narrative"
       },
       "SubjecttoBABAA": {
         "$match": {

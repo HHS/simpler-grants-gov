@@ -57,7 +57,46 @@
         {
           "type": "Control",
           "scope": "#/properties/contacts/properties/project_director/properties/address/properties/state",
-          "label": "State"
+          "label": "State",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/contacts/properties/project_director/properties/address/properties/country",
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  },
+                  {
+                    "const": "USA: UNITED STATES"
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -148,7 +187,7 @@
       "elements": [
         {
           "type": "Control",
-          "scope": "#/properties/compliance/properties/human_subjects/properties/involved",
+          "scope": "#/properties/human_subjects/properties/involved",
           "label": "a. Are any research activities involving human subjects planned at any time during the proposed Project Period?",
           "options": {
             "widget": "Radio"
@@ -156,7 +195,7 @@
         },
         {
           "type": "Control",
-          "scope": "#/properties/compliance/properties/human_subjects/properties/exempt",
+          "scope": "#/properties/human_subjects/properties/exempt",
           "label": "b. Are ALL the research activities proposed designated to be exempt from the regulations?",
           "options": {
             "widget": "Radio"
@@ -164,7 +203,7 @@
           "rule": {
             "effect": "SHOW",
             "condition": {
-              "scope": "#/properties/compliance/properties/human_subjects/properties/involved",
+              "scope": "#/properties/human_subjects/properties/involved",
               "schema": {
                 "const": true
               }
@@ -176,7 +215,7 @@
           "elements": [
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption1",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption1",
               "label": "1",
               "options": {
                 "widget": "Checkbox"
@@ -184,7 +223,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption2",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption2",
               "label": "2",
               "options": {
                 "widget": "Checkbox"
@@ -192,7 +231,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption3",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption3",
               "label": "3",
               "options": {
                 "widget": "Checkbox"
@@ -200,7 +239,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption4",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption4",
               "label": "4",
               "options": {
                 "widget": "Checkbox"
@@ -208,7 +247,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption5",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption5",
               "label": "5",
               "options": {
                 "widget": "Checkbox"
@@ -216,7 +255,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption6",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption6",
               "label": "6",
               "options": {
                 "widget": "Checkbox"
@@ -224,7 +263,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption7",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption7",
               "label": "7",
               "options": {
                 "widget": "Checkbox"
@@ -232,7 +271,7 @@
             },
             {
               "type": "Control",
-              "scope": "#/properties/compliance/properties/human_subjects/properties/exemptions/properties/exemption8",
+              "scope": "#/properties/human_subjects/properties/exemptions/properties/exemption8",
               "label": "8",
               "options": {
                 "widget": "Checkbox"
@@ -240,22 +279,19 @@
             }
           ],
           "label": "Provide Exemption(s) #(s)",
-          "options": {
-            "description": "Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. \"Exemptions.\""
-          },
           "rule": {
             "effect": "SHOW",
             "condition": {
               "type": "AND",
               "conditions": [
                 {
-                  "scope": "#/properties/compliance/properties/human_subjects/properties/involved",
+                  "scope": "#/properties/human_subjects/properties/involved",
                   "schema": {
                     "const": true
                   }
                 },
                 {
-                  "scope": "#/properties/compliance/properties/human_subjects/properties/exempt",
+                  "scope": "#/properties/human_subjects/properties/exempt",
                   "schema": {
                     "const": true
                   }
@@ -266,7 +302,7 @@
         },
         {
           "type": "Control",
-          "scope": "#/properties/compliance/properties/human_subjects/properties/assurance_number",
+          "scope": "#/properties/human_subjects/properties/assurance_number",
           "label": "Provide Federal Wide Assurance #(s), if available",
           "rule": {
             "effect": "SHOW",
@@ -274,13 +310,13 @@
               "type": "AND",
               "conditions": [
                 {
-                  "scope": "#/properties/compliance/properties/human_subjects/properties/involved",
+                  "scope": "#/properties/human_subjects/properties/involved",
                   "schema": {
                     "const": true
                   }
                 },
                 {
-                  "scope": "#/properties/compliance/properties/human_subjects/properties/exempt",
+                  "scope": "#/properties/human_subjects/properties/exempt",
                   "schema": {
                     "not": {
                       "const": true
@@ -293,7 +329,7 @@
         },
         {
           "type": "Control",
-          "scope": "#/properties/compliance/properties/human_subjects/properties/narrative",
+          "scope": "#/properties/human_subjects/properties/narrative",
           "label": "c. If applicable, please attach your \"Exempt Research\" or \"Nonexempt Research\" narrative to this form as indicated in the definitions page in the attached instructions.",
           "options": {
             "widget": "Attachment"
@@ -301,7 +337,7 @@
           "rule": {
             "effect": "SHOW",
             "condition": {
-              "scope": "#/properties/compliance/properties/human_subjects/properties/involved",
+              "scope": "#/properties/human_subjects/properties/involved",
               "schema": {
                 "const": true
               }
