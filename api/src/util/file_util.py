@@ -10,7 +10,7 @@ import smart_open
 from botocore.config import Config
 from werkzeug.utils import secure_filename
 
-from src.adapters.aws import S3Config, get_boto_session, get_s3_client
+from src.adapters.aws import S3Config, get_s3_client
 from src.util.env_config import PydanticBaseEnvConfig
 
 logger = logging.getLogger(__name__)
@@ -126,7 +126,7 @@ def pre_sign_file_location(file_path: str, s3_config: S3Config | None = None) ->
     if s3_config is None:
         s3_config = get_default_s3_config()
 
-    s3_client = get_s3_client(s3_config, get_boto_session())
+    s3_client = get_s3_client(s3_config)
     bucket, key = split_s3_url(file_path)
     pre_sign_file_loc = s3_client.generate_presigned_url(
         "get_object",
