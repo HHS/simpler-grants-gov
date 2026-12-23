@@ -95,7 +95,7 @@ start-debug:
 	docker compose -f docker-compose.yml -f docker-compose.debug.yml up --detach
 
 run-logs: start ## Start the API and follow the logs
-	docker compose logs --follow --no-color $(APP_NAME)
+	docker compose logs --follow --no-color $(APP_NAME) grants-file-scanner
 
 init-components: init-db init-opensearch init-s3mock init-sqsmock init-dynamodb init-mock-soap-services init-mailpit
 
