@@ -119,6 +119,8 @@ services:
   # Mocks the s3 virus-scanning lambda in its own process, so scans don't
   # compete with API requests for the API process's CPU time
   grants-file-scanner:
+    # Reuse the API's image, which CI loads from its cache, instead of building a second one
+    image: api-grants-api
     build:
       context: .
       target: dev
