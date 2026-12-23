@@ -227,27 +227,13 @@ export async function submitApplicationAndVerify(
   }
 
   // outcome === "success"
-  await page.waitForTimeout(5000);
-
-  const appIdMessages = await page.locator("div.usa-summary-box__text").all();
-  let appIdMessage = null;
-  for (const el of appIdMessages) {
-    const text = await el.textContent();
-    if (
-      new RegExp(`Application ID #:\\s*${UUID_REGEX.source}`, "i").test(
-        text || "",
-      )
-    ) {
-      appIdMessage = el;
-      break;
-    }
-  }
-
-  if (!appIdMessage) {
-    throw new Error("Could not find Application ID element");
-  }
-
-  await expect(appIdMessage).toBeVisible();
+  const appIdMessage = page
+    .locator("div.usa-summary-box__text")
+    .filter({
+      hasText: new RegExp(`Application ID #:\\s*${UUID_REGEX.source}`, "i"),
+    })
+    .first();
+  await expect(appIdMessage).toBeVisible({ timeout: 30_000 });
 
   const appIdText = await appIdMessage.textContent();
   const appIdMatch = appIdText?.match(
