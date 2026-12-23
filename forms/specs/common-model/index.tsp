@@ -20,6 +20,9 @@ model Proposal {
 /** The applicant. */
 model Applicant {
   organization?: ApplicantOrganization;
+
+  /** The applicant's type. A cover sheet that lists up to three types maps the first. */
+  type?: Questions.Organizations.ApplicantType;
 }
 
 /** The applicant's organization. */

@@ -1,0 +1,43 @@
+{
+  "opportunity": {
+    "title": {
+      "gg_pre_population": {
+        "rule": "opportunity_title"
+      }
+    },
+    "number": {
+      "gg_pre_population": {
+        "rule": "opportunity_number"
+      }
+    }
+  },
+  "applicant": {
+    "type": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.applicant.type"
+        },
+        "order": 2,
+        "when": {
+          "$get": "cover_sheet_has_applicant_type"
+        }
+      }
+    }
+  },
+  "conflict_of_interest_list": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "cover_sheet_has_applicant_type": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$exists": {
+          "$get": "common.applicant.type"
+        }
+      }
+    }
+  }
+}

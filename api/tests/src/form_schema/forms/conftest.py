@@ -22,8 +22,9 @@ from src.form_schema.forms import (
     LaborStandardsGenerated_v1_0,
     NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
-    NSFDeviationAuthorization_v1_1,
     NEHStateCouncilsGenerated_v1_0,
+    NIFASupplementalInfoGenerated_v1_3,
+    NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
     OtherNarrativeAttachment_v1_2,
@@ -404,6 +405,11 @@ def phs_assignment_request_generated_v4_0():
 @pytest.fixture(scope="session")
 def neh_state_councils_cover_sheet_generated_v1_0():
     return setup_resolved_form(NEHStateCouncilsGenerated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def nifa_supplemental_information_generated_v1_3():
+    return setup_resolved_form(NIFASupplementalInfoGenerated_v1_3)
 
 
 @pytest.fixture(scope="session")

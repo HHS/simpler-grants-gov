@@ -54,6 +54,7 @@ from src.form_schema.forms import (
     NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NEHStateCouncilsGenerated_v1_0,
+    NIFASupplementalInfoGenerated_v1_3,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
@@ -957,6 +958,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "Supplementary Cover Sheet for NEH State Councils (Generated)",
                 NEHStateCouncilsGenerated_v1_0.form_id,
                 "739b71d0-fa82-428d-a449-b9f183482e3a",
+            ),
+            (
+                "E2E-NIFASIG",
+                "NIFA Supplemental Information (Generated)",
+                NIFASupplementalInfoGenerated_v1_3.form_id,
+                "9a155709-fb5b-4993-b46c-df800b4c4af8",
             ),
             (
                 "E2E-SF424",

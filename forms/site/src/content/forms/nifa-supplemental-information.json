@@ -22,7 +22,7 @@
   "description": "NIFA asks for the program code, the applicant's type and NIFA-specific institution designations, its ASAP recipient ID, key words, whether the research is of concern, and an optional conflict of interest list.",
   "notes": [
     "Funding Opportunity Name and Number are filled before the applicant opens the form (`gg_pre_population` rules `opportunity_title` and `opportunity_number`), so the form shows them read-only.",
-    "The DAT copies Type of Applicant from the SF-424. Until forms can read each other's answers (#13669), the applicant selects it from the question bank's applicant type list, whose values are the ones the SF-424 writes.",
+    "Type of Applicant is copied from the SF-424, SF-424 (R&R), SF-424 Mandatory, or SF-424 Short, as the DAT forward-populates it, and is read-only when the cover sheet has it. Without a cover sheet, the applicant selects it from the question bank's applicant type list, whose values are the ones the SF-424 writes.",
     "Additional Applicant Types is enabled and required when the type of applicant is H or X. The DAT offers only the land-grant choices and Other when the type is H; the form offers every choice, so an H applicant could pick USDA Agency or Other Federal Agency. Both pass the XSD.",
     "Each supplemental applicant type is a checkbox written as its own Yes/No element.",
     "The ASAP Recipient ID shows, and is required, only when the applicant answers Yes.",
@@ -105,7 +105,7 @@
           "required": true,
           "type": "Dropdown",
           "widget": "SelectWidget",
-          "help_text": "Select the type of applicant.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, select the type of applicant.",
           "constraints": "enum [\"A: State Government\", \"B: County Government\", \"C: City or Township Government\", \"D: Special District Government\", \"E: Regional Organization\", \"F: U.S. Territory or Possession\", \"G: Independent School District\", \"H: Public/State Controlled Institution of Higher Education\", \"I: Indian/Native American Tribal Government (Federally Recognized)\", \"J: Indian/Native American Tribal Government (Other than Federally Recognized)\", \"K: Indian/Native American Tribally Designated Organization\", \"L: Public/Indian Housing Authority\", \"M: Nonprofit with 501C3 IRS Status (Other than Institution of Higher Education)\", \"N: Nonprofit without 501C3 IRS Status (Other than Institution of Higher Education)\", \"O: Private Institution of Higher Education\", \"P: Individual\", \"Q: For-Profit Organization (Other than Small Business)\", \"R: Small Business\", \"S: Hispanic-serving Institution\", \"T: Historically Black Colleges and Universities (HBCUs)\", \"U: Tribally Controlled Colleges and Universities (TCCUs)\", \"V: Alaska Native and Native Hawaiian Serving Institutions\", \"W: Non-domestic (non-US) Entity\", \"X: Other (specify)\"]",
           "json_path": "applicant.type",
           "xml_path": "NIFA_Supplemental_Info_1_3:ApplicantTypeCode"

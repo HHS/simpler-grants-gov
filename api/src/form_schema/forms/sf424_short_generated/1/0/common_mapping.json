@@ -5,6 +5,9 @@
         "name": {
           "$get": "applicant.organization.name"
         }
+      },
+      "type": {
+        "$get": "applicant.type.codes[0]"
       }
     },
     "project": {
