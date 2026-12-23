@@ -48,20 +48,70 @@ const securityHeaders = [
   },
 ];
 
+// warning about overriding caching for these paths in dev mode, so don't
+const nextStaticBase =
+  process.env.NODE_ENV === "production"
+    ? "/_next/static"
+    : "/_next_fake_path_for_localhost/static";
+
+// only work on these rules running npm run build && npm run start or you'll get the dev/hotreload file names and stuff and confuse things
 const headers = [
+  // cache as default, proxy will make sure page responses aren't cached
   {
-    // static pages are stored for 6 hours, refreshed in the background for
-    // up to 10 minutes, and up to 12 hours if there is an error
     source: "/:path*",
     headers: [
       {
         key: "Cache-Control",
-        value:
-          "s-maxage=21600, stale-while-revalidate=600, stale-if-error=43200",
+        value: "no-store, must-revalidate, max-age=0",
+      },
+      {
+        key: "X-Cache-Rule",
+        value: "default",
+      },
+      {
+        key: "X-Cache-Default",
+        value: "first",
       },
       {
         key: "Vary",
         value: "Accept-Language",
+      },
+    ],
+  },
+  // in "production" these are cacheable, in "development" the path cheat above will ensure we don't cache
+  {
+    source: `${nextStaticBase}/:asset*`,
+    headers: [
+      {
+        key: "Cache-Control",
+        value:
+          "s-maxage=216001, stale-while-revalidate=600, stale-if-error=43200",
+      },
+      {
+        key: "X-Cache-Rule",
+        value: "static",
+      },
+      {
+        key: "X-Cache-Static",
+        value: ":asset*",
+      },
+    ],
+  },
+  {
+    source: `${nextStaticBase}/media/:asset*`,
+    headers: [
+      {
+        key: "Cache-Control",
+        value:
+          "s-maxage=216001, stale-while-revalidate=600, stale-if-error=43200",
+      },
+      {
+        key: "X-Cache-Rule",
+        value: "media",
+      },
+      {
+        key: "X-Cache-Static",
+        value: ":asset*",
       },
     ],
   },
@@ -72,7 +122,15 @@ const headers = [
       {
         key: "Cache-Control",
         //value: "s-maxage=3600, stale-while-revalidate=60, stale-if-error=300",
-        value: "no-store, must-revalidate",
+        value: "no-store, must-revalidate, max-age=0",
+      },
+      {
+        key: "X-Cache-Rule",
+        value: "search",
+      },
+      {
+        key: "X-Cache-Search",
+        value: "hit",
       },
     ],
   },
@@ -83,7 +141,7 @@ const headers = [
       {
         key: "Cache-Control",
         //value: "s-maxage=600, stale-while-revalidate=60, stale-if-error=300",
-        value: "no-store, must-revalidate",
+        value: "no-store, must-revalidate, max-age=0",
       },
     ],
   },
@@ -93,7 +151,7 @@ const headers = [
     headers: [
       {
         key: "Cache-Control",
-        value: "no-store, must-revalidate",
+        value: "no-store, must-revalidate, max-age=0",
       },
     ],
   },
@@ -103,7 +161,11 @@ const headers = [
     headers: [
       {
         key: "Cache-Control",
-        value: "no-store, must-revalidate",
+        value: "no-store, must-revalidate, max-age=0",
+      },
+      {
+        key: "X-Cache-Rule",
+        value: "api",
       },
     ],
   },
@@ -112,7 +174,7 @@ const headers = [
     headers: [
       {
         key: "Cache-Control",
-        value: "no-store, must-revalidate",
+        value: "no-store, must-revalidate, max-age=0",
       },
     ],
   },
@@ -123,42 +185,7 @@ const headers = [
     headers: [
       {
         key: "Cache-Control",
-        value: "no-store, must-revalidate",
-      },
-    ],
-  },
-  // don't cache if users has a session cookie
-  {
-    source: "/:path*",
-    has: [{ type: "cookie", key: "session" }],
-    headers: [
-      {
-        key: "Cache-Control",
-        value: "no-store, must-revalidate",
-      },
-    ],
-  },
-  // cache static files
-  {
-    source:
-      process.env.NEXT_BUILD !== "true" // don't mess with _next caching when running locally
-        ? "/_next-not-real"
-        : "/_next/:asset(static|image)/:path*",
-    headers: [
-      {
-        key: "Cache-Control",
-        value:
-          "s-maxage=216001, stale-while-revalidate=600, stale-if-error=43200",
-      },
-    ],
-  },
-  // don't cache as default
-  {
-    source: "/:path*",
-    headers: [
-      {
-        key: "Cache-Control",
-        value: "no-store, must-revalidate",
+        value: "no-store, must-revalidate, max-age=0",
       },
     ],
   },
