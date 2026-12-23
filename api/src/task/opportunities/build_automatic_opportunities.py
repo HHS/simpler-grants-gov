@@ -294,10 +294,17 @@ class BuildAutomaticOpportunitiesTask(Task):
         # Always create an opportunity with all forms
         # that way if we add new forms, they're added
         # and we don't have to adjust something existing
+        all_forms_opportunity_number = (
+            f"{ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX}{datetime_util.get_now_us_eastern_date().isoformat()}"
+        )
         self.create_opportunity(
             OpportunityContainer(
                 opportunity_title=f"Opportunity with ALL forms - {datetime_util.get_now_us_eastern_date().isoformat()}",
-                opportunity_number=f"{ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX}{datetime_util.get_now_us_eastern_date().isoformat()}",
+                opportunity_number=all_forms_opportunity_number,
+                opportunity_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS,
+                    f"simpler-grants-gov.all-forms.{all_forms_opportunity_number}",
+                ),
             ),
             competitions=[
                 CompetitionContainer(
@@ -374,6 +381,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="Test data 1 for only individuals - all forms are required",
                 opportunity_number="SGG-indv-only-test-1",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000009"),
             ),
             competitions=[
                 CompetitionContainer(
@@ -395,6 +403,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="Test data 2 for only individuals - Some forms are required",
                 opportunity_number="SGG-indv-only-test-2",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000010"),
             ),
             competitions=[
                 CompetitionContainer(
@@ -415,6 +424,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="Test data 3 for only individuals - All forms are Optional",
                 opportunity_number="SGG-indv-only-test-3",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000011"),
             ),
             competitions=[
                 CompetitionContainer(
@@ -661,6 +671,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="TEST-ALN-ALPHANUM-OT01",
                 opportunity_number="TEST-ALN-ALPHANUM-ON01",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000012"),
                 assistance_listing_number="93.KT1",
                 program_title="Alphanumeric ALN Test Program 1",
             ),
@@ -681,6 +692,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="TEST-ALN-ALPHANUM-OT02",
                 opportunity_number="TEST-ALN-ALPHANUM-ON02",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000013"),
                 assistance_listing_number="93.AA1",
                 program_title="Alphanumeric ALN Test Program 2",
             ),

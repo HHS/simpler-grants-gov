@@ -64,7 +64,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
 
     # Grab the opportunities created from the task itself
     opportunities = task.opportunities
-    assert len(opportunities) == 76
+    assert len(opportunities) == 80
 
     # Figure out the forms we added to each opportunity
     opp_form_ids_for_opps = set()
@@ -81,7 +81,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # There should also be one opportunity with every form
     assert all_form_ids in opp_form_ids_for_opps
 
-    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 76
+    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 80
     assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 0
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
 
@@ -96,7 +96,11 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
         assert len(competition.public_competition_id) <= PUBLIC_COMPETITION_ID_MAX_LENGTH
         assert competition.public_competition_id.isupper()
         assert competition.competition_title
-    assert len(set(public_competition_ids)) == len(public_competition_ids)
+    # SIMP-SHARED-001 is intentionally used on both SIMP and SIMP-SUB agencies to test
+    # the FundingOpportunityNumber SOAP filter returning submissions from multiple agencies.
+    # This means two competitions will share the same public_competition_id (SIMP-SHARED-001-C01).
+    shared_opp_duplicate_count = 1
+    assert len(set(public_competition_ids)) == len(public_competition_ids) - shared_opp_duplicate_count
 
     # Default titles include the form name so the competitions are easy to tell apart
     titles_by_opp_number = {
@@ -111,7 +115,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     assert len(task.opportunities) == 0
 
     assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 0
-    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 76
+    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 80
     # Nothing is missing, so nothing is backfilled or changed
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
     assert [c.public_competition_id for c in competitions] == public_competition_ids
@@ -291,6 +295,13 @@ def test_opportunity_ids_are_consistent_across_runs(enable_factory_create, db_se
         "SGG-indv-only-test": uuid.UUID("10000000-0000-0000-0000-000000000002"),
         "MOCK-R25AS00293-Dec102025": uuid.UUID("10000000-0000-0000-0000-000000000003"),
         "MOCK-O-OVW-2025-172425-Dec102025": uuid.UUID("10000000-0000-0000-0000-000000000004"),
+        "SIMP-UNIQUE-001": uuid.UUID("10000000-0000-0000-0000-000000000005"),
+        "SIMP-SUB-UNIQUE-001": uuid.UUID("10000000-0000-0000-0000-000000000007"),
+        "SGG-indv-only-test-1": uuid.UUID("10000000-0000-0000-0000-000000000009"),
+        "SGG-indv-only-test-2": uuid.UUID("10000000-0000-0000-0000-000000000010"),
+        "SGG-indv-only-test-3": uuid.UUID("10000000-0000-0000-0000-000000000011"),
+        "TEST-ALN-ALPHANUM-ON01": uuid.UUID("10000000-0000-0000-0000-000000000012"),
+        "TEST-ALN-ALPHANUM-ON02": uuid.UUID("10000000-0000-0000-0000-000000000013"),
         "E2E-ATTG-ORG-IND-01": uuid.UUID("84fd9552-81fa-4765-a6f0-13ece83d68ab"),
         "E2E-ATT-ORG-IND-01": uuid.UUID("97ee34df-fd89-400d-b4d4-ac9c5c7f61c1"),
         "E2E-BNA-ORG-IND-01": uuid.UUID("caea0f33-b356-4fcd-aae3-c0244e11da1e"),
