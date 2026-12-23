@@ -260,7 +260,8 @@ runs:
     # Experiment: save the API logs from every shard to time the mock file scans
     - name: Save API logs
       if: ${{ always() }}
-      run: { docker logs -t grants-api; docker logs -t grants-file-scanner; } > "${{ github.workspace }}/api-logs.txt" 2>&1 || true
+      run: |
+        { docker logs -t grants-api; docker logs -t grants-file-scanner; } > "${{ github.workspace }}/api-logs.txt" 2>&1 || true
       shell: bash
 
     - name: Upload API logs
