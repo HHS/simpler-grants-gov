@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AFRI_Project_Type_2_0:AFRI_Project_Type_2_0 xmlns:AFRI_Project_Type_2_0="http://apply.grants.gov/forms/AFRI_Project_Type_2_0-V2.0" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:codes="http://apply.grants.gov/system/UniversalCodes-V2.0" AFRI_Project_Type_2_0:FormVersion="2.0">
+  <AFRI_Project_Type_2_0:ProjectType>Research</AFRI_Project_Type_2_0:ProjectType>
+  <AFRI_Project_Type_2_0:GrantType_Group>
+    <AFRI_Project_Type_2_0:GrantType>Food and Agriculture Science Enhancement (FASE)</AFRI_Project_Type_2_0:GrantType>
+    <AFRI_Project_Type_2_0:FASEType>Strengthening</AFRI_Project_Type_2_0:FASEType>
+    <AFRI_Project_Type_2_0:StrengtheningType>Strengthening Seed</AFRI_Project_Type_2_0:StrengtheningType>
+  </AFRI_Project_Type_2_0:GrantType_Group>
+</AFRI_Project_Type_2_0:AFRI_Project_Type_2_0>
