@@ -79,7 +79,7 @@ def check_duplicate_invitation(
     """Check for existing active invitations for the same email and organization.
 
     Raises 422 error if an active invitation already exists.
-    Active invitations are those with status 'pending' or 'accepted'.
+    Active invitations are those with status 'pending'.
     """
     stmt = (
         select(OrganizationInvitation)
@@ -91,10 +91,9 @@ def check_duplicate_invitation(
 
     existing_invitation = db_session.execute(stmt).scalar_one_or_none()
     if existing_invitation:
-        if existing_invitation.status in (
-            OrganizationInvitationStatus.PENDING,
-            OrganizationInvitationStatus.ACCEPTED,
-        ):
+        # Accepted invitations don't block, so a removed user can be invited again.
+        # Current members are blocked by check_user_already_member
+        if existing_invitation.status == OrganizationInvitationStatus.PENDING:
             raise_flask_error(
                 422, message=f"An active invitation already exists for {invitee_email}"
             )
