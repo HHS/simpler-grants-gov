@@ -34,6 +34,7 @@ import {
 } from "tests/e2e/utils/forms/attachment-test-utils";
 import { verifyVirusScanPassedAndUploaded } from "tests/e2e/utils/forms/file-upload-status-utils";
 import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillFormPartial } from "tests/e2e/utils/forms/general-forms-filling";
 import { clickSaveButton } from "tests/e2e/utils/forms/save-form-utils";
 import {
@@ -53,6 +54,8 @@ import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const TAGS = [APPLY_FORMS, FULL_REGRESSION];

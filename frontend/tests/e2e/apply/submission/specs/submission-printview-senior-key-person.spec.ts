@@ -22,6 +22,7 @@ import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-sta
 import { chooseFormsForSubmission } from "tests/e2e/utils/forms/choose-forms-for-submission-utils";
 import { addFieldListEntries } from "tests/e2e/utils/forms/field-list-utils";
 import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import {
   fillForm,
   fillFormPartial,
@@ -41,6 +42,8 @@ import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 

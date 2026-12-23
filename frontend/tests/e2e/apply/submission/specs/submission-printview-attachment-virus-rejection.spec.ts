@@ -22,6 +22,7 @@ import {
   verifyVirusScanFailedAndRemoved,
   verifyVirusScanPassedAndUploaded,
 } from "tests/e2e/utils/forms/file-upload-status-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { verifyFormStatusAfterSave } from "tests/e2e/utils/forms/verify-form-status-utils";
 import { getApplicationHistoryActivities } from "tests/e2e/utils/submission/application-history-utils";
 import { loadOpportunityConfig } from "tests/e2e/utils/submission/load-opportunity-config";
@@ -35,6 +36,8 @@ import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const TAGS = [APPLY_FORMS, FULL_REGRESSION];
