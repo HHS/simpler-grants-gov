@@ -52,13 +52,16 @@ const fetchE2eSessionToken = async (
   return json.data.token;
 };
 
+// The user the browser session was created for and its API session token
+export type E2eUserSession = { userId: string; token: string };
+
 export async function authenticateE2eUser(
   page: Page,
   context: BrowserContext,
   isMobile: boolean,
   testUserKey: TestUserKey = "primaryOrgAdmin",
   { sessionDurationSeconds }: { sessionDurationSeconds?: number } = {},
-): Promise<void> {
+): Promise<E2eUserSession> {
   // primaryOrgAdmin is the identity every mutating test shares, so spread it
   // across the seeded pool per worker/shard. Every other key maps to one user.
   const userId =
@@ -76,4 +79,7 @@ export async function authenticateE2eUser(
   await page.waitForTimeout(preNavWait);
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(postNavWait);
+
+  // Lets a test make API calls as the same user the browser is logged in as
+  return { userId, token };
 }

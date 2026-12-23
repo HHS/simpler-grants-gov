@@ -44,3 +44,19 @@ Feature: Saved Opportunities Page
     And the saved opportunity should display an "Individual" tag with the text "Saved by you"
     And the saved opportunity should display a "Closing:" status tag with a date
     And the saved opportunity should display a "Posted:" date
+
+  Scenario: Organization saved opportunities displayed in list
+    Given the user is logged in as an organization user
+    And the user's organization has saved the opportunity "TEST-APPLY-ORG-OT01"
+    When the user navigates directly to the "/saved-opportunities" URL
+    Then no error should be displayed
+    And the organization saved opportunity should be listed
+    And the opportunity should display the organization name as a "Shared with:" tag with the text "Saved by <organization name>"
+    And the opportunity should not display an "Individual" tag
+    When the user filters the list by "Individual"
+    Then the organization saved opportunity should not be listed
+    When the user filters the list by their organization
+    Then the organization saved opportunity should be listed with the organization tag
+    When the user clicks the opportunity title link
+    Then the URL should navigate to the opportunity detail page
+    And the detail page should display the opportunity without errors
