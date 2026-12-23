@@ -257,10 +257,11 @@ runs:
         echo ""
       shell: bash
 
-    # Save the API logs, which include the mock file scanner's timings
+    # Save the API and mock file scanner logs, which include the scan timings
     - name: Save API logs
       if: ${{ always() && inputs.target == 'local' }}
-      run: docker logs -t grants-api > "${{ github.workspace }}/api-logs.txt" 2>&1 || true
+      run: |
+        { docker logs -t grants-api; docker logs -t grants-file-scanner; } > "${{ github.workspace }}/api-logs.txt" 2>&1 || true
       shell: bash
 
     # Overwrite the artifact when a job runs this action twice, such as for

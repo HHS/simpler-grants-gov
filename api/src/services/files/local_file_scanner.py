@@ -42,22 +42,17 @@ TERMINAL_STATUS_PREFIX: dict[FileScanStatus, str] = {
 # which is what we use as the signal that a file is ready to be scanned.
 S3MOCK_METADATA_FILENAME = "objectMetadata.json"
 
-LOCAL_FILE_SCANNER_THREAD_NAME = "local-file-scanner"
-
 
 class _EnvironmentConfig(PydanticBaseEnvConfig):
     """Subset of env vars we need to read in every environment to decide
     whether to even instantiate the rest of the scanner config."""
 
     environment: str | None = Field(default=None, alias="ENVIRONMENT")
-    # The Flask reloader sets this to "true" only in its worker child; the
-    # parent process gets the var unset.
-    werkzeug_run_main: str | None = Field(default=None, alias="WERKZEUG_RUN_MAIN")
 
 
 class LocalFileScannerConfig(PydanticBaseEnvConfig):
     # Required (not defaulted) so a misconfigured local env explodes early
-    # rather than silently spawning (or not spawning) the scanner thread.
+    # rather than silently starting (or not starting) the scanner.
     enable_local_file_scanner: bool = Field(alias="ENABLE_LOCAL_FILE_SCANNER")
     # Path the api container can read s3mock's on-disk store from.
     local_s3_store_path: str = Field(alias="LOCAL_S3_STORE_PATH")
@@ -75,23 +70,21 @@ class LocalFileScannerConfig(PydanticBaseEnvConfig):
     file_scanner_user_id: uuid.UUID = Field(alias="LOCAL_FILE_SCANNER_USER_ID")
 
 
-def setup_local_file_scanner() -> None:
-    """Start a background thread that mocks the s3 virus-scanning lambda.
+def run_local_file_scanner() -> None:
+    """Mock the s3 virus-scanning lambda in the foreground until stopped.
 
-    Runs only when ENVIRONMENT=local, ENABLE_LOCAL_FILE_SCANNER=TRUE, and
-    WERKZEUG_RUN_MAIN=true. The Flask reloader sets that last env var in its
-    worker child only -- gating on it prevents the parent from starting a
-    second copy of the thread.
+    Runs only when ENVIRONMENT=local and ENABLE_LOCAL_FILE_SCANNER=TRUE.
+    Start it with ``flask local-file-scanner run``, as the grants-file-scanner
+    service in docker-compose.yml does.
     """
     env = _EnvironmentConfig()
     if env.environment != "local":
+        logger.info("Local file scanner only runs when ENVIRONMENT=local")
         return
 
     config = LocalFileScannerConfig()
     if not config.enable_local_file_scanner:
-        return
-
-    if env.werkzeug_run_main != "true":
+        logger.info("Local file scanner is disabled by ENABLE_LOCAL_FILE_SCANNER")
         return
 
     s3_config = S3Config()
@@ -99,18 +92,8 @@ def setup_local_file_scanner() -> None:
     watch_path = Path(config.local_s3_store_path) / bucket_name
     watch_path.mkdir(parents=True, exist_ok=True)
 
-    logger.info(
-        "Starting local file scanner background thread",
-        extra={"watch_path": watch_path},
-    )
-
-    thread = threading.Thread(
-        target=_run_scanner,
-        args=(watch_path,),
-        name=LOCAL_FILE_SCANNER_THREAD_NAME,
-        daemon=True,
-    )
-    thread.start()
+    logger.info("Starting local file scanner", extra={"watch_path": watch_path})
+    _run_scanner(watch_path)
 
 
 def _run_scanner(watch_path: Path) -> None:

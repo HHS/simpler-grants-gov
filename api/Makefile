@@ -85,8 +85,8 @@ setup-env-override-file:
 build:
 	docker compose build
 
-start: ## Start the API for CI/CD or local Dev work where we don't need OpenSearch Dashboard
-	docker compose up grants-api --detach
+start: ## Start the API and mock file scanner for CI/CD or local Dev work where we don't need OpenSearch Dashboard
+	docker compose up grants-api grants-file-scanner --detach
 
 start-full: ## Start the API including OpenSearch Dashboard
 	docker compose up --detach
