@@ -46,10 +46,9 @@ module "infra_sgg3_config" {
   service_newrelic_mtls_entity_guid = "" # Populate once the New Relic entity for the infra-sgg3 mTLS ALB exists
   api_host_newrelic_entity_guid     = "" # Populate once the New Relic entity for the infra-sgg3 ECS service host exists
 
-  # Sizing carried over from infra-grantee2.
-  instance_desired_instance_count = 2
-  instance_scaling_min_capacity   = 2
-  instance_scaling_max_capacity   = 4
+  instance_desired_instance_count = 1
+  instance_scaling_min_capacity   = 1
+  instance_scaling_max_capacity   = 2
 
   # Single writer, no reader: low-traffic team env (30-day writer avg ~2 ACU, reader unused).
   database_min_capacity   = 0.5

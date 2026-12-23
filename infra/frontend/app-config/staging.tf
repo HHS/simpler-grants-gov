@@ -22,8 +22,7 @@ module "staging_config" {
   instance_scaling_min_capacity   = 2
   instance_memory                 = 2048
   instance_cpu                    = 1024
-  # instance_scaling_max_capacity is 5x the instance_scaling_min_capacity
-  instance_scaling_max_capacity = 10
+  instance_scaling_max_capacity   = 8
 
   service_newrelic_entity_guid      = "NTI0OTgwOXxJTkZSQXxOQXwtMzk5MDMyNzAyMjU0NzE5MzQ4Mw"
   service_host_newrelic_entity_guid = "NTI0OTgwOXxCUk9XU0VSfEFQUExJQ0FUSU9OfDExMjAzNzk0NTc"
