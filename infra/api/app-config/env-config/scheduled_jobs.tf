@@ -305,6 +305,16 @@ locals {
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
     }
+    saved-search-notification = {
+      task_command = ["flask", "task", "saved-search-notification"]
+      # Same schedule and environments as email_notification_opportunity.
+      # Whether it queues anything is controlled by ENABLE_SAVED_SEARCH_NOTIFICATION_QUEUE.
+      schedule_expression = "cron(40 16 * * ? *)"
+      state               = local.email-notification-opportunity-state[var.environment]
+      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
     sam-extracts = {
       task_command = local.sam-extract-args[var.environment]
       # Every day at 8am Eastern Time during DST. 9am during non-DST.

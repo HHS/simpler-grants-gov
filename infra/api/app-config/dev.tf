@@ -69,6 +69,11 @@ module "dev_config" {
     RESET_EMAILS_WITHOUT_SENDING               = "false"
     ENABLE_ORG_SAVED_OPPORTUNITY_NOTIFICATIONS = "true"
 
+    # Saved search emails: legacy in-line send and the new queue both run, so their output can be compared.
+    # See documentation/api/tasks/notifications/email-notification-queue-cutover.md
+    ENABLE_SEARCH_NOTIFICATIONS            = "true"
+    ENABLE_SAVED_SEARCH_NOTIFICATION_QUEUE = "true"
+
     # PDF Generation - Dev overrides
     DOCRAPTOR_TEST_MODE      = "true"
     PDF_GENERATION_USE_MOCKS = "false"
