@@ -75,33 +75,38 @@ model EDIdentifiers {
 }
 
 // =============================================================================
-// NEW POTENTIAL GRANTEE OR NOVICE APPLICANT
+// GENERAL EDUCATION PROVISIONS ACT SECTION 427 ASSURANCE
 // =============================================================================
 
-model EDNoviceApplicant {
-  // Ask N/A as a third answer to 2a, so 2a is required unless N/A is chosen, as the DAT says.
-  /** Check "Yes" if you meet the definition for new potential grantees or novice applicants specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include either definition. One selection is required. */
-  @UI.label("a. Are you either a new potential grantee or novice applicant as defined in the program competition's NIA?")
-  @UI.widget(Rendering.Widget.Radio)
-  answer: EDNoviceApplicantAnswer;
+model EDGepaAssurance {
+  /** I assure that the proposed project complies with the requirements in section 427 of the General Education Provisions Act (20 U.S.C. 1228a). This field is required. Check to select. */
+  @UI.label("I assure that the proposed project complies with the requirements in section 427 of the General Education Provisions Act (20 U.S.C. 1228a). Compliance can be found on the following page(s) of the application")
+  @UI.widget(Rendering.Widget.Checkbox)
+  assured: true;
 
-  /** Enter the number of points you are claiming for your application. This field is required. */
-  @UI.visible(
-    When<Is<EDNoviceApplicant.answer, "eq", EDNoviceApplicantAnswer.yes>>
-  )
-  @Validation.required(
-    When<Is<EDNoviceApplicant.answer, "eq", EDNoviceApplicantAnswer.yes>>
-  )
-  @UI.label("b. If the program competition NIA is giving competitive preference points for a new potential grantee or novice applicant, how many points are you claiming for your application? (the NIA will indicate how many are available)")
-  @minValue(1)
-  @maxValue(99)
-  preferencePoints?: int32;
+  /** Please list the page numbers of the application where the compliance can be found. This field is required. */
+  @UI.label("Page Number(s)")
+  @minLength(1)
+  @maxLength(255)
+  pageNumbers: string;
 }
 
-enum EDNoviceApplicantAnswer {
+// =============================================================================
+// NEW POTENTIAL GRANTEE
+// =============================================================================
+
+model EDNewPotentialGrantee {
+  // Ask N/A as a third answer to 3a, so 3a is required unless N/A is chosen, as the DAT says.
+  /** Check "Yes" if you meet the definition for new potential grantees specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include the definition. One selection is required. */
+  @UI.label("a. Are you a new potential grantee as defined in the program competition’s NIA?")
+  @UI.widget(Rendering.Widget.Radio)
+  answer: EDNewPotentialGranteeAnswer;
+}
+
+enum EDNewPotentialGranteeAnswer {
   yes: "Yes",
   no: "No",
-  notApplicable: "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”",
+  notApplicable: "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”",
 }
 
 // =============================================================================

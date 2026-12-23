@@ -11,8 +11,8 @@ import "./form.tsp";
 using TypeSpec.Xml;
 using SimplerForms;
 
-/** NIFA_Supplemental_Info_1_2-V1.2.xsd */
-namespace XSD.NIFASupplementalInfo12;
+/** NIFA_Supplemental_Info_1_3-V1.3.xsd */
+namespace XSD.NIFASupplementalInfo13;
 
 alias xml = Mappings.Target.grantsGovXml;
 alias yesNo = Mappings.Transforms.Transformation.booleanToYesNo;
@@ -20,15 +20,15 @@ alias F = Forms.NIFASupplementalInfo;
 
 @nsDeclarations
 enum Namespaces {
-  NIFA_Supplemental_Info_1_2: "http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_2-V1.2",
+  NIFA_Supplemental_Info_1_3: "http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_3-V1.3",
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
   att: "http://apply.grants.gov/system/Attachments-V1.0",
 }
 
 @Mapping.for(xml, F.NIFASupplementalInfo)
-@name("NIFA_Supplemental_Info_1_2")
-@ns(Namespaces.NIFA_Supplemental_Info_1_2)
-@GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NIFA_Supplemental_Info_1_2-V1.2.xsd")
+@name("NIFA_Supplemental_Info_1_3")
+@ns(Namespaces.NIFA_Supplemental_Info_1_3)
+@GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NIFA_Supplemental_Info_1_3-V1.3.xsd")
 model Root {
   @name("FundingOpportunity")
   fundingOpportunity: FundingOpportunity;
@@ -59,13 +59,17 @@ model Root {
   @name("KeyWords")
   keyWords: string;
 
+  @Mapping.from(Transform<yesNo, F.NIFASupplementalInfo.researchOfConcern>)
+  @name("ResearchofConcern")
+  researchofConcern: string;
+
   @name("ConflictofInterestList")
   conflictofInterestList?: ConflictofInterestList;
 
-  @attribute @name("FormVersion") formVersion: "1.2";
+  @attribute @name("FormVersion") formVersion: "1.3";
 }
 
-@ns(Namespaces.NIFA_Supplemental_Info_1_2)
+@ns(Namespaces.NIFA_Supplemental_Info_1_3)
 model FundingOpportunity {
   @Mapping.from(
     Path<[F.NIFASupplementalInfo.opportunity, F.NIFAOpportunity.title]>
@@ -80,7 +84,7 @@ model FundingOpportunity {
   fundingOpportunityNumber: string;
 }
 
-@ns(Namespaces.NIFA_Supplemental_Info_1_2)
+@ns(Namespaces.NIFA_Supplemental_Info_1_3)
 model ProgramGroup {
   @Mapping.from(
     Path<[F.NIFASupplementalInfo.opportunity, F.NIFAOpportunity.programName]>
@@ -95,7 +99,7 @@ model ProgramGroup {
   programCode: string;
 }
 
-@ns(Namespaces.NIFA_Supplemental_Info_1_2)
+@ns(Namespaces.NIFA_Supplemental_Info_1_3)
 model SupplementalApplicantType {
   @Mapping.from(
     Transform<yesNo, F.NIFASupplementalApplicantTypes.alaskaNativeServing>
@@ -176,7 +180,7 @@ model SupplementalApplicantType {
   veterinarySchoolorCollege?: string;
 }
 
-@ns(Namespaces.NIFA_Supplemental_Info_1_2)
+@ns(Namespaces.NIFA_Supplemental_Info_1_3)
 model ASAPRecipientInfo {
   @Mapping.from(
     Transform<
@@ -194,7 +198,7 @@ model ASAPRecipientInfo {
   recipientId?: string;
 }
 
-@ns(Namespaces.NIFA_Supplemental_Info_1_2)
+@ns(Namespaces.NIFA_Supplemental_Info_1_3)
 model ConflictofInterestList {
   @Mapping.from(F.NIFASupplementalInfo.conflictOfInterestList)
   @name("AttachedFile")

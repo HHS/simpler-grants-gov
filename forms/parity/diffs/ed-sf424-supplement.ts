@@ -1,17 +1,17 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { BANK_WORDING, emailMinLength } from "./common.ts";
 
-const NOVICE_LABEL =
-  "a. Are you either a new potential grantee or novice applicant as defined in the program competition's NIA?";
+const GRANTEE_LABEL =
+  "a. Are you a new potential grantee as defined in the program competition’s NIA?";
 const NOT_APPLICABLE =
-  "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”";
+  "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”";
 const YES_NO = ["Y: Yes", "N: No"];
 
-/** Item 2's N/A checkbox, which the form asks as a third answer to 2a. */
+/** Item 3's N/A checkbox, which the form asks as a third answer to 3a. */
 const ONE_ANSWER: Recorded = {
   category: "intentional",
   reason:
-    "The DAT asks an N/A checkbox and requires 2a unless it's checked. The form asks N/A as a third answer to 2a, so 2a is required unless N/A is chosen, and the XML mapping writes NotApplicable for N/A and IsNoviceApplicant for Yes or No.",
+    "The DAT asks an N/A checkbox and requires 3a unless it's checked. The form asks N/A as a third answer to 3a, so 3a is required unless N/A is chosen, and the XML mapping writes NotApplicable for N/A and IsNewGrantee for Yes or No.",
 };
 
 /** Integer fields, whose range the DAT gives in its character columns. */
@@ -42,32 +42,42 @@ const LABEL_FOR_YES_NO: Recorded = {
     "The DAT asks a radio group whose options are sentences. The form stores the chosen sentence, and the XML mapping writes the YesNoDataType value with $match.",
 };
 
+/** Item 2's assurance, a checkbox the applicant must check. */
+const MUST_ASSURE: Recorded = {
+  category: "upstream",
+  reason:
+    "The DAT requires checking the section 427 assurance, which sends only Y: Yes, so the plan accepts only Y: Yes. globLib:YesNoDataType also allows N: No.",
+};
+
 export const DIFF: FormDiff = {
   slug: "ed-sf424-supplement",
   xml: "xml-mapping",
   wording: BANK_WORDING,
   dat: {
-    absentFromPlan: { "2-1": ONE_ANSWER },
+    absentFromPlan: { "3-1": ONE_ANSWER },
     differingLabels: {
-      "2-3": { plan: `* ${NOVICE_LABEL}`, source: NOVICE_LABEL, ...ONE_ANSWER },
+      "3-3": {
+        plan: `* ${GRANTEE_LABEL}`,
+        source: GRANTEE_LABEL,
+        ...ONE_ANSWER,
+      },
     },
     differingRules: {
       "1-06/maxLength": { plan: null, source: 100, ...INTEGER_RANGE },
-      "2-3/required": { plan: "yes", source: "no", ...ONE_ANSWER },
-      "2-4/maxLength": { plan: null, source: 99, ...INTEGER_RANGE },
+      "3-3/required": { plan: "yes", source: "no", ...ONE_ANSWER },
     },
     differingHelp: {
-      "2-3": {
-        plan: 'Check "Yes" if you meet the definition for new potential grantees or novice applicants specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include either definition. One selection is required.',
+      "3-3": {
+        plan: 'Check "Yes" if you meet the definition for new potential grantees specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include the definition. One selection is required.',
         source: "One selection is required if N/A is not checked.",
         ...ONE_ANSWER,
       },
-      "3-1": {
+      "4-1": {
         plan: 'Check "Yes" if research activities involving human subjects are planned at any time during the proposed project period, either at the applicant organization or at any other performance site or collaborating institution. Check "Yes" even if the research is exempt from the regulations for the protection of human subjects.',
         source: null,
         ...OPTION_HELP,
       },
-      "3-4": {
+      "4-4": {
         plan: 'Check "Yes" if all the research activities proposed are designated to be exempt from the regulations, and check the exemption numbers that apply. Check "No" if some or all of the planned research activities are covered (not exempt).',
         source: null,
         ...OPTION_HELP,
@@ -81,15 +91,20 @@ export const DIFF: FormDiff = {
         "ProjectDirector/Email",
         "ProjectDirector/AlternateEmail",
       ]),
-      "IsNoviceApplicant/required": {
+      "IsNewGrantee/required": {
         plan: "yes",
         source: "no",
         ...ONE_ANSWER,
       },
-      "IsNoviceApplicant/enumType": {
+      "IsNewGrantee/enumType": {
         plan: null,
         source: "YesNoDataType",
         ...ONE_ANSWER,
+      },
+      "Compliance/enumType": {
+        plan: null,
+        source: "YesNoDataType",
+        ...MUST_ASSURE,
       },
       "SubjecttoBABAA/enumType": {
         plan: null,
@@ -113,7 +128,7 @@ export const DIFF: FormDiff = {
         "contacts.project_director.email",
         "contacts.project_director.alternate_email",
       ]),
-      "novice_applicant.answer/enum": {
+      "new_potential_grantee.answer/enum": {
         plan: ["Y: Yes", "N: No", `no code for ${NOT_APPLICABLE}`],
         source: YES_NO,
         ...ONE_ANSWER,
