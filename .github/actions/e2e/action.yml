@@ -257,6 +257,20 @@ runs:
         echo ""
       shell: bash
 
+    # Save the API logs, which include the mock file scanner's timings
+    - name: Save API logs
+      if: ${{ always() }}
+      run: docker logs -t grants-api > "${{ github.workspace }}/api-logs.txt" 2>&1 || true
+      shell: bash
+
+    - name: Upload API logs
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: api-logs-${{ env.blob_report_name }}
+        path: ${{ github.workspace }}/api-logs.txt
+        retention-days: 7
+
     - name: Verify Blob Report Directory
       if: ${{ inputs.spec_files == '' }}
       working-directory: ./frontend
