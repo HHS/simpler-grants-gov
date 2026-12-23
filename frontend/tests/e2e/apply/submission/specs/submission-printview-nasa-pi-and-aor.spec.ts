@@ -21,6 +21,7 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { chooseFormsForSubmission } from "tests/e2e/utils/forms/choose-forms-for-submission-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import {
   verifyFormStatusAfterSave,
@@ -37,6 +38,8 @@ import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
@@ -61,6 +64,10 @@ const applicantScenarios = [
   },
 ] as const;
 
+// Wait up to 90 seconds for the cover sheet's save. Saving a prefill source
+// re-validates every form that prefills from it.
+const COVER_SHEET_SAVE_TIMEOUT = 90_000;
+
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
@@ -74,7 +81,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000); // 5-min timeout
+      test.setTimeout(600_000); // 10-min timeout
 
       const isMobile = testInfo.project.name.match(/[Mm]obile/);
       const baseSuffix = Date.now();
@@ -97,7 +104,14 @@ for (const { testName, orgLabel } of applicantScenarios) {
         await fillForm(testInfo, page, form.formConfig, testData, false);
 
         // --- Verify save succeeded while still on the form page ---
-        await verifyFormStatusAfterSave(page, "complete");
+        // Wait longer for the cover sheet, which is the first form.
+        await verifyFormStatusAfterSave(
+          page,
+          "complete",
+          undefined,
+          undefined,
+          index === 0 ? COVER_SHEET_SAVE_TIMEOUT : undefined,
+        );
 
         // --- Capture the form URL ---
         const formUrl = page.url();

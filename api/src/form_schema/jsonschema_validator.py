@@ -1,3 +1,5 @@
+import functools
+import json
 import logging
 import typing
 
@@ -113,7 +115,24 @@ def _get_validator(
         For example: if you say a field should be "emaiL" format it'll raise an error if it is
         Format validation is NOT enabled by default in the JSON Schema specification:
         https://python-jsonschema.readthedocs.io/en/stable/faq/#my-schema-specifies-format-validation-why-do-invalid-instances-seem-valid
+
+    Reuse the validator for a schema the process has already checked. ``check_schema`` takes
+    most of the time of a form save, and a form's schema only changes when the form is updated.
     """
+    # jsonschema creates its validator classes dynamically, so mypy types them as type[Any]
+    return _get_cached_validator(
+        json.dumps(json_schema, sort_keys=True), validator_class  # type: ignore[arg-type]
+    )
+
+
+@functools.lru_cache(maxsize=256)
+def _get_cached_validator(
+    json_schema_str: str, validator_class: type[jsonschema.Draft202012Validator]
+) -> jsonschema.Draft202012Validator:
+    """Check the schema and build its validator. ``json_schema_str`` is the schema serialized
+    with sorted keys, so a schema with the same content uses the same entry.
+    """
+    json_schema = json.loads(json_schema_str)
 
     # Validate that the schema passed in is actually valid
     # as an invalid schema can produce unknown results
@@ -123,11 +142,9 @@ def _get_validator(
         logger.exception("Invalid json schema found, cannot validate")
         raise
 
-    validator = validator_class(
+    return validator_class(
         json_schema, format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER
     )
-
-    return validator
 
 
 def validate_json_schema(

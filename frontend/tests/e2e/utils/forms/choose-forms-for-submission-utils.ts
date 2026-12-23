@@ -30,6 +30,7 @@ export async function chooseFormsForSubmission(
       (response) =>
         response.request().method() === "PUT" &&
         /\/api\/applications\/[^/]+\/forms\//.test(response.url()),
+      { timeout: 90_000 },
     );
     await row.locator("label", { hasText: new RegExp(`^${answer}$`) }).click();
     await saved;

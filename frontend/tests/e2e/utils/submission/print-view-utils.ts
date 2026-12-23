@@ -24,42 +24,27 @@ export function buildPrintUrl(formUrl: string): string {
 }
 
 /**
- * Navigates to a pre-built print view URL and waits for the page to settle.
+ * Navigates to a pre-built print view URL and waits for the form to render.
  *
  * Call `buildPrintUrl(formUrl)` first to derive the print URL from a workspace
  * form URL captured before submission.
  *
- * The print view is fully client-rendered after navigation, and WebKit is
- * slower at both network event processing and DOM rendering (same
- * observation already documented in submit-application-utils.ts) - a fixed
- * 3s wait that's enough on Chrome may not be on WebKit. This was the prime
- * suspect for the "widespread webkit flakiness" that led to skipWebkit()
- * being added to these specs; this makes the wait match the browser instead
- * of guessing one number for all of them.
- *
  * @param page     - The Playwright page object.
  * @param printUrl - The print view URL (already transformed via buildPrintUrl).
- * @param waitMs   - Extra ms to wait after load for client-side rendering.
- *                   Defaults to a browser-aware value (3000 on Chrome/Mobile
- *                   Chrome, 9000 on WebKit/Firefox) - pass an explicit value
- *                   to override.
  */
 export async function navigateToPrintView(
   page: Page,
   printUrl: string,
-  waitMs?: number,
 ): Promise<void> {
   await page.goto(printUrl);
   await page.waitForLoadState("domcontentloaded");
-
-  const browserType = page.context().browser()?.browserType().name();
-  const isSlowBrowser = browserType === "webkit" || browserType === "firefox";
-  const resolvedWaitMs = waitMs ?? (isSlowBrowser ? 9000 : 3000);
-
-  if (resolvedWaitMs > 0) {
-    await page.waitForTimeout(resolvedWaitMs);
-  }
   await expect(page).toHaveURL(printUrl);
+
+  // Wait for the print view to render its first field. WebKit and Firefox
+  // render the client-side print view more slowly than Chrome.
+  await expect(
+    page.locator(".apply-form-print-preview > *").first(),
+  ).toBeVisible({ timeout: 30_000 });
 }
 
 /**

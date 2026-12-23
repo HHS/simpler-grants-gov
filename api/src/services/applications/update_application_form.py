@@ -17,10 +17,10 @@ from src.services.applications.application_validation import (
     validate_application_in_progress,
 )
 from src.services.applications.get_application import get_application
+from src.services.applications.prefill_dependent_forms import prefill_dependent_forms
 from src.services.applications.process_application_attachment_changes import (
     process_application_attachment_changes,
 )
-from src.services.applications.revalidate_dependent_forms import revalidate_dependent_forms
 
 logger = logging.getLogger(__name__)
 
@@ -137,9 +137,9 @@ def update_application_form(
     # Always validate because inclusion status affects validation requirements
     warnings = validate_application_form(application_form, ApplicationAction.MODIFY)
 
-    # Rerun pre-population and validation on the forms that prefill from this one
+    # Rerun pre-population on the forms that prefill from this one
     if application_response is not None:
-        revalidate_dependent_forms(application_form)
+        prefill_dependent_forms(application_form)
 
     operation_type = []
     if application_response is not None:
