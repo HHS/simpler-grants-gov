@@ -1,0 +1,16 @@
+# Combine with docker-compose.yml for the frontend E2E tests:
+# COMPOSE_FILE=docker-compose.yml:docker-compose.ci.yml
+# Runs the API with gunicorn, as in deployed environments, so requests from
+# parallel Playwright workers don't share one Python process
+services:
+  grants-api:
+    command:
+      [
+        "gunicorn",
+        "-c",
+        "gunicorn.conf.py",
+        "--bind",
+        "0.0.0.0:8080",
+        "--worker-tmp-dir=/dev/shm",
+        "src.app:create_app()",
+      ]
