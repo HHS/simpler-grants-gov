@@ -25,6 +25,10 @@ namespace Forms.NEHInstitutionalProfile;
   ombNumber: "3136-0134",
   expirationDate: "2027-10-31",
 })
+@Sgg.sync(#{
+  instructions: "538fd63e-3193-49d7-a29a-841e167e12de",
+  xml: "mapping",
+})
 @example(Examples.smallMuseum, #{ title: "First application to NEH" })
 @example(Examples.university, #{ title: "Returning applicant" })
 model NEHInstitutionalProfile {
