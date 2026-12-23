@@ -65,7 +65,7 @@ const applicantScenarios = [
 ] as const;
 
 // Wait up to 90 seconds for the cover sheet's save. Saving a prefill source
-// re-validates every form that prefills from it.
+// pre-populates every form that prefills from it.
 const COVER_SHEET_SAVE_TIMEOUT = 90_000;
 
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
