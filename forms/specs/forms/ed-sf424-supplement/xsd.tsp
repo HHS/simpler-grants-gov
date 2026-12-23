@@ -12,8 +12,8 @@ import "./form.tsp";
 using TypeSpec.Xml;
 using SimplerForms;
 
-/** ED_SF424_Supplement_4_0-V4.0.xsd */
-namespace XSD.EDSF424Supplement40;
+/** ED_SF424_Supplement_4_1-V4.1.xsd */
+namespace XSD.EDSF424Supplement41;
 
 alias xml = Mappings.Target.grantsGovXml;
 alias yesNo = Mappings.Transforms.Transformation.booleanToYesNo;
@@ -24,16 +24,16 @@ alias Babaa = Forms.EDSF424Supplement.EDBabaaApplicability;
 
 @nsDeclarations
 enum Namespaces {
-  ED_SF424_Supplement_4_0: "http://apply.grants.gov/forms/ED_SF424_Supplement_4_0-V4.0",
+  ED_SF424_Supplement_4_1: "http://apply.grants.gov/forms/ED_SF424_Supplement_4_1-V4.1",
   att: "http://apply.grants.gov/system/Attachments-V1.0",
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
   glob: "http://apply.grants.gov/system/Global-V1.0",
 }
 
 @Mapping.for(xml, F.EDSF424Supplement)
-@name("ED_SF424_Supplement_4_0")
-@ns(Namespaces.ED_SF424_Supplement_4_0)
-@GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/ED_SF424_Supplement_4_0-V4.0.xsd")
+@name("ED_SF424_Supplement_4_1")
+@ns(Namespaces.ED_SF424_Supplement_4_1)
+@GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/ED_SF424_Supplement_4_1-V4.1.xsd")
 model Root {
   @Mapping.from(
     Path<[F.EDSF424Supplement.contacts, F.EDContacts.projectDirector]>
@@ -57,18 +57,39 @@ model Root {
   @name("DistrictID")
   districtID?: string;
 
-  // 2a's N/A answer writes NotApplicable; Yes or No writes IsNoviceApplicant instead.
+  @Mapping.from(
+    Transform<
+      yesNo,
+      Path<[F.EDSF424Supplement.gepaAssurance, F.EDGepaAssurance.assured]>
+    >
+  )
+  @name("Compliance")
+  compliance: string;
+
+  @Mapping.from(
+    Path<[F.EDSF424Supplement.gepaAssurance, F.EDGepaAssurance.pageNumbers]>
+  )
+  @name("CompliancePages")
+  compliancePages: string;
+
+  // 3a's N/A answer writes NotApplicable; Yes or No writes IsNewGrantee instead.
   @Mapping.from(
     Lookup<
-      Path<[F.EDSF424Supplement.noviceApplicant, F.EDNoviceApplicant.answer]>,
+      Path<[
+        F.EDSF424Supplement.newPotentialGrantee,
+        F.EDNewPotentialGrantee.answer
+      ]>,
       In = #{
-        `N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”`: "Y: Yes",
+        `N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”`: "Y: Yes",
       }
     >,
     When<Is<
-      Path<[F.EDSF424Supplement.noviceApplicant, F.EDNoviceApplicant.answer]>,
+      Path<[
+        F.EDSF424Supplement.newPotentialGrantee,
+        F.EDNewPotentialGrantee.answer
+      ]>,
       "eq",
-      F.EDNoviceApplicantAnswer.notApplicable
+      F.EDNewPotentialGranteeAnswer.notApplicable
     >>
   )
   @name("NotApplicable")
@@ -76,32 +97,23 @@ model Root {
 
   @Mapping.from(
     Lookup<
-      Path<[F.EDSF424Supplement.noviceApplicant, F.EDNoviceApplicant.answer]>,
+      Path<[
+        F.EDSF424Supplement.newPotentialGrantee,
+        F.EDNewPotentialGrantee.answer
+      ]>,
       In = #{ Yes: "Y: Yes", No: "N: No" }
     >,
     When<Not<Is<
-      Path<[F.EDSF424Supplement.noviceApplicant, F.EDNoviceApplicant.answer]>,
+      Path<[
+        F.EDSF424Supplement.newPotentialGrantee,
+        F.EDNewPotentialGrantee.answer
+      ]>,
       "eq",
-      F.EDNoviceApplicantAnswer.notApplicable
+      F.EDNewPotentialGranteeAnswer.notApplicable
     >>>
   )
-  @name("IsNoviceApplicant")
-  isNoviceApplicant?: string;
-
-  // DAT 2-4: blank unless 2a is Yes.
-  @Mapping.from(
-    Path<[
-      F.EDSF424Supplement.noviceApplicant,
-      F.EDNoviceApplicant.preferencePoints
-    ]>,
-    When<Is<
-      Path<[F.EDSF424Supplement.noviceApplicant, F.EDNoviceApplicant.answer]>,
-      "eq",
-      F.EDNoviceApplicantAnswer.yes
-    >>
-  )
-  @name("NIAPreferencePoints")
-  niaPreferencePoints?: int32;
+  @name("IsNewGrantee")
+  isNewGrantee?: string;
 
   @Mapping.from(
     Transform<
@@ -116,7 +128,7 @@ model Root {
   @name("IsHumanResearch")
   isHumanResearch: string;
 
-  // DAT 3-4: blank unless 3a is Yes.
+  // DAT 4-4: blank unless 4a is Yes.
   @Mapping.from(
     Transform<
       yesNo,
@@ -308,11 +320,11 @@ model Root {
   @name("PageNumbers")
   pageNumbers?: string;
 
-  @attribute @name("FormVersion") formVersion: "4.0";
+  @attribute @name("FormVersion") formVersion: "4.1";
 }
 
-/** `ED_SF424_Supplement_4_0_ProjectDirector_DataType` */
-@ns(Namespaces.ED_SF424_Supplement_4_0)
+/** `ED_SF424_Supplement_4_1_ProjectDirector_DataType` */
+@ns(Namespaces.ED_SF424_Supplement_4_1)
 model ProjectDirector {
   @Mapping.from(F.EDProjectDirector.name)
   @name("Name")

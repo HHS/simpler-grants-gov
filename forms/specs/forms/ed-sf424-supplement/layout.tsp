@@ -45,21 +45,27 @@ model EDSF424SupplementLayout {
     @UI.flatten identifiers: EDSF424Supplement.identifiers;
   };
 
-  /** For NIA’s that include a definition of “New Potential Grantee” or “Novice Applicant,” complete the following: */
-  @UI.label("2. New Potential Grantee or Novice Applicant")
-  @UI.field(EDSF424Supplement.noviceApplicant)
-  noviceApplicant: {
-    answer: EDNoviceApplicant.answer;
-    preferencePoints: EDNoviceApplicant.preferencePoints;
+  @UI.label("2. General Education Provision Act Section 427 Assurance")
+  @UI.field(EDSF424Supplement.gepaAssurance)
+  gepaAssurance: {
+    assured: EDGepaAssurance.assured;
+    pageNumbers: EDGepaAssurance.pageNumbers;
   };
 
-  @UI.label("3. Human Subjects Research")
+  /** For NIA’s that include a definition of “New Potential Grantee,” complete the following: */
+  @UI.label("3. New Potential Grantee")
+  @UI.field(EDSF424Supplement.newPotentialGrantee)
+  newPotentialGrantee: {
+    answer: EDNewPotentialGrantee.answer;
+  };
+
+  @UI.label("4. Human Subjects Research")
   @UI.field(EDSF424Supplement.compliance)
   compliance: {
     @UI.flatten humanSubjects: EDCompliance.humanSubjects;
   };
 
-  @UI.label("4. Infrastructure Programs and Build America, Buy America Act Applicability")
+  @UI.label("5. Infrastructure Programs and Build America, Buy America Act Applicability")
   babaa: {
     @UI.flatten babaa: EDSF424Supplement.babaa;
   };

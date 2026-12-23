@@ -21,6 +21,7 @@ const landGrant: NIFASupplementalInfo = #{
     asapRecipientId: "1234567",
   },
   keywords: "soil health, cover crops, nitrogen",
+  researchOfConcern: false,
 };
 
 /** A nonprofit without an ASAP ID. */
@@ -36,4 +37,5 @@ const nonprofit: NIFASupplementalInfo = #{
     hasAsapId: false,
   },
   keywords: "food security, urban agriculture",
+  researchOfConcern: false,
 };

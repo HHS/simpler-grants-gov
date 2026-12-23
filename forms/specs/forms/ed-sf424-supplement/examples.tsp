@@ -16,16 +16,14 @@ const director = #{
   email: "maria.chen@example.edu",
 };
 
-/** A novice applicant whose research is all exempt, subject to BABAA. */
+/** A new potential grantee whose research is all exempt, subject to BABAA. */
 const exemptResearch: EDSF424Supplement = #{
   contacts: #{
     projectDirector: #{ ...director, alternateEmail: "mchen@example.org" },
   },
   identifiers: #{ opeId: "00123400" },
-  noviceApplicant: #{
-    answer: EDNoviceApplicantAnswer.yes,
-    preferencePoints: 5,
-  },
+  gepaAssurance: #{ assured: true, pageNumbers: "8-9" },
+  newPotentialGrantee: #{ answer: EDNewPotentialGranteeAnswer.yes },
   compliance: #{
     humanSubjects: #{
       involved: true,
@@ -43,6 +41,7 @@ const exemptResearch: EDSF424Supplement = #{
 /** Only the answers the form requires. */
 const minimal: EDSF424Supplement = #{
   contacts: #{ projectDirector: director },
-  noviceApplicant: #{ answer: EDNoviceApplicantAnswer.notApplicable },
+  gepaAssurance: #{ assured: true, pageNumbers: "5" },
+  newPotentialGrantee: #{ answer: EDNewPotentialGranteeAnswer.notApplicable },
   compliance: #{ humanSubjects: #{ involved: false } },
 };

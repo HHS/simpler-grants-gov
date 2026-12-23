@@ -47,7 +47,12 @@ model NIFASupplementalInfoLayout {
     keywords: NIFASupplementalInfo.keywords;
   };
 
-  @UI.label("8. Conflict of Interest List")
+  @UI.label("8. Research of Concern")
+  researchOfConcern: {
+    researchOfConcern: NIFASupplementalInfo.researchOfConcern;
+  };
+
+  @UI.label("9. Conflict of Interest List")
   conflictOfInterest: {
     conflictOfInterestList: NIFASupplementalInfo.conflictOfInterestList;
   };

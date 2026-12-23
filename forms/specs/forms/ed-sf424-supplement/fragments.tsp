@@ -24,7 +24,7 @@ model EDProjectDirector {
   /** Enter the Project Director's name. First and last name are required. */
   name: Questions.People.PersonName;
 
-  /** Enter Project Director Level of Effort (percentage of time devoted to grant). This field is required. */
+  /** Enter Project Director Level of Effort (percentage of time devoted to grant). */
   @UI.label("Project Director Level of Effort (percentage of time devoted to grant)")
   @minValue(0)
   @maxValue(100)
@@ -33,7 +33,7 @@ model EDProjectDirector {
   /** Enter the Project Director's office address. A US ZIP code needs all nine digits. */
   address: Questions.Types.AddressZipPlusFour;
 
-  /** Project Director phone number, including area code. This field is required. */
+  /** Project Director phone number, including area code. */
   @UI.label("Phone Number (give area code)")
   phone: Questions.People.PersonPhoneNumber;
 
@@ -41,7 +41,7 @@ model EDProjectDirector {
   @UI.label("Fax Number (give area code)")
   fax?: Questions.People.PersonFaxNumber;
 
-  /** Project Director email address. This field is required. */
+  /** Project Director email address. */
   @UI.label("Email Address")
   email: Questions.People.PersonEmail;
 
@@ -75,33 +75,38 @@ model EDIdentifiers {
 }
 
 // =============================================================================
-// NEW POTENTIAL GRANTEE OR NOVICE APPLICANT
+// GENERAL EDUCATION PROVISIONS ACT SECTION 427 ASSURANCE
 // =============================================================================
 
-model EDNoviceApplicant {
-  // Ask N/A as a third answer to 2a, so 2a is required unless N/A is chosen, as the DAT says.
-  /** Check "Yes" if you meet the definition for new potential grantees or novice applicants specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include either definition. One selection is required. */
-  @UI.label("a. Are you either a new potential grantee or novice applicant as defined in the program competition's NIA?")
-  @UI.widget(Rendering.Widget.Radio)
-  answer: EDNoviceApplicantAnswer;
+model EDGepaAssurance {
+  /** I assure that the proposed project complies with the requirements in section 427 of the General Education Provisions Act (20 U.S.C. 1228a). Check to select. */
+  @UI.label("I assure that the proposed project complies with the requirements in section 427 of the General Education Provisions Act (20 U.S.C. 1228a). Compliance can be found on the following page(s) of the application")
+  @UI.widget(Rendering.Widget.Checkbox)
+  assured: true;
 
-  /** Enter the number of points you are claiming for your application. This field is required. */
-  @UI.visible(
-    When<Is<EDNoviceApplicant.answer, "eq", EDNoviceApplicantAnswer.yes>>
-  )
-  @Validation.required(
-    When<Is<EDNoviceApplicant.answer, "eq", EDNoviceApplicantAnswer.yes>>
-  )
-  @UI.label("b. If the program competition NIA is giving competitive preference points for a new potential grantee or novice applicant, how many points are you claiming for your application? (the NIA will indicate how many are available)")
-  @minValue(1)
-  @maxValue(99)
-  preferencePoints?: int32;
+  /** Please list the page numbers of the application where the compliance can be found. */
+  @UI.label("Page Number(s)")
+  @minLength(1)
+  @maxLength(255)
+  pageNumbers: string;
 }
 
-enum EDNoviceApplicantAnswer {
+// =============================================================================
+// NEW POTENTIAL GRANTEE
+// =============================================================================
+
+model EDNewPotentialGrantee {
+  // Ask N/A as a third answer to 3a, so 3a is required unless N/A is chosen, as the DAT says.
+  /** Check "Yes" if you meet the definition for new potential grantees specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include the definition. */
+  @UI.label("a. Are you a new potential grantee as defined in the program competition’s NIA?")
+  @UI.widget(Rendering.Widget.Radio)
+  answer: EDNewPotentialGranteeAnswer;
+}
+
+enum EDNewPotentialGranteeAnswer {
   yes: "Yes",
   no: "No",
-  notApplicable: "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition of either “New Potential Grantee” or “Novice Applicant.”",
+  notApplicable: "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”",
 }
 
 // =============================================================================
@@ -202,7 +207,6 @@ model EDExemptions {
 // =============================================================================
 
 model EDBabaa {
-  /** One selection is required. */
   @UI.label("If the competition Notice Inviting Applications (NIA) in section III. 4. “Other” states that the program under which this application is submitted is subject to the Build America, Buy America Act (Pub. L. 117-58) (BABAA) domestic sourcing requirements, complete the following")
   @UI.widget(Rendering.Widget.Radio)
   applicability?: EDBabaaApplicability;
