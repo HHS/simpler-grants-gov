@@ -28839,7 +28839,7 @@ const daysLeftGather = (domainResults, dayBuckets) => {
     const daysResults = {};
     Object.keys(domainResults).forEach((domain) => {
         const result = domainResults[domain];
-        let priorDays = -1;
+        let priorDays = Number.NEGATIVE_INFINITY;
         dayBuckets
             .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? -1 : 1))
             .values()
@@ -28847,10 +28847,9 @@ const daysLeftGather = (domainResults, dayBuckets) => {
             if (!daysResults[days]) {
                 daysResults[days] = [];
             }
-            console.log("check", priorDays, result.latestResult?.expireDaysLeft, days);
             if (result.inUse &&
-                result.latestResult?.expireDaysLeft <= days &&
-                result.latestResult?.expireDaysLeft > priorDays) {
+                result.inUse?.expireDaysLeft <= days &&
+                result.inUse?.expireDaysLeft > priorDays) {
                 daysResults[days].push(result);
             }
             priorDays = days;
@@ -28871,13 +28870,13 @@ const reportByDays = (domainResults) => {
             info("\tNone");
         }
         results.forEach((domainResult) => {
-            const formattedDays = domainResult.latestResult?.expireDaysLeft
+            const formattedDays = domainResult.inUse?.expireDaysLeft
                 .toString()
                 .padStart(3, " ");
-            if (domainResult.latestResult?.expireDaysLeft <= 5) {
+            if (domainResult.inUse?.expireDaysLeft <= 5) {
                 setFailed(`\t${formattedDays} days: ${domainResult.domainName}`);
             }
-            else if (domainResult.latestResult?.expireDaysLeft <= 14) {
+            else if (domainResult.inUse?.expireDaysLeft <= 14) {
                 warning(`\t${formattedDays} days: ${domainResult.domainName}`);
             }
             else {
