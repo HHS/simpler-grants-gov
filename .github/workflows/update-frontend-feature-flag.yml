@@ -12,6 +12,7 @@ on:
         # Enforced by bin/check-frontend-feature-flag-options in CI.
         options:
           - feature-apply-form-prototype-off
+          - feature-enable-cms-pages
           - feature-enable-external-collaborators
           - feature-feature-flag-admin-off
           - feature-maintenance-banner-enabled
