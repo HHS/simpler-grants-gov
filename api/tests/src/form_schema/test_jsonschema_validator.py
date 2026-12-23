@@ -1,4 +1,5 @@
 import uuid
+from unittest import mock
 
 import jsonschema
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from src.api.response import ValidationErrorDetail
 from src.constants.lookup_constants import FormType
 from src.db.models.competition_models import Form
+from src.form_schema import jsonschema_validator
 from src.form_schema.jsonschema_validator import validate_json_schema, validate_json_schema_for_form
 
 # Form with a fairly simple JsonSchema
@@ -339,4 +341,47 @@ def test_validate_json_schema_title_ignored_outside_table_validator():
             message="'total_cost' is a required property",
             field="$.construction.total_cost",
         )
+    ]
+
+
+def test_validate_json_schema_checks_each_schema_once(monkeypatch):
+    check_schema = mock.Mock(wraps=jsonschema_validator.OUR_VALIDATOR.check_schema)
+    monkeypatch.setattr(jsonschema_validator.OUR_VALIDATOR, "check_schema", check_schema)
+    jsonschema_validator._get_cached_validator.cache_clear()
+    schema = {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}
+
+    first = validate_json_schema({}, schema)
+    second = validate_json_schema({}, {**schema})
+    validate_json_schema({}, {**schema, "required": []})
+
+    assert (
+        first
+        == second
+        == [
+            ValidationErrorDetail(
+                message="'name' is a required property", type="required", field="$.name"
+            )
+        ]
+    )
+    assert check_schema.call_count == 2
+
+
+def test_validate_json_schema_returns_errors_in_schema_order():
+    jsonschema_validator._get_cached_validator.cache_clear()
+    schema = {
+        "type": "object",
+        "required": ["zip_code", "applicant_name"],
+        "properties": {
+            "zip_code": {"type": "string", "maxLength": 5},
+            "applicant_name": {"type": "string"},
+            "budget": {"type": "number"},
+        },
+    }
+
+    errors = validate_json_schema({"zip_code": "1234567", "budget": "abc"}, schema)
+
+    assert [(error.type, error.field) for error in errors] == [
+        ("required", "$.applicant_name"),
+        ("maxLength", "$.zip_code"),
+        ("type", "$.budget"),
     ]
