@@ -134,7 +134,7 @@ test.describe("post-sign-in redirect page", () => {
         });
         expect(response.status(), path).toBe(200);
         expect(response.headers()["cache-control"], path).toBe(
-          "no-store, must-revalidate",
+          "no-store, must-revalidate, max-age=0",
         );
         expect(response.headers()["x-robots-tag"], path).toBeUndefined();
       }
@@ -152,7 +152,7 @@ test.describe("print pages", () => {
         { headers: { "X-SGG-Internal-Token": "cache-header-test" } },
       );
       expect(response.headers()["cache-control"]).toBe(
-        "no-store, must-revalidate",
+        "no-store, must-revalidate, max-age=0",
       );
     },
   );
