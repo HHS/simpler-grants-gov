@@ -1,0 +1,154 @@
+{
+  "root": {
+    "applicant": {
+      "organization": {
+        "name": {
+          "$get": "applicant.organization.name"
+        }
+      }
+    },
+    "project": {
+      "title": {
+        "$get": "project.title"
+      }
+    },
+    "contacts": {
+      "project_director": {
+        "name": {
+          "prefix": {
+            "$get": "contacts.project_director.name.prefix"
+          },
+          "first_name": {
+            "$get": "contacts.project_director.name.first_name"
+          },
+          "middle_name": {
+            "$get": "contacts.project_director.name.middle_name"
+          },
+          "last_name": {
+            "$get": "contacts.project_director.name.last_name"
+          },
+          "suffix": {
+            "$get": "contacts.project_director.name.suffix"
+          }
+        },
+        "title": {
+          "$get": "contacts.project_director.title"
+        },
+        "organization": {
+          "name": {
+            "$get": "contacts.project_director.organization.name"
+          },
+          "department": {
+            "$get": "contacts.project_director.organization.department"
+          },
+          "division": {
+            "$get": "contacts.project_director.organization.division"
+          }
+        },
+        "address": {
+          "street1": {
+            "$get": "contacts.project_director.address.street1"
+          },
+          "street2": {
+            "$get": "contacts.project_director.address.street2"
+          },
+          "city": {
+            "$get": "contacts.project_director.address.city"
+          },
+          "county": {
+            "$get": "contacts.project_director.address.county"
+          },
+          "state": {
+            "$get": "contacts.project_director.address.state"
+          },
+          "province": {
+            "$get": "contacts.project_director.address.province"
+          },
+          "country": {
+            "$get": "contacts.project_director.address.country"
+          },
+          "zip_code": {
+            "$get": "contacts.project_director.address.zip_code"
+          }
+        },
+        "phone": {
+          "$get": "contacts.project_director.phone"
+        },
+        "fax": {
+          "$get": "contacts.project_director.fax"
+        },
+        "email": {
+          "$get": "contacts.project_director.email"
+        }
+      },
+      "authorized_representative": {
+        "name": {
+          "prefix": {
+            "$get": "contacts.authorized_representative.name.prefix"
+          },
+          "first_name": {
+            "$get": "contacts.authorized_representative.name.first_name"
+          },
+          "middle_name": {
+            "$get": "contacts.authorized_representative.name.middle_name"
+          },
+          "last_name": {
+            "$get": "contacts.authorized_representative.name.last_name"
+          },
+          "suffix": {
+            "$get": "contacts.authorized_representative.name.suffix"
+          }
+        },
+        "title": {
+          "$get": "contacts.authorized_representative.title"
+        },
+        "organization": {
+          "name": {
+            "$get": "contacts.authorized_representative.organization.name"
+          },
+          "department": {
+            "$get": "contacts.authorized_representative.organization.department"
+          },
+          "division": {
+            "$get": "contacts.authorized_representative.organization.division"
+          }
+        },
+        "address": {
+          "street1": {
+            "$get": "contacts.authorized_representative.address.street1"
+          },
+          "street2": {
+            "$get": "contacts.authorized_representative.address.street2"
+          },
+          "city": {
+            "$get": "contacts.authorized_representative.address.city"
+          },
+          "county": {
+            "$get": "contacts.authorized_representative.address.county"
+          },
+          "state": {
+            "$get": "contacts.authorized_representative.address.state"
+          },
+          "province": {
+            "$get": "contacts.authorized_representative.address.province"
+          },
+          "country": {
+            "$get": "contacts.authorized_representative.address.country"
+          },
+          "zip_code": {
+            "$get": "contacts.authorized_representative.address.zip_code"
+          }
+        },
+        "phone": {
+          "$get": "contacts.authorized_representative.phone"
+        },
+        "fax": {
+          "$get": "contacts.authorized_representative.fax"
+        },
+        "email": {
+          "$get": "contacts.authorized_representative.email"
+        }
+      }
+    }
+  }
+}

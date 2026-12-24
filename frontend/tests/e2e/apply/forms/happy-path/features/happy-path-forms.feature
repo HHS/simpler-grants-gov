@@ -64,6 +64,10 @@ Feature: Apply - Application Form Happy Path
       | PHS 398 Research Plan              |
       | PHS 398 Research Training Program Plan |
       | PHS 398 Career Development Award Supplemental Form |
+      | Research & Related Personal Data |
+      | Research And Related Other Project Information |
+      | SBIR/STTR Information |
+      | NASA Other Project Information |
       | Attachments                        |
       | SF-424 Individual (Generated)      |
       | Assurances as to Labor Standards (Generated) |

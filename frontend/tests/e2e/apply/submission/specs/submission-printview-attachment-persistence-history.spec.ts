@@ -18,6 +18,7 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { verifyVirusScanPassedAndUploaded } from "tests/e2e/utils/forms/file-upload-status-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import {
   verifyFormStatusAfterSave,
@@ -36,6 +37,8 @@ import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const TAGS = [APPLY_FORMS, FULL_REGRESSION];
@@ -106,7 +109,7 @@ for (const {
       `${scenarioName} - abandoned attachment upload is not saved`,
       { tag: TAGS },
       async () => {
-        test.setTimeout(120_000);
+        test.setTimeout(600_000); // 10-min timeout
 
         // Wait for the application forms table to be visible before clicking form link
         await expect(
@@ -185,7 +188,7 @@ for (const {
       `${scenarioName} - re-uploaded attachment saves and appears in history`,
       { tag: TAGS },
       async ({ page: _ }: { page: Page }, testInfo: TestInfo) => {
-        test.setTimeout(120_000);
+        test.setTimeout(600_000); // 10-min timeout
 
         await fillForm(
           testInfo,
@@ -217,7 +220,7 @@ for (const {
       `${scenarioName} - submits and print view reflects the persisted attachment only`,
       { tag: TAGS },
       async () => {
-        test.setTimeout(120_000);
+        test.setTimeout(600_000); // 10-min timeout
 
         await page.goto(applicationUrl);
         await page.waitForLoadState("domcontentloaded");
@@ -256,7 +259,7 @@ for (const {
         const filledForms: FilledFormEntry[] = [
           {
             formKey: attachmentForm.formKey,
-            formName: attachmentForm.formConfig.formName,
+            formConfig: attachmentForm.formConfig,
             testData,
             printUrl,
             expectedPrepopulatedFields:

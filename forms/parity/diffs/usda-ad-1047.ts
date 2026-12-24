@@ -1,16 +1,8 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { FORWARD_POPULATED } from "./attestation.ts";
-import { SHARED_HELP } from "./common.ts";
+import { coverSheetFlag } from "./attestation.ts";
+import { PREFILLED_HELP, REQUIRED_NOTE_HELP, SHARED_HELP } from "./common.ts";
 
-const COVER_SHEET = "Pre-populated from the Application cover sheet.";
 const REQUIRED = " This field is required.";
-
-/** Help for an answer Grants.gov copies from the SF-424, pinned word for word. */
-const forwardPopulated = (plan: string, required: boolean): Pinned => ({
-  ...FORWARD_POPULATED,
-  plan,
-  source: required ? COVER_SHEET + REQUIRED : COVER_SHEET,
-});
 
 const submitted: Pinned = {
   ...SHARED_HELP,
@@ -22,18 +14,54 @@ export const DIFF: FormDiff = {
   slug: "usda-ad-1047",
   dat: {
     differingHelp: {
-      "3-1": forwardPopulated(
-        "Enter the legal name of the organization.",
-        true,
-      ),
-      "4-2": forwardPopulated("Enter the prefix.", false),
-      "4-3": forwardPopulated("Enter the first name.", true),
-      "4-4": forwardPopulated("Enter the middle name.", false),
-      "4-5": forwardPopulated("Enter the last name.", true),
-      "4-6": forwardPopulated("Enter the suffix.", false),
-      "4-7": forwardPopulated("Enter the position title.", true),
+      "3-1": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
+        source:
+          "Pre-populated from the Application cover sheet. This field is required.",
+      },
+      "3-2": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Enter the PR/Award Number or Project Name.",
+        source:
+          "Enter the PR/Award Number or Project Name. This field is required.",
+      },
+      "4-2": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix.",
+        source: "Pre-populated from the Application cover sheet.",
+      },
+      "4-3": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name.",
+        source:
+          "Pre-populated from the Application cover sheet. This field is required.",
+      },
+      "4-4": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name.",
+        source: "Pre-populated from the Application cover sheet.",
+      },
+      "4-5": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name.",
+        source:
+          "Pre-populated from the Application cover sheet. This field is required.",
+      },
+      "4-6": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix.",
+        source: "Pre-populated from the Application cover sheet.",
+      },
+      "4-7": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.",
+        source:
+          "Pre-populated from the Application cover sheet. This field is required.",
+      },
       "5-1": submitted,
       "5-2": submitted,
     },
   },
+  ...coverSheetFlag,
 };

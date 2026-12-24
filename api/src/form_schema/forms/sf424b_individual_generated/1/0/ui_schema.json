@@ -23,12 +23,33 @@
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/title",
-          "label": "Title"
+          "label": "Title",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/organization_name",
-          "label": "Applicant Name"
+          "label": "Applicant Name",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",

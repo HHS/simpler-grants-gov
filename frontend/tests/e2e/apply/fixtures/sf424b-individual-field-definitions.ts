@@ -22,6 +22,7 @@ export const fieldDefinitionsSf424BIndividual: FormFillFieldDefinitions = {
 export const SF424B_INDIVIDUAL_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Assurances for Non-Construction Programs (SF-424B Individual)",
+  omb: { ombNumber: "4040-0007", expirationDate: "07/31/2028" },
   fields: fieldDefinitionsSf424BIndividual,
 } as const;
 

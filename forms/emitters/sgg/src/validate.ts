@@ -5,9 +5,10 @@ import {
   type ModelProperty,
   type Program,
 } from "@typespec/compiler";
-import { formIdentities, xmlTransformGaps } from "form-library-xml";
+import { formIdentities } from "form-library-xml";
 import { readBlock } from "simpler-forms";
 
+import { checkCommonModel } from "./common-model.js";
 import { reportDiagnostic, stateKeys } from "./lib.js";
 import { modelSync } from "./model.js";
 
@@ -31,10 +32,11 @@ function dateOnly(program: Program, property: ModelProperty): boolean {
 /**
  * `@Sgg.sync` installs a form, so it belongs on a model with `@Meta.form`, and that form
  * needs the Grants.gov identity the API registers it under. A form installed with XML
- * transform rules needs rules that write its whole XSD. Read from the state map rather
+ * uses the XML mapping: form-library-xml doesn't write transform rules. Read from the state map rather
  * than `allBlocks`, because a model that is neither a question nor a form is not a block.
  */
 export function $onValidate(program: Program): void {
+  checkCommonModel(program);
   for (const bindings of [stateKeys.prePopulation, stateKeys.postPopulation])
     for (const [target, rule] of program.stateMap(bindings)) {
       const property = target as ModelProperty;
@@ -74,15 +76,11 @@ export function $onValidate(program: Program): void {
       });
     const { instructions, xml } = modelSync(program, model)!;
     // The default format, so plain `@Sgg.sync` is checked too.
-    const gaps = xml === "transform" ? xmlTransformGaps(program, model) : [];
-    if (gaps.length)
+    if (xml === "transform")
       reportDiagnostic(program, {
-        code: "sync-xml-transform-incomplete",
+        code: "sync-xml-transform-removed",
         target: model,
-        format: {
-          name: model.name,
-          elements: gaps.map((g) => `${g.element} (${g.reason})`).join(", "),
-        },
+        format: { name: model.name },
       });
     if (instructions !== undefined && !UUID.test(instructions))
       reportDiagnostic(program, {

@@ -74,63 +74,55 @@ They emit `gg_pre_population` and `gg_post_population` in the rule schema.
 Population runs only in the API.
 Set read-only and requiredness separately. A field can have one population rule.
 
-## Formulas
+## Calculations
 
-simpler-forms' `@Formula` decorators calculate an answer from others. This emitter writes
-each one as a `gg_pre_population` rule, so the API fills those answers in before it
-validates.
+simpler-forms' `@Populate.value` calculates an answer from others. This emitter writes each
+calculation as the API's `expression` rule in `gg_pre_population`, so the API fills those
+answers in before it validates. The expression is the calculation's `$`-JSON, and `result`
+sets how the API writes the number:
 
-| Formula                               | API rule                                                |
-| ------------------------------------- | ------------------------------------------------------- |
-| `@Formula.sum(sources...)`            | `sum_monetary` with `fields`                            |
-| `@Formula.subtract(from, amounts...)` | `subtract_monetary`, `from` minus the rest              |
-| `@Formula.percentOf(amount, percent)` | `multiply_by_percentage` with `amount` and `percentage` |
-
-simpler-forms checks each formula's paths, that a block reads blocks, and that formulas
-don't read each other in a loop. A source is a field, or a tuple of fields where each is a
-field of the one before it, and a list in the path means every item:
+| Answer's type                           | `result`  | Written as         |
+| --------------------------------------- | --------- | ------------------ |
+| Money: `@Meta.tag(Catalogue.Tag.money)` | `money`   | `"50.00"`          |
+| An integer, such as `int32`             | `integer` | `5`                |
+| Any other number                        | `number`  | `2.5`              |
+| Anything else                           | (none)    | The value as it is |
 
 ```tsp
 model CostRow {
   total?: Money;
   nonAllowable?: Money;
 
-  @Formula.subtract(CostRow.total, CostRow.nonAllowable)
+  @Populate.value(Subtract<CostRow.total, [CostRow.nonAllowable]>)
   allowable?: Money;
 }
 
 model Budget {
   lines?: CostRow[];
 
-  // Each field of the block totals the same field in every line.
-  @Formula.sum(Budget.lines)
-  lineTotals?: CostRow;
-
-  @Formula.sum([Budget.lines, CostRow.allowable])
+  @Populate.value(Sum<Each<Budget.lines, CostRow.allowable>>)
   allowableTotal?: Money;
 }
 ```
 
 ```json
-"lineTotals": {
-  "total": { "gg_pre_population": { "rule": "sum_monetary", "fields": ["lines[*].total"] } },
-  "allowable": { "gg_pre_population": { "rule": "subtract_monetary", "fields": ["@THIS.total", "@THIS.nonAllowable"], "order": 2 } }
+"lines": {
+  "gg_type": "array",
+  "allowable": {
+    "gg_pre_population": {
+      "rule": "expression",
+      "result": "money",
+      "expression": { "$subtract": { "value": { "$get": "total" }, "minus": [{ "$get": "non_allowable" }] } }
+    }
+  }
 }
 ```
 
-- **Paths:** A source's first field is on the formula's own model, read as
-  `@THIS.<path>` (or by its plain path at the form's root), so each copy of the model reads
-  its own data. Or it's on a model that contains this one, read by absolute path from the
-  nearest place that model has.
-- **Blocks:** When the answer is a block, `sum` and `subtract` work field by field, through
-  nested blocks. They skip the fields the block calculates itself, which are then worked
-  out from the totals. The sources are read by absolute path, so the block can't be inside
-  a list.
-- **Order:** A formula that reads another formula has an `order` one higher than the
-  highest order it reads, so the API writes a total of totals last.
-- **Types:** Formulas calculate money: fields whose type has
-  `@Meta.tag(Catalogue.Tag.money)`. `percentOf` takes a whole-number percentage.
-- **Errors:** A shape the API has no rule for is `sgg/unsupported-formula`, e.g. a sum of
-  counts, a percentage of every item of a list, or a block with a field that isn't money. A
-  formula on an answer with `@Sgg.prePopulate` or `@Sgg.postPopulate` is
-  `sgg/conflicting-formula`.
+- **Paths:** In a list item, paths are read from the item, and `$$INPUT.` paths from the
+  whole form. Elsewhere, paths are read from the form's root, so each copy of a model reads
+  its own data.
+- **Order:** A calculation that reads another calculation has an `order` one higher than
+  the highest order it reads, so the API writes a total of totals last.
+- **Errors:** A calculation on an attachment, or in a stage the API doesn't run, is
+  `sgg/unsupported-formula`. A calculation on an answer with `@Sgg.prePopulate` or
+  `@Sgg.postPopulate` is `sgg/conflicting-formula`.

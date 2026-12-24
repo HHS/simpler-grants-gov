@@ -33,9 +33,12 @@ model Site {
 
   /** Enter the Congressional District in the format: 2 character State Abbreviation - 3 character District Number. Examples: CA-005, MD-all, US-all, 00-000. Required if the site is in the United States. */
   @UI.label("Project/Performance Site Congressional District")
-  @Validation.requiredWhenPath(
-    "address.country",
-    Questions.Types.CountryCode.USA
+  @Validation.required(
+    When<Is<
+      Path<[Site.address, Questions.Types.AddressZipPlusFour.country]>,
+      "eq",
+      Questions.Types.CountryCode.USA
+    >>
   )
   congressionalDistrict?: CongressionalDistrict;
 }

@@ -1,0 +1,45 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "transform absent value",
+      "input": {},
+      "expression": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": { "$get": "agreed" }
+        }
+      }
+    },
+    {
+      "name": "transform null value",
+      "input": { "agreed": null },
+      "expression": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": { "$get": "agreed" }
+        }
+      }
+    },
+    {
+      "name": "transform empty string value",
+      "input": { "agreed": "" },
+      "expression": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": { "$get": "agreed" }
+        }
+      }
+    },
+    {
+      "name": "transform empty list value",
+      "input": { "agreed": [] },
+      "expression": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": { "$get": "agreed" }
+        }
+      }
+    }
+  ]
+}

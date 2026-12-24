@@ -94,19 +94,21 @@ export async function verifyFormStatusOnApplication(
  * @param alertErrors Optional override for the alert banner error list. Defaults to expectedErrors.
  *   Use when a form's alert-level errors differ from its inline field errors (e.g. array-level
  *   validation errors that appear in the alert but have no corresponding inline element).
+ * @param alertTimeout Milliseconds to wait for the save alert when status is "complete".
  */
 export async function verifyFormStatusAfterSave(
   page: Page,
   status: FormStatus,
   expectedErrors?: FieldError[],
   alertErrors?: FieldError[],
+  alertTimeout = 30000,
 ): Promise<void> {
   if (status === "complete") {
     const alert = page.getByTestId("alert");
     // Use a generous timeout: Webkit renders the save-confirmation alert more
     // slowly than Chrome/Firefox, and the Playwright default (5000ms) is
     // insufficient on some CI runners.
-    await expect(alert).toBeVisible({ timeout: 30000 });
+    await expect(alert).toBeVisible({ timeout: alertTimeout });
     await expect(alert.locator(".usa-alert__heading")).toContainText(
       FORM_DEFAULTS.formSavedHeading,
       { timeout: 15000 },

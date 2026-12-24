@@ -23,6 +23,10 @@ model RRKeyPersonProfile {
   @UI.label("Title")
   title?: Questions.People.PersonTitle;
 
+  department?: Questions.Organizations.OrgDepartment;
+  organizationName?: Questions.Organizations.OrgName;
+  division?: Questions.Organizations.OrgDivision;
+
   /** Enter the person's complete address. */
   @UI.label("Address")
   address: Questions.People.PersonAddress;
@@ -39,16 +43,15 @@ model RRKeyPersonProfile {
   @UI.label("Email")
   email: Questions.People.PersonEmail;
 
-  organizationName?: Questions.Organizations.OrgName;
-  department?: Questions.Organizations.OrgDepartment;
-  division?: Questions.Organizations.OrgDivision;
   credential?: Questions.Research.Credential;
   projectRole: RRProjectRole;
 
-  @UI.enabledWhenAny(
-    RRKeyPersonProfile.projectRole,
-    RRProjectRole.otherProfessional,
-    RRProjectRole.otherSpecify
+  @UI.enabled(
+    When<Is<
+      RRKeyPersonProfile.projectRole,
+      "in",
+      [RRProjectRole.otherProfessional, RRProjectRole.otherSpecify]
+    >>
   )
   otherProjectRoleCategory?: Questions.Research.OtherProjectRoleCategory;
 

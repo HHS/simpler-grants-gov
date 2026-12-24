@@ -1,6 +1,5 @@
 import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
-import { FORWARD_POPULATED } from "./attestation.ts";
-import { SHARED_HELP } from "./common.ts";
+import { PREFILLED_HELP, SHARED_HELP } from "./common.ts";
 
 // Differences the SF-424B and SF-424D assurances share. Every variant asks the same four
 // fields, so each form's record only pins its own DAT's field numbers and wording.
@@ -19,6 +18,13 @@ const DAT_REQUIRED: Recorded = {
     "The DAT requires this field, but the XSD makes it optional. The form follows the DAT.",
 };
 
+/** The hidden field that makes the title and organization read-only. */
+const COVER_SHEET_FLAG: Recorded = {
+  category: "intentional",
+  reason:
+    "Prefill sets this hidden field to true when the cover sheet has the applicant's legal name, which makes the title and organization read-only. The XML leaves it out.",
+};
+
 const requiredByDat: Pinned = { ...DAT_REQUIRED, plan: "yes", source: "no" };
 
 /** The DAT's field numbers and help for the four fields, in DAT order. */
@@ -30,21 +36,21 @@ export interface AssuranceFields {
 }
 
 const POSTED = "Completed by Grants.gov upon submission.";
+const PREFILLED_TITLE =
+  "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.";
+const PREFILLED_ORGANIZATION =
+  "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.";
 
 /**
  * The recorded differences of one assurances form.
  *
- * `copied` is whether Grants.gov copies the title and organization from the SF-424, which
- * every variant but SF-424B Individual does. `formVersionIdentifier` is whether its XSD
- * requires `glob:FormVersionIdentifier`.
+ * `formVersionIdentifier` is whether its XSD requires `glob:FormVersionIdentifier`.
  */
 export function assuranceDiff(
   slug: string,
   fields: AssuranceFields,
-  plan: { title: string; organization: string },
-  options: { copied: boolean; formVersionIdentifier: boolean },
+  options: { formVersionIdentifier: boolean },
 ): FormDiff {
-  const answered = options.copied ? FORWARD_POPULATED : SHARED_HELP;
   const fixed = options.formVersionIdentifier
     ? { absentFromPlan: { FormVersionIdentifier: FORM_VERSION_IDENTIFIER } }
     : {};
@@ -59,13 +65,13 @@ export function assuranceDiff(
           source: fields.signature[1],
         },
         [fields.title[0]]: {
-          ...answered,
-          plan: plan.title,
+          ...PREFILLED_HELP,
+          plan: PREFILLED_TITLE,
           source: fields.title[1],
         },
         [fields.organization[0]]: {
-          ...answered,
-          plan: plan.organization,
+          ...PREFILLED_HELP,
+          plan: PREFILLED_ORGANIZATION,
           source: fields.organization[1],
         },
         [fields.date[0]]: {
@@ -83,5 +89,11 @@ export function assuranceDiff(
       },
     },
     xmlMappingVsXsd: fixed,
+    jsonSchema: {
+      absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+    },
+    xmlMappingVsJsonSchema: {
+      absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+    },
   };
 }

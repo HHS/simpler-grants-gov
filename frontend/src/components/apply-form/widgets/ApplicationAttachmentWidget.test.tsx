@@ -644,6 +644,27 @@ describe("ApplicationAttachmentWidget", () => {
     expect(getSimplerFileInputProps().describedByIds).toEqual([]);
   });
 
+  it("omits an inactive upload on Save and restores it if re-enabled before Save", () => {
+    const upload = (disabled: boolean) => (
+      <form aria-label="Project">
+        <ApplicationAttachmentWidget
+          {...defaultProps}
+          value={existingAttachment.application_attachment_id}
+          disabled={disabled}
+        />
+      </form>
+    );
+    const { rerender } = render(upload(true));
+    const savedId = () =>
+      new FormData(screen.getByRole<HTMLFormElement>("form")).get(
+        defaultProps.id,
+      );
+
+    expect(savedId()).toBeNull();
+    rerender(upload(false));
+    expect(savedId()).toBe(existingAttachment.application_attachment_id);
+  });
+
   it("passes disabled and readOnly through to the file input", () => {
     render(
       <ApplicationAttachmentWidget

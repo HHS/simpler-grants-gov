@@ -5,7 +5,9 @@ import { ApplicationHistoryCardProps } from "src/app/[locale]/(base)/workspace/a
 import { ApplicationDetailsCardProps } from "src/app/[locale]/(base)/workspace/applications/[applicationId]/_components/InformationCard";
 import {
   ApiRequestError,
+  ForbiddenError,
   MissingAuthError,
+  NetworkError,
   parseErrorStatus,
   UnauthorizedError,
 } from "src/errors";
@@ -25,6 +27,7 @@ import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
+import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 
 export const dynamic = "force-dynamic";
 
@@ -78,16 +81,28 @@ async function ApplicationLandingPage({ params }: ApplicationLandingPageProps) {
       return <TopLevelError />;
     }
     opportunity = opportunityResponse.data;
-  } catch (e) {
-    if (e instanceof MissingAuthError || e instanceof UnauthorizedError) {
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
       return <UnauthenticatedMessage />;
     }
-    if (parseErrorStatus(e as ApiRequestError) === 404) {
+    if (error instanceof ForbiddenError) {
+      return <UnauthorizedMessage />;
+    }
+    if (parseErrorStatus(error as ApiRequestError) === 404) {
       logger.error(
-        { err: e, applicationId },
+        { err: error, applicationId },
         "Error retrieving application details",
       );
       notFound();
+    }
+    if (!(error instanceof ApiRequestError || error instanceof NetworkError)) {
+      logger.error(
+        { err: error, applicationId },
+        "Error retrieving application details",
+      );
     }
     return <TopLevelError />;
   }

@@ -39,7 +39,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the legal name of the applicant that will undertake the assistance activity. This field is required.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
           "constraints": "minLength 1, maxLength 60",
           "pre_populated": "SF-424 (field 08-a), SF-424 Short (05a-1), SF-424 Mandatory (07a-1), R&R SF-424 (05-2)",
           "json_path": "applicant_organization_name",

@@ -51,17 +51,24 @@ model ResearchApplication {
 
   // A prior award's identifier, not SF-424's federal entity identifier.
   /** For a renewal, continuation, or revision, enter the assigned federal identifier, even if this submission is a correction. */
-  @Validation.requiredWhen(
-    ResearchApplication.applicationType,
-    ResearchApplicationType.Renewal
-  )
-  @Validation.requiredWhen(
-    ResearchApplication.applicationType,
-    ResearchApplicationType.Continuation
-  )
-  @Validation.requiredWhen(
-    ResearchApplication.applicationType,
-    ResearchApplicationType.Revision
+  @Validation.required(
+    When<Or<[
+      Is<
+        ResearchApplication.applicationType,
+        "eq",
+        ResearchApplicationType.Revision
+      >,
+      Is<
+        ResearchApplication.applicationType,
+        "eq",
+        ResearchApplicationType.Continuation
+      >,
+      Is<
+        ResearchApplication.applicationType,
+        "eq",
+        ResearchApplicationType.Renewal
+      >
+    ]>>
   )
   federalIdentifier?: Questions.Applications.FederalId;
 
@@ -73,9 +80,12 @@ model ResearchApplication {
 
   /** If you are changing or correcting a previously submitted application, enter its Grants.gov tracking ID. */
   @UI.label("Previous Grants.gov Tracking ID")
-  @Validation.requiredWhen(
-    ResearchApplication.submissionType,
-    ResearchSubmissionType.Corrected
+  @Validation.required(
+    When<Is<
+      ResearchApplication.submissionType,
+      "eq",
+      ResearchSubmissionType.Corrected
+    >>
   )
   @minLength(13)
   @maxLength(15)
@@ -88,7 +98,10 @@ model ResearchApplication {
   revision?: ResearchRevision;
   otherAgencies: ResearchOtherAgencies;
 
-  @Validation.requiredPathWhen("date", "status", ResearchStateReviewStatus.Yes)
+  @Validation.required(
+    ResearchStateReview.date,
+    When<Is<ResearchStateReview.status, "eq", ResearchStateReviewStatus.Yes>>
+  )
   stateReview: ResearchStateReview;
 }
 
@@ -111,8 +124,10 @@ model ResearchRevision {
 
   /** Explain the revision if you selected E, Other. */
   @UI.label("Other Revision Explanation")
-  @UI.enabledWhen(ResearchRevision.type, ResearchRevisionCode.E)
-  @Validation.requiredWhen(ResearchRevision.type, ResearchRevisionCode.E)
+  @UI.enabled(When<Is<ResearchRevision.type, "eq", ResearchRevisionCode.E>>)
+  @Validation.required(
+    When<Is<ResearchRevision.type, "eq", ResearchRevisionCode.E>>
+  )
   @minLength(1)
   @maxLength(45)
   otherSpecify?: string;
@@ -126,8 +141,8 @@ model ResearchOtherAgencies {
 
   /** Enter the name of the other agency. */
   @UI.label("Which other agencies?")
-  @UI.enabledWhen(ResearchOtherAgencies.submitted, true)
-  @Validation.requiredWhen(ResearchOtherAgencies.submitted, true)
+  @UI.enabled(When<Is<ResearchOtherAgencies.submitted, "eq", true>>)
+  @Validation.required(When<Is<ResearchOtherAgencies.submitted, "eq", true>>)
   @minLength(1)
   @maxLength(20)
   explanation?: string;
@@ -141,7 +156,9 @@ model ResearchStateReview {
 
   /** Enter the date you submitted the application to the state for review. */
   @UI.label("Date Submitted for State Review")
-  @UI.enabledWhen(ResearchStateReview.status, ResearchStateReviewStatus.Yes)
+  @UI.enabled(
+    When<Is<ResearchStateReview.status, "eq", ResearchStateReviewStatus.Yes>>
+  )
   date?: plainDate;
 }
 
@@ -185,22 +202,31 @@ model ResearchApplicantType {
   code: Questions.Organizations.ApplicantType;
 
   @UI.label("Other Applicant Type")
-  @UI.enabledWhen(
-    ResearchApplicantType.code,
-    Questions.Organizations.ApplicantType.X
+  @UI.enabled(
+    When<Is<
+      ResearchApplicantType.code,
+      "eq",
+      Questions.Organizations.ApplicantType.X
+    >>
   )
-  @Validation.requiredWhen(
-    ResearchApplicantType.code,
-    Questions.Organizations.ApplicantType.X
+  @Validation.required(
+    When<Is<
+      ResearchApplicantType.code,
+      "eq",
+      Questions.Organizations.ApplicantType.X
+    >>
   )
   @minLength(1)
   @maxLength(50)
   otherSpecify?: string;
 
   @UI.label("Small Business Organization Type")
-  @UI.enabledWhen(
-    ResearchApplicantType.code,
-    Questions.Organizations.ApplicantType.R
+  @UI.enabled(
+    When<Is<
+      ResearchApplicantType.code,
+      "eq",
+      Questions.Organizations.ApplicantType.R
+    >>
   )
   smallBusiness?: ResearchSmallBusiness;
 }
@@ -236,10 +262,11 @@ model ResearchTimeline {
 // =============================================================================
 
 model ResearchContacts {
-  @Validation.requiredPaths("title", "email")
+  @Validation.required(ResearchContact.email)
+  @Validation.required(ResearchContact.title)
   authorizedRepresentative: ResearchContact;
 
-  @Validation.requiredPaths("email")
+  @Validation.required(ResearchContact.email)
   projectDirector: ResearchContact;
 
   pointOfContact: ResearchContactPerson;

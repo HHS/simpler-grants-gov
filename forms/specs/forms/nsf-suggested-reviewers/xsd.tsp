@@ -21,13 +21,13 @@ enum Namespaces {
 @name("NSF_SuggestedReviewers")
 @ns(Namespaces.NSF_SuggestedReviewers)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NSF_SuggestedReviewers-V1.1.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
-  @Mapping.from(grantsGovXml, Form.suggestedReviewers)
+  @Mapping.from(Form.suggestedReviewers)
   @name("SuggestedReviewers")
   suggestedReviewers?: string;
 
-  @Mapping.from(grantsGovXml, Form.reviewersNotToInclude)
+  @Mapping.from(Form.reviewersNotToInclude)
   @name("ReviewersNotToInclude")
   reviewersNotToInclude?: string;
 

@@ -27,34 +27,36 @@ enum Namespaces {
 @name("FRA")
 @ns(Namespaces.FRA)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/FRA-V1.0.xsd")
-@Mapping.from(grantsGovXml, FRAF30)
+@Mapping.for(grantsGovXml, FRAF30)
 model Root {
-  @Mapping.from(grantsGovXml, Mapping.Item<FRAF30.placesOfPerformance, 0>)
+  @Mapping.from(Item<FRAF30.placesOfPerformance, 0>)
   @name("PlaceofPerformance1")
   placeofPerformance1?: string;
 
-  @Mapping.from(grantsGovXml, Mapping.Item<FRAF30.placesOfPerformance, 1>)
+  @Mapping.from(Item<FRAF30.placesOfPerformance, 1>)
   @name("PlaceofPerformance2")
   placeofPerformance2?: string;
 
-  @Mapping.from(grantsGovXml, Mapping.Item<FRAF30.placesOfPerformance, 2>)
+  @Mapping.from(Item<FRAF30.placesOfPerformance, 2>)
   @name("PlaceofPerformance3")
   placeofPerformance3?: string;
 
-  @Mapping.from(grantsGovXml, FRAF30.workplacesNotIdentified)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, FRAF30.workplacesNotIdentified>
+  )
   @name("WorkplacesNotIdentified")
   workplacesNotIdentified?: string;
 
-  @Mapping.from(grantsGovXml, FRAF30.exceedsLobbyingThreshold)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, FRAF30.exceedsLobbyingThreshold>
+  )
   @name("CheckExceeding")
   checkExceeding?: string;
 
   @name("AuthorizedRepresentative")
   authorizedRepresentative: AuthorizedRepresentative;
 
-  @Mapping.from(grantsGovXml, Signer.dateSigned)
+  @Mapping.from(Path<[FRAF30.signer, Signer.dateSigned]>)
   @name("DateSigned")
   dateSigned: plainDate;
 
@@ -64,11 +66,11 @@ model Root {
 // A wrapper with no field of its own: its elements read from the form's root.
 @ns(Namespaces.FRA)
 model AuthorizedRepresentative {
-  @Mapping.from(grantsGovXml, Signer.signature)
+  @Mapping.from(Path<[FRAF30.signer, Signer.signature]>)
   @name("Signature")
   signature: string;
 
-  @Mapping.from(grantsGovXml, Signer.nameAndTitle)
+  @Mapping.from(Path<[FRAF30.signer, Signer.nameAndTitle]>)
   @name("NameandTitle")
   nameandTitle: string;
 }

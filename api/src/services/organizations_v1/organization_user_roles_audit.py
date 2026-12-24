@@ -75,6 +75,9 @@ def record_permission_update(
     application_id: UUID | None = None,
     roles_added: Iterable[UUID] = (),
     roles_removed: Iterable[UUID] = (),
+    role_names: dict[UUID, str] | None = None,
+    previous_value: bool | None = None,
+    new_value: bool | None = None,
 ) -> None:
     """Send a permission_update custom event to New Relic."""
     record_custom_event(
@@ -89,8 +92,17 @@ def record_permission_update(
             # New Relic event attributes can't be lists, so role IDs are comma-separated
             "roles_added": _joined_ids(roles_added),
             "roles_removed": _joined_ids(roles_removed),
+            # Names in the same order as the IDs, so the dashboard can show them
+            "roles_added_names": _joined_names(roles_added, role_names or {}),
+            "roles_removed_names": _joined_names(roles_removed, role_names or {}),
+            # Only set for single value fields like is_external
+            "previous_value": previous_value,
+            "new_value": new_value,
             "result": "success",
-            "correlation_id": _get_request_id(),
+            # request_id matches the audit rows, correlation_id matches the user's
+            # browser session so the event can be found next to the frontend logs
+            "request_id": _get_request_id(),
+            "correlation_id": _get_correlation_id(),
         },
     )
 
@@ -102,5 +114,16 @@ def _get_request_id() -> str | None:
     return getattr(flask.g, "internal_request_id", None)
 
 
+def _get_correlation_id() -> str | None:
+    # None outside a request, or for direct API calls that don't send one
+    if not flask.has_request_context():
+        return None
+    return getattr(flask.g, "correlation_id", None)
+
+
 def _joined_ids(ids: Iterable[UUID]) -> str:
     return ",".join(sorted(str(id_) for id_ in ids))
+
+
+def _joined_names(ids: Iterable[UUID], role_names: dict[UUID, str]) -> str:
+    return ",".join(role_names.get(id_, "") for id_ in sorted(ids, key=str))

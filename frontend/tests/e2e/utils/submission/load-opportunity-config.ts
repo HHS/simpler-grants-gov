@@ -39,11 +39,19 @@ import {
 import { KEY_CONTACTS_FORM_CONFIG } from "tests/e2e/apply/fixtures/key-contacts-field-definitions";
 import { LABOR_STANDARDS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/labor-standards-data";
 import { LABOR_STANDARDS_FORM_CONFIG } from "tests/e2e/apply/fixtures/labor-standards-field-definitions";
-import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
+import { NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-other-project-information-data";
+import { NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-other-project-information-field-definitions";
+import {
+  NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA,
+  NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
 import { NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-field-definitions";
-import { NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-key-person-expanded-data";
+import {
+  NSF_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
+  NSF_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/nsf-key-person-expanded-data";
 import { NSF_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-key-person-expanded-field-definitions";
 import { NSF_SUGGESTED_REVIEWERS_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-suggested-reviewers-data";
 import { NSF_SUGGESTED_REVIEWERS_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-suggested-reviewers-field-definitions";
@@ -59,6 +67,10 @@ import { PHS_RESEARCH_PLAN_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-rese
 import { PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-training-data";
 import { PHS_RESEARCH_TRAINING_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-research-training-field-definitions";
 import {
+  PREFILL_SF424_COVER_SHEET_DATA,
+  PREFILL_SF424_R_R_COVER_SHEET_DATA,
+} from "tests/e2e/apply/fixtures/prefill-opportunities-data";
+import {
   PROJECT_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/project-abstract-data";
@@ -66,6 +78,7 @@ import { PROJECT_ABSTRACT_FORM_CONFIG } from "tests/e2e/apply/fixtures/project-a
 import {
   PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA,
+  PROJECT_ABSTRACT_SUMMARY_PREFILL_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/project-abstract-summary-data";
 import { PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG } from "tests/e2e/apply/fixtures/project-abstract-summary-field-definitions";
 import {
@@ -78,10 +91,25 @@ import {
   PPSL_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/project-performance-site-location-data";
 import { PPSL_FORM_CONFIG } from "tests/e2e/apply/fixtures/project-performance-site-location-field-definitions";
-import { RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-data";
-import { RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
+import {
+  RR_KEY_PERSON_GENERATED_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-key-person-data";
+import {
+  RR_KEY_PERSON_EXPANDED_GENERATED_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-key-person-expanded-data";
 import { RR_KEY_PERSON_EXPANDED_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-expanded-field-definitions";
 import { RR_KEY_PERSON_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-key-person-field-definitions";
+import { RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/rr-other-project-information-data";
+import { RR_OTHER_PROJECT_INFO_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-other-project-information-field-definitions";
+import {
+  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA,
+} from "tests/e2e/apply/fixtures/rr-personal-data-data";
+import { RR_PERSONAL_DATA_FORM_CONFIG } from "tests/e2e/apply/fixtures/rr-personal-data-field-definitions";
+import { SBIR_STTR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/sbir-sttr-information-data";
+import { SBIR_STTR_FORM_CONFIG } from "tests/e2e/apply/fixtures/sbir-sttr-information-field-definitions";
 import {
   SF424_GENERATED_OPPORTUNITY_DATA,
   SF424_OPPORTUNITY_DATA,
@@ -152,7 +180,11 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA,
   NSF_SUGGESTED_REVIEWERS_OPPORTUNITY_DATA,
+  NASA_OTHER_PROJECT_INFORMATION_OPPORTUNITY_DATA,
   NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_OTHER_PROJECT_INFO_GENERATED_OPPORTUNITY_DATA,
+  SBIR_STTR_GENERATED_OPPORTUNITY_DATA,
   PPSL_OPPORTUNITY_DATA,
   PPSL_GENERATED_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA,
@@ -199,6 +231,16 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   GRANTSGOV_LOBBYING_GENERATED_OPPORTUNITY_DATA,
   CD511_OPPORTUNITY_DATA,
   CD511_GENERATED_OPPORTUNITY_DATA,
+  // List each prefill opportunity's cover sheet before its other forms. Specs fill the forms
+  // in this order, and prefill copies the cover sheet's answers into the forms after it.
+  PREFILL_SF424_COVER_SHEET_DATA,
+  PROJECT_ABSTRACT_SUMMARY_PREFILL_OPPORTUNITY_DATA,
+  PREFILL_SF424_R_R_COVER_SHEET_DATA,
+  NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_PREFILL_OPPORTUNITY_DATA,
+  RR_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+  NSF_KEY_PERSON_EXPANDED_PREFILL_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA,
 ];
 
 /**
@@ -213,7 +255,12 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   keyContactsGenerated: KEY_CONTACTS_FORM_CONFIG,
   nsfDeviationAuthorization: NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG,
   nsfSuggestedReviewers: NSF_SUGGESTED_REVIEWERS_FORM_CONFIG,
+  nasaOtherProjectInformationGenerated:
+    NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG,
   nasaPIAndAORGenerated: NASA_PI_AND_AOR_FORM_CONFIG,
+  rrPersonalDataGenerated: RR_PERSONAL_DATA_FORM_CONFIG,
+  rrOtherInfoGenerated: RR_OTHER_PROJECT_INFO_FORM_CONFIG,
+  sbirSttrGenerated: SBIR_STTR_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,
@@ -319,6 +366,9 @@ export function loadOpportunityConfig(
       expectedPrepopulatedFields: entry.expectedPrepopulatedFields,
       userEnteredFieldTestIds,
       submissionFields: entry.submissionFields,
+      expectedSectionHeading: entry.expectedSectionHeading,
+      prefilledFields: entry.prefilledFields,
+      skippedFields: entry.skippedFields,
     };
   });
 
@@ -328,4 +378,28 @@ export function loadOpportunityConfig(
     opportunityUrl: `/opportunity/${opportunityId}`,
     forms,
   };
+}
+
+/**
+ * Resolves a prefill opportunity with only its cover sheet and the form with `formKey`, in
+ * that order. Specs fill the cover sheet first, then check the answers that prefill copies
+ * into the form.
+ *
+ * @throws if the opportunity has no form with the given formKey
+ */
+export function loadPrefillOpportunityConfig(
+  opportunityNumber: string,
+  formKey: string,
+): ResolvedPrintViewOpportunityConfig {
+  const opportunityConfig = loadOpportunityConfig(opportunityNumber);
+  const [coverSheet] = opportunityConfig.forms;
+  const form = opportunityConfig.forms.find(
+    (candidate) => candidate.formKey === formKey,
+  );
+  if (!form) {
+    throw new Error(
+      `Prefill opportunity "${opportunityNumber}" has no form with formKey "${formKey}".`,
+    );
+  }
+  return { ...opportunityConfig, forms: [coverSheet, form] };
 }

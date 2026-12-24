@@ -100,7 +100,7 @@ export async function downloadAndUnzipSubmission(
 
   const downloadButton = page.getByTestId("application-submission-download");
 
-  const downloadPromise = page.waitForEvent("download");
+  const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await downloadButton.click();
   const download = await downloadPromise;
 

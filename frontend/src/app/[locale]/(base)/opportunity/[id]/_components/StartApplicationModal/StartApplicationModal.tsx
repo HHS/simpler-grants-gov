@@ -117,9 +117,14 @@ export const StartApplicationModal = ({
         const { applicationId } = data;
         return router.push(`/workspace/applications/${applicationId}`);
       })
-      .catch((error) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        if (error.cause === "401") {
+      .catch((error: unknown) => {
+        const cause = error instanceof Error ? error.cause : undefined;
+        if (
+          typeof cause === "object" &&
+          cause !== null &&
+          "status" in cause &&
+          cause.status === 401
+        ) {
           setError(t("loggedOut"));
         } else {
           setError(t("error"));

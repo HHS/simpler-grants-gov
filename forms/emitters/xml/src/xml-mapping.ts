@@ -3,6 +3,7 @@ import type {
   Model,
   ModelProperty,
   Program,
+  Type,
 } from "@typespec/compiler";
 import { getNs, isAttribute } from "@typespec/xml";
 
@@ -14,55 +15,49 @@ import {
   type XmlMapping,
 } from "./runtime/format.js";
 import {
-  mappedFromRoot,
+  jsonPropertyName,
+  mappingDocument,
   modelProperties,
-  propMappedFrom,
+  type MappingDocument,
   type PropertyCasing,
 } from "./simpler-forms.js";
 import {
+  declaredNamespaces,
   elementKey,
-  jsonPath,
   type MappingContext,
   type ReadScope,
 } from "./xml-mapping/context.js";
+import { sourceField, type Source } from "./xml-mapping/source.js";
 import {
-  applyMappingDecorators,
-  otherwiseSource,
-  skipWhenUnanswered,
-} from "./xml-mapping/decorators.js";
-import {
-  findMappedSource,
-  withSelection,
-  type MappedSource,
-} from "./xml-mapping/fields.js";
-import {
+  isAttachment,
   literalValue,
   typeShape,
-  valueElement,
   type TypeShape,
 } from "./xml-mapping/types.js";
-import { declaredNamespaces } from "./xml-transform.js";
+import {
+  fieldPath,
+  OutOfScope,
+  rewriteCondition,
+  rewriteValue,
+  Unwritable,
+  word,
+} from "./xml-mapping/words.js";
 
 /**
  * `form`'s XML mapping in `mapping`, or undefined if no XSD TypeSpec model names `form` with
- * `@Mapping.from`.
+ * `@Mapping.for`.
  *
- * The mapping is the XSD TypeSpec model, walked in its declared order, which is the XSD's
- * sequence:
+ * simpler-forms' `mappingDocument` reads each element's `@Mapping.from`. This walks the XSD
+ * TypeSpec model beside that document, in its declared order, which is the XSD's sequence:
  *
- *   - an element with `@Mapping.from` reads the field it names, found among the fields of
- *     the one its parent reads, with a path relative to the response or, in a list, the item;
- *   - a list of elements is an `$each` over the field it reads, and a list of values (or of
- *     attachments) an `$each` whose items are the values themselves (`.`);
- *   - an element with no `@Mapping.from` whose own elements read fields is a wrapper: a key
- *     with its elements under it, reading from the same field as its parent;
- *   - an element whose type is a `@GrantsGov.attachment` scalar is an `$attachment`;
- *   - `@Mapping.transform` wraps the value in a `$transform`, with its `params`;
+ *   - attributes come first, since they go in the element's start tag;
  *   - a literal-typed `@Xml.attribute` or element is a `$const`, and an element whose own
- *     elements are all fixed is a wrapper of them.
- *
- * Unlike `xmlTransform`'s rules, nothing is left out: every element the form fills is in the
- * mapping, wherever it sits.
+ *     elements are all fixed is a wrapper of them;
+ *   - an optional element with a fixed element inside is written only when its field is
+ *     answered;
+ *   - an element whose type is a `@GrantsGov.attachment` scalar is an `$attachment`;
+ *   - a list of values is an `$each` whose items are the values themselves (`.`);
+ *   - each value is rewritten in `xml-mapping.json`'s words (`xml-mapping/words.ts`).
  */
 export function xmlMapping(
   program: Program,
@@ -70,8 +65,10 @@ export function xmlMapping(
   mapping: EnumMember,
   casing: PropertyCasing,
 ): XmlMapping | undefined {
-  const root = mappedFromRoot(program, form, mapping);
-  if (!root) return undefined;
+  const name = (prop: ModelProperty) => jsonPropertyName(program, prop, casing);
+  // simpler-forms' `$onValidate` reports the document's diagnostics.
+  const { root, document } = mappingDocument(program, form, mapping, { name });
+  if (!root || !document) return undefined;
   const rootNs = getNs(program, root);
   if (!rootNs) {
     reportDiagnostic(program, {
@@ -83,7 +80,7 @@ export function xmlMapping(
   }
   const xsdUrl = program.stateMap(stateKeys.xsd).get(root) as
     string | undefined;
-  const ctx: MappingContext = { program, mapping, casing, rootNs };
+  const ctx: MappingContext = { program, mapping, form, name, rootNs };
 
   return {
     format: XML_MAPPING_FORMAT,
@@ -96,7 +93,8 @@ export function xmlMapping(
       [elementKey(ctx, root)]: mapElements(
         ctx,
         root,
-        { from: form, prefix: [] },
+        document,
+        { from: form, prefix: "" },
         [root],
       ),
     },
@@ -104,240 +102,277 @@ export function xmlMapping(
 }
 
 /**
- * Return the shape of what `found` reads. One item of a list is a single value or object; a
- * slice is still a list.
- */
-function selectedShape(found: MappedSource): TypeShape {
-  const listed = typeShape(found.path.at(-1)!.type);
-  return found.select && "index" in found.select
-    ? { array: false, object: listed.object }
-    : listed;
-}
-
-/**
- * Return the mapping for the elements of the XSD model `into`, reading their fields in
- * `scope`. `stack` lists the XSD models already being mapped, to stop at a recursive type.
+ * Return the mapping for the elements of the XSD model `into`, from `document`, the part of
+ * the mapping document for `into`, whose fields are read in `scope`. `stack` lists the XSD
+ * models already being mapped, to stop at a recursive type.
  */
 function mapElements(
   ctx: MappingContext,
   into: Model,
+  document: MappingDocument,
   scope: ReadScope,
   stack: Model[],
 ): Elements {
-  const { program, mapping } = ctx;
   const elements: Elements = {};
   const props = modelProperties(into);
+  const attributes = props.filter((p) => isAttribute(ctx.program, p));
+  const children = props.filter((p) => !attributes.includes(p));
 
-  // Write attributes first, since they go in the element's start tag.
-  for (const prop of props.filter((p) => isAttribute(program, p))) {
-    const value = literalValue(prop.type);
-    const found = findMappedSource(program, prop, mapping, scope.from);
-    if (value !== undefined) {
-      elements[elementKey(ctx, prop, true)] = { $const: value };
-      continue;
-    }
-    if (!found) {
-      reportUnfilled(ctx, prop, scope);
-      continue;
-    }
-    const field = withSelection(
-      jsonPath(ctx, scope.prefix, found.path),
-      found.select,
-    ).join(".");
-    const source = selectedShape(found);
-    if (source.object && !source.array) {
-      reportObjectIntoValue(ctx, prop, field, source.object, true);
-      continue;
-    }
-    const otherwise = otherwiseSource(ctx, prop, scope, found);
-    elements[elementKey(ctx, prop, true)] = applyMappingDecorators(
-      ctx,
-      prop,
-      { $field: field },
-      scope,
-      otherwise && {
-        $field: withSelection(
-          jsonPath(ctx, scope.prefix, otherwise.path),
-          otherwise.select,
-        ).join("."),
-      },
-    );
-  }
-
-  for (const prop of props.filter((p) => !isAttribute(program, p))) {
-    const to = typeShape(prop.type);
-    const found = findMappedSource(program, prop, mapping, scope.from);
+  for (const prop of [...attributes, ...children]) {
+    const attribute = attributes.includes(prop);
+    const key = elementKey(ctx, prop, attribute);
+    const value = document[ctx.name(prop)];
     const fixed = literalValue(prop.type);
-    if (fixed !== undefined) {
-      elements[elementKey(ctx, prop)] = applyMappingDecorators(
-        ctx,
-        prop,
-        { $const: fixed },
-        scope,
-      );
+    if (fixed !== undefined && (attribute || value === undefined)) {
+      elements[key] = { $const: fixed };
       continue;
     }
-    if (!found) {
-      if (propMappedFrom(program, prop, mapping).length) {
-        // simpler-forms reports a field missing from the @Mapping.from side only.
-        reportUnfilled(ctx, prop, scope);
+    if (value === undefined) {
+      const to = typeShape(prop.type);
+      if (attribute || declaresSource(prop) || !to.object || to.array) continue;
+      if (stack.includes(to.object)) continue;
+      // Write a wrapper whose elements read no field, for its fixed elements.
+      const inner = mapElements(ctx, to.object, {}, scope, [
+        ...stack,
+        to.object,
+      ]);
+      if (Object.keys(inner).length) elements[key] = inner;
+      continue;
+    }
+    try {
+      const written = elementValue(ctx, prop, value, scope, stack);
+      if (written !== undefined) elements[key] = written;
+    } catch (error) {
+      if (error instanceof OutOfScope) {
+        reportDiagnostic(ctx.program, {
+          code: "xml-mapping-field-out-of-scope",
+          target: prop,
+          format: {
+            element: key,
+            field: propertyName(ctx, error.path),
+            scope: scope.from.name,
+          },
+        });
         continue;
       }
-      if (!to.object || to.array || stack.includes(to.object)) continue;
-      // A wrapper: its elements read from the same field as its parent.
-      const inner = mapElements(ctx, to.object, scope, [...stack, to.object]);
-      if (Object.keys(inner).length)
-        elements[elementKey(ctx, prop)] = applyMappingDecorators(
-          ctx,
-          prop,
-          inner,
-          scope,
-        );
-      continue;
+      if (!(error instanceof Unwritable)) throw error;
+      reportDiagnostic(ctx.program, {
+        code: "xml-mapping-unsupported",
+        target: prop,
+        format: { element: key, reason: error.message },
+      });
     }
-    const value = elementValue(ctx, prop, found, scope, stack);
-    if (value === undefined) continue;
-    const otherwise = otherwiseSource(ctx, prop, scope, found);
-    elements[elementKey(ctx, prop)] = applyMappingDecorators(
-      ctx,
-      prop,
-      value,
-      scope,
-      otherwise &&
-        elementValue(
-          ctx,
-          prop,
-          otherwise,
-          {
-            ...scope,
-            otherwise: { element: prop, field: otherwise.path.at(-1)!.name },
-          },
-          stack,
-        ),
-    );
   }
   return elements;
 }
 
-/**
- * Report `prop` when it has a `@Mapping.from` but no field in `scope`, inside the `else`
- * branch of an element's `@Mapping.otherwise`.
- */
-function reportUnfilled(
-  ctx: MappingContext,
-  prop: ModelProperty,
-  scope: ReadScope,
-) {
-  if (
-    !scope.otherwise ||
-    !propMappedFrom(ctx.program, prop, ctx.mapping).length
-  )
-    return;
-  reportDiagnostic(ctx.program, {
-    code: "xml-mapping-otherwise-missing-field",
-    target: scope.otherwise.element,
-    format: {
-      element: elementKey(ctx, scope.otherwise.element),
-      field: scope.otherwise.field,
-      child: elementKey(ctx, prop),
-    },
-  });
-}
-
-/**
- * Return the value element `prop` writes from the field `found` names, or undefined when it
- * writes nothing: a mismatch simpler-forms or this emitter has reported, or an object with no
- * mapped elements.
- */
+/** Return what `prop` writes from `value`, its part of the mapping document. */
 function elementValue(
   ctx: MappingContext,
   prop: ModelProperty,
-  found: MappedSource,
+  value: unknown,
   scope: ReadScope,
   stack: Model[],
 ): Value | undefined {
-  const { program } = ctx;
   const to = typeShape(prop.type);
-  // An `Item` or `Slice` brackets the field's last step: `types[0]`, `sites[1:]`.
-  const steps = withSelection(
-    jsonPath(ctx, scope.prefix, found.path),
-    found.select,
-  );
-  const field = steps.join(".");
-  const shape = selectedShape(found);
-  if (to.array && !to.object && shape.array && !shape.object) {
-    // A list of values: the element once per value, each item the value itself.
-    return {
-      $each: {
-        items: { $field: field },
-        map: valueElement(program, prop, ".", to.item),
-      },
-    };
+  const source = sourceField(ctx, prop, scope);
+  if (to.object) {
+    if (source) checkElse(ctx, prop, value, source);
+    const written = objectValue(ctx, to.object, value, source?.scope, stack);
+    // Write it only while its field is answered. Its fixed elements would write it otherwise.
+    return prop.optional &&
+      source &&
+      !to.array &&
+      !word(value) &&
+      written &&
+      /"\$const"/.test(JSON.stringify(written))
+      ? {
+          $when: {
+            condition: { field: source.path, operator: "exists" },
+            then: written,
+          },
+        }
+      : written;
   }
-  if (to.array) {
-    if (!shape.array) return undefined; // reported by simpler-forms
-    if (!to.object || !shape.object) {
-      reportDiagnostic(program, {
-        code: "xml-mapping-unsupported",
-        target: prop,
-        format: {
-          element: elementKey(ctx, prop),
-          reason: to.object
-            ? "a list of elements filled from a list of values"
-            : "a list of values filled from a list of objects",
-        },
-      });
-      return undefined;
-    }
-    return {
-      $each: {
-        items: { $field: field },
-        // Inside `$each`, paths are relative to the item.
-        map: mapElements(
-          ctx,
-          to.object,
-          { from: shape.object, prefix: [], otherwise: scope.otherwise },
-          [...stack, to.object],
-        ),
-      },
-    };
-  }
-  if (to.object && shape.object) {
-    const inner = mapElements(
-      ctx,
-      to.object,
-      { from: shape.object, prefix: steps, otherwise: scope.otherwise },
-      [...stack, to.object],
-    );
-    return Object.keys(inner).length
-      ? skipWhenUnanswered(prop, inner, field)
-      : undefined;
-  }
-  if (shape.object && !shape.array) {
-    reportObjectIntoValue(ctx, prop, field, shape.object);
-    return undefined;
-  }
-  return valueElement(program, prop, field);
+  if (to.array) return listValue(ctx, to, value);
+  return singleValue(ctx.program, prop.type, value);
 }
 
 /**
- * Report an element or attribute with a single value that reads an object, since the API
- * would write the whole object as the element's text.
+ * Return the elements of an object, or each item of a list of objects: a document of its
+ * own elements, an `$each` over a list with a document for each item, or an `$if` of those.
+ * `scope` is where the object's own fields are read.
  */
-function reportObjectIntoValue(
+function objectValue(
+  ctx: MappingContext,
+  object: Model,
+  value: unknown,
+  scope: ReadScope | undefined,
+  stack: Model[],
+): Value | undefined {
+  const next = [...stack, object];
+  const [name, argument] = word(value) ?? [];
+  const arg = argument as Record<string, unknown>;
+  const inScope = scope ?? { from: object, prefix: "" };
+  switch (name) {
+    case undefined: {
+      const inner = mapElements(
+        ctx,
+        object,
+        value as MappingDocument,
+        inScope,
+        next,
+      );
+      return Object.keys(inner).length ? inner : undefined;
+    }
+    case "$each": {
+      // Inside `$each`, paths are relative to the item.
+      const map = mapElements(
+        ctx,
+        object,
+        arg.return as MappingDocument,
+        inScope,
+        next,
+      );
+      return { $each: { items: rewriteValue(arg.items), map } };
+    }
+    case "$if": {
+      const then = objectValue(ctx, object, arg.then, scope?.then, stack);
+      if (then === undefined) return undefined;
+      const otherwise =
+        arg.else === undefined
+          ? undefined
+          : objectValue(ctx, object, arg.else, scope?.else, stack);
+      return {
+        $when: {
+          condition: rewriteCondition(arg.condition),
+          then,
+          ...(otherwise === undefined ? {} : { else: otherwise }),
+        },
+      };
+    }
+  }
+  throw new Unwritable(`an object written from ${name}`);
+}
+
+/**
+ * Report an `If` whose `else` field has no field for one of the elements its `then` fills,
+ * which would leave that element out while the condition is false.
+ */
+function checkElse(
   ctx: MappingContext,
   prop: ModelProperty,
-  field: string,
-  object: Model,
-  attribute = false,
+  value: unknown,
+  source: Source,
 ): void {
+  const [name, argument] = word(value) ?? [];
+  if (name !== "$if") return;
+  const { then, else: otherwise } = argument as Record<string, unknown>;
+  if (otherwise === undefined || word(then) || word(otherwise)) return;
+  const elseDocument = otherwise as MappingDocument;
+  const child = Object.keys(then as MappingDocument).find(
+    (key) => !(key in elseDocument),
+  );
+  const elsePath = source.scope.else?.prefix;
+  if (child === undefined || elsePath === undefined) return;
   reportDiagnostic(ctx.program, {
-    code: "xml-mapping-object-into-value",
+    code: "xml-mapping-otherwise-missing-field",
     target: prop,
-    format: {
-      element: elementKey(ctx, prop, attribute),
-      field,
-      model: object.name,
-    },
+    format: { element: elementKey(ctx, prop), field: elsePath, child },
   });
+}
+
+/**
+ * Return a list of values: the element once per value, each item the value itself (`.`),
+ * with any `$transform` or `$lookup` applied to each item.
+ */
+function listValue(ctx: MappingContext, to: TypeShape, value: unknown): Value {
+  const [name, argument] = word(value) ?? [];
+  if (name === "$if") {
+    const arg = argument as Record<string, unknown>;
+    return {
+      $when: {
+        condition: rewriteCondition(arg.condition),
+        then: listValue(ctx, to, arg.then),
+        ...(arg.else === undefined
+          ? {}
+          : { else: listValue(ctx, to, arg.else) }),
+      },
+    };
+  }
+  const { path, item } = eachItem(value);
+  return {
+    $each: {
+      items: { $field: path },
+      map: singleValue(ctx.program, to.item!, item),
+    },
+  };
+}
+
+/**
+ * Return the list field `value` reads, and `value` with that field read as the item (`.`).
+ * `value` is the field, or a `$transform` or `$lookup` of it.
+ */
+function eachItem(value: unknown): { path: string; item: unknown } {
+  const path = fieldPath(value);
+  if (path !== undefined) return { path, item: { $get: "." } };
+  const [name, argument] = word(value) ?? [];
+  if (name === "$transform" || name === "$lookup") {
+    const arg = argument as Record<string, unknown>;
+    const inner = eachItem(arg.value);
+    return {
+      path: inner.path,
+      item: { [name]: { ...arg, value: inner.item } },
+    };
+  }
+  throw new Unwritable(`a list of values written from ${name}`);
+}
+
+/** Return a single value: an `$attachment` for an upload id, or the rewritten expression. */
+function singleValue(program: Program, type: Type, value: unknown): Value {
+  if (!isAttachment(program, type)) return rewriteValue(value);
+  const path = fieldPath(value);
+  if (path !== undefined) return { $attachment: path };
+  const [name, argument] = word(value) ?? [];
+  if (name === "$if") {
+    const arg = argument as Record<string, unknown>;
+    return {
+      $when: {
+        condition: rewriteCondition(arg.condition),
+        then: singleValue(program, type, arg.then),
+        ...(arg.else === undefined
+          ? {}
+          : { else: singleValue(program, type, arg.else) }),
+      },
+    };
+  }
+  throw new Unwritable(`an attachment written from ${name}`);
+}
+
+/**
+ * Return the TypeSpec name of the form field at `path`, a JSON path such as `has_sites` or
+ * `applicant.name`, or the path itself when no field matches.
+ */
+function propertyName(ctx: MappingContext, path: string): string {
+  let model: Type | undefined = ctx.form;
+  let name = path;
+  for (const step of path.split(".")) {
+    if (model?.kind !== "Model") return path;
+    const prop: ModelProperty | undefined = modelProperties(model).find(
+      (p) => ctx.name(p) === step,
+    );
+    if (!prop) return path;
+    name = prop.name;
+    model = prop.type;
+  }
+  return name;
+}
+
+/** Whether `prop` has a `@Mapping.from`, whether or not it reads a field of this form. */
+function declaresSource(prop: ModelProperty): boolean {
+  return prop.decorators.some(
+    (d) =>
+      d.definition?.name === "@from" &&
+      d.definition.namespace.name === "Mapping",
+  );
 }

@@ -7,27 +7,47 @@
         {
           "type": "Control",
           "scope": "#/properties/authorized_representative/properties/name/properties/prefix",
-          "label": "Prefix"
+          "label": "Prefix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The authorized representative's prefix.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/authorized_representative/properties/name/properties/first_name",
-          "label": "First Name"
+          "label": "First Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The authorized representative's first name.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/authorized_representative/properties/name/properties/middle_name",
-          "label": "Middle Name"
+          "label": "Middle Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The authorized representative's middle name.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/authorized_representative/properties/name/properties/last_name",
-          "label": "Last Name"
+          "label": "Last Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The authorized representative's last name.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/authorized_representative/properties/name/properties/suffix",
-          "label": "Suffix"
+          "label": "Suffix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The authorized representative's suffix.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
@@ -43,27 +63,47 @@
         {
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/name/properties/prefix",
-          "label": "Prefix"
+          "label": "Prefix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's prefix.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/name/properties/first_name",
-          "label": "First Name"
+          "label": "First Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's first name.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/name/properties/middle_name",
-          "label": "Middle Name"
+          "label": "Middle Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's middle name.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/name/properties/last_name",
-          "label": "Last Name"
+          "label": "Last Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's last name.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/principal_investigator/properties/name/properties/suffix",
-          "label": "Suffix"
+          "label": "Suffix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. The PD/PI's suffix.",
+            "readonly": true
+          }
         },
         {
           "type": "Control",

@@ -53,12 +53,6 @@ export const DIFF: FormDiff = {
       ),
     },
     differingHelp: {
-      "1-17": {
-        plan: "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
-        source:
-          "Pre-populated from the SF 424 (R&R). The nine-digit ZIP code (or ZIP+4) of Project Director. This field is required if the Project Director is located in the United States.",
-        ...SHARED_HELP,
-      },
       "2-17": {
         plan: "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
         source:

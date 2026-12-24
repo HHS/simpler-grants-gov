@@ -19,6 +19,7 @@ from src.form_schema.forms import (
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     LaborStandardsGenerated_v1_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
@@ -35,6 +36,9 @@ from src.form_schema.forms import (
     ProjectPerformanceSiteLocation_v4_0,
     RRKeyPersonExpandedGenerated_v4_0,
     RRKeyPersonGenerated_v3_0,
+    RROtherProjectInformationGenerated_v1_4,
+    RRPersonalDataGenerated_v1_2,
+    SbirSttrInformationGenerated_v3_0,
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
@@ -387,3 +391,23 @@ def cd511_generated_v1_1():
 @pytest.fixture(scope="session")
 def nsf_suggested_reviewers_v1_1():
     return setup_resolved_form(NSFSuggestedReviewers_v1_1)
+
+
+@pytest.fixture(scope="session")
+def rr_personal_data_generated_v1_2():
+    return setup_resolved_form(RRPersonalDataGenerated_v1_2)
+
+
+@pytest.fixture(scope="session")
+def rr_other_project_information_generated_v1_4():
+    return setup_resolved_form(RROtherProjectInformationGenerated_v1_4)
+
+
+@pytest.fixture(scope="session")
+def sbir_sttr_information_generated_v3_0():
+    return setup_resolved_form(SbirSttrInformationGenerated_v3_0)
+
+
+@pytest.fixture(scope="session")
+def nasa_other_project_information_generated_v1_0():
+    return setup_resolved_form(NasaOtherProjectInformationGenerated_v1_0)

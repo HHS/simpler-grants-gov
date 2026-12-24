@@ -1,3 +1,4 @@
+import { PREFILL_SF424_R_R_OPPORTUNITY } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
 import type { FormUnderTest } from "tests/e2e/utils/submission/scenarios-for-each-form";
 
@@ -52,3 +53,13 @@ export const SENIOR_KEY_PERSON_OPPORTUNITIES: SeniorKeyPersonFormUnderTest[] = [
     requiredFieldErrors: NSF_KEY_PERSON_EXPANDED_REQUIRED_FIELD_ERRORS,
   },
 ];
+
+/**
+ * The same forms on E2E-PREFILL-SF424RR. Specs fill the SF-424 (R&R) first, which prefills
+ * the PD/PI's profile.
+ */
+export const SENIOR_KEY_PERSON_PREFILL_OPPORTUNITIES: SeniorKeyPersonFormUnderTest[] =
+  SENIOR_KEY_PERSON_OPPORTUNITIES.map((formUnderTest) => ({
+    ...formUnderTest,
+    opportunityNumber: PREFILL_SF424_R_R_OPPORTUNITY.opportunityNumber,
+  }));

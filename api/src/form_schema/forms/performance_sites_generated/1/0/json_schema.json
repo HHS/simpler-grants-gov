@@ -186,6 +186,7 @@
           "if": {
             "properties": {
               "address": {
+                "type": "object",
                 "properties": {
                   "country": {
                     "const": "USA: UNITED STATES"
@@ -255,6 +256,7 @@
           "if": {
             "properties": {
               "address": {
+                "type": "object",
                 "properties": {
                   "country": {
                     "const": "USA: UNITED STATES"

@@ -32,7 +32,7 @@
         {
           "kind": "field",
           "label": "Funding Opportunity Number",
-          "help_text": "SGG fills this from the selected funding opportunity.",
+          "help_text": "Pre-populated from the funding opportunity. The funding opportunity number.",
           "required": true,
           "type": "string",
           "widget": "TextWidget",
@@ -40,13 +40,13 @@
           "xml_path": "FundingOpportunityNumber",
           "dat_field": "01-0",
           "constraints": "minLength 1, maxLength 40",
-          "pre_populated": "SGG fills this from the selected funding opportunity.",
+          "pre_populated": "Pre-populated from the funding opportunity. The funding opportunity number.",
           "id": "funding-opportunity-number"
         },
         {
           "kind": "field",
           "label": "Assistance Listing Number(s)",
-          "help_text": "SGG fills this when the competition or opportunity supplies an assistance listing.",
+          "help_text": "Pre-populated from the funding opportunity. The program's assistance listing number, if the opportunity has one.",
           "required": false,
           "type": "string",
           "widget": "TextWidget",
@@ -60,7 +60,7 @@
         {
           "kind": "field",
           "label": "Applicant Name",
-          "help_text": "This is the legal name of applicant which will undertake the assistance activity. This field is required.",
+          "help_text": "Pre-populated from the Application cover sheet. The legal name of the applicant organization.",
           "required": true,
           "type": "string",
           "widget": "TextWidget",
@@ -73,7 +73,7 @@
         {
           "kind": "field",
           "label": "Descriptive Title of Applicant's Project",
-          "help_text": "This is the project title or brief description of the project. This field is required.",
+          "help_text": "Pre-populated from the Application cover sheet. The title of the project.",
           "required": true,
           "type": "string",
           "widget": "TextWidget",
@@ -86,7 +86,7 @@
         {
           "kind": "field",
           "label": "Project Abstract",
-          "help_text": "Enter a work summary or abstract of the work to be performed under this project. This field is required.",
+          "help_text": "Enter a work summary or abstract of the work to be performed under this project.",
           "required": true,
           "type": "string",
           "widget": "TextAreaWidget",

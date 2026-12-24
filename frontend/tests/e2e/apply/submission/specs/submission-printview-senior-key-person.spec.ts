@@ -11,15 +11,22 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
-import { SENIOR_KEY_PERSON_OPPORTUNITIES } from "tests/e2e/apply/fixtures/senior-key-person-data";
+import { PREFILL_SF424_R_R_COVER_SHEET_DATA } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
+import { SENIOR_KEY_PERSON_PREFILL_OPPORTUNITIES } from "tests/e2e/apply/fixtures/senior-key-person-data";
+import { SF424_R_R_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-r-r-field-definitions";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { chooseFormsForSubmission } from "tests/e2e/utils/forms/choose-forms-for-submission-utils";
 import { addFieldListEntries } from "tests/e2e/utils/forms/field-list-utils";
 import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
-import { fillFormPartial } from "tests/e2e/utils/forms/general-forms-filling";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
+import {
+  fillForm,
+  fillFormPartial,
+} from "tests/e2e/utils/forms/general-forms-filling";
 import { clickSaveButton } from "tests/e2e/utils/forms/save-form-utils";
 import {
   verifyFormStatusAfterSave,
@@ -36,6 +43,8 @@ import {
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
 
+test.use(FORM_SPEC_TIMEOUTS);
+
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
@@ -47,7 +56,7 @@ const ATTACHMENT_SECTION_IDS = {
 };
 
 // Each form has a matcher of its own, so build each form's scenarios on their own.
-const applicantScenarios = SENIOR_KEY_PERSON_OPPORTUNITIES.flatMap(
+const applicantScenarios = SENIOR_KEY_PERSON_PREFILL_OPPORTUNITIES.flatMap(
   (formUnderTest) =>
     scenariosForEachForm(
       [formUnderTest],
@@ -85,7 +94,9 @@ for (const {
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000); // 5-min timeout
+      // Each person attaches up to four documents, and each upload takes up to a minute
+      // in CI
+      test.setTimeout(900_000); // 15-min timeout
 
       const isMobile = testInfo.project.name.match(/[Mm]obile/);
 
@@ -95,6 +106,14 @@ for (const {
       // --- Navigate to Opportunity page and start a new application ---
       await createApplication(page, opportunityUrl, orgLabel);
       const applicationUrl = page.url();
+
+      // Fill the SF-424 (R&R) first, which prefills the PD/PI's profile
+      await fillForm(
+        testInfo,
+        page,
+        SF424_R_R_FORM_CONFIG,
+        PREFILL_SF424_R_R_COVER_SHEET_DATA.buildTestData(Date.now()),
+      );
 
       // --- Fill the form ---
       // fillForm can't add a field list entry, so open the form, add a
@@ -121,6 +140,8 @@ for (const {
         applicationUrl,
       );
 
+      await chooseFormsForSubmission(page, [formMatcher]);
+
       // --- Submit Application ---
       await submitApplicationAndVerify(page, "success");
 
@@ -131,7 +152,7 @@ for (const {
       await validateAllPrintViews(page, [
         {
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,

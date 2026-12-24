@@ -21,6 +21,7 @@ export const fieldDefinitionsSF424D: FormFillFieldDefinitions = {
 export const SF424D_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: SF424D_FORM_MATCHER,
+  omb: { ombNumber: "4040-0009", expirationDate: "06/30/2028" },
   fields: fieldDefinitionsSF424D,
 } as const;
 

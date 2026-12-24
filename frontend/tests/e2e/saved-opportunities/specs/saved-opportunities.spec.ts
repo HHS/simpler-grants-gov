@@ -38,6 +38,23 @@ const CARD_FIELD_LABELS = [
   "Sharing Options",
 ] as const;
 
+// Expected tag values for SAVED_OPPORTUNITY. The seeded opportunity is saved individually
+// by the test, so its tags are known. Tag text comes from SavedOpportunityTags
+// ("Shared with:"), buildSavedOpportunityTags ("Individual" / "Saved by you") and
+// SearchResultsListItemStatus ("Closing: " for a posted opportunity).
+const EXPECTED_TAGS = {
+  sharedWithLabel: "Shared with:",
+  individual: { label: "Individual", screenReaderLabel: "Saved by you" },
+  statusLabel: "Closing:",
+  postedLabel: "Posted:",
+} as const;
+
+// Dates are generated when the test DB is seeded (CompetitionFactory in seed_local_db.py
+// sets close_date to a random date 2-3 weeks out; post_date defaults to the seed date),
+// so the exact values are not fixed. Assert a real date such as "January 2, 2027";
+// "--" (no date) is deliberately not accepted.
+const DATE_FORMAT = /^[A-Z][a-z]+ \d{1,2}, \d{4}$/;
+
 // Note: do NOT close context in afterEach - Playwright manages context lifecycle
 // automatically per test. Explicitly closing it here causes session loss when
 // multiple auth tests run sequentially in the same suite.
@@ -290,6 +307,96 @@ test.describe("Saved Opportunities", () => {
       await expect(page.locator("body")).not.toContainText(
         "Something went wrong",
       );
+    },
+  );
+
+  /**
+   * @scenario Saved items show expected tags
+   *
+   * Tags on a saved opportunity card are the "Closing:" status tag and the "Shared with:"
+   * pills (Individual and/or organization names). Funding type is not rendered on the card.
+   * Organization tags are not asserted here: sharing to an organization changes state that
+   * is shared by every user in the organization.
+   */
+  test(
+    "Saved opportunities list items show the expected tags",
+    { tag: [DISCOVERY, FULL_REGRESSION] },
+    async ({ page, context }, { project }) => {
+      // Saving the opportunity via Search first can exceed the default timeout on Webkit.
+      test.setTimeout(150_000);
+      const isMobile = !!project.name.match(/[Mm]obile/);
+      const timeout = targetEnv !== "local" ? 30000 : 5000;
+
+      // Given the user is logged in
+      await authenticateE2eUser(page, context, isMobile);
+
+      // And the user has saved an opportunity with known tag values
+      await gotoWithRetry(page, `${baseUrl}/saved-opportunities`, {
+        timeout: targetEnv !== "local" ? 300000 : 60000,
+      });
+      await ensureOpportunityIsSaved(page, SAVED_OPPORTUNITY.title);
+
+      // When the user views the Saved Opportunities page
+      // Then the page should not display any error states
+      await expect(
+        page.getByRole("heading", { name: /500|Internal Server Error/i }),
+      ).not.toBeVisible();
+      await expect(page.locator("body")).not.toContainText(
+        "Something went wrong",
+      );
+
+      // Wait for the saved opportunity to render before enumerating cards, because
+      // locator.all() takes a snapshot and does not wait.
+      const savedCard = page.getByRole("article", {
+        name: SAVED_OPPORTUNITY.title,
+        exact: true,
+      });
+      await expect(savedCard).toBeVisible({ timeout });
+
+      // And each saved opportunity list item should display a "Shared with:" tag list
+      // with at least one tag
+      const cards = await page.getByRole("article").all();
+      for (const card of cards) {
+        const tagList = card.getByRole("list", {
+          name: EXPECTED_TAGS.sharedWithLabel,
+        });
+        await expect(tagList).toBeVisible({ timeout });
+        await expect(tagList.getByRole("listitem")).not.toHaveCount(0, {
+          timeout,
+        });
+      }
+
+      // And the saved opportunity should display an "Individual" tag with the text "Saved by you"
+      await expect(
+        savedCard.getByText(EXPECTED_TAGS.sharedWithLabel),
+      ).toBeVisible({ timeout });
+      const individualTag = savedCard
+        .getByRole("list", { name: EXPECTED_TAGS.sharedWithLabel })
+        .getByRole("listitem")
+        .filter({ hasText: EXPECTED_TAGS.individual.label });
+      await expect(individualTag).toHaveCount(1, { timeout });
+      await expect(individualTag).toContainText(
+        EXPECTED_TAGS.individual.screenReaderLabel,
+        { timeout },
+      );
+
+      // And the saved opportunity should display a "Closing:" status tag with a date
+      const statusTerm = savedCard.locator("dt", {
+        hasText: EXPECTED_TAGS.statusLabel,
+      });
+      await expect(statusTerm).toBeVisible({ timeout });
+      await expect(
+        statusTerm.locator("xpath=following-sibling::dd"),
+      ).toHaveText(DATE_FORMAT, { timeout });
+
+      // And the saved opportunity should display a "Posted:" date
+      const postedTerm = savedCard.locator("dt", {
+        hasText: EXPECTED_TAGS.postedLabel,
+      });
+      await expect(postedTerm).toBeVisible({ timeout });
+      await expect(
+        postedTerm.locator("xpath=following-sibling::dd"),
+      ).toHaveText(DATE_FORMAT, { timeout });
     },
   );
 });

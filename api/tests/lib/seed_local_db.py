@@ -20,6 +20,10 @@ from src.form_schema.forms import (
     get_forms_for_all_forms_competition,
     init_form_registry,
 )
+from src.task.opportunities.build_automatic_opportunities import (
+    PREFILL_COVER_SHEETS,
+    forms_that_prefill_from,
+)
 from src.util.local import error_if_not_local
 from tests.lib.seed_agencies import _build_agencies
 from tests.lib.seed_agencies_and_users import _build_agencies_and_users
@@ -785,6 +789,34 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "9607f84f-ab9b-4d23-a5aa-d055318a5660",
         ),
         (
+            "RR_OtherProjectInfo_1_4_Generated",
+            "E2E-RROPIG",
+            "Research And Related Other Project Information (Generated)",
+            "a1da3b62-046e-5a6c-9125-eb9bfff1d65f",
+            "623f1425-f5b4-5a35-974a-920ee4f5b7da",
+        ),
+        (
+            "SBIR_STTR_Information_3_0_Generated",
+            "E2E-SBIRG",
+            "SBIR/STTR Information (Generated)",
+            "d6310a13-d725-5af5-82b6-c1a3853b1a43",
+            "79405b17-2a5c-51b2-933e-59dd6f93986b",
+        ),
+        (
+            "RR_PersonalData_1_2_Generated",
+            "E2E-RRPDG",
+            "Research & Related Personal Data (Generated)",
+            "34f51b1c-f338-569e-8df0-db9121de06b5",
+            "48ca2c11-7d9a-5b25-9269-8d3eed3fe254",
+        ),
+        (
+            "NASA_OtherProjectInformation_Generated",
+            "E2E-NASAOPIG",
+            "NASA Other Project Information (Generated)",
+            "463a781d-99c5-40e8-aa6a-ab9422278d43",
+            "b23da88f-b8a9-4ce9-bfaa-d2a948678277",
+        ),
+        (
             "Nasa_PIandAORSupplementalDataSheet_Generated",
             "E2E-NASAPIAORG",
             "NASA - PI and AOR Supplemental Data Sheet (Generated)",
@@ -986,6 +1018,47 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
                 CompetitionOpenToApplicant.ORGANIZATION,
             ],
         )
+
+        if sgg_agency:
+            competition.opportunity.agency_code = "SGG"
+            competition.opportunity.agency_id = sgg_agency.agency_id
+
+        for aln in competition.opportunity.opportunity_assistance_listings:
+            aln.assistance_listing_number = "10.960"
+            aln.program_title = "Technical Agricultural Assistance"
+
+        db_session.flush()
+
+    _build_prefill_competitions(db_session, forms, sgg_agency)
+
+
+def _build_prefill_competitions(
+    db_session: db.Session, forms: dict[str, Form], sgg_agency: Agency | None
+) -> None:
+    """Create the E2E-PREFILL-* opportunities that build_automatic_opportunities.py creates:
+    one for each generated cover sheet, with every form that prefills from it."""
+    for prefix, cover_sheet in PREFILL_COVER_SHEETS:
+        title = f"E2E prefill from {cover_sheet.form_name}"
+        dependent_ids = forms_that_prefill_from(cover_sheet, list(forms.values()))
+        form_requirements = [(cover_sheet, True)] + [
+            (form, False) for form in forms.values() if form.form_id in dependent_ids
+        ]
+        for form, is_required in form_requirements:
+            competition = _build_seeded_competition_for_form(
+                db_session,
+                form,
+                opportunity_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS, f"simpler-grants-gov.prefill.{cover_sheet.form_id}"
+                ),
+                opportunity_number=f"E2E-PREFILL-{prefix}",
+                opportunity_title=title,
+                competition_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS,
+                    f"simpler-grants-gov.prefill-competition.{cover_sheet.form_id}",
+                ),
+                competition_title=title,
+                is_required=is_required,
+            )
 
         if sgg_agency:
             competition.opportunity.agency_code = "SGG"

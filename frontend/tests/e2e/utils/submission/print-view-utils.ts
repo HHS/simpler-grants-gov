@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 
 import type {
   FilledFormEntry,
@@ -23,42 +24,27 @@ export function buildPrintUrl(formUrl: string): string {
 }
 
 /**
- * Navigates to a pre-built print view URL and waits for the page to settle.
+ * Navigates to a pre-built print view URL and waits for the form to render.
  *
  * Call `buildPrintUrl(formUrl)` first to derive the print URL from a workspace
  * form URL captured before submission.
  *
- * The print view is fully client-rendered after navigation, and WebKit is
- * slower at both network event processing and DOM rendering (same
- * observation already documented in submit-application-utils.ts) - a fixed
- * 3s wait that's enough on Chrome may not be on WebKit. This was the prime
- * suspect for the "widespread webkit flakiness" that led to skipWebkit()
- * being added to these specs; this makes the wait match the browser instead
- * of guessing one number for all of them.
- *
  * @param page     - The Playwright page object.
  * @param printUrl - The print view URL (already transformed via buildPrintUrl).
- * @param waitMs   - Extra ms to wait after load for client-side rendering.
- *                   Defaults to a browser-aware value (3000 on Chrome/Mobile
- *                   Chrome, 9000 on WebKit/Firefox) - pass an explicit value
- *                   to override.
  */
 export async function navigateToPrintView(
   page: Page,
   printUrl: string,
-  waitMs?: number,
 ): Promise<void> {
   await page.goto(printUrl);
   await page.waitForLoadState("domcontentloaded");
-
-  const browserType = page.context().browser()?.browserType().name();
-  const isSlowBrowser = browserType === "webkit" || browserType === "firefox";
-  const resolvedWaitMs = waitMs ?? (isSlowBrowser ? 9000 : 3000);
-
-  if (resolvedWaitMs > 0) {
-    await page.waitForTimeout(resolvedWaitMs);
-  }
   await expect(page).toHaveURL(printUrl);
+
+  // Wait for the print view to render its first field. WebKit and Firefox
+  // render the client-side print view more slowly than Chrome.
+  await expect(
+    page.locator(".apply-form-print-preview > *").first(),
+  ).toBeVisible({ timeout: 30_000 });
 }
 
 /**
@@ -131,12 +117,16 @@ export function buildHappyPathTestData(
   // signature/date) have only printTestId and are skipped.
   // This ensures the builder stays in sync with field definition changes automatically
   // - no manual list to maintain.
+  // Skip prefilled fields: prefill fills them from a cover sheet and locks them.
+  // Skip skippedFields. Specs leave those optional answers out on purpose.
   const missingKeys = Object.entries(form.formConfig.fields)
     .filter(
       ([key, def]) =>
         def.type !== "file" &&
         !def.dependsOn &&
         (def.testId || def.selector) && // Only check user-entered fields
+        !form.prefilledFields?.includes(key) &&
+        !form.skippedFields?.includes(key) &&
         rawData[key] === undefined,
     )
     .map(([key, def]) => `${key} (${def.field})`);
@@ -239,7 +229,7 @@ export async function validateAllPrintViews(
     printUrl,
     expectedPrepopulatedFields,
     userEnteredFieldTestIds,
-    formName,
+    formConfig,
     expectedSectionHeading,
     formKey,
   } of filledForms) {
@@ -252,7 +242,9 @@ export async function validateAllPrintViews(
     await assertPrintViewIsReadOnly(page, shouldSkipEditableCheck);
 
     // Form title heading is visible
-    await expect(page.locator("h1")).toContainText(formName);
+    await expect(page.locator("h1")).toContainText(formConfig.formName);
+
+    await verifyFormOmb(page, formConfig.omb);
 
     // Optional: Section heading (e.g., from fieldset) contains expected text
     // Use first heading within fieldset to avoid strict mode violation with multiple headings

@@ -2,6 +2,7 @@
 
 from src.auth.api_jwt_auth import create_jwt_for_user
 from src.constants.lookup_constants import Privilege
+from src.db.migrations.utils import LEGACY_ORG_MEMBER_ROLE_ID
 from src.db.models.user_models import Role
 from tests.src.db.models.factories import (
     ApplicationUserFactory,
@@ -131,3 +132,13 @@ def create_application_roles(db_session, application, user, role_ids):
             application_user=app_user, role=db_session.get(Role, role_id)
         )
     return app_user
+
+
+def create_legacy_member_role(db_session) -> Role:
+    """The retired Member role is no longer synced from static_role_values.py, so
+    tests of the migrations that move users off it and delete it create it here."""
+    member_role = db_session.merge(
+        Role(role_id=LEGACY_ORG_MEMBER_ROLE_ID, role_name="Organization Member", is_core=False)
+    )
+    db_session.commit()
+    return member_role

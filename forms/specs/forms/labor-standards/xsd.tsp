@@ -24,17 +24,17 @@ enum Namespaces {
 @name("NEH_Labor_Standards")
 @ns(Namespaces.NEH_Labor_Standards)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NEH_Labor_Standards-V1.0.xsd")
-@Mapping.from(grantsGovXml, LaborStandards)
+@Mapping.for(grantsGovXml, LaborStandards)
 model Root {
-  @Mapping.from(grantsGovXml, LaborStandards.organizationName)
+  @Mapping.from(LaborStandards.organizationName)
   @name("ApplicantOrganizationName")
   applicantOrganizationName: string;
 
-  @Mapping.from(grantsGovXml, LaborStandards.signature)
+  @Mapping.from(LaborStandards.signature)
   @name("RepresentativeName")
   representativeName: string;
 
-  @Mapping.from(grantsGovXml, LaborStandards.dateSigned)
+  @Mapping.from(LaborStandards.dateSigned)
   @name("SubmittedDate")
   submittedDate: plainDate;
 

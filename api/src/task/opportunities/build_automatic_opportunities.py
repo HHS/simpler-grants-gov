@@ -20,7 +20,12 @@ from src.constants.lookup_constants import (
     OpportunityCategory,
     OpportunityStatus,
 )
-from src.db.models.competition_models import Competition, CompetitionForm, CompetitionInstruction
+from src.db.models.competition_models import (
+    Competition,
+    CompetitionForm,
+    CompetitionInstruction,
+    Form,
+)
 from src.db.models.opportunity_models import (
     CurrentOpportunitySummary,
     Opportunity,
@@ -45,6 +50,7 @@ from src.form_schema.forms import (
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
     LaborStandardsGenerated_v1_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
@@ -64,6 +70,9 @@ from src.form_schema.forms import (
     ProjectPerformanceSiteLocation_v4_0,
     RRKeyPersonExpandedGenerated_v4_0,
     RRKeyPersonGenerated_v3_0,
+    RROtherProjectInformationGenerated_v1_4,
+    RRPersonalDataGenerated_v1_2,
+    SbirSttrInformationGenerated_v3_0,
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
@@ -103,6 +112,15 @@ PUBLIC_COMPETITION_ID_MAX_LENGTH = 40
 # A new ALL-forms opportunity is created each day, with the date after this prefix
 ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX = "SGG-ALL-Forms-"
 
+# The generated cover sheets that other forms prefill from, each with the suffix of its
+# opportunity number: E2E-PREFILL-SF424RR
+PREFILL_COVER_SHEETS: list[tuple[str, Form]] = [
+    ("SF424", SF424Generated_v4_0),
+    ("SF424RR", SF424RRGenerated_v5_0),
+    ("SF424M", SF424MandatoryGenerated_v3_0),
+    ("SF424S", SF424ShortGenerated_v3_0),
+]
+
 
 def build_public_competition_id(opportunity_number: str, competition_number: int) -> str:
     """Build a stable, uppercase public competition ID from the opportunity
@@ -123,6 +141,11 @@ def build_competition_title(opportunity_number: str, title: str) -> str:
     if opportunity_number.startswith(ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX):
         return f"ALL-Forms {DEFAULT_COMPETITION_TITLE}"
     return f"{opportunity_number.removeprefix('SGG-')} {DEFAULT_COMPETITION_TITLE}"
+
+
+def forms_that_prefill_from(cover_sheet: Form, forms: list[Form]) -> list[uuid.UUID]:
+    """Return the IDs of the forms that list ``cover_sheet`` in their ``prefill_sources``."""
+    return [form.form_id for form in forms if cover_sheet.form_id in (form.prefill_sources or [])]
 
 
 @dataclasses.dataclass
@@ -316,6 +339,33 @@ class BuildAutomaticOpportunitiesTask(Task):
 
         # Create various other specific scenarios
         self._create_opportunity_scenarios()
+        self._create_prefill_opportunities(forms)
+
+    def _create_prefill_opportunities(self, forms: list[Form]) -> None:
+        """Create an opportunity for each generated cover sheet, with every form that prefills
+        from it, which allows a tester to fill in the cover sheet and check the answers that
+        prefill copies into the other forms.
+
+        The forms come from each form's ``prefill_sources``, so a form that adds a cover sheet
+        to its sources joins that cover sheet's opportunity.
+        """
+        for prefix, cover_sheet in PREFILL_COVER_SHEETS:
+            self.create_opportunity(
+                OpportunityContainer(
+                    opportunity_title=f"E2E prefill from {cover_sheet.form_name}",
+                    opportunity_number=f"E2E-PREFILL-{prefix}",
+                    opportunity_id=uuid.uuid5(
+                        uuid.NAMESPACE_DNS, f"simpler-grants-gov.prefill.{cover_sheet.form_id}"
+                    ),
+                ),
+                competitions=[
+                    CompetitionContainer(
+                        competition_title=f"E2E prefill from {cover_sheet.form_name}",
+                        required_form_ids=[cover_sheet.form_id],
+                        optional_form_ids=forms_that_prefill_from(cover_sheet, forms),
+                    )
+                ],
+            )
 
     def _create_isolated_form_opportunity(
         self, prefix: str, form_label: str, form_id: uuid.UUID, opportunity_id: uuid.UUID
@@ -900,6 +950,30 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "NSF Senior/Key Person Profile (Expanded) (Generated)",
                 NSFKeyPersonExpandedGenerated_v3_3.form_id,
                 "7b0b7e69-0943-429e-b380-ebaf69985400",
+            ),
+            (
+                "E2E-RROPIG",
+                "Research And Related Other Project Information (Generated)",
+                RROtherProjectInformationGenerated_v1_4.form_id,
+                "a1da3b62-046e-5a6c-9125-eb9bfff1d65f",
+            ),
+            (
+                "E2E-SBIRG",
+                "SBIR/STTR Information (Generated)",
+                SbirSttrInformationGenerated_v3_0.form_id,
+                "d6310a13-d725-5af5-82b6-c1a3853b1a43",
+            ),
+            (
+                "E2E-RRPDG",
+                "Research & Related Personal Data (Generated)",
+                RRPersonalDataGenerated_v1_2.form_id,
+                "34f51b1c-f338-569e-8df0-db9121de06b5",
+            ),
+            (
+                "E2E-NASAOPIG",
+                "NASA Other Project Information (Generated)",
+                NasaOtherProjectInformationGenerated_v1_0.form_id,
+                "463a781d-99c5-40e8-aa6a-ab9422278d43",
             ),
             (
                 "E2E-NASAPIAORG",

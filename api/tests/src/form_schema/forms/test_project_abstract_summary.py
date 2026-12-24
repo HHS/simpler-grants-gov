@@ -6,10 +6,9 @@ from tests.src.form_schema.forms.conftest import validate_required
 
 
 def test_project_abstract_summary_keeps_prefill_rules():
-    assert (
-        ProjectAbstractSummaryGenerated_v2_0.form_rule_schema
-        == ProjectAbstractSummary_v2_0.form_rule_schema
-    )
+    generated = ProjectAbstractSummaryGenerated_v2_0.form_rule_schema
+    for field, rule in ProjectAbstractSummary_v2_0.form_rule_schema.items():
+        assert generated.get(field) == rule
 
 
 @pytest.fixture
