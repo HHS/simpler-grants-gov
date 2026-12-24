@@ -62,7 +62,10 @@ def verify_api_key(db_session: db.Session, token: str) -> BaseUserApiKey:
         try:
             api_key = validate_api_key_in_db(token, db_session)
         except ApiKeyValidationError as e:
-            logger.info("API Gateway key authentication failed", extra={"auth.issue": e.message})
+            logger.info(
+                "API Gateway key authentication failed",
+                extra={"auth.issue": e.message, "auth.token": token},
+            )
             raise_flask_error(401, e.message)
 
         api_key.last_used = datetime_util.utcnow()
