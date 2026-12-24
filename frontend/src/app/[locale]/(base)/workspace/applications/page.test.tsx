@@ -22,10 +22,51 @@ jest.mock("next-intl/server", () => ({
   setRequestLocale: identity,
 }));
 
-const applications = jest.fn().mockResolvedValue([]);
+const mockPush = jest.fn();
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockPush }),
+  usePathname: () => "/workspace/applications",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+const emptyApplicationsPage = {
+  data: [],
+  pagination_info: {
+    page_offset: 1,
+    page_size: 25,
+    total_pages: 0,
+    total_records: 0,
+  },
+};
+
+const applicationPage = (
+  data: DeepPartial<ApplicationDetail>[],
+  totalRecords = data.length,
+) => ({
+  data,
+  pagination_info: {
+    page_offset: 1,
+    page_size: 25,
+    total_pages: totalRecords > 0 ? 1 : 0,
+    total_records: totalRecords,
+  },
+});
+
+const pageProps = {
+  params: localeParams,
+  searchParams: Promise.resolve({}),
+};
+
+const applications = jest.fn().mockResolvedValue(emptyApplicationsPage);
+
+jest.mock("src/services/logger/simplerLogger", () => ({
+  logger: { error: jest.fn() },
+}));
 
 jest.mock("src/services/fetch/fetchers/userApplicationsFetcher", () => ({
-  fetchApplications: () => applications() as Promise<ApplicationDetail[]>,
+  fetchApplicationsPage: (page: number) =>
+    applications(page) as Promise<{ data: ApplicationDetail[] }>,
 }));
 
 const mockBreadcrumbs = jest.fn();
@@ -49,11 +90,11 @@ describe("Applications", () => {
 
   describe("no applications have been saved", () => {
     beforeEach(() => {
-      applications.mockResolvedValue([]);
+      applications.mockResolvedValue(emptyApplicationsPage);
     });
 
     it("passes the correct breadcrumbs", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications(pageProps);
       render(component);
 
       expect(screen.getByTestId("mock-breadcrumbs")).toBeInTheDocument();
@@ -72,7 +113,7 @@ describe("Applications", () => {
     });
 
     it("renders correct text", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications(pageProps);
       render(component);
 
       expect(await screen.findByText("primary")).toBeVisible();
@@ -80,7 +121,7 @@ describe("Applications", () => {
     });
 
     it("passes accessibility scan", async () => {
-      const component = await Applications({ params: localeParams });
+      const component = await Applications(pageProps);
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -95,7 +136,7 @@ describe("Applications", () => {
 
     it("general errors render an alert", async () => {
       applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
+      const component = await Applications(pageProps);
       render(component);
 
       expect(await screen.findByTestId("alert")).toBeVisible();
@@ -108,7 +149,7 @@ describe("Applications", () => {
       "renders the shared signed-out message when authentication is %s",
       async (_label, authenticationError) => {
         applications.mockRejectedValue(authenticationError);
-        const component = await Applications({ params: localeParams });
+        const component = await Applications(pageProps);
         render(component);
 
         expect(
@@ -120,7 +161,7 @@ describe("Applications", () => {
 
     it("passes accessibility scan", async () => {
       applications.mockRejectedValue(new Error("failure"));
-      const component = await Applications({ params: localeParams });
+      const component = await Applications(pageProps);
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -151,8 +192,8 @@ describe("Applications", () => {
     });
 
     it("passes accessibility scan", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      const component = await Applications(pageProps);
       const { container } = render(component);
       const results = await waitFor(() => axe(container));
 
@@ -160,8 +201,8 @@ describe("Applications", () => {
     });
 
     it("renders headings", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      const component = await Applications(pageProps);
       render(component);
 
       expect(
@@ -182,24 +223,24 @@ describe("Applications", () => {
     });
 
     it("renders close date", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      const component = await Applications(pageProps);
       render(component);
 
       expect(await screen.findByText("November 11, 2025")).toBeVisible();
     });
 
     it("renders application filing name", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      const component = await Applications(pageProps);
       render(component);
 
       expect(await screen.findByText("first!!!")).toBeVisible();
     });
 
     it("renders opportunity name and agency", async () => {
-      applications.mockResolvedValue([basicApplication]);
-      const component = await Applications({ params: localeParams });
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      const component = await Applications(pageProps);
       render(component);
 
       expect(
@@ -212,8 +253,8 @@ describe("Applications", () => {
 
     describe("renders status", () => {
       it("if in draft", async () => {
-        applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
+        applications.mockResolvedValue(applicationPage([basicApplication]));
+        const component = await Applications(pageProps);
         render(component);
 
         expect(
@@ -222,13 +263,15 @@ describe("Applications", () => {
       });
 
       it("if submitted", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            application_status: ApplicationStatus.SUBMITTED,
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        applications.mockResolvedValue(
+          applicationPage([
+            {
+              ...basicApplication,
+              application_status: ApplicationStatus.SUBMITTED,
+            },
+          ]),
+        );
+        const component = await Applications(pageProps);
         render(component);
 
         expect(
@@ -237,13 +280,15 @@ describe("Applications", () => {
       });
 
       it("if approved", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            application_status: ApplicationStatus.ACCEPTED,
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+        applications.mockResolvedValue(
+          applicationPage([
+            {
+              ...basicApplication,
+              application_status: ApplicationStatus.ACCEPTED,
+            },
+          ]),
+        );
+        const component = await Applications(pageProps);
         render(component);
 
         expect(
@@ -254,8 +299,8 @@ describe("Applications", () => {
 
     describe("renders type", () => {
       it("if started as an individual", async () => {
-        applications.mockResolvedValue([basicApplication]);
-        const component = await Applications({ params: localeParams });
+        applications.mockResolvedValue(applicationPage([basicApplication]));
+        const component = await Applications(pageProps);
         render(component);
 
         expect(
@@ -264,19 +309,54 @@ describe("Applications", () => {
       });
 
       it("if started as an organization", async () => {
-        applications.mockResolvedValue([
-          {
-            ...basicApplication,
-            organization: {
-              sam_gov_entity: { legal_business_name: "Great Organization" },
+        applications.mockResolvedValue(
+          applicationPage([
+            {
+              ...basicApplication,
+              organization: {
+                sam_gov_entity: { legal_business_name: "Great Organization" },
+              },
             },
-          },
-        ]);
-        const component = await Applications({ params: localeParams });
+          ]),
+        );
+        const component = await Applications(pageProps);
         render(component);
 
         expect(await screen.findByText("Great Organization")).toBeVisible();
       });
+    });
+
+    it("asks the fetcher for the page in the query string", async () => {
+      applications.mockResolvedValue(applicationPage([basicApplication], 40));
+      await Applications({
+        params: localeParams,
+        searchParams: Promise.resolve({ page: "2" }),
+      });
+
+      expect(applications).toHaveBeenCalledWith(2);
+    });
+
+    it("treats a missing or invalid page param as page 1", async () => {
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      await Applications({
+        params: localeParams,
+        searchParams: Promise.resolve({ page: "abc" }),
+      });
+
+      expect(applications).toHaveBeenCalledWith(1);
+    });
+
+    it("shows one page of pagination controls", async () => {
+      applications.mockResolvedValue(applicationPage([basicApplication]));
+      const component = await Applications(pageProps);
+      render(component);
+
+      expect(
+        screen.getByRole("navigation", { name: /pagination/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /next page/i }),
+      ).not.toBeInTheDocument();
     });
   });
 });
