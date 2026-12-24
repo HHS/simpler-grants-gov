@@ -174,7 +174,21 @@ export default function proxy(request: NextRequest): NextResponse {
     request.cookies.has("session") &&
     request.cookies.get("session")?.value !== ""
   ) {
-    response.headers.set("Cache-Control", "no-store, max-age=0");
+    response.headers.set(
+      "Cache-Control",
+      "no-store, must-revalidate, max-age=0",
+    );
+    response.headers.set("X-Cache-Session-Proxy", "hit");
+  }
+
+  // Don't cache any pages, doing this here simplifies the headers in next.config where we can then cache things by default and it'll only apply to static resources for now
+  // auth gated pages have this enforced above, want to keep that even when we start caching pages down here, so leave that separate for now and skip down here
+  if (!isAuthGatedPath(request.nextUrl.pathname)) {
+    response.headers.set(
+      "Cache-Control",
+      "no-store, must-revalidate, max-age=0",
+    );
+    response.headers.set("X-Cache-Override", "proxy");
   }
 
   logRequest(request, response, correlationId);
