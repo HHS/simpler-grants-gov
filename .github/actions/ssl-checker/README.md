@@ -11,7 +11,7 @@ aws acm list-certificates --max-items 1000 --no-paginate --includes "keyTypes=RS
 You can run the compile/execute loop locally while making changes to the Typescript code
 
 ```
-npx rollup --config rollup.config.mjs && node build/index.js
+npx rollup --config rollup.config.mjs && node dist/index.js
 ```
 
 ## Build
