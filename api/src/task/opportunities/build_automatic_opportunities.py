@@ -294,9 +294,7 @@ class BuildAutomaticOpportunitiesTask(Task):
         # Always create an opportunity with all forms
         # that way if we add new forms, they're added
         # and we don't have to adjust something existing
-        all_forms_opportunity_number = (
-            f"{ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX}{datetime_util.get_now_us_eastern_date().isoformat()}"
-        )
+        all_forms_opportunity_number = f"{ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX}{datetime_util.get_now_us_eastern_date().isoformat()}"
         self.create_opportunity(
             OpportunityContainer(
                 opportunity_title=f"Opportunity with ALL forms - {datetime_util.get_now_us_eastern_date().isoformat()}",

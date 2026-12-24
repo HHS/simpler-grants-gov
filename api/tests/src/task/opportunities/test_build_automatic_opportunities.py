@@ -100,7 +100,9 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # the FundingOpportunityNumber SOAP filter returning submissions from multiple agencies.
     # This means two competitions will share the same public_competition_id (SIMP-SHARED-001-C01).
     shared_opp_duplicate_count = 1
-    assert len(set(public_competition_ids)) == len(public_competition_ids) - shared_opp_duplicate_count
+    assert (
+        len(set(public_competition_ids)) == len(public_competition_ids) - shared_opp_duplicate_count
+    )
 
     # Default titles include the form name so the competitions are easy to tell apart
     titles_by_opp_number = {
