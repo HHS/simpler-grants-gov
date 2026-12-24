@@ -356,6 +356,7 @@ class JobType(StrEnum):
     DAILY_APPLICATION_SUBMISSION_COUNTS = "daily-application-submission-counts"
     BACKFILL_API_GATEWAY_KEYS = "backfill-api-gateway-keys"
     SAVED_SEARCH_NOTIFICATION = "saved-search-notification"
+    SETUP_E2E_TEST_USERS = "setup-e2e-test-users"
 
 
 class NotificationType(StrEnum):
