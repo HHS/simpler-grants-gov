@@ -28826,7 +28826,14 @@ const mainACM = async () => {
             setFailed(`${domain}, ${latest?.expireDaysLeft < 0 ? "EXPIRED" : "expiring soon"} status: ${latest?.status}, days left: ${latest?.expireDaysLeft}, in use: ${latest?.inUse}, expiration date: ${latest?.expireDate}`);
         }
     });
-    const daysResults = daysLeftGather(domainResults, [200, 60, 30, 14, 7, 0]);
+    const daysResults = daysLeftGather(domainResults, [
+        Number.POSITIVE_INFINITY,
+        60,
+        30,
+        14,
+        7,
+        0,
+    ]);
     reportByDays(daysResults);
     if (errors.length > 0) {
         setFailed("Had errors checking certificates for issues:");
@@ -28837,13 +28844,11 @@ const mainACM = async () => {
 };
 const daysLeftGather = (domainResults, dayBuckets) => {
     const daysResults = {};
+    const buckets = [...dayBuckets].sort((a, b) => a - b);
     Object.keys(domainResults).forEach((domain) => {
         const result = domainResults[domain];
         let priorDays = Number.NEGATIVE_INFINITY;
-        dayBuckets
-            .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? -1 : 1))
-            .values()
-            .forEach((days) => {
+        buckets.forEach((days) => {
             if (!daysResults[days]) {
                 daysResults[days] = [];
             }
@@ -28862,9 +28867,15 @@ const reportByDays = (domainResults) => {
     info("Summary report:");
     info("---------------");
     Object.keys(domainResults)
-        .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? 1 : -1))
+        .map(Number)
+        .sort((a, b) => b - a)
         .forEach((days) => {
-        info(`Expire inside ${days} days`);
+        if (days !== Number.POSITIVE_INFINITY) {
+            info(`Expire inside ${days} days`);
+        }
+        else {
+            info(`Expire further in the future`);
+        }
         const results = domainResults[days];
         if (results.length === 0) {
             info("\tNone");
@@ -28874,7 +28885,7 @@ const reportByDays = (domainResults) => {
                 .toString()
                 .padStart(3, " ");
             if (domainResult.inUse?.expireDaysLeft <= 5) {
-                setFailed(`\t${formattedDays} days: ${domainResult.domainName}`);
+                warning(`\t${formattedDays} days: ${domainResult.domainName}`);
             }
             else if (domainResult.inUse?.expireDaysLeft <= 14) {
                 warning(`\t${formattedDays} days: ${domainResult.domainName}`);

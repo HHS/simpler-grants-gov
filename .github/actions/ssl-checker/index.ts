@@ -115,7 +115,14 @@ const mainACM = async () => {
     }
   });
 
-  const daysResults = daysLeftGather(domainResults, [200, 60, 30, 14, 7, 0]);
+  const daysResults = daysLeftGather(domainResults, [
+    Number.POSITIVE_INFINITY,
+    60,
+    30,
+    14,
+    7,
+    0,
+  ]);
   reportByDays(daysResults);
 
   if (errors.length > 0) {
@@ -131,27 +138,26 @@ const daysLeftGather = (
   dayBuckets: number[],
 ): Record<number, DomainResult[]> => {
   const daysResults: Record<number, DomainResult[]> = {};
+
+  const buckets = [...dayBuckets].sort((a, b) => a - b);
   Object.keys(domainResults).forEach((domain) => {
     const result = domainResults[domain];
     let priorDays = Number.NEGATIVE_INFINITY;
-    dayBuckets
-      .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? -1 : 1))
-      .values()
-      .forEach((days: number) => {
-        if (!daysResults[days]) {
-          daysResults[days] = [];
-        }
+    buckets.forEach((days: number) => {
+      if (!daysResults[days]) {
+        daysResults[days] = [];
+      }
 
-        if (
-          result.inUse &&
-          result.inUse?.expireDaysLeft <= days &&
-          result.inUse?.expireDaysLeft > priorDays
-        ) {
-          daysResults[days].push(result);
-        }
+      if (
+        result.inUse &&
+        result.inUse?.expireDaysLeft <= days &&
+        result.inUse?.expireDaysLeft > priorDays
+      ) {
+        daysResults[days].push(result);
+      }
 
-        priorDays = days;
-      });
+      priorDays = days;
+    });
   });
 
   return daysResults;
@@ -162,9 +168,14 @@ const reportByDays = (domainResults: Record<number, DomainResult[]>) => {
   core.info("Summary report:");
   core.info("---------------");
   Object.keys(domainResults)
-    .sort((a, b) => (Number.parseInt(a) < Number.parseInt(b) ? 1 : -1))
-    .forEach((days: number) => {
-      core.info(`Expire inside ${days} days`);
+    .map(Number)
+    .sort((a, b) => b - a)
+    .forEach((days: Number) => {
+      if (days !== Number.POSITIVE_INFINITY) {
+        core.info(`Expire inside ${days} days`);
+      } else {
+        core.info(`Expire further in the future`);
+      }
       const results = domainResults[days];
 
       if (results.length === 0) {
@@ -176,7 +187,7 @@ const reportByDays = (domainResults: Record<number, DomainResult[]>) => {
           .padStart(3, " ");
 
         if (domainResult.inUse?.expireDaysLeft <= 5) {
-          core.setFailed(`\t${formattedDays} days: ${domainResult.domainName}`);
+          core.warning(`\t${formattedDays} days: ${domainResult.domainName}`);
         } else if (domainResult.inUse?.expireDaysLeft <= 14) {
           core.warning(`\t${formattedDays} days: ${domainResult.domainName}`);
         } else {
