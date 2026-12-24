@@ -20,6 +20,7 @@ import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { addFieldListEntries } from "tests/e2e/utils/forms/field-list-utils";
 import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import {
   fillForm,
   fillFormPartial,
@@ -28,6 +29,8 @@ import { clickSaveButton } from "tests/e2e/utils/forms/save-form-utils";
 import { verifyFormStatusAfterSave } from "tests/e2e/utils/forms/verify-form-status-utils";
 import { buildHappyPathTestData } from "tests/e2e/utils/submission/print-view-utils";
 import { scenariosForEachForm } from "tests/e2e/utils/submission/scenarios-for-each-form";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const { testOrgLabel } = playwrightEnv;

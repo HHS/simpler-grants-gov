@@ -1,5 +1,8 @@
+from unittest import mock
+
 import pytest
 
+import src.services.applications.update_application_form as update_module
 from src.constants.lookup_constants import Privilege
 from tests.lib.application_test_utils import create_user_in_app
 from tests.src.db.models.factories import ApplicationFormFactory, CompetitionFormFactory
@@ -73,6 +76,125 @@ def test_saving_source_form_without_value_clears_dependent_field(
     assert response.status_code == 200
     db_session.refresh(dependent)
     assert dependent.application_response == {}
+
+
+@pytest.mark.parametrize(
+    "source_answers",
+    [
+        pytest.param({"animals": {"used": False}, "notes": "Old"}, id="copied answer"),
+        pytest.param({"animals": {"used": True}, "notes": "New"}, id="uncopied answer"),
+    ],
+)
+def test_saving_source_form_validates_only_the_saved_form(
+    client,
+    enable_factory_create,
+    seed_form_registry,
+    db_session,
+    create_test_form,
+    source_answers,
+):
+    _user, application, token = create_user_in_app(
+        db_session, privileges=[Privilege.MODIFY_APPLICATION]
+    )
+    source_form = create_test_form(form_name="Source Form")
+    source_form.common_mapping = {"root": {"research": {"animals_used": {"$get": "animals.used"}}}}
+    dependent_form = create_test_form(
+        form_name="Dependent Form", form_rule_schema=PREFILL_RULE_SCHEMA
+    )
+    dependent_form.prefill_sources = [source_form.form_id]
+
+    source = add_application_form(
+        application, source_form, {"animals": {"used": True}, "notes": "Old"}
+    )
+    dependent = add_application_form(application, dependent_form, {"animals_used": True})
+
+    with mock.patch.object(
+        update_module,
+        "validate_application_form",
+        wraps=update_module.validate_application_form,
+    ) as validate:
+        response = client.put(
+            f"/alpha/applications/{application.application_id}/forms/{source_form.form_id}",
+            json={"application_response": source_answers},
+            headers={"X-SGG-Token": token},
+        )
+
+    assert response.status_code == 200
+    validated = [call.args[0].application_form_id for call in validate.call_args_list]
+    assert validated == [source.application_form_id]
+    db_session.refresh(dependent)
+    assert dependent.application_response == {"animals_used": source_answers["animals"]["used"]}
+
+
+def test_application_shows_dependent_form_status_from_prefilled_answers(
+    client, enable_factory_create, seed_form_registry, db_session, create_test_form
+):
+    _user, application, token = create_user_in_app(
+        db_session, privileges=[Privilege.MODIFY_APPLICATION, Privilege.VIEW_APPLICATION]
+    )
+    source_form = create_test_form(form_name="Source Form")
+    source_form.common_mapping = {"root": {"research": {"animals_used": {"$get": "animals.used"}}}}
+    dependent_form = create_test_form(
+        form_name="Dependent Form",
+        form_json_schema={
+            "type": "object",
+            "required": ["animals_used"],
+            "properties": {"animals_used": {"type": "boolean"}},
+        },
+        form_rule_schema=PREFILL_RULE_SCHEMA,
+    )
+    dependent_form.prefill_sources = [source_form.form_id]
+
+    add_application_form(application, source_form, {})
+    dependent = add_application_form(application, dependent_form, {})
+
+    response = client.put(
+        f"/alpha/applications/{application.application_id}/forms/{source_form.form_id}",
+        json={"application_response": {"animals": {"used": True}}},
+        headers={"X-SGG-Token": token},
+    )
+    assert response.status_code == 200
+
+    response = client.get(
+        f"/alpha/applications/{application.application_id}",
+        headers={"X-SGG-Token": token},
+    )
+
+    assert response.status_code == 200
+    statuses = {
+        form["application_form_id"]: form["application_form_status"]
+        for form in response.json["data"]["application_forms"]
+    }
+    assert statuses[str(dependent.application_form_id)] == "complete"
+
+
+def test_saving_unchanged_source_form_fills_stale_dependent_form(
+    client, enable_factory_create, seed_form_registry, db_session, create_test_form
+):
+    _user, application, token = create_user_in_app(
+        db_session, privileges=[Privilege.MODIFY_APPLICATION]
+    )
+    source_form = create_test_form(form_name="Source Form")
+    source_form.common_mapping = {"root": {"research": {"animals_used": {"$get": "animals.used"}}}}
+    dependent_form = create_test_form(
+        form_name="Dependent Form", form_rule_schema=PREFILL_RULE_SCHEMA
+    )
+    dependent_form.prefill_sources = [source_form.form_id]
+
+    # Store the dependent form without the copied answer. Forms saved before a prefill rule existed
+    # have none.
+    add_application_form(application, source_form, {"animals": {"used": True}})
+    dependent = add_application_form(application, dependent_form, {})
+
+    response = client.put(
+        f"/alpha/applications/{application.application_id}/forms/{source_form.form_id}",
+        json={"application_response": {"animals": {"used": True}}},
+        headers={"X-SGG-Token": token},
+    )
+
+    assert response.status_code == 200
+    db_session.refresh(dependent)
+    assert dependent.application_response == {"animals_used": True}
 
 
 def test_saving_unlisted_form_leaves_dependent_form_unchanged(

@@ -342,8 +342,9 @@ The `prefill` rule evaluates an expression against the form's sources instead of
 
 The field is rewritten every time pre-population runs, and removed when the source has no
 value. Saving a form reruns
-pre-population and validation on every form in the application that lists it in
-`prefill_sources` (`services/applications/revalidate_dependent_forms.py`).
+pre-population on every form in the application that lists it in `prefill_sources`
+(`services/applications/prefill_dependent_forms.py`). It doesn't validate those forms: fetching
+or submitting the application validates every form again.
 
 Both `expression` and `prefill` rules take an optional `when` condition, which is evaluated
 against the form's answers before the rule runs. When it's false, the rule leaves the field's

@@ -4,6 +4,19 @@ import { UUID_REGEX } from "tests/e2e/utils/common/regex-utils";
 export type SubmitOutcome = "success" | "validationError";
 
 /**
+ * Result of clickSubmitAndWaitForOutcome.
+ *
+ * - outcome            — which heading rendered.
+ * - waitForPageRefresh — resolves once the application page has started a
+ *                        `router.refresh()` after the submit request and has
+ *                        no refreshes in flight.
+ */
+interface SubmitResult {
+  outcome: SubmitOutcome;
+  waitForPageRefresh: () => Promise<void>;
+}
+
+/**
  * Asserts the submission failure alert structure and verifies each expected
  * error appears in the alert list and is visible on the page.
  * @param page Playwright Page object
@@ -40,9 +53,7 @@ async function verifySubmissionValidationAlert(
  * @param page Playwright Page object
  * @returns Which outcome was rendered
  */
-async function clickSubmitAndWaitForOutcome(
-  page: Page,
-): Promise<SubmitOutcome> {
+async function clickSubmitAndWaitForOutcome(page: Page): Promise<SubmitResult> {
   const submitAppButton = page.getByRole("button", {
     name: /submit application/i,
   });
@@ -103,6 +114,49 @@ async function clickSubmitAndWaitForOutcome(
       return undefined;
     });
 
+  // Track the application page's `router.refresh()` requests before clicking.
+  // The app renders the outcome and then refreshes the page. If a navigation
+  // starts while a refresh is in flight, Next.js reloads the page, and Firefox
+  // aborts the navigation. Earlier steps, like choosing forms for submission,
+  // can leave their own refreshes in flight.
+  let submitRequestSeen = false;
+  const applicationPath = new URL(page.url()).pathname;
+  const pendingRefreshes = new Set<Request>();
+  let refreshesAfterSubmit = 0;
+  const onRefreshStart = (request: Request) => {
+    const headers = request.headers();
+    if (
+      headers.rsc !== "1" ||
+      headers["next-router-prefetch"] ||
+      new URL(request.url()).pathname !== applicationPath
+    ) {
+      return;
+    }
+    pendingRefreshes.add(request);
+    if (submitRequestSeen) {
+      refreshesAfterSubmit += 1;
+    }
+  };
+  const onRefreshEnd = (request: Request) => {
+    pendingRefreshes.delete(request);
+  };
+  page.on("request", onRefreshStart);
+  page.on("requestfinished", onRefreshEnd);
+  page.on("requestfailed", onRefreshEnd);
+  const waitForPageRefresh = async () => {
+    try {
+      await expect
+        .poll(() => refreshesAfterSubmit > 0 && pendingRefreshes.size === 0, {
+          timeout: domOutcomeTimeoutMs,
+        })
+        .toBe(true);
+    } finally {
+      page.off("request", onRefreshStart);
+      page.off("requestfinished", onRefreshEnd);
+      page.off("requestfailed", onRefreshEnd);
+    }
+  };
+
   // Set up DOM outcome listeners BEFORE clicking to catch fast renders
   const domOutcomePromise = Promise.race<"success" | "validationError">([
     successHeading
@@ -118,7 +172,6 @@ async function clickSubmitAndWaitForOutcome(
   // lands too early is silently dropped (most often on WebKit) and no submit
   // request is ever sent. Re-click until the submit request is actually
   // observed, and never click again once it has been - that would double-submit.
-  let submitRequestSeen = false;
   const onRequest = (request: Request) => {
     if (
       request.method() === "POST" &&
@@ -186,7 +239,7 @@ async function clickSubmitAndWaitForOutcome(
     );
   }
 
-  return outcome;
+  return { outcome, waitForPageRefresh };
 }
 
 /**
@@ -213,7 +266,8 @@ export async function submitApplicationAndVerify(
     );
   }
 
-  const actual = await clickSubmitAndWaitForOutcome(page);
+  const { outcome: actual, waitForPageRefresh } =
+    await clickSubmitAndWaitForOutcome(page);
 
   if (actual !== outcome) {
     throw new Error(
@@ -221,33 +275,23 @@ export async function submitApplicationAndVerify(
     );
   }
 
+  // Wait for the page refresh, so the next navigation doesn't start while it's
+  // in flight.
+  await waitForPageRefresh();
+
   if (outcome === "validationError") {
     await verifySubmissionValidationAlert(page, expectedErrors!);
     return undefined;
   }
 
   // outcome === "success"
-  await page.waitForTimeout(5000);
-
-  const appIdMessages = await page.locator("div.usa-summary-box__text").all();
-  let appIdMessage = null;
-  for (const el of appIdMessages) {
-    const text = await el.textContent();
-    if (
-      new RegExp(`Application ID #:\\s*${UUID_REGEX.source}`, "i").test(
-        text || "",
-      )
-    ) {
-      appIdMessage = el;
-      break;
-    }
-  }
-
-  if (!appIdMessage) {
-    throw new Error("Could not find Application ID element");
-  }
-
-  await expect(appIdMessage).toBeVisible();
+  const appIdMessage = page
+    .locator("div.usa-summary-box__text")
+    .filter({
+      hasText: new RegExp(`Application ID #:\\s*${UUID_REGEX.source}`, "i"),
+    })
+    .first();
+  await expect(appIdMessage).toBeVisible({ timeout: 30_000 });
 
   const appIdText = await appIdMessage.textContent();
   const appIdMatch = appIdText?.match(

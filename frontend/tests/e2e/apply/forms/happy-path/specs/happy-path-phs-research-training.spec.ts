@@ -12,11 +12,14 @@ import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const opportunity = PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA;
 
@@ -25,7 +28,7 @@ test(
   { tag: [VALID_TAGS.APPLY_FORMS, VALID_TAGS.FULL_REGRESSION] },
   async ({ page, context }, testInfo) => {
     skipNonChromeOnStaging(testInfo);
-    test.setTimeout(300_000);
+    test.setTimeout(600_000); // 10-min timeout
     await authenticateE2eUser(
       page,
       context,

@@ -7,6 +7,7 @@ import pytest
 from src.constants.email_constants import EmailType
 from src.constants.lookup_constants import Privilege, RoleType
 from src.db.models.entity_models import LinkOrganizationInvitationToRole, OrganizationInvitation
+from src.db.models.user_models import OrganizationUser
 from src.task.notifications.config import _reset_email_config
 from tests.lib.organization_test_utils import create_user_in_org, create_user_not_in_org
 from tests.src.db.models.factories import (
@@ -233,6 +234,78 @@ class TestCreateOrganizationInvitation:
         data = resp.get_json()["data"]
         assert data["invitee_email"] == "rejected@example.com"
         assert data["status"] == "pending"
+
+    def test_create_invitation_after_user_removed(
+        self, client, db_session, enable_factory_create, admin_role, member_role
+    ):
+        """Should allow re-inviting a user who accepted an invitation and was then removed"""
+        admin_user, organization, token = create_user_in_org(db_session=db_session, role=admin_role)
+        invitee, invitee_token = create_user_not_in_org(db_session)
+
+        def invite_and_accept():
+            invite_resp = client.post(
+                f"/v1/organizations/{organization.organization_id}/invitations",
+                headers={"X-SGG-Token": token},
+                json={"invitee_email": invitee.email, "role_ids": [str(member_role.role_id)]},
+            )
+            assert invite_resp.status_code == 200
+            invitation_id = invite_resp.get_json()["data"]["organization_invitation_id"]
+            accept_resp = client.post(
+                f"/v1/users/{invitee.user_id}/invitations/{invitation_id}/organizations",
+                headers={"X-SGG-Token": invitee_token},
+                json={"status": "accepted"},
+            )
+            assert accept_resp.status_code == 200
+
+        invite_and_accept()
+        remove_resp = client.delete(
+            f"/v1/organizations/{organization.organization_id}/users/{invitee.user_id}",
+            headers={"X-SGG-Token": token},
+        )
+        assert remove_resp.status_code == 200
+        invite_and_accept()
+
+        # The earlier accepted invitation is kept alongside the new one
+        invitations = (
+            db_session.query(OrganizationInvitation)
+            .filter(OrganizationInvitation.invitee_email == invitee.email)
+            .all()
+        )
+        assert [invitation.status for invitation in invitations] == ["accepted", "accepted"]
+        assert (
+            db_session.query(OrganizationUser)
+            .filter(
+                OrganizationUser.organization_id == organization.organization_id,
+                OrganizationUser.user_id == invitee.user_id,
+            )
+            .count()
+            == 1
+        )
+
+    def test_create_invitation_422_member_with_accepted_invitation(
+        self, client, db_session, enable_factory_create, admin_role, member_role
+    ):
+        """Should still block a current member whose earlier invitation was accepted"""
+        admin_user, organization, token = create_user_in_org(db_session=db_session, role=admin_role)
+        existing_member, _, _ = create_user_in_org(
+            db_session=db_session, organization=organization, role=member_role
+        )
+        OrganizationInvitationFactory.create(
+            organization=organization,
+            invitee_email=existing_member.email,
+            is_accepted=True,
+        )
+
+        resp = client.post(
+            f"/v1/organizations/{organization.organization_id}/invitations",
+            headers={"X-SGG-Token": token},
+            json={
+                "invitee_email": existing_member.email,
+                "role_ids": [str(member_role.role_id)],
+            },
+        )
+        assert resp.status_code == 422
+        assert "already a member" in resp.get_json()["message"]
 
     def test_create_invitation_401_no_token(self, client, enable_factory_create):
         """Should return 401 when no authentication token provided"""
