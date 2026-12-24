@@ -41,7 +41,9 @@ const LOCAL_TEST_USER_IDS: Record<TestUserKey, string> = {
 // recorded in the QA handoff doc / 1Password. (The manager API key is the secret
 // and stays in env config.)
 const STAGING_TEST_USER_IDS: Record<TestUserKey, string> = {
-  // Existing primary staging test user (was STAGING_TEST_USER_ID).
+  // Original primary staging test user (was STAGING_TEST_USER_ID). On staging,
+  // authenticateE2eUser picks a user from the staging pool in
+  // sharded-test-user-utils.ts instead; grantor1 and grantor2 still use this.
   primaryOrgAdmin: "c850d239-43bb-4ccd-9746-977ac7978b79",
   // Member of "E2E Test Organization" (see STAGING_TEST_ORG_IDS.e2eTestOrg).
   orgMember: "ba856cd5-e047-436e-9b6b-f53b4cc534cc",
