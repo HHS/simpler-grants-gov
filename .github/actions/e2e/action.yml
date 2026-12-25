@@ -257,6 +257,23 @@ runs:
         echo ""
       shell: bash
 
+    # Save the API logs, which include the mock file scanner's timings
+    - name: Save API logs
+      if: ${{ always() && inputs.target == 'local' }}
+      run: docker logs -t grants-api > "${{ github.workspace }}/api-logs.txt" 2>&1 || true
+      shell: bash
+
+    # Overwrite the artifact when a job runs this action twice, such as for
+    # changed spec files. The later logs include the earlier ones.
+    - name: Upload API logs
+      if: ${{ always() && inputs.target == 'local' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: api-logs-${{ env.blob_report_name }}
+        path: ${{ github.workspace }}/api-logs.txt
+        retention-days: 7
+        overwrite: true
+
     - name: Verify Blob Report Directory
       if: ${{ inputs.spec_files == '' }}
       working-directory: ./frontend
