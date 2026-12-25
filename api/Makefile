@@ -85,8 +85,8 @@ setup-env-override-file:
 build:
 	docker compose build
 
-start: ## Start the API for CI/CD or local Dev work where we don't need OpenSearch Dashboard
-	docker compose up grants-api --detach
+start: ## Start the API and mock file scanner for CI/CD or local Dev work where we don't need OpenSearch Dashboard
+	docker compose up grants-api grants-file-scanner --detach
 
 start-full: ## Start the API including OpenSearch Dashboard
 	docker compose up --detach
@@ -95,7 +95,7 @@ start-debug:
 	docker compose -f docker-compose.yml -f docker-compose.debug.yml up --detach
 
 run-logs: start ## Start the API and follow the logs
-	docker compose logs --follow --no-color $(APP_NAME)
+	docker compose logs --follow --no-color $(APP_NAME) grants-file-scanner
 
 init-components: init-db init-opensearch init-s3mock init-sqsmock init-dynamodb init-mock-soap-services init-mailpit
 
