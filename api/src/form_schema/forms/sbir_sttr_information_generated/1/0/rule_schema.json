@@ -9,7 +9,32 @@
   "program": {
     "commercialization_history": {
       "gg_validation": {
-        "rule": "attachment"
+        "rule": "attachment",
+        "when": {
+          "$and": [
+            {
+              "$is": {
+                "left": {
+                  "$get": "program.phase_ii_awards_received"
+                },
+                "operator": "eq",
+                "right": true
+              }
+            },
+            {
+              "$is": {
+                "left": {
+                  "$get": "program.type"
+                },
+                "operator": "in",
+                "right": [
+                  "SBIR",
+                  "Both"
+                ]
+              }
+            }
+          ]
+        }
       }
     }
   },
@@ -17,7 +42,16 @@
     "domestic_research": {
       "explanation": {
         "gg_validation": {
-          "rule": "attachment"
+          "rule": "attachment",
+          "when": {
+            "$is": {
+              "left": {
+                "$get": "project.domestic_research.answer"
+              },
+              "operator": "eq",
+              "right": false
+            }
+          }
         }
       }
     }
