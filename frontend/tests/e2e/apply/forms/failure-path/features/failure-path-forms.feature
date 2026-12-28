@@ -75,6 +75,7 @@ Feature: Apply - Application Form Failure Path
 			| rr-personal-data | Research & Related Personal Data | required fields left empty |
 			| rr-other-project-information | Research And Related Other Project Information | required fields left empty |
 			| sbir-sttr-information | SBIR/STTR Information | required fields left empty |
+			| phs-fellowship-supplemental-form | PHS Fellowship Supplemental Form | required fields left empty |
 			| nasa-other-project-information | NASA Other Project Information | required fields left empty |
 			| suppcoversheet-neh-grantsprogram     | Supplementary Cover Sheet                   | required fields left empty                        |
 

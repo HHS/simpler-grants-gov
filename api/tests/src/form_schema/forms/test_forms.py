@@ -6,6 +6,7 @@ from src.form_schema.forms import (
     PHS398CoverPageSupplementGenerated_v5_0,
     PHS398ResearchPlan_v5_0,
     PHSCareerDevelopmentGenerated_v6_0,
+    PHSFellowshipGenerated_v8_0,
     PHSResearchTrainingGenerated_v5_0,
 )
 from src.form_schema.forms.nasa_other_project_information_generated import FORM as NASA_OPI
@@ -40,6 +41,11 @@ EXPECTED_FORM_DATA = {
         "form_name": "Research & Related Personal Data",
         "omb_number": "4040-0001",
         "expiration_date": "01/31/2029",
+    },
+    836: {
+        "form_name": "PHS Fellowship Supplemental Form",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
     },
     713: {
         "form_name": "Application for Federal Assistance (SF-424)",
@@ -754,6 +760,7 @@ def test_sf424d_generated_v1_1(sf424d_generated_v1_1):
         (SBIR_STTR, 787),
         (NASA_OPI, 303),
         (PHS398CoverPageSupplementGenerated_v5_0, 698),
+        (PHSFellowshipGenerated_v8_0, 836),
     ],
 )
 def test_research_questionnaire_identity(form, legacy_id):

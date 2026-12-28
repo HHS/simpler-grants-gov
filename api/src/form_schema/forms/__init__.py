@@ -37,6 +37,7 @@ from .phs_398_research_plan_generated import FORM as PHS398ResearchPlan_v5_0
 from .phs_398_research_training_program_plan_generated import (
     FORM as PHSResearchTrainingGenerated_v5_0,
 )
+from .phs_fellowship_supplemental_form_generated import FORM as PHSFellowshipGenerated_v8_0
 from .project_abstract import ProjectAbstract_v1_2
 from .project_abstract_generated import FORM as ProjectAbstractGenerated_v1_2
 from .project_abstract_summary import ProjectAbstractSummary_v2_0
@@ -113,6 +114,7 @@ _ALL_FORMS: list[Form] = [
     PHS398ResearchPlan_v5_0,
     EDAbstractGenerated_v1_1,
     PHSCareerDevelopmentGenerated_v6_0,
+    PHSFellowshipGenerated_v8_0,
     PHSResearchTrainingGenerated_v5_0,
     NasaPIAndAORGenerated_v1_0,
     SF424IndividualGenerated_v2_0,
@@ -161,6 +163,7 @@ GENERATED_FORMS: list[Form] = [
     PHS398ResearchPlan_v5_0,
     EDAbstractGenerated_v1_1,
     PHSCareerDevelopmentGenerated_v6_0,
+    PHSFellowshipGenerated_v8_0,
     PHSResearchTrainingGenerated_v5_0,
     NasaPIAndAORGenerated_v1_0,
     SF424IndividualGenerated_v2_0,

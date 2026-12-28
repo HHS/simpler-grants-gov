@@ -11,6 +11,7 @@ from src.form_schema.forms import (
     BudgetNarrativeAttachment_v1_2,
     KeyContactsGenerated_v2_0,
     PHS398CoverPageSupplementGenerated_v5_0,
+    PHSFellowshipGenerated_v8_0,
     ProjectAbstractSummary_v2_0,
     ProjectNarrativeAttachment_v1_2,
     RRKeyPersonGenerated_v3_0,
@@ -72,7 +73,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
 
     # Grab the opportunities created from the task itself
     opportunities = task.opportunities
-    assert len(opportunities) == 85
+    assert len(opportunities) == 86
 
     # Figure out the forms we added to each opportunity
     opp_form_ids_for_opps = set()
@@ -89,18 +90,21 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # There should also be one opportunity with every form
     assert all_form_ids in opp_form_ids_for_opps
 
-    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 85
+    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 86
     assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 0
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
 
-    supplement = next(
-        opp for opp in opportunities if opp.opportunity_number == "E2E-PHS398CPSG-ORG-IND-01"
-    )
-    assert {f.form_id for f in supplement.competitions[0].competition_forms if f.is_required} == {
-        SF424RRGenerated_v5_0.form_id,
-        RROtherProjectInformationGenerated_v1_4.form_id,
-        PHS398CoverPageSupplementGenerated_v5_0.form_id,
-    }
+    for number, form in [
+        ("E2E-PHS398CPSG-ORG-IND-01", PHS398CoverPageSupplementGenerated_v5_0),
+        ("E2E-PHSFSG-ORG-IND-01", PHSFellowshipGenerated_v8_0),
+    ]:
+        opportunity = next(opp for opp in opportunities if opp.opportunity_number == number)
+        forms_in_competition = opportunity.competitions[0].competition_forms
+        assert {f.form_id for f in forms_in_competition if f.is_required} == {
+            SF424RRGenerated_v5_0.form_id,
+            RROtherProjectInformationGenerated_v1_4.form_id,
+            form.form_id,
+        }
 
     # Every competition gets a public competition ID and a title
     competitions = [c for opportunity in opportunities for c in opportunity.competitions]
@@ -128,7 +132,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     assert len(task.opportunities) == 0
 
     assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 0
-    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 85
+    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 86
     # Nothing is missing, so nothing is backfilled or changed
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
     assert [c.public_competition_id for c in competitions] == public_competition_ids
@@ -341,6 +345,7 @@ def test_opportunity_ids_are_consistent_across_runs(enable_factory_create, db_se
         "E2E-PABSS-ORG-IND-01": uuid.UUID("e3bfbd7b-2205-46a8-9aa3-714f7e130958"),
         "E2E-PABSSG-ORG-IND-01": uuid.UUID("e7b1eeb7-968e-5ad7-a682-92bf4f6fe478"),
         "E2E-PHS398CPSG-ORG-IND-01": uuid.UUID("db630bfc-db58-4678-9cd5-1c8a023250be"),
+        "E2E-PHSFSG-ORG-IND-01": uuid.UUID("1524e3f0-78a7-4d75-9733-bfebfec4debc"),
         "E2E-PHSRP-ORG-IND-01": uuid.UUID("42e83601-97ac-5980-9fb1-577d2e1735f5"),
         "E2E-PNA-ORG-IND-01": uuid.UUID("6bdc2df3-6e51-4aea-89af-bade326feba1"),
         "E2E-PNAG-ORG-IND-01": uuid.UUID("3b41ad38-a4eb-43e2-b124-7ebf56b05b1a"),

@@ -1,0 +1,1304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "application_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ResearchApplicationType"
+        }
+      ],
+      "title": "Application type from SF-424 (R&R)",
+      "readOnly": true
+    },
+    "introduction_to_application": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.introduction-to-application"
+        }
+      ],
+      "title": "1. Introduction to Application (for Resubmission applications)"
+    },
+    "goals": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "2. Goals, Preparedness, and Potential"
+    },
+    "training_activities": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "3. Training Activities and Timeline"
+    },
+    "research_project_aims": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "4. Research Training Project Specific Aims"
+    },
+    "research_project_strategy": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "5. Research Training Project Strategy"
+    },
+    "progress_report_publication_list": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.progress-report-publication-list"
+        }
+      ],
+      "title": "6. Progress Report Publication List (for Renewal applications)"
+    },
+    "responsible_conduct_of_research": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "7. Training in the Responsible Conduct of Research"
+    },
+    "sponsors_commitment": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "8. Sponsor(s) Commitment"
+    },
+    "letters_of_support": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.letters-of-support"
+        }
+      ],
+      "title": "9. Letters of Support from Collaborators, Contributors, and Consultants"
+    },
+    "candidates_contribution": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "10. Description of Candidate's Contribution to Program Goals"
+    },
+    "vertebrate_animals_used": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "Pre-populated from the Research & Related Other Project Information form. Indicates whether activities involving vertebrate animals are planned at some time during the proposed project.",
+      "title": "Are Vertebrate Animals Used?",
+      "readOnly": true
+    },
+    "are_animals_euthanized": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "title": "11. Are vertebrate animals euthanized?"
+    },
+    "avma_consistent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "title": "Is method consistent with American Veterinary Medical Association (AVMA) guidelines?"
+    },
+    "euthanasia_method_description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "If you answered “No” to the question “Is method consistent with AVMA Guidelines?” describe the method of euthanasia and provide a scientific justification for its use. If you answered “Yes”, leave the section blank.",
+      "title": "If \"No\" to AVMA guidelines, describe method and provide scientific justification"
+    },
+    "vertebrate_animals": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.vertebrate-animals"
+        }
+      ],
+      "title": "12. Vertebrate Animals"
+    },
+    "select_agent_research": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.select-agent-research"
+        }
+      ],
+      "title": "13. Select Agent Research"
+    },
+    "resource_sharing_plans": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.resource-sharing-plans"
+        }
+      ],
+      "title": "14. Resource Sharing Plan"
+    },
+    "other_plans": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.other-plans"
+        }
+      ],
+      "title": "15. Other Plan(s)"
+    },
+    "key_biological_and_or_chemical_resources": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.key-biological-and-or-chemical-resources"
+        }
+      ],
+      "title": "16. Authentication of Key Biological and/or Chemical Resources"
+    },
+    "human_stem_cells": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "title": "Does the proposed project involve human embryonic stem cells?"
+    },
+    "registry_number_unavailable": {
+      "type": "boolean",
+      "description": "Check box if you plan to use approved human embryonic stem cells, but cannot reference specific stem cell lines at time of application.",
+      "title": "Specific stem cell line cannot be referenced at this time. One from the registry will be used."
+    },
+    "registry_numbers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/research.stem-cell-registry-number"
+      },
+      "maxItems": 20,
+      "description": "Enter each four-digit number from the NIH Human Embryonic Stem Cell\nRegistry, such as 0004.\nTo mark the numbers unavailable, delete all rows, including blank ones.",
+      "title": "Registry numbers"
+    },
+    "alternate_phone_number": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.contact-info.phone-number"
+        }
+      ],
+      "description": "Enter an alternate phone number at which applicant may be reached.",
+      "title": "18. Alternate Phone Number"
+    },
+    "degree_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/DegreeTypeChoice"
+        }
+      ],
+      "description": "Select the type of degree sought during the proposed award, from the list of options provided. If the degree being sought does not appear on the list, please select the most appropriate \"other\" degree type from the list. Then enter the specific degree type in the field provided.",
+      "title": "Degree"
+    },
+    "other_degree_type_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "If you have selected \"other\" as your type of degree sought, enter your specific degree type.",
+      "title": "If \"other\", indicate degree type"
+    },
+    "degree_date": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 7,
+      "pattern": "^(0[1-9]|1[0-2])/[0-9]{4}$",
+      "description": "Enter the expected degree completion date, in month/year format (MM/YYYY).",
+      "title": "Expected Completion Date (MM/YYYY)"
+    },
+    "field_of_training": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/FieldOfTrainingChoice"
+        }
+      ],
+      "description": "Selection is required. Select the field of training from the list provided that best applies to the proposed award.",
+      "title": "20. Field of Training for Current Proposal"
+    },
+    "has_nrsa_support": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "title": "21. Current or Prior Kirschstein-NRSA Support? If yes, identify current and prior Kirschstein-NRSA support below"
+    },
+    "prior_support_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PriorSupport"
+      },
+      "maxItems": 4,
+      "title": "Current or prior support"
+    },
+    "concurrent_support": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "Select Yes if you have applied or plan to apply for other support that would overlap the period covered by this application.",
+      "title": "22. Applications for Concurrent Support"
+    },
+    "concurrent_support_description": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "If you have applied or plan to apply for other concurrent support, attach a PDF formatted file describing that concurrent support. See agency-specific instructions for additional guidance.",
+      "title": "If yes, describe in an attached file"
+    },
+    "is_us_citizen_or_national": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "title": "U.S. Citizen or Non-Citizen National?"
+    },
+    "non_us_citizenship_status": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NonUSCitizenChoice"
+        }
+      ],
+      "title": "Non-U.S.Citizen"
+    },
+    "permanent_resident_by_award": {
+      "type": "boolean",
+      "description": "Check if you are a non-U.S. citizen with a temporary visa who has applied for permanent resident status and expect to hold a permanent resident visa by the earliest possible start date of the award.",
+      "title": "If you are a non-U.S. citizen with a temporary visa applying for an award that requires permanent residency status, and expect to be granted a permanent resident visa by the start date of the award, check here"
+    },
+    "change_of_institution": {
+      "type": "boolean",
+      "description": "Check if this application reflects a change in grantee institution from that indicated on a previous application.",
+      "title": "24. Change of Sponsoring Institution"
+    },
+    "former_institution": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "Enter the name of the former institution if this application reflects a change in grantee institution.",
+      "title": "Name of Former Institution"
+    },
+    "tuition": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Tuition"
+        }
+      ],
+      "properties": {
+        "total": {
+          "readOnly": true
+        }
+      }
+    },
+    "childcare": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Childcare"
+        }
+      ],
+      "properties": {
+        "total": {
+          "readOnly": true
+        }
+      }
+    },
+    "institutional_base_salary": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/InstitutionalSalary"
+        }
+      ],
+      "title": "27. Present Institutional Base Salary"
+    },
+    "federal_stipend_requested": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/FederalStipend"
+        }
+      ],
+      "title": "a. Federal Stipend Requested"
+    },
+    "supplementation_from_other_sources": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OtherFunding"
+        }
+      ],
+      "title": "b. Supplementation from Other Sources"
+    },
+    "appendix": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/research.appendix"
+        }
+      ],
+      "title": "Appendix"
+    }
+  },
+  "required": [
+    "goals",
+    "training_activities",
+    "research_project_aims",
+    "research_project_strategy",
+    "responsible_conduct_of_research",
+    "vertebrate_animals_used",
+    "human_stem_cells",
+    "field_of_training",
+    "has_nrsa_support",
+    "concurrent_support",
+    "is_us_citizen_or_national",
+    "tuition",
+    "childcare"
+  ],
+  "examples": [
+    {
+      "goals": "00000000-0000-0000-0000-000000000001",
+      "training_activities": "00000000-0000-0000-0000-000000000002",
+      "research_project_aims": "00000000-0000-0000-0000-000000000003",
+      "research_project_strategy": "00000000-0000-0000-0000-000000000004",
+      "responsible_conduct_of_research": "00000000-0000-0000-0000-000000000005",
+      "vertebrate_animals_used": false,
+      "human_stem_cells": false,
+      "field_of_training": "100 Biochemistry",
+      "has_nrsa_support": false,
+      "concurrent_support": false,
+      "is_us_citizen_or_national": true,
+      "tuition": {
+        "requested": "None Requested"
+      },
+      "childcare": {
+        "requested": "None Requested"
+      },
+      "appendix": [
+        "00000000-0000-4000-8000-000000000836"
+      ]
+    },
+    {
+      "goals": "00000000-0000-0000-0000-000000000001",
+      "training_activities": "00000000-0000-0000-0000-000000000002",
+      "research_project_aims": "00000000-0000-0000-0000-000000000003",
+      "research_project_strategy": "00000000-0000-0000-0000-000000000004",
+      "responsible_conduct_of_research": "00000000-0000-0000-0000-000000000005",
+      "vertebrate_animals_used": false,
+      "human_stem_cells": false,
+      "field_of_training": "100 Biochemistry",
+      "has_nrsa_support": false,
+      "concurrent_support": false,
+      "is_us_citizen_or_national": true,
+      "tuition": {
+        "requested": "None Requested"
+      },
+      "childcare": {
+        "requested": "None Requested"
+      }
+    }
+  ],
+  "then": {
+    "properties": {
+      "registry_numbers": {
+        "maxItems": 0
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "human_stem_cells",
+      "registry_number_unavailable"
+    ],
+    "properties": {
+      "human_stem_cells": {
+        "const": true
+      },
+      "registry_number_unavailable": {
+        "const": true
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "application_type": {
+            "enum": [
+              "Resubmission",
+              "Revision"
+            ]
+          }
+        },
+        "required": [
+          "application_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "introduction_to_application"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "application_type": {
+            "const": "Renewal"
+          }
+        },
+        "required": [
+          "application_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "progress_report_publication_list"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vertebrate_animals_used": {
+            "const": true
+          }
+        },
+        "required": [
+          "vertebrate_animals_used"
+        ]
+      },
+      "then": {
+        "required": [
+          "are_animals_euthanized",
+          "vertebrate_animals"
+        ]
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "vertebrate_animals_used": {
+                "const": true
+              }
+            },
+            "required": [
+              "vertebrate_animals_used"
+            ]
+          },
+          {
+            "properties": {
+              "are_animals_euthanized": {
+                "const": true
+              }
+            },
+            "required": [
+              "are_animals_euthanized"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "avma_consistent"
+        ]
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "allOf": [
+              {
+                "properties": {
+                  "vertebrate_animals_used": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "vertebrate_animals_used"
+                ]
+              },
+              {
+                "properties": {
+                  "are_animals_euthanized": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "are_animals_euthanized"
+                ]
+              }
+            ]
+          },
+          {
+            "properties": {
+              "avma_consistent": {
+                "const": false
+              }
+            },
+            "required": [
+              "avma_consistent"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "euthanasia_method_description"
+        ]
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "human_stem_cells": {
+                "const": true
+              }
+            },
+            "required": [
+              "human_stem_cells"
+            ]
+          },
+          {
+            "not": {
+              "properties": {
+                "registry_number_unavailable": {
+                  "const": true
+                }
+              },
+              "required": [
+                "registry_number_unavailable"
+              ]
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "registry_numbers"
+        ],
+        "properties": {
+          "registry_numbers": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "degree_date"
+        ]
+      },
+      "then": {
+        "required": [
+          "degree_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "degree_type": {
+            "enum": [
+              "MOTH: Other Masters Degree",
+              "DOTH: Other Doctorate",
+              "DDOT: Other Doctor of Medical Dentistry",
+              "MDOT: Other Doctor of Medicine",
+              "VDOT: Other Doctor of Veterinary Medicine",
+              "OTH: Other"
+            ]
+          }
+        },
+        "required": [
+          "degree_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "other_degree_type_text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "degree_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "degree_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "has_nrsa_support": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_nrsa_support"
+        ]
+      },
+      "then": {
+        "required": [
+          "prior_support_records"
+        ],
+        "properties": {
+          "prior_support_records": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "concurrent_support": {
+            "const": true
+          }
+        },
+        "required": [
+          "concurrent_support"
+        ]
+      },
+      "then": {
+        "required": [
+          "concurrent_support_description"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "is_us_citizen_or_national": {
+            "const": false
+          }
+        },
+        "required": [
+          "is_us_citizen_or_national"
+        ]
+      },
+      "then": {
+        "required": [
+          "non_us_citizenship_status"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "ResearchApplicationType": {
+      "type": "string",
+      "enum": [
+        "New",
+        "Resubmission",
+        "Renewal",
+        "Continuation",
+        "Revision"
+      ]
+    },
+    "DegreeTypeChoice": {
+      "type": "string",
+      "enum": [
+        "MA: Master of Arts",
+        "MBA: Master of Business Administration",
+        "MLS: Master of Library Science",
+        "MPA: Master of Public Administration",
+        "MPH: Master of Public Health",
+        "MS: Master of Science",
+        "MSN: Master of Science In Nursing",
+        "DC: Doctor of Chiropractic",
+        "DNSC: Doctor of Nursing Science",
+        "DPH: Doctor of Public Health",
+        "DRPH: Doctor of Public Health",
+        "DSC: Doctor of Science",
+        "EDD: Doctor of Education",
+        "EGND: Foreign Doctor Engineering",
+        "JD: Doctor of Juris Prudence",
+        "PHD: Doctor of Philosophy",
+        "SCD: Doctor of Science",
+        "DDS: Doctor of Dental Surgery",
+        "DMD: Doctor of Medical Dentistry",
+        "DO: Doctor of Osteopathy",
+        "DPM: Doctor of Podiatric Medicine",
+        "DSW: Doctor of Social Work",
+        "DVM: Doctor of Veterinary Medicine",
+        "MB: Foreign - Bachelor of Medicine",
+        "MBBS: Foreign - Bachelor of Medicine and Surgery",
+        "MD: Doctor of Medicine",
+        "ND: Doctor of Naturopathy",
+        "OD: Doctor of Optometry",
+        "PHMD: Doctor of Pharmacy",
+        "PSYD: Doctor of Psychology",
+        "VMD: Doctor of Veterinary Medicine",
+        "MOTH: Other Masters Degree",
+        "DOTH: Other Doctorate",
+        "DDOT: Other Doctor of Medical Dentistry",
+        "MDOT: Other Doctor of Medicine",
+        "VDOT: Other Doctor of Veterinary Medicine",
+        "OTH: Other"
+      ]
+    },
+    "FieldOfTrainingChoice": {
+      "type": "string",
+      "enum": [
+        "100 Biochemistry",
+        "102 Bioinformatics",
+        "103 Biomedical Sciences (see also Statistics in MATHEMATICS and SOCIAL SCIENCES)",
+        "104 Computational Biology",
+        "105 Biophysics (also in Physics)",
+        "107 Biotechnology",
+        "110 Bacteriology",
+        "115 Plant Genetics",
+        "120 Plant Pathology/Phytopathology",
+        "125 Plant Physiology",
+        "129 Botany/Plant Biology",
+        "130 Anatomy",
+        "133 Biometrics & Biostatistics",
+        "136 Cell/Cellular Biology & Histology",
+        "137 Evolutionary Biology",
+        "139 Ecology",
+        "142 Developmental Biology/Embryology",
+        "145 Endocrinology",
+        "148 Entomology",
+        "151 Immunology",
+        "152 Marine Biology & Biological Oceanography",
+        "154 Molecular Biology",
+        "155 Structural Biology",
+        "157 Microbiology",
+        "158 Cancer Biology",
+        "160 Neurosciences & Neurobiology",
+        "163 Nutrition Sciences",
+        "166 Parasitology",
+        "167 Environmental Toxicology",
+        "168 Virology",
+        "169 Toxicology",
+        "170 Genetics/Genomics, Human & Animal",
+        "175 Pathology, Human & Animal",
+        "180 Pharmacology, Human & Animal",
+        "185 Physiology, Human & Animal",
+        "189 Zoology",
+        "198 Biology/Biomedical Sciences, General",
+        "199 Biology/Biomedical Sciences, Other",
+        "200 Speech-Language Pathology & Audiology",
+        "207 Oral Biology/Oral Pathology",
+        "210 Environmental Health",
+        "212 Health Systems/Service Administration",
+        "215 Public Health",
+        "217 Health Policy Analysis",
+        "220 Epidemiology",
+        "222 Kinesiology/Exercise Physiology",
+        "227 Gerontology (Also in Social Sciences)",
+        "230 Nursing Science",
+        "240 Medicinal/Pharmaceutical Sciences",
+        "245 Rehabilitation/Therapeutic Services",
+        "250 Veterinary Sciences",
+        "290 Clinical and Translational Sciences",
+        "298 Health Sciences, General",
+        "299 Health Sciences, Other",
+        "526 Organic Chemistry",
+        "539 Chemistry, Other",
+        "565 Biophysics (also in BIOLOGICAL SCIENCES)",
+        "577 Medical Physics/Radiological Science",
+        "579 Physics, Other",
+        "410 Information Sciences & Systems (see also Bioinformatics in BIOLOGICAL SCIENCES)",
+        "419 Computer & Information Science, Other",
+        "450 Statistics (also in SOCIAL SCIENCES; see also Biometrics and Statistics in BIOLOGICAL SCIENCES)",
+        "306 Bioengineering & Biomedical Engineering",
+        "399 Engineering, Other",
+        "600 Clinical Psychology",
+        "603 Cognitive Psychology & Psycholinguistics",
+        "612 Developmental & Child Psychology",
+        "615 Experimental Psychology",
+        "614 Health & Medical Psychology",
+        "627 Neuropsychology/Physiological Psychology",
+        "624 Personality Psychology",
+        "633 Psychometrics & Quantitative Psychology",
+        "639 Social Psychology",
+        "649 Psychology, Other",
+        "662 Demography/Population Studies",
+        "684 Gerontology (also in HEALTH SCIENCES)",
+        "690 Statistics (also in MATHEMATICS; see also Biometrics and Statistics in BIOLOGICAL SCIENCES)",
+        "980 Social Work",
+        "989 Other"
+      ]
+    },
+    "LevelChoice": {
+      "type": "string",
+      "enum": [
+        "Predoctoral",
+        "Postdoctoral"
+      ]
+    },
+    "SupportTypeChoice": {
+      "type": "string",
+      "enum": [
+        "Individual",
+        "Institutional"
+      ]
+    },
+    "PriorSupport": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/LevelChoice"
+            }
+          ],
+          "description": "Select the level of support from the list provided.",
+          "title": "Level"
+        },
+        "support_type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SupportTypeChoice"
+            }
+          ],
+          "description": "Select the Type of support from the list provided.",
+          "title": "Type"
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "If known, enter the start date of this support in the format MM/DD/YYYY.",
+          "title": "Start Date (if known)"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date",
+          "description": "If known, enter the end date of this support in the format MM/DD/YYYY.",
+          "title": "End Date (if known)"
+        },
+        "grant_number": {
+          "type": "string",
+          "maxLength": 19,
+          "description": "If known, enter the grant number for this support.",
+          "title": "Grant Number (if known)"
+        }
+      },
+      "required": [
+        "level",
+        "support_type"
+      ]
+    },
+    "NonUSCitizenChoice": {
+      "type": "string",
+      "enum": [
+        "With a Permanent U.S. Resident Visa",
+        "With a Temporary U.S. Visa"
+      ]
+    },
+    "FundingRequest": {
+      "type": "string",
+      "enum": [
+        "None Requested",
+        "Funds Requested"
+      ]
+    },
+    "Tuition": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FundingRequest"
+            }
+          ],
+          "title": "25. Tuition and Fees"
+        },
+        "year1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Tuition and Fees requested for year 1.",
+          "title": "Tuition and fees, year 1"
+        },
+        "year2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Tuition and Fees requested for year 2.",
+          "title": "Tuition and fees, year 2"
+        },
+        "year3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Tuition and Fees requested for year 3.",
+          "title": "Tuition and fees, year 3"
+        },
+        "year4": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Tuition and Fees requested for year 4.",
+          "title": "Tuition and fees, year 4"
+        },
+        "year5": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Tuition and Fees requested for year 5.",
+          "title": "Tuition and fees, year 5"
+        },
+        "year6": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "When applicable, enter the Tuition and Fees requested for year 6.",
+          "title": "Tuition and fees, year 6 (when applicable)"
+        },
+        "total": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Total of all Tuition and Fees requested (auto-calculated).",
+          "title": "Tuition and fees, total funds requested",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "requested"
+      ]
+    },
+    "Childcare": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FundingRequest"
+            }
+          ],
+          "title": "26. Childcare Costs"
+        },
+        "year1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Childcare Costs requested for year 1.",
+          "title": "Childcare costs, year 1"
+        },
+        "year2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Childcare Costs requested for year 2.",
+          "title": "Childcare costs, year 2"
+        },
+        "year3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Childcare Costs requested for year 3.",
+          "title": "Childcare costs, year 3"
+        },
+        "year4": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Childcare Costs requested for year 4.",
+          "title": "Childcare costs, year 4"
+        },
+        "year5": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the Childcare Costs requested for year 5.",
+          "title": "Childcare costs, year 5"
+        },
+        "year6": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "When applicable, enter the Childcare Costs requested for year 6.",
+          "title": "Childcare costs, year 6 (when applicable)"
+        },
+        "total": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Total of all Childcare Costs requested (auto-calculated).",
+          "title": "Childcare costs, total funds requested",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "requested"
+      ]
+    },
+    "AcademicPeriodChoice": {
+      "type": "string",
+      "enum": [
+        "6-month",
+        "9-month",
+        "10-month",
+        "12-month"
+      ]
+    },
+    "SalaryMonths": {
+      "type": "string",
+      "pattern": "^(([0-9]|1[0-9]|2[0-3])([.][0-9]{1,2})?|24([.]0{1,2})?)$"
+    },
+    "InstitutionalSalary": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the dollar amount of your present institutional base salary.",
+          "title": "Amount"
+        },
+        "academic_period": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AcademicPeriodChoice"
+            }
+          ],
+          "description": "Select the appropriate academic period from the list provided.",
+          "title": "Academic Period"
+        },
+        "number_of_months": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SalaryMonths"
+            }
+          ],
+          "description": "Enter number of months. Fractions of months (using two decimal places) may be expressed.",
+          "title": "Number of Months"
+        }
+      },
+      "required": [
+        "amount",
+        "academic_period",
+        "number_of_months"
+      ]
+    },
+    "StipendMonths": {
+      "type": "string",
+      "pattern": "^(([0-9]|1[01])([.][0-9]{1,2})?|12([.]0{1,2})?)$"
+    },
+    "FederalStipend": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the requested amount of Federal stipend during the first year of the proposed fellowship.",
+          "title": "Amount"
+        },
+        "number_of_months": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/StipendMonths"
+            }
+          ],
+          "description": "Enter the number of months for the requested stipend. Fractions of months (using two decimal places) may be expressed.",
+          "title": "Number of Months"
+        }
+      },
+      "required": [
+        "amount",
+        "number_of_months"
+      ]
+    },
+    "OtherFunding": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the anticipated amount of supplementation from other sources, during the first year of the proposed fellowship.",
+          "title": "Amount"
+        },
+        "number_of_months": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/StipendMonths"
+            }
+          ],
+          "description": "Enter the number of months for the supplementation. Fractions of months (using two decimal places) may be expressed.",
+          "title": "Number of Months"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Enter the type of supplementation (e.g., sabbatical leave, salary).",
+          "title": "Type (e.g., sabbatical leave, salary)"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Enter the source of supplementation.",
+          "title": "Source"
+        }
+      },
+      "required": [
+        "amount",
+        "number_of_months",
+        "type",
+        "source"
+      ]
+    },
+    "research.introduction-to-application": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. Required if you selected \"Resubmission\" or \"Revision\" for the Type of Application field on the SF424 (R&R) form. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Introduction to Application (for Resubmission and Revision applications)"
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    },
+    "research.progress-report-publication-list": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. Required if you selected \"Renewal\" for the Type of Application field on the SF424 (R&R) form. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Progress Report Publication List (for Renewal applications)"
+    },
+    "research.letters-of-support": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Letters of Support"
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    },
+    "research.vertebrate-animals": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. Required if you checked \"Yes\" for the “Are Vertebrate Animals Used?” question on the R&R Other Project Information form. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Vertebrate Animals"
+    },
+    "research.select-agent-research": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Select Agent Research"
+    },
+    "research.resource-sharing-plans": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Resource Sharing Plan(s)"
+    },
+    "research.other-plans": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Other Plan(s)"
+    },
+    "research.key-biological-and-or-chemical-resources": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Authentication of Key Biological and/or Chemical Resources"
+    },
+    "research.stem-cell-registry-number": {
+      "type": "string",
+      "maxLength": 4,
+      "pattern": "^[0-9]{4}$"
+    },
+    "types.contact-info.phone-number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the daytime telephone number.",
+      "title": "Phone Number"
+    },
+    "research.appendix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 10,
+      "description": "Attach up to 10 PDF formatted files. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+      "title": "Appendix"
+    },
+    "types.budget-amount": {
+      "type": "string",
+      "maxLength": 15,
+      "pattern": "^\\d{1,12}([.]\\d{2})?$",
+      "description": "Enter the amount in dollars, with cents if any.",
+      "title": "Amount"
+    },
+    "types.budget-total-amount": {
+      "type": "string",
+      "maxLength": 16,
+      "pattern": "^\\d{1,13}([.]\\d{2})?$",
+      "description": "Enter the total in dollars, with cents if any.",
+      "title": "Total"
+    }
+  }
+}

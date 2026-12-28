@@ -1,0 +1,692 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/PHS_Fellowship_Supplemental_8_0-V8.0",
+    "f": "http://apply.grants.gov/forms/PHS_Fellowship_Supplemental_8_0-V8.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS_Fellowship_Supplemental_8_0-V8.0.xsd",
+  "root": {
+    "PHS_Fellowship_Supplemental_8_0": {
+      "@f:FormVersion": {
+        "$const": "8.0"
+      },
+      "Introduction": {
+        "IntroductionToApplication": {
+          "attFile": {
+            "$when": {
+              "condition": {
+                "field": "application_type",
+                "operator": "in",
+                "value": [
+                  "Resubmission",
+                  "Revision"
+                ]
+              },
+              "then": {
+                "$attachment": "introduction_to_application"
+              }
+            }
+          }
+        }
+      },
+      "CandidateSection": {
+        "Goals": {
+          "attFile": {
+            "$attachment": "goals"
+          }
+        }
+      },
+      "ResearchTrainingPlan": {
+        "TrainingActivities": {
+          "attFile": {
+            "$attachment": "training_activities"
+          }
+        },
+        "ResearchProjectAims": {
+          "attFile": {
+            "$attachment": "research_project_aims"
+          }
+        },
+        "ResearchProjectStrategy": {
+          "attFile": {
+            "$attachment": "research_project_strategy"
+          }
+        },
+        "ProgressReportPublicationList": {
+          "attFile": {
+            "$when": {
+              "condition": {
+                "field": "application_type",
+                "operator": "in",
+                "value": [
+                  "Renewal",
+                  "Resubmission"
+                ]
+              },
+              "then": {
+                "$attachment": "progress_report_publication_list"
+              }
+            }
+          }
+        },
+        "TrainingInResponsibleConductOfResearch": {
+          "attFile": {
+            "$attachment": "responsible_conduct_of_research"
+          }
+        }
+      },
+      "CommitmentSection": {
+        "SponsorsCommitment": {
+          "attFile": {
+            "$attachment": "sponsors_commitment"
+          }
+        },
+        "LettersOfSupport": {
+          "attFile": {
+            "$attachment": "letters_of_support"
+          }
+        },
+        "CandidateContribution": {
+          "attFile": {
+            "$attachment": "candidates_contribution"
+          }
+        }
+      },
+      "OtherResearchTrainingPlan": {
+        "VertebrateAnimalsUsed": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "vertebrate_animals_used"
+            }
+          }
+        },
+        "AreAnimalsEuthanized": {
+          "$when": {
+            "condition": {
+              "field": "vertebrate_animals_used",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "are_animals_euthanized"
+                }
+              }
+            }
+          }
+        },
+        "AVMAConsistentIndicator": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "vertebrate_animals_used",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "are_animals_euthanized",
+                  "operator": "equals",
+                  "value": true
+                }
+              ]
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "avma_consistent"
+                }
+              }
+            }
+          }
+        },
+        "EuthanasiaMethodDescription": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "all": [
+                    {
+                      "field": "vertebrate_animals_used",
+                      "operator": "equals",
+                      "value": true
+                    },
+                    {
+                      "field": "are_animals_euthanized",
+                      "operator": "equals",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "field": "avma_consistent",
+                  "operator": "equals",
+                  "value": false
+                }
+              ]
+            },
+            "then": {
+              "$field": "euthanasia_method_description"
+            }
+          }
+        },
+        "VertebrateAnimals": {
+          "attFile": {
+            "$when": {
+              "condition": {
+                "field": "vertebrate_animals_used",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
+                "$attachment": "vertebrate_animals"
+              }
+            }
+          }
+        },
+        "SelectAgentResearch": {
+          "attFile": {
+            "$attachment": "select_agent_research"
+          }
+        },
+        "ResourceSharingPlan": {
+          "attFile": {
+            "$attachment": "resource_sharing_plans"
+          }
+        },
+        "OtherPlans": {
+          "attFile": {
+            "$attachment": "other_plans"
+          }
+        },
+        "KeyBiologicalAndOrChemicalResources": {
+          "attFile": {
+            "$attachment": "key_biological_and_or_chemical_resources"
+          }
+        }
+      },
+      "AdditionalInformation": {
+        "StemCells": {
+          "isHumanStemCellsInvolved": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "human_stem_cells"
+              }
+            }
+          },
+          "StemCellsIndicator": {
+            "$when": {
+              "condition": {
+                "field": "human_stem_cells",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
+                "$transform": {
+                  "name": "boolean_to_yes_no",
+                  "value": {
+                    "$field": "registry_number_unavailable"
+                  }
+                }
+              }
+            }
+          },
+          "CellLines": {
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "human_stem_cells",
+                    "operator": "equals",
+                    "value": true
+                  },
+                  {
+                    "field": "registry_number_unavailable",
+                    "operator": "not_equals",
+                    "value": true
+                  }
+                ]
+              },
+              "then": {
+                "$each": {
+                  "items": {
+                    "$field": "registry_numbers"
+                  },
+                  "map": {
+                    "$field": "."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "AlernatePhoneNumber": {
+          "$field": "alternate_phone_number"
+        },
+        "GraduateDegreeSought": {
+          "DegreeType": {
+            "$when": {
+              "condition": {
+                "field": "degree_type",
+                "operator": "exists"
+              },
+              "then": {
+                "$field": "degree_type"
+              }
+            }
+          },
+          "OtherDegreeTypeText": {
+            "$when": {
+              "condition": {
+                "field": "degree_type",
+                "operator": "in",
+                "value": [
+                  "MOTH: Other Masters Degree",
+                  "DOTH: Other Doctorate",
+                  "DDOT: Other Doctor of Medical Dentistry",
+                  "MDOT: Other Doctor of Medicine",
+                  "VDOT: Other Doctor of Veterinary Medicine",
+                  "OTH: Other"
+                ]
+              },
+              "then": {
+                "$field": "other_degree_type_text"
+              }
+            }
+          },
+          "DegreeDate": {
+            "$when": {
+              "condition": {
+                "field": "degree_type",
+                "operator": "exists"
+              },
+              "then": {
+                "$transform": {
+                  "name": "month_year_to_iso",
+                  "value": {
+                    "$field": "degree_date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "FieldOfTraining": {
+          "$field": "field_of_training"
+        },
+        "CurrentPriorNRSASupportIndicator": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "has_nrsa_support"
+            }
+          }
+        },
+        "CurrentPriorNRSASupport": {
+          "$when": {
+            "condition": {
+              "field": "has_nrsa_support",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$each": {
+                "items": {
+                  "$field": "prior_support_records"
+                },
+                "map": {
+                  "Level": {
+                    "$field": "level"
+                  },
+                  "Type": {
+                    "$field": "support_type"
+                  },
+                  "StartDate": {
+                    "$field": "start_date"
+                  },
+                  "EndDate": {
+                    "$field": "end_date"
+                  },
+                  "GrantNumber": {
+                    "$field": "grant_number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ConcurrentSupport": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "concurrent_support"
+            }
+          }
+        },
+        "ConcurrentSupportDescription": {
+          "attFile": {
+            "$when": {
+              "condition": {
+                "field": "concurrent_support",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
+                "$attachment": "concurrent_support_description"
+              }
+            }
+          }
+        },
+        "USCitizen": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "is_us_citizen_or_national"
+            }
+          }
+        },
+        "NonUSCitizen": {
+          "$when": {
+            "condition": {
+              "field": "is_us_citizen_or_national",
+              "operator": "equals",
+              "value": false
+            },
+            "then": {
+              "$field": "non_us_citizenship_status"
+            }
+          }
+        },
+        "PermanentResidentByAwardIndicator": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "is_us_citizen_or_national",
+                  "operator": "equals",
+                  "value": false
+                },
+                {
+                  "field": "non_us_citizenship_status",
+                  "operator": "equals",
+                  "value": "With a Temporary U.S. Visa"
+                }
+              ]
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "permanent_resident_by_award"
+                }
+              }
+            }
+          }
+        },
+        "ChangeOfInstitution": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "change_of_institution"
+            }
+          }
+        },
+        "FormerInstitution": {
+          "$when": {
+            "condition": {
+              "field": "change_of_institution",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "former_institution"
+            }
+          }
+        }
+      },
+      "Budget": {
+        "TuitionAndFeesRequested": {
+          "$match": {
+            "value": {
+              "$field": "tuition.requested"
+            },
+            "case": {
+              "None Requested": "N: No",
+              "Funds Requested": "Y: Yes"
+            }
+          }
+        },
+        "TuitionRequestedYear1": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.year1"
+            }
+          }
+        },
+        "TuitionRequestedYear2": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.year2"
+            }
+          }
+        },
+        "TuitionRequestedYear3": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.year3"
+            }
+          }
+        },
+        "TuitionRequestedYear4": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.year4"
+            }
+          }
+        },
+        "TuitionRequestedYear5": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.year5"
+            }
+          }
+        },
+        "TuitionRequestedYear6": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.year6"
+            }
+          }
+        },
+        "TuitionRequestedTotal": {
+          "$when": {
+            "condition": {
+              "field": "tuition.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "tuition.total"
+            }
+          }
+        },
+        "ChildcareCostsRequested": {
+          "$match": {
+            "value": {
+              "$field": "childcare.requested"
+            },
+            "case": {
+              "None Requested": "N: No",
+              "Funds Requested": "Y: Yes"
+            }
+          }
+        },
+        "ChildcareRequestedYear1": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.year1"
+            }
+          }
+        },
+        "ChildcareRequestedYear2": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.year2"
+            }
+          }
+        },
+        "ChildcareRequestedYear3": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.year3"
+            }
+          }
+        },
+        "ChildcareRequestedYear4": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.year4"
+            }
+          }
+        },
+        "ChildcareRequestedYear5": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.year5"
+            }
+          }
+        },
+        "ChildcareRequestedYear6": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.year6"
+            }
+          }
+        },
+        "ChildcareRequestedTotal": {
+          "$when": {
+            "condition": {
+              "field": "childcare.requested",
+              "operator": "equals",
+              "value": "Funds Requested"
+            },
+            "then": {
+              "$field": "childcare.total"
+            }
+          }
+        },
+        "InstitutionalBaseSalary": {
+          "Amount": {
+            "$field": "institutional_base_salary.amount"
+          },
+          "AcademicPeriod": {
+            "$field": "institutional_base_salary.academic_period"
+          },
+          "NumberOfMonths": {
+            "$field": "institutional_base_salary.number_of_months"
+          }
+        },
+        "FederalStipendRequested": {
+          "Amount": {
+            "$field": "federal_stipend_requested.amount"
+          },
+          "NumberOfMonths": {
+            "$field": "federal_stipend_requested.number_of_months"
+          }
+        },
+        "SupplementationFromOtherSources": {
+          "Amount": {
+            "$field": "supplementation_from_other_sources.amount"
+          },
+          "NumberOfMonths": {
+            "$field": "supplementation_from_other_sources.number_of_months"
+          },
+          "Type": {
+            "$field": "supplementation_from_other_sources.type"
+          },
+          "Source": {
+            "$field": "supplementation_from_other_sources.source"
+          }
+        }
+      },
+      "Appendix": {
+        "att:AttachedFile": {
+          "$each": {
+            "items": {
+              "$field": "appendix"
+            },
+            "map": {
+              "$attachment": "."
+            }
+          }
+        }
+      }
+    }
+  }
+}

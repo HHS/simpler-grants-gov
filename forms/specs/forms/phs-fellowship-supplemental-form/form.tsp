@@ -13,6 +13,10 @@ import "./fragments.tsp";
 using SimplerForms;
 namespace Forms.PhsFellowship;
 
+@Sgg.sync(#{
+  instructions: "5a11ac14-eb1a-4998-b9a6-c188a8c717c7",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "phs-fellowship-supplemental-form",
   formName: "PHS Fellowship Supplemental Form",
