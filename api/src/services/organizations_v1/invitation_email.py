@@ -95,7 +95,7 @@ def build_invitation_accepted_email(
 
 <p>The SimplerGrants Team</p>
 
-<p><a href="{config.frontend_base_url}" target="_blank">SimplerGrants.gov</a></p>
+<p><a href="{config.frontend_base_url}" target="_blank">{config.frontend_base_url}</a></p>
 </body>
 </html>
 """
