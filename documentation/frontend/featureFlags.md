@@ -129,11 +129,16 @@ export default async function handler(request, response) {
 
 ## Adding feature flags
 
-To add a new feature flag, you must:
+To add a new feature flag, add it and a default value to the object exported from [the default feature flags file](../../frontend/src/constants/defaultFeatureFlags.ts).
 
-1. Add it and a default value to the object exported from [the FeatureFlags constants file](https://github.com/HHS/simpler-grants-gov/blob/main/frontend/src/constants/featureFlags.ts)
-2. If you want to control the feature flag with an environment variable add it to the list of environment variables [in the terraform](https://github.com/HHS/simpler-grants-gov/blob/main/infra/frontend/app-config/env-config/environment-variables.tf), and add variables for each environment in SSM
-3. That's it! Everything else is handled for you!
+That's enough for a flag that is only controlled by its default value, cookies, or query params. No AWS access is needed.
+
+To also control the flag per deployed environment with an environment variable:
+
+1. Map the environment variable to the flag in `envFeatureFlags` in [environments.ts](../../frontend/src/constants/environments.ts), and add it to the `.env.local.example` file
+2. Add it to the list of environment variables [in the terraform](../../infra/frontend/app-config/env-config/environment_variables.tf) with `manage_method = "manual"` and a `secret_store_name` like `/${var.app_name}/${var.environment}/feature-<name-of-flag>`
+3. Add the same `feature-<name-of-flag>` name to the `feature_flag` options in the [Update Frontend Feature Flag workflow](../../.github/workflows/update-frontend-feature-flag.yml). CI fails if this list doesn't match the terraform (see `bin/check-frontend-feature-flag-options`)
+4. Before the change is deployed, have someone with write access to AWS create the SSM parameter (for example `/frontend/dev/feature-<name-of-flag>`, as a `SecureString` set to `false`) in every environment the frontend deploys to. Terraform only reads `manual` parameters and does not create them, so the deploy fails for any environment where the parameter is missing
 
 ## Testing
 
@@ -201,7 +206,9 @@ For PROD and Training:
 6. set value and save
 7. you will need to manually redeploy or restart the frontend ECS service to pick up the new value of the feature flag
 
-For DEV and Staging:
+For DEV, Staging, and the infra-sgg environments:
+
+The workflow only updates a parameter that already exists. If the flag is new, the parameter must be created first (see [Adding feature flags](#adding-feature-flags)).
 
 1. go to https://github.com/HHS/simpler-grants-gov/actions/workflows/update-frontend-feature-flag.yml
 2. click run workflow
