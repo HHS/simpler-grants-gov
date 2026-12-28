@@ -7,6 +7,7 @@ on:
     paths:
       - bin/**
       - infra/**
+      - .github/scripts/nofo_as/**
       - .github/scripts/nofo_history/**
       - .github/scripts/nofo_readability/**
       - .github/workflows/**
@@ -14,6 +15,7 @@ on:
     paths:
       - bin/**
       - infra/**
+      - .github/scripts/nofo_as/**
       - .github/scripts/nofo_history/**
       - .github/scripts/nofo_readability/**
       - .github/workflows/**
@@ -26,6 +28,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run offline verification helper tests
         run: python3 -m unittest discover -s .github/scripts/nofo_readability/tests -p 'test_*.py' -v
+      - name: Test the DEV Word retrieval launcher offline
+        run: python3 -m unittest discover -s .github/scripts/nofo_as -p 'test_*.py' -v
   test-nofo-history-preparation:
     name: Test NOFO history preparation helper
     runs-on: ubuntu-22.04

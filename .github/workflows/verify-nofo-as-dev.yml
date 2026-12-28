@@ -1,0 +1,27 @@
+name: Verify one Announcement Services Word delivery - dev
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cd-nofos-infra-dev
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'HHS/simpler-grants-gov' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-terraform
+      - uses: ./.github/actions/configure-aws-credentials
+        with:
+          app_name: nofos
+          environment: infra-dev
+      - name: Verify the configured test file without importing it
+        run: python3 .github/scripts/nofo_as/verify_dev.py

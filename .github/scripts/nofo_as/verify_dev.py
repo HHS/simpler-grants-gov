@@ -1,0 +1,95 @@
+"""Run only the dedicated, Terraform-pinned DEV task. No object data in Actions."""
+
+import os
+import re
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nofo_history import prepare_dev as ecs
+
+ACCOUNT = "061664787759"
+SERVICE = "nofos-infra-dev"
+STARTED_BY = "nofo-as-verify-dev"
+
+
+def verify():
+    if ecs.aws("sts", "get-caller-identity").get("Account") != ACCOUNT:
+        raise RuntimeError("Unexpected account")
+    subprocess.run(
+        ["./bin/terraform-init", ecs.MODULE, "infra-dev"],
+        capture_output=True,
+        check=True,
+        timeout=120,
+    )
+    definition = ecs.output("announcement_services_verify_task_arn")
+    if not re.fullmatch(
+        rf"arn:aws:ecs:us-east-1:{ACCOUNT}:task-definition/{SERVICE}-as-verify:[1-9][0-9]*",
+        definition,
+    ):
+        raise RuntimeError("Expected the enabled dev verification task")
+    cluster = ecs.output("service_cluster_name")
+    service = ecs.require_stable_service(cluster, SERVICE)
+    network = service["networkConfiguration"]
+    if network["awsvpcConfiguration"]["assignPublicIp"] != "DISABLED":
+        raise RuntimeError("Expected private networking")
+    ecs.require_no_preparation(cluster, definition, started_by=STARTED_BY)
+    result = ecs.aws(
+        "ecs",
+        "run-task",
+        cluster=cluster,
+        task_definition=definition,
+        started_by=STARTED_BY,
+        launch_type="FARGATE",
+        platform_version="1.4.0",
+        network_configuration=network,
+        count=1,
+    )
+    tasks = result.get("tasks", [])
+    if len(tasks) != 1:
+        raise RuntimeError("Task did not launch")
+    arn = tasks[0]["taskArn"]
+    try:
+        if result.get("failures"):
+            raise RuntimeError("Unexpected task launch result")
+        task = ecs.wait_for_task(cluster, arn, timeout_seconds=300)
+    except BaseException:
+        ecs.aws(
+            "ecs",
+            "stop-task",
+            cluster=cluster,
+            task=arn,
+            reason="DEV check interrupted",
+        )
+        raise
+    if (
+        task.get("taskDefinitionArn") != definition
+        or task.get("stopCode") != "EssentialContainerExited"
+        or [(c["name"], c.get("exitCode")) for c in task["containers"]]
+        != [("as-verify", 0)]
+    ):
+        raise RuntimeError("Verification did not pass")
+
+
+def interrupt(*_):
+    raise KeyboardInterrupt
+
+
+if __name__ == "__main__":
+    if (
+        len(sys.argv) != 1
+        or os.getenv("GITHUB_REF") != "refs/heads/main"
+        or os.getenv("GITHUB_REPOSITORY") != "HHS/simpler-grants-gov"
+        or os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
+    ):
+        sys.exit("Only manual dispatch on main is supported.")
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        verify()
+    except (Exception, KeyboardInterrupt):
+        sys.exit(
+            "DEV check not verified. Confirm configuration and task status privately before retrying."
+        )
+    print("DEV test object verified. No import or submission receipt was produced.")
