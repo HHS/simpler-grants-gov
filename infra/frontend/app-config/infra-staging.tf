@@ -20,8 +20,8 @@ module "infra_staging_config" {
   enable_notifications            = local.enable_notifications
 
   # Sizing mirrors staging.
-  instance_desired_instance_count = 2
-  instance_scaling_min_capacity   = 2
+  instance_desired_instance_count = 3
+  instance_scaling_min_capacity   = 3
   instance_memory                 = 2048
   instance_cpu                    = 1024
   instance_scaling_max_capacity   = 10

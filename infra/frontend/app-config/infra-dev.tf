@@ -19,10 +19,9 @@ module "infra_dev_config" {
   enable_identity_provider        = local.enable_identity_provider
   enable_notifications            = local.enable_notifications
 
-  # Sizing mirrors dev.
   instance_desired_instance_count = 2
   instance_scaling_min_capacity   = 2
-  instance_scaling_max_capacity   = 10
+  instance_scaling_max_capacity   = 4
 
   service_newrelic_entity_guid      = "NTI0OTgwOXxJTkZSQXxOQXw1MTcyNjcyOTgzOTE0NzYxNTQ5"
   service_host_newrelic_entity_guid = "NTI0OTgwOXxCUk9XU0VSfEFQUExJQ0FUSU9OfDExMjAzODEyMjY"
