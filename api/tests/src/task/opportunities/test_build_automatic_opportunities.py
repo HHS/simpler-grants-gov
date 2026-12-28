@@ -1,3 +1,4 @@
+import dataclasses
 import uuid
 from copy import deepcopy
 
@@ -8,11 +9,15 @@ from sqlalchemy import select
 from src.db.models.opportunity_models import Opportunity
 from src.form_schema.forms import (
     BudgetNarrativeAttachment_v1_2,
+    KeyContactsGenerated_v2_0,
     ProjectAbstractSummary_v2_0,
     ProjectNarrativeAttachment_v1_2,
+    RRKeyPersonGenerated_v3_0,
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
+    SF424RRGenerated_v5_0,
+    SF424ShortGenerated_v3_0,
     SFLLL_v2_0,
     get_active_forms,
 )
@@ -22,6 +27,7 @@ from src.task.opportunities.build_automatic_opportunities import (
     BuildAutomaticOpportunitiesTask,
     build_competition_title,
     build_public_competition_id,
+    forms_that_prefill_from,
 )
 
 # These are forms that we use in the build logic
@@ -64,7 +70,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
 
     # Grab the opportunities created from the task itself
     opportunities = task.opportunities
-    assert len(opportunities) == 60
+    assert len(opportunities) == 84
 
     # Figure out the forms we added to each opportunity
     opp_form_ids_for_opps = set()
@@ -81,7 +87,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # There should also be one opportunity with every form
     assert all_form_ids in opp_form_ids_for_opps
 
-    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 60
+    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 84
     assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 0
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
 
@@ -111,7 +117,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     assert len(task.opportunities) == 0
 
     assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 0
-    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 60
+    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 84
     # Nothing is missing, so nothing is backfilled or changed
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
     assert [c.public_competition_id for c in competitions] == public_competition_ids
@@ -302,7 +308,15 @@ def test_opportunity_ids_are_consistent_across_runs(enable_factory_create, db_se
         "E2E-KC-ORG-IND-01": uuid.UUID("3f6a8c2e-9d41-4b7a-8e15-6a2f9c4d7b31"),
         "E2E-KCG-ORG-IND-01": uuid.UUID("1954f7d4-9d41-4d52-b7fc-c97d28815a9b"),
         "E2E-ONA-ORG-IND-01": uuid.UUID("717b7f78-52f2-49f9-b1b8-5d7118313d2a"),
+        "E2E-NASAOPIG-ORG-IND-01": uuid.UUID("463a781d-99c5-40e8-aa6a-ab9422278d43"),
         "E2E-NASAPIAORG-ORG-IND-01": uuid.UUID("17281277-7149-4a77-b13e-89fe7e2f344a"),
+        "E2E-SF424INDG-ORG-IND-01": uuid.UUID("9b289ebf-b283-4f99-8e52-2f5574b5d998"),
+        "E2E-SF424RRG-ORG-IND-01": uuid.UUID("1000d30f-4679-4f47-851a-fb044fa63bd9"),
+        "E2E-RRMPCG-ORG-IND-01": uuid.UUID("bcc362c8-9188-4362-b263-8b296a2a2b76"),
+        "E2E-LABSTDG-ORG-IND-01": uuid.UUID("aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79"),
+        "E2E-FRAF30G-ORG-IND-01": uuid.UUID("a7951eec-d268-4bb1-a34d-2caea9af2a44"),
+        "E2E-GGLOBG-ORG-IND-01": uuid.UUID("0813469f-c681-4071-b20c-841c75ab6d66"),
+        "E2E-CD511G-ORG-IND-01": uuid.UUID("0d3a155f-9fc4-41d5-85a9-c930377e9f57"),
         "E2E-NSFKPEG-ORG-IND-01": uuid.UUID("7b0b7e69-0943-429e-b380-ebaf69985400"),
         "E2E-BNAG-ORG-IND-01": uuid.UUID("c45674bf-a5e8-4f90-b098-ff5158f08c5e"),
         "E2E-ONAG-ORG-IND-01": uuid.UUID("3675dfde-0c28-44aa-a733-b3ce88b29b3a"),
@@ -323,7 +337,16 @@ def test_opportunity_ids_are_consistent_across_runs(enable_factory_create, db_se
         "E2E-RRKPEG-ORG-IND-01": uuid.UUID("60993a94-d03a-4fcd-a97d-59608282c1c4"),
         "E2E-RRKPG-ORG-IND-01": uuid.UUID("17a8581a-779f-4199-a3f6-a2ffe7293dec"),
         "E2E-SF424-ORG-IND-01": uuid.UUID("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+        "E2E-SF424G-ORG-IND-01": uuid.UUID("0e79ba36-1deb-4806-aef5-9c99d4514310"),
         "E2E-SF424SHORT-ORG-IND-01": uuid.UUID("425c2ffe-6fbd-4852-ab72-b64467fe3df0"),
+        "E2E-SF424SHORTG-ORG-IND-01": uuid.UUID("349938c3-85b2-44ab-bd38-2c6ffc3d9b91"),
+        "E2E-SF424MANDATORYG-ORG-IND-01": uuid.UUID("a8350acc-77b5-448e-b78b-2fc0002a9c88"),
+        "E2E-SF424BRRG-ORG-IND-01": uuid.UUID("44d8ef23-f7bb-4628-8f0a-77c2751a8aea"),
+        "E2E-SF424BMANDG-ORG-IND-01": uuid.UUID("52e85c6f-8685-4880-8096-e669e3f19d18"),
+        "E2E-SF424BINDG-ORG-IND-01": uuid.UUID("ed47f825-9c38-4249-a589-84df5552a985"),
+        "E2E-SF424BG-ORG-IND-01": uuid.UUID("28119664-7c2a-483b-ac37-ab790657ce7b"),
+        "E2E-SF424DMANDG-ORG-IND-01": uuid.UUID("18bb8a82-3c94-4ee6-a998-2d87bf3cc623"),
+        "E2E-SF424DG-ORG-IND-01": uuid.UUID("9e160b0d-5e3e-4780-869f-a2b162f9bb9e"),
         "E2E-SF424A-ORG-IND-01": uuid.UUID("6c25cd41-660e-473f-abff-654083b7795d"),
         "E2E-SF424B-ORG-IND-01": uuid.UUID("dbd8b2c4-0d6b-48b6-9427-32ee7795f4d6"),
         "E2E-SF424C-ORG-IND-01": uuid.UUID("a4c8e1f2-3b6d-4e91-8a2c-7f5b9d3e6a18"),
@@ -351,3 +374,29 @@ def test_does_not_work_in_prod(db_session, monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "prod")
     with pytest.raises(Exception, match="This task is not meant to be run in production"):
         BuildAutomaticOpportunitiesTask(db_session).run()
+
+
+# Build the dependents here, because the forms in the registry gain prefill sources in later PRs
+KEY_CONTACTS = dataclasses.replace(
+    KeyContactsGenerated_v2_0,
+    prefill_sources=[SF424RRGenerated_v5_0.form_id, SF424ShortGenerated_v3_0.form_id],
+)
+KEY_PERSON = dataclasses.replace(
+    RRKeyPersonGenerated_v3_0, prefill_sources=[SF424RRGenerated_v5_0.form_id]
+)
+
+
+@pytest.mark.parametrize(
+    "cover_sheet,expected",
+    [
+        pytest.param(
+            SF424RRGenerated_v5_0,
+            [KEY_CONTACTS.form_id, KEY_PERSON.form_id],
+            id="SF-424 R&R",
+        ),
+        pytest.param(SF424ShortGenerated_v3_0, [KEY_CONTACTS.form_id], id="SF-424 Short"),
+    ],
+)
+def test_forms_that_prefill_from_cover_sheet(cover_sheet, expected):
+    forms = [KEY_CONTACTS, KEY_PERSON, SF424_v4_0]
+    assert forms_that_prefill_from(cover_sheet, forms) == expected

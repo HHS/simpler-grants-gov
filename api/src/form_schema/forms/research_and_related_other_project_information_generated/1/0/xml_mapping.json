@@ -1,0 +1,368 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/RR_OtherProjectInfo_1_4-V1.4",
+    "RR_OtherProjectInfo_1_4": "http://apply.grants.gov/forms/RR_OtherProjectInfo_1_4-V1.4",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/RR_OtherProjectInfo_1_4-V1.4.xsd",
+  "root": {
+    "RR_OtherProjectInfo_1_4": {
+      "@RR_OtherProjectInfo_1_4:FormVersion": {
+        "$const": "1.4"
+      },
+      "HumanSubjectsIndicator": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "human_subjects.involved"
+          }
+        }
+      },
+      "HumanSubjectsSupplement": {
+        "ExemptFedReg": {
+          "$when": {
+            "condition": {
+              "field": "human_subjects.involved",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "human_subjects.exempt"
+                }
+              }
+            }
+          }
+        },
+        "ExemptionNumbers": {
+          "ExemptionNumber": {
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "human_subjects.involved",
+                    "operator": "equals",
+                    "value": true
+                  },
+                  {
+                    "field": "human_subjects.exempt",
+                    "operator": "equals",
+                    "value": true
+                  }
+                ]
+              },
+              "then": {
+                "$each": {
+                  "items": {
+                    "$field": "human_subjects.exemption_numbers"
+                  },
+                  "map": {
+                    "$transform": {
+                      "name": "map_values",
+                      "value": {
+                        "$field": "."
+                      },
+                      "params": {
+                        "mappings": {
+                          "1": "E1",
+                          "2": "E2",
+                          "3": "E3",
+                          "4": "E4",
+                          "5": "E5",
+                          "6": "E6",
+                          "7": "E7",
+                          "8": "E8"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "HumanSubjectIRBReviewIndicator": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "human_subjects.involved",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "human_subjects.exempt",
+                  "operator": "equals",
+                  "value": false
+                }
+              ]
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "human_subjects.irb_pending"
+                }
+              }
+            }
+          }
+        },
+        "HumanSubjectIRBReviewDate": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "human_subjects.involved",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "human_subjects.irb_pending",
+                  "operator": "equals",
+                  "value": false
+                },
+                {
+                  "field": "human_subjects.exempt",
+                  "operator": "equals",
+                  "value": false
+                }
+              ]
+            },
+            "then": {
+              "$field": "human_subjects.irb_approval_date"
+            }
+          }
+        },
+        "HumanSubjectAssuranceNumber": {
+          "$when": {
+            "condition": {
+              "field": "human_subjects.involved",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "human_subjects.assurance_number"
+            }
+          }
+        }
+      },
+      "VertebrateAnimalsIndicator": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "vertebrate_animals.used"
+          }
+        }
+      },
+      "VertebrateAnimalsSupplement": {
+        "VertebrateAnimalsIACUCReviewIndicator": {
+          "$when": {
+            "condition": {
+              "field": "vertebrate_animals.used",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "vertebrate_animals.iacuc_pending"
+                }
+              }
+            }
+          }
+        },
+        "VertebrateAnimalsIACUCApprovalDateReviewDate": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "vertebrate_animals.used",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "vertebrate_animals.iacuc_pending",
+                  "operator": "equals",
+                  "value": false
+                }
+              ]
+            },
+            "then": {
+              "$field": "vertebrate_animals.iacuc_approval_date"
+            }
+          }
+        },
+        "AssuranceNumber": {
+          "$when": {
+            "condition": {
+              "field": "vertebrate_animals.used",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "vertebrate_animals.assurance_number"
+            }
+          }
+        }
+      },
+      "ProprietaryInformationIndicator": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "proprietary_information_included"
+          }
+        }
+      },
+      "EnvironmentalImpact": {
+        "EnvironmentalImpactIndicator": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "environmental_impact.answer"
+            }
+          }
+        },
+        "EnvironmentalImpactExplanation": {
+          "$when": {
+            "condition": {
+              "field": "environmental_impact.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "environmental_impact.explanation"
+            }
+          }
+        },
+        "EnvironmentalExemption": {
+          "EnvironmentalExemptionIndicator": {
+            "$when": {
+              "condition": {
+                "field": "environmental_impact.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
+                "$transform": {
+                  "name": "boolean_to_yes_no",
+                  "value": {
+                    "$field": "environmental_impact.assessment_or_exemption.answer"
+                  }
+                }
+              }
+            }
+          },
+          "EnvironmentalExemptionExplanation": {
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "environmental_impact.answer",
+                    "operator": "equals",
+                    "value": true
+                  },
+                  {
+                    "field": "environmental_impact.assessment_or_exemption.answer",
+                    "operator": "equals",
+                    "value": true
+                  }
+                ]
+              },
+              "then": {
+                "$field": "environmental_impact.assessment_or_exemption.explanation"
+              }
+            }
+          }
+        }
+      },
+      "HistoricDesignation": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "historic_site.answer"
+          }
+        }
+      },
+      "HistoricDesignationExplanation": {
+        "$when": {
+          "condition": {
+            "field": "historic_site.answer",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$field": "historic_site.explanation"
+          }
+        }
+      },
+      "InternationalActivities": {
+        "InternationalActivitiesIndicator": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "international_activities.answer"
+            }
+          }
+        },
+        "ActivitiesPartnershipsCountries": {
+          "$when": {
+            "condition": {
+              "field": "international_activities.answer",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$field": "international_activities.countries"
+            }
+          }
+        },
+        "InternationalActivitiesExplanation": {
+          "$field": "international_activities.explanation"
+        }
+      },
+      "AbstractAttachments": {
+        "AbstractAttachment": {
+          "$attachment": "project_summary_abstract"
+        }
+      },
+      "ProjectNarrativeAttachments": {
+        "ProjectNarrativeAttachment": {
+          "$attachment": "project_narrative"
+        }
+      },
+      "BibliographyAttachments": {
+        "BibliographyAttachment": {
+          "$attachment": "bibliography_references_cited"
+        }
+      },
+      "FacilitiesAttachments": {
+        "FacilitiesAttachment": {
+          "$attachment": "facilities_other_resources"
+        }
+      },
+      "EquipmentAttachments": {
+        "EquipmentAttachment": {
+          "$attachment": "equipment"
+        }
+      },
+      "OtherAttachments": {
+        "OtherAttachment": {
+          "$each": {
+            "items": {
+              "$field": "other_attachments"
+            },
+            "map": {
+              "$attachment": "."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,6 +23,7 @@ import src.app as app_entry
 import tests.src.db.models.factories as factories
 from src.adapters import search
 from src.adapters.aws import S3Config
+from src.adapters.aws.s3_adapter import _get_default_s3_client
 from src.adapters.oauth.login_gov.login_gov_jwt import LoginGovConfig
 from src.adapters.oauth.login_gov.mock_login_gov_oauth_client import MockLoginGovOauthClient
 from src.auth.api_jwt_auth import create_jwt_for_user
@@ -40,6 +41,7 @@ from src.db.models.user_models import User, UserApiKey
 from src.form_schema.forms import get_active_forms, init_form_registry
 from src.form_schema.registry.form_template_registry import FormTemplateKey, form_template_registry
 from src.search.backend.load_agencies_to_index import AGENCY_INDEX_ANALYSIS, AGENCY_INDEX_MAPPINGS
+from src.search.backend.load_opportunities_to_index import OPPORTUNITY_INDEX_MAPPINGS
 from src.task.service_background_task import _init_newrelic_app
 from src.util.local import load_local_env_vars
 from tests.lib import db_testing
@@ -307,7 +309,7 @@ def opportunity_index(search_client):
     # with an actual one, similar to how we create schemas for database tests
     index_name = f"test-opportunity-index-{uuid.uuid4().int}"
 
-    search_client.create_index(index_name)
+    search_client.create_index(index_name, mappings=OPPORTUNITY_INDEX_MAPPINGS)
 
     try:
         yield index_name
@@ -494,6 +496,13 @@ def reset_aws_env_vars(monkeypatch):
     monkeypatch.delenv("AWS_DYNAMODB_ENDPOINT_URL", raising=False)
     monkeypatch.delenv("CDN_URL", raising=False)
     monkeypatch.setattr("src.adapters.aws.aws_session._aws_config", None)
+
+
+@pytest.fixture(autouse=True)
+def clear_default_s3_client():
+    # Create a new S3 client in each test, so a client from moto or another test's
+    # environment isn't reused
+    _get_default_s3_client.cache_clear()
 
 
 @pytest.fixture

@@ -164,12 +164,50 @@ variable "pdf_readability_alarm_actions_enabled" {
   description = "Enable pilot notifications after agreement on recipients and delivery verification."
 }
 
+variable "bot_protection_waf" {
+  description = "Per-IP page limit over 60s and optional all-request limit over 10m. Null disables. Blocking requires an explicit opt-in."
+  type = object({
+    action                   = optional(string, "count")
+    page_rate_limit_per_ip   = number
+    volume_action            = optional(string, "count")
+    volume_rate_limit_per_ip = optional(number)
+  })
+  default = null
+
+  validation {
+    condition = var.bot_protection_waf == null ? true : alltrue([
+      contains(["count", "block"], var.bot_protection_waf.action),
+      contains(["count", "block"], var.bot_protection_waf.volume_action),
+    ])
+    error_message = "The page and volume rate actions must be count or block."
+  }
+}
+
 variable "pdf_readability_waf" {
   description = "Opt-in NOFO PDF pilot controls. Null preserves existing WAF rules; Count observes without blocking."
   type = object({
     rate_limit      = optional(number, 10)
     rate_action     = optional(string, "count")
     emergency_block = optional(bool, false)
+  })
+  default = null
+}
+
+variable "announcement_services_exchange" {
+  description = <<-EOT
+    Opt-in machine role for NOFO Builder's automated Word retrieval from the
+    Announcement Services (AS) exchange bucket, which GrantSolutions owns in its
+    own AWS account. Null creates no role. An empty object creates the role with
+    no S3 access, so its ARN can be shared for GrantSolutions' bucket approval
+    before the bucket details are agreed. Setting bucket_name grants access to
+    the exchange folders under prefix: list and read incoming/, write processed/
+    and failed/, and delete from incoming/. Set kms_key_arn if the bucket uses
+    SSE-KMS.
+  EOT
+  type = object({
+    bucket_name = optional(string)
+    prefix      = optional(string, "")
+    kms_key_arn = optional(string)
   })
   default = null
 }

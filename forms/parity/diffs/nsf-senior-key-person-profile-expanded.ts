@@ -9,7 +9,7 @@ import {
   entryStar,
   PROFILE_GROUPS,
   SHARED_HELP,
-  unstarredRequired,
+  standardLabel,
 } from "./common.ts";
 
 /** NSF ID's length, which the XSD sets with a pattern. */
@@ -28,7 +28,7 @@ export const DIFF: FormDiff = {
     differingLabels: {
       "1-15": conditionalStar("State"),
       "1-17": conditionalStar("Zip / Postal Code"),
-      "1-28": unstarredRequired(
+      "1-28": standardLabel(
         "Current & Pending Support",
         "Attach Current & Pending (Other) Support",
       ),
@@ -47,18 +47,12 @@ export const DIFF: FormDiff = {
         "Collaborators & Other Affiliations",
         "Attach Collaborators & Other Affiliations",
       ),
-      "2-30": entryStar(
+      "2-30": standardLabel(
         "Synergistic Activities",
         "Attach Synergistic Activities",
       ),
     },
     differingHelp: {
-      "1-17": {
-        plan: "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
-        source:
-          "Pre-populated from the SF 424 (R&R). The nine-digit ZIP code (or ZIP+4) of Project Director. This field is required if the Project Director is located in the United States.",
-        ...SHARED_HELP,
-      },
       "2-17": {
         plan: "Enter the zip / postal code. A US ZIP code needs all nine digits (ZIP+4), and is required.",
         source:
@@ -88,12 +82,6 @@ export const DIFF: FormDiff = {
     differingRules: emailMinLength([
       "PDPI/Profile/Email",
       "KeyPerson/Profile/Email",
-    ]),
-  },
-  jsonSchemaVsXsd: {
-    differingRules: emailMinLength([
-      "principal_investigator.email",
-      "senior_key_persons[].email",
     ]),
   },
 };

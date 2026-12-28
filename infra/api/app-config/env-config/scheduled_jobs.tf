@@ -45,16 +45,6 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    training = [
-      "flask",
-      "data-migration",
-      "load-transform",
-      "--load",
-      "--transform",
-      "--set-current",
-      "--store-version"
-    ],
-    # Mirrors training.
     "infra-training" = [
       "flask",
       "data-migration",
@@ -116,20 +106,6 @@ locals {
 
   # Below is the config for overriding the defaults for the step functions.
   scheduled_jobs_config = {
-    training = {
-      cpu = 1024
-      mem = 4096
-      # To configure environment variables uncomment the below section
-      /*
-      environment_vars = [
-        {
-          "Name" : "test",
-          "Value" : "test-value"
-        }
-      ]
-      */
-    }
-
     "infra-training" = {
       cpu = 1024
       mem = 4096
@@ -145,7 +121,6 @@ locals {
     "infra-dev"      = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
     staging          = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
     "infra-staging"  = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
-    training         = ["flask", "task", "sam-extracts"]
     "infra-training" = ["flask", "task", "sam-extracts"]
     "infra-sgg2"     = ["flask", "task", "sam-extracts"]
     "infra-sgg3"     = ["flask", "task", "sam-extracts"]
@@ -158,7 +133,6 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
     "infra-sgg2"     = "DISABLED"
     "infra-sgg3"     = "DISABLED"
@@ -171,7 +145,6 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
     "infra-sgg2"     = "ENABLED"
     "infra-sgg3"     = "ENABLED"
@@ -184,7 +157,6 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
     "infra-sgg2"     = "ENABLED"
     "infra-sgg3"     = "ENABLED"
@@ -197,7 +169,6 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
     "infra-sgg2"     = "ENABLED"
     "infra-sgg3"     = "ENABLED"
@@ -210,7 +181,6 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
     "infra-sgg2"     = "DISABLED"
     "infra-sgg3"     = "DISABLED"
@@ -223,10 +193,22 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
     "infra-sgg2"     = "DISABLED"
     "infra-sgg3"     = "DISABLED"
+    grantee2         = "DISABLED"
+    grantor1         = "DISABLED"
+    "infra-sgg1"     = "ENABLED"
+    prod             = "ENABLED"
+  }
+  daily-application-submission-counts-state = {
+    dev              = "DISABLED"
+    "infra-dev"      = "DISABLED"
+    staging          = "ENABLED"
+    "infra-staging"  = "ENABLED"
+    "infra-training" = "ENABLED"
+    "infra-sgg2"     = "ENABLED"
+    "infra-sgg3"     = "ENABLED"
     grantee2         = "DISABLED"
     grantor1         = "DISABLED"
     "infra-sgg1"     = "ENABLED"
@@ -380,6 +362,15 @@ locals {
       # Every 10 min.
       schedule_expression = "cron(0/10 * * * ? *)"
       state               = local.new-opportunity-notification-state[var.environment]
+      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    daily-application-submission-counts = {
+      task_command = ["flask", "task", "daily-application-submission-counts"]
+      # Every day at 2am Eastern Time during DST. 1am during non-DST.
+      schedule_expression = "cron(0 6 * * ? *)"
+      state               = local.daily-application-submission-counts-state[var.environment]
       cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)

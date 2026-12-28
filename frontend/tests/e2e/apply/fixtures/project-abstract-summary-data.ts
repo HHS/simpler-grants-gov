@@ -1,3 +1,7 @@
+import {
+  PREFILL_SF424_OPPORTUNITY,
+  withoutPrefilledFields,
+} from "tests/e2e/apply/fixtures/prefill-opportunities-data";
 import type { fieldDefinitionsProjectAbstractSummary } from "tests/e2e/apply/fixtures/project-abstract-summary-field-definitions";
 import type { PrintViewFormData } from "tests/e2e/utils/submission/opportunity-print-view.types";
 
@@ -42,4 +46,26 @@ export const PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA: PrintViewFormD
       ...PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA.expectedPrepopulatedFields,
       funding_opportunity_number: "E2E-PABSSG-ORG-IND-01",
     },
+  };
+
+/**
+ * Opportunity data for the generated Project Abstract Summary on E2E-PREFILL-SF424. Prefill
+ * copies the applicant name and project title from the SF-424 and locks them, so the test
+ * data leaves them out.
+ */
+export const PROJECT_ABSTRACT_SUMMARY_PREFILL_OPPORTUNITY_DATA: PrintViewFormData =
+  {
+    ...PREFILL_SF424_OPPORTUNITY,
+    formKey: PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA.formKey,
+    expectedPrepopulatedFields: {
+      ...PROJECT_ABSTRACT_SUMMARY_OPPORTUNITY_DATA.expectedPrepopulatedFields,
+      funding_opportunity_number: PREFILL_SF424_OPPORTUNITY.opportunityNumber,
+      applicant_name: /^Org \d+$/,
+      project_title: /^Project \d+$/,
+    },
+    prefilledFields: ["applicantName", "projectTitle"],
+    buildTestData: withoutPrefilledFields(
+      buildProjectAbstractSummaryHappyPathTestData,
+      ["applicantName", "projectTitle"],
+    ),
   };

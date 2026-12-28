@@ -7,6 +7,7 @@ export const PHS_CAREER_DEVELOPMENT_FORM_MATCHER =
 export const PHS_CAREER_DEVELOPMENT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: PHS_CAREER_DEVELOPMENT_FORM_MATCHER,
+  omb: { ombNumber: "0925-0001", expirationDate: "12/31/2027" },
   fields: {
     is_us_citizen_or_national: {
       selector: '#is_us_citizen_or_national >> role=radio[name="Yes"i]',

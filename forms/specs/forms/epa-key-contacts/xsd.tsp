@@ -28,22 +28,22 @@ enum Namespaces {
 @name("KeyContactPersons_2_0")
 @ns(Namespaces.EPA_KeyContacts_2_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/EPA_KeyContacts_2_0-V2.0.xsd")
-@Mapping.from(grantsGovXml, EPAKeyContacts)
+@Mapping.for(grantsGovXml, EPAKeyContacts)
 model Root {
-  @Mapping.from(grantsGovXml, EPAKeyContacts.authorizedRepresentative)
+  @Mapping.from(EPAKeyContacts.authorizedRepresentative)
   @name("AuthorizedRepresentative")
   authorizedRepresentative?: GlobLib.ContactPersonDataTypeV3;
 
-  @Mapping.from(grantsGovXml, EPAKeyContacts.payee)
+  @Mapping.from(EPAKeyContacts.payee)
   @name("Payee")
   payee?: GlobLib.ContactPersonDataTypeV3;
 
   // The XSD spells it this way.
-  @Mapping.from(grantsGovXml, EPAKeyContacts.administrativeContact)
+  @Mapping.from(EPAKeyContacts.administrativeContact)
   @name("AdminstrativeContact")
   administrativeContact?: GlobLib.ContactPersonDataTypeV3;
 
-  @Mapping.from(grantsGovXml, EPAKeyContacts.projectManager)
+  @Mapping.from(EPAKeyContacts.projectManager)
   @name("ProjectManager")
   projectManager?: GlobLib.ContactPersonDataTypeV3;
 
@@ -55,29 +55,9 @@ model Root {
 // =============================================================================
 
 // Each role's `ContactPersonDataTypeV3` is filled from the form's own `EPAContact`.
-@@Mapping.from(
-  GlobLib.ContactPersonDataTypeV3.name,
-  grantsGovXml,
-  Contact.name
-);
-@@Mapping.from(
-  GlobLib.ContactPersonDataTypeV3.title,
-  grantsGovXml,
-  Contact.title
-);
-@@Mapping.from(
-  GlobLib.ContactPersonDataTypeV3.address,
-  grantsGovXml,
-  Contact.address
-);
-@@Mapping.from(
-  GlobLib.ContactPersonDataTypeV3.phone,
-  grantsGovXml,
-  Contact.phone
-);
-@@Mapping.from(GlobLib.ContactPersonDataTypeV3.fax, grantsGovXml, Contact.fax);
-@@Mapping.from(
-  GlobLib.ContactPersonDataTypeV3.email,
-  grantsGovXml,
-  Contact.email
-);
+@@Mapping.from(GlobLib.ContactPersonDataTypeV3.name, Contact.name);
+@@Mapping.from(GlobLib.ContactPersonDataTypeV3.title, Contact.title);
+@@Mapping.from(GlobLib.ContactPersonDataTypeV3.address, Contact.address);
+@@Mapping.from(GlobLib.ContactPersonDataTypeV3.phone, Contact.phone);
+@@Mapping.from(GlobLib.ContactPersonDataTypeV3.fax, Contact.fax);
+@@Mapping.from(GlobLib.ContactPersonDataTypeV3.email, Contact.email);

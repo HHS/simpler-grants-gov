@@ -21,7 +21,7 @@ enum Namespaces {
 @name("AttachmentForm_1_2")
 @ns(Namespaces.AttachmentForm_1_2)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/AttachmentForm_1_2-V1.2.xsd")
-@Mapping.from(Mappings.Target.grantsGovXml, Form)
+@Mapping.for(Mappings.Target.grantsGovXml, Form)
 model Root {
   @name("ATT1")
   slot1?: AttachmentSlot<"ATT1File", Form.att1>;
@@ -77,7 +77,7 @@ model AttachmentSlot<
   FileElement extends valueof string,
   Source extends TypeSpec.Reflection.ModelProperty
 > {
-  @Mapping.from(Mappings.Target.grantsGovXml, Source)
+  @Mapping.from(Source)
   @name(FileElement)
   file: Att.AttachedFileDataType;
 }

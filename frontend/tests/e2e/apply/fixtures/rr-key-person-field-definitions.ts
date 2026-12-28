@@ -40,6 +40,7 @@ export const fieldDefinitionsRRKeyPerson = {
 export const RR_KEY_PERSON_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "RESEARCH & RELATED Senior/Key Person Profile",
+  omb: { ombNumber: "4040-0001", expirationDate: "01/31/2029" },
   fields: fieldDefinitionsRRKeyPerson,
 } as const;
 

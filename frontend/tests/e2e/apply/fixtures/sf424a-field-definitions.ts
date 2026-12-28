@@ -67,6 +67,7 @@ export const SF424A_EXPECTED = {
  */
 export const SF424A_FORM_CONFIG: FillFormConfig = {
   formName: SF424A_FORM_MATCHER,
+  omb: { ombNumber: "4040-0006", expirationDate: "06/30/2028" },
   saveButtonTestId: "apply-form-save",
   noErrorsText: "No errors were detected",
   fields: {

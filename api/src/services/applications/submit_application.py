@@ -30,11 +30,18 @@ def submit_application(db_session: db.Session, application_id: UUID, user: User)
 
     application = get_application(db_session, application_id, user)
 
-    # Check privileges
+    # Check privileges - submitting also requires View access, so a user limited
+    # to only the Submit Applications granular role can't submit without it
     check_user_access(
         db_session,
         user,
         {Privilege.SUBMIT_APPLICATION},
+        application,
+    )
+    check_user_access(
+        db_session,
+        user,
+        {Privilege.VIEW_APPLICATION},
         application,
     )
 

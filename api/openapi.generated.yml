@@ -6750,7 +6750,7 @@ components:
         query:
           type: string
           minLength: 1
-          maxLength: 100
+          maxLength: 350
           description: Query string which searches against several text fields
           example: research
         query_operator:
@@ -7674,7 +7674,7 @@ components:
         query:
           type: string
           minLength: 1
-          maxLength: 100
+          maxLength: 350
           description: Query string which searches against several text fields
           example: research
         query_operator:
@@ -10787,7 +10787,7 @@ components:
         role_name:
           type: string
           description: Role name
-          example: Organization Member
+          example: Collaborator
         privileges:
           type: array
           description: List of privileges for this role

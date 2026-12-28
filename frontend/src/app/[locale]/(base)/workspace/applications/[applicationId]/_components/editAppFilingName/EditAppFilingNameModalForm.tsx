@@ -54,6 +54,7 @@ export const EditAppFilingNameModalForm = ({
           ref={inputRef}
           id="edit-application-filing-name"
           name="application_name"
+          data-focus
           defaultValue={applicaitonName}
           type="text"
           required

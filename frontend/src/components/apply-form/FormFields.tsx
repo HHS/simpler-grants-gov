@@ -13,7 +13,7 @@ import {
 import { getFieldConfig } from "src/utils/applyForm/getFieldConfig";
 
 import React, { JSX } from "react";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading, AlertText } from "@trussworks/react-uswds";
 
 import { renderWidget, wrapSection } from "./widgets/WidgetRenderers";
 
@@ -179,8 +179,9 @@ export const FormFields = ({
   } catch (e: unknown) {
     console.error(e);
     return (
-      <Alert data-testid="alert" type="error" heading="Error" headingLevel="h4">
-        Error rendering form
+      <Alert data-testid="alert" type="error">
+        <AlertHeading level="h4">Error</AlertHeading>
+        <AlertText>Error rendering form</AlertText>
       </Alert>
     );
   }
@@ -295,8 +296,9 @@ export const FormFields = ({
   } catch (error: unknown) {
     console.error(error);
     return (
-      <Alert data-testid="alert" type="error" heading="Error" headingLevel="h4">
-        Error rendering form
+      <Alert data-testid="alert" type="error">
+        <AlertHeading level="h4">Error</AlertHeading>
+        <AlertText>Error rendering form</AlertText>
       </Alert>
     );
   }

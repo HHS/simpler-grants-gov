@@ -3,7 +3,7 @@ import "form-library-xml";
 
 using SimplerForms;
 
-/** The value transformations `@Mapping.transform` can name. */
+/** The value transformations `Transform` can name. */
 @Mapping.transforms(Transformation)
 namespace Mappings.Transforms;
 

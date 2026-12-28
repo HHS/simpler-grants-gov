@@ -764,7 +764,7 @@ export const fakeOrganizationInvitation: OrganizationInvitation = {
   roles: [
     {
       role_id: "uuid",
-      role_name: "Organization Member",
+      role_name: "Collaborator",
       privileges: ["view_org_membership", "start_application"],
     },
   ],

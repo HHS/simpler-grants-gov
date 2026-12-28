@@ -10,20 +10,25 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
-import { NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
+import { NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
+import { PREFILL_SF424_R_R_COVER_SHEET_DATA } from "tests/e2e/apply/fixtures/prefill-opportunities-data";
+import { SF424_R_R_FORM_CONFIG } from "tests/e2e/apply/fixtures/sf424-r-r-field-definitions";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import { verifyFormStatusAfterSave } from "tests/e2e/utils/forms/verify-form-status-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const { testOrgLabel } = playwrightEnv;
 
-const OPPORTUNITY_URL = `/opportunity/${NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA.opportunityId}`;
+const OPPORTUNITY_URL = `/opportunity/${NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA.opportunityId}`;
 
 // Skip non-Chrome browsers in staging
 test.beforeEach(({ page: _ }, testInfo) => {
@@ -37,7 +42,7 @@ test(
     { page, context }: { page: Page; context: BrowserContext },
     testInfo: TestInfo,
   ) => {
-    test.setTimeout(300_000); // 5 min timeout
+    test.setTimeout(600_000); // 10-min timeout
 
     const isMobile = testInfo.project.name.match(/[Mm]obile/);
 
@@ -55,11 +60,19 @@ test(
     // Then the form opens
     // And the user fills out the form with valid test data
     // And the user clicks Save
+    // Fill the SF-424 (R&R) first, which prefills the AOR's and PD/PI's names
+    const suffix = Date.now();
+    await fillForm(
+      testInfo,
+      page,
+      SF424_R_R_FORM_CONFIG,
+      PREFILL_SF424_R_R_COVER_SHEET_DATA.buildTestData(suffix),
+    );
     await fillForm(
       testInfo,
       page,
       NASA_PI_AND_AOR_FORM_CONFIG,
-      NASA_PI_AND_AOR_GENERATED_OPPORTUNITY_DATA.buildTestData(Date.now()),
+      NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA.buildTestData(suffix),
       false,
     );
 

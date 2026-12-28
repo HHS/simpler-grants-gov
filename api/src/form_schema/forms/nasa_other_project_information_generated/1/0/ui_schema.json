@@ -1,0 +1,367 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/civil_service/properties/answer",
+          "label": "1. Will NASA civil service personnel work on this project?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/fiscal_year1",
+                  "label": "Fiscal Year 1",
+                  "options": {
+                    "widget": "Select"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/full_time_equivalents1",
+                  "label": "NASA effort (FTE) for fiscal year 1",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "label": "Project year 1"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/fiscal_year2",
+                  "label": "Fiscal Year 2",
+                  "options": {
+                    "widget": "Select"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/full_time_equivalents2",
+                  "label": "NASA effort (FTE) for fiscal year 2",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "label": "Project year 2"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/fiscal_year3",
+                  "label": "Fiscal Year 3",
+                  "options": {
+                    "widget": "Select"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/full_time_equivalents3",
+                  "label": "NASA effort (FTE) for fiscal year 3",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "label": "Project year 3"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/fiscal_year4",
+                  "label": "Fiscal Year 4",
+                  "options": {
+                    "widget": "Select"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/full_time_equivalents4",
+                  "label": "NASA effort (FTE) for fiscal year 4",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "label": "Project year 4"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/fiscal_year5",
+                  "label": "Fiscal Year 5",
+                  "options": {
+                    "widget": "Select"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/full_time_equivalents5",
+                  "label": "NASA effort (FTE) for fiscal year 5",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "label": "Project year 5"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/fiscal_year6",
+                  "label": "Fiscal Year 6",
+                  "options": {
+                    "widget": "Select"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/civil_service/properties/full_time_equivalents6",
+                  "label": "NASA effort (FTE) for fiscal year 6",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/civil_service/properties/answer",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "label": "Project year 6"
+            }
+          ],
+          "label": "1.a. If Yes, provide the total number of NASA FTEs by Government fiscal year",
+          "options": {
+            "description": "Enter the total NASA effort with up to two decimal places."
+          }
+        }
+      ],
+      "label": "NASA Civil Service Personnel"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/historic_impact/properties/answer",
+          "label": "2. Does this project have the potential to affect historic, archeological, or traditional cultural sites (such as Native American burial or ceremonial grounds) or historic objects (such as an historic aircraft or spacecraft)?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/historic_impact/properties/explanation",
+          "label": "2.a. If Yes, please explain",
+          "options": {
+            "widget": "TextArea"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/historic_impact/properties/answer",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "Historic Impact"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/project_international_participation/properties/answer",
+          "label": "3. Does this proposed project involve any international participation, either a proposal submitted by a non-U.S. organization or a proposal from a U.S. organization with support from a non-U.S. organization in the form of participants, facilities, equipment, etc.",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/project_international_participation/properties/roles",
+          "label": "3.a. International participation role",
+          "options": {
+            "widget": "MultiSelect"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/project_international_participation/properties/answer",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/project_international_participation/properties/explanation",
+          "label": "3.b. If Yes, please explain",
+          "options": {
+            "widget": "TextArea"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/project_international_participation/properties/answer",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "International Participation"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/program_specific_data",
+          "label": "Program Specific Data",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/appendices",
+          "label": "5. Appendices",
+          "options": {
+            "widget": "AttachmentArray"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/endorsement_letters",
+          "label": "6. Non-U.S. Organization Letters of Endorsement",
+          "options": {
+            "widget": "AttachmentArray"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/irb_and_acuc_letters",
+          "label": "7. IRB & ACUC Letters",
+          "options": {
+            "widget": "AttachmentArray"
+          }
+        }
+      ],
+      "label": "Attachments"
+    }
+  ]
+}

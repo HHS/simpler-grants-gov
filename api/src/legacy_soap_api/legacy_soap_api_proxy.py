@@ -1,5 +1,6 @@
 import base64
 import logging
+import re
 from datetime import timedelta
 from os.path import join
 from tempfile import NamedTemporaryFile, _TemporaryFileWrapper
@@ -35,6 +36,31 @@ logger = logging.getLogger(__name__)
 
 # Default proxy request timeout to 1hr
 PROXY_TIMEOUT = 3600
+
+# Matches FilterValue immediately following FilterType=SubmissionMethod.
+# Groups: (1) everything up to and including the opening > of FilterValue,
+#         (2) the value itself,
+#         (3) the closing <
+_SUBMISSION_METHOD_FILTER_RE = re.compile(
+    rb"(>SubmissionMethod</[^>]+>\s*<[^>]+>)([^<]+)(<)",
+    re.IGNORECASE,
+)
+
+
+def translate_submission_method_for_legacy(head_bytes: bytes) -> bytes:
+    """Rewrite SubmissionMethod=Web to Workspace in the request body before forwarding to legacy.
+
+    Legacy uses "Workspace" for what Simpler calls "Web". "Workspace" is left unchanged
+    since legacy already understands it.
+    """
+
+    def _replace(m: re.Match) -> bytes:
+        value = m.group(2).decode("utf-8", errors="replace").lower()
+        if value == "web":
+            return m.group(1) + b"Workspace" + m.group(3)
+        return m.group(0)
+
+    return _SUBMISSION_METHOD_FILTER_RE.sub(_replace, head_bytes)
 
 
 def get_proxy_headers(
@@ -83,6 +109,13 @@ def get_proxy_response(soap_request: SOAPRequest, timeout: int = PROXY_TIMEOUT) 
     logger.info(
         "soap_client_certificate: sending request to proxy_url",
         extra={"proxy_url": proxy_url},
+    )
+    # Translate SubmissionMethod filter values before forwarding to legacy.
+    # e.g. "Web" (Simpler's term) → "Workspace" (legacy's term).
+    # head() populates head_bytes if not already done; we rewrite in place before streaming.
+    soap_request.data.head()
+    soap_request.data.head_bytes = translate_submission_method_for_legacy(
+        soap_request.data.head_bytes
     )
     _request = Request(method="POST", url=proxy_url, headers=proxy_headers, data=soap_request.data)
 

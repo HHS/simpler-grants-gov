@@ -88,6 +88,6 @@ export const PROJECT_NARRATIVE_ATTACHMENT_OPPORTUNITIES = [
     formLabel: "Project Narrative Attachment Form (Generated)",
     opportunityNumber:
       PROJECT_NARRATIVE_ATTACHMENT_GENERATED_OPPORTUNITY_DATA.opportunityNumber,
-    attachmentSectionId: "form-section-1-project-narrative-file-s",
+    attachmentSectionId: "form-section-project-narrative-file-s",
   },
 ] as const;

@@ -1,4 +1,4 @@
-import { UnauthorizedError } from "src/errors";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { fetchApplications } from "src/services/fetch/fetchers/userApplicationsFetcher";
 import {
   ApplicationDetail,
@@ -10,13 +10,14 @@ import { formatDate } from "src/utils/dateUtil";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { PropsWithChildren } from "react";
-import { Alert, GridContainer } from "@trussworks/react-uswds";
+import { Alert, AlertText, GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import {
   TableCellData,
   TableWithResponsiveHeader,
 } from "src/components/core/TableWithResponsiveHeader";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
 const ApplicationsPageWrapper = ({ children }: PropsWithChildren) => {
   const t = useTranslations("Applications");
@@ -58,8 +59,8 @@ const ApplicationsErrorPage = () => {
   return (
     <ApplicationsPageWrapper>
       <div className="margin-bottom-15">
-        <Alert slim={true} headingLevel="h6" noIcon={true} type="error">
-          {t("errorMessage")}
+        <Alert slim={true} noIcon={true} type="error">
+          <AlertText>{t("errorMessage")}</AlertText>
         </Alert>
       </div>
     </ApplicationsPageWrapper>
@@ -149,8 +150,11 @@ export default async function Applications({ params }: LocalizedPageProps) {
   try {
     userApplications = await fetchApplications();
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      throw error;
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
     }
     return <ApplicationsErrorPage />;
   }

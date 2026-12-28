@@ -1,0 +1,80 @@
+{
+  "opportunity": {
+    "agency_name": "Department of Community Programs",
+    "assistance_listing": {
+      "number": "99.999",
+      "title": "Community Research Demonstration"
+    },
+    "number": "DEMO-2027-001",
+    "title": "Community Research Demonstration"
+  },
+  "applicant": {
+    "organization": {
+      "name": "Maple Community Research Centre",
+      "uei": "MCRC12345678",
+      "ein": "44-4444444",
+      "address": {
+        "street1": "240 Maple Street",
+        "street2": "Suite 210",
+        "city": "Ottawa",
+        "province": "Ontario",
+        "country": "CAN: CANADA",
+        "zip_code": "K1P 1J1"
+      },
+      "web_address": "https://maple.example.org"
+    },
+    "type": {
+      "codes": ["W: Non-domestic (non-US) Entity", "X: Other (specify)"],
+      "other_specify": "Community research partnership"
+    },
+    "congressional_district": "00-000"
+  },
+  "project": {
+    "title": "Neighborhood Heat Resilience Study",
+    "description": "Survey neighborhood residents and map shaded gathering spaces to guide community heat-resilience planning. The project will share findings through public workshops and a plain-language report.",
+    "timeline": { "start_date": "2027-01-01", "end_date": "2027-12-31" }
+  },
+  "contacts": {
+    "authorized_representative": {
+      "name": { "first_name": "Morgan", "last_name": "Chen" },
+      "title": "Executive Director",
+      "phone": "613-555-0103",
+      "email": "morgan.chen@example.org"
+    },
+    "project_director": {
+      "name": { "first_name": "Avery", "last_name": "Patel" },
+      "title": "Research Director",
+      "address": {
+        "street1": "240 Maple Street",
+        "street2": "Suite 210",
+        "city": "Ottawa",
+        "province": "Ontario",
+        "country": "CAN: CANADA",
+        "zip_code": "K1P 1J1"
+      },
+      "phone": "613-555-0101",
+      "email": "avery.patel@example.org"
+    },
+    "point_of_contact": {
+      "name": { "first_name": "Jordan", "last_name": "Lee" },
+      "title": "Research Director",
+      "address": {
+        "street1": "240 Maple Street",
+        "street2": "Suite 210",
+        "city": "Ottawa",
+        "province": "Ontario",
+        "country": "CAN: CANADA",
+        "zip_code": "K1P 1J1"
+      },
+      "phone": "613-555-0101",
+      "email": "jordan@example.org",
+      "same_as_project_director": false
+    }
+  },
+  "certification": {
+    "agree": true,
+    "signature": "Test Signer",
+    "date_signed": "2026-12-02"
+  },
+  "application": { "date_received": "2026-12-02" }
+}

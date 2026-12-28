@@ -3,7 +3,7 @@ from unittest import mock
 
 from src.constants.lookup_constants import FormRenderer, FormType
 from src.db.models.competition_models import FormInstruction
-from src.form_schema.forms import SF424_v4_0
+from src.form_schema.forms import CD511Generated_v1_1, SF424_v4_0
 
 
 def test_form_get_200(client, user_api_key_id, enable_factory_create, seed_form_registry):
@@ -14,10 +14,23 @@ def test_form_get_200(client, user_api_key_id, enable_factory_create, seed_form_
 
     assert response_form["form_id"] == str(SF424_v4_0.form_id)
     assert response_form["form_name"] == SF424_v4_0.form_name
+    assert response_form["omb_number"] == SF424_v4_0.omb_number
+    assert response_form["expiration_date"] == SF424_v4_0.expiration_date.isoformat()
     assert response_form["form_json_schema"] == SF424_v4_0.form_json_schema
     assert response_form["form_ui_schema"] == SF424_v4_0.form_ui_schema
     assert response_form["form_instruction"] is not None  # SF424 has an instruction
     assert response_form["json_to_xml_schema"] == SF424_v4_0.json_to_xml_schema
+
+
+def test_form_get_without_omb_information(client, user_api_key_id, seed_form_registry):
+    resp = client.get(
+        f"/alpha/forms/{CD511Generated_v1_1.form_id}", headers={"X-API-Key": user_api_key_id}
+    )
+
+    assert resp.status_code == 200
+    response_form = resp.get_json()["data"]
+    assert response_form["omb_number"] is None
+    assert response_form["expiration_date"] is None
 
 
 def test_form_get_with_instructions_200(

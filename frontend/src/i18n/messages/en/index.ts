@@ -76,6 +76,10 @@ export const messages = {
       watch: "Watch recordings of past Big Demos",
       watchLinks: [
         {
+          text: "November 18, 2026",
+          link: "https://www.youtube.com/watch?v=FRDrd4ZCkwE",
+        },
+        {
           text: "June 30, 2026",
           link: "https://youtu.be/AeHXvMamcnc?si=3dikqd4MU7zNZ5-q",
         },
@@ -364,6 +368,7 @@ export const messages = {
       expectedAward: "Expected award",
       awardMaximum: "Award maximum",
       awardMinimum: "Award minimum",
+      notSpecified: "Not specified",
       estimatedAwardDate: "Estimated award date",
       estimatedProjectStartDate: "Estimated project start date",
     },
@@ -446,6 +451,8 @@ export const messages = {
         "Correct the following errors before submitting your application.",
       required: "A red asterisk <abr>*</abr> indicates a required field.",
       navTitle: "Sections in this form",
+      ombNumber: "OMB Number:",
+      expirationDate: "Expiration Date:",
       unsavedChangesWarning:
         "You have unsaved changes or attachments that will be lost if you select OK.",
       fieldListWidget: {
@@ -852,6 +859,7 @@ export const messages = {
         ],
       },
     },
+    notSpecified: "Not specified",
     table: {
       headings: {
         closeDate: "Close date",
@@ -1641,6 +1649,13 @@ export const messages = {
     "YEM: YEMEN": "Yemen",
     "ZMB: ZAMBIA": "Zambia",
     "ZWE: ZIMBABWE": "Zimbabwe",
+    // The SF424 Mandatory XSD codes its choices; label them with the DAT's wording.
+    FundingRequest: "Funding Request",
+    StateReviewAvailable:
+      "a. This submission was made available to the State under Executive Order 12372 Process for review on",
+    StateReviewNotSelected:
+      "b. Program is subject to E.O. 12372 but has not been selected by State for review.",
+    StateReviewNotNeeded: "c. Program is not covered by E.O. 12372.",
   },
   Settings: {
     pageTitle: "Settings | Simpler.Grants.gov",
@@ -1744,15 +1759,14 @@ export const messages = {
       "Visit <link>sam.gov</link> to make changes to your organization's details.",
     rosterTable: {
       title: "Organization roster",
-      explanation: "Your organization's active members are listed below.",
-      manageUsersExplanation:
-        "Manage Users to add or update roles and permissions.",
       manageUsersCTA: "Manage Users",
       headings: {
         email: "Email",
         name: "Name",
-        roles: "Roles",
+        role: "Role",
+        external: "Label",
       },
+      externalLabel: "External",
     },
   },
   ManageUsers: {
@@ -1760,9 +1774,9 @@ export const messages = {
     breadcrumbWorkspace: "Workspace",
     breadcrumbOrganizations: "Organizations",
     pageHeading: "Manage users",
-    activeUsersHeading: "Active Users Roster",
+    activeUsersHeading: "User roster",
     activeUsersTableDescription:
-      "Adjust permissions for active users so they have the right access for their role.",
+      "Manage user status, roles, and permissions for members of your organization.",
     activeUsersFetchError:
       "We have encountered an error retrieving the Active Users roster, please try again later.",
     activeUsersTableZeroState: "There are no active users.",
@@ -1775,7 +1789,11 @@ export const messages = {
     invitedUsersFetchError:
       "We have encountered an error retrieving the Invited Users list, please try again later.",
     invitedUsersTableZeroState: "There are no invited users.",
-    inviteLegacyUsers: "Invite Grants.gov users",
+    legacyUsers: {
+      heading: "View this organization's Grants.gov users",
+      link: "Click here to view this organization's team roster from the classic Grants.gov.",
+      opensInNewTab: "(opens in a new tab)",
+    },
     roleManager: {
       errorState:
         "We were unable to make the change requested at this time. Please try again.",
@@ -1797,6 +1815,8 @@ export const messages = {
       editPermissions: "Edit",
       editPermissionsFor: "permissions for {name}",
       emailHeading: "Email",
+      externalHeading: "Label",
+      externalLabel: "External",
       managePermissionsHeading: "Manage permissions",
       member: "Member",
       nameHeading: "Name",
@@ -1831,9 +1851,37 @@ export const messages = {
         label: "Add to organization",
         success: "User invited to organization",
       },
+      externalCollaborators: {
+        heading: "Invite new users",
+        inputs: {
+          email: {
+            label: "Enter email address",
+            hint: "Enter a valid email address",
+          },
+          role: {
+            label: "Select the user's role.",
+            hint: "Choose a role from the drop-down menu.",
+            placeholder: "- Select role -",
+          },
+        },
+        roleDescriptions: {
+          administrator:
+            "<strong>Administrators</strong> have access to all permissions and all applications for their organization. These permissions include the ability to manage organization details, edit applications, edit forms, submit applications, and manage users, among other privileges.",
+          collaborator:
+            "<strong>Collaborators</strong> have access to some or all applications for their organization. Their permissions include the ability to edit applications, forms, saved opportunities, and to submit applications.",
+        },
+        confirmation: {
+          heading: "Send invitation",
+          label:
+            "I understand that applications contain proprietary information. I have verified the authority of this user to perform the assigned role. I accept that, if assigned, the Administrator role will grant a user permission to assign roles to other users on the organization's behalf. I will periodically review the list of users in my organization and update their permissions as necessary.",
+          note: "By checking the box, I confirm the role selection above.",
+        },
+        button: "Send invitation",
+      },
       validationErrors: {
         email: "Email is required",
         role: "Role is required",
+        confirmRole: "This is a required field.",
       },
     },
   },
@@ -1842,7 +1890,6 @@ export const messages = {
     breadcrumbOrganization: "Organization",
     pageHeading: "Manage permissions",
     userSummary: "{name}, {roleName}",
-    roleLastUpdated: "Role last updated by {name} on {date}",
     onThisPage: "On this page",
     currentPermissions: {
       heading: "Current Permissions",
@@ -1872,8 +1919,11 @@ export const messages = {
       accessSelectedDescription:
         "Select the application(s) the user can access from the list below",
       applicationListLegend: "Application Selection",
+      applicationSelectionRequired: "Select at least one (1) application.",
+      noApplicationsStarted:
+        "This organization has not started any applications on Simpler Grants.",
       selectedApplicationsHeading: "Selected application(s)",
-      noApplicationsSelected: "No applications selected.",
+      noApplicationsSelected: "No applications selected",
       allApplications: "All applications",
       externalHeading: "Add External label to user",
       externalDescription:
@@ -1887,6 +1937,7 @@ export const messages = {
       saveButton: "Save permission updates",
       unsavedChangesWarning:
         "You have unsaved changes that will be lost if you select OK.",
+      saveSuccess: "Permission updates saved.",
     },
     confirmModal: {
       heading: "Confirm changes",
@@ -1894,6 +1945,11 @@ export const messages = {
         "This will override this user's existing permissions and be applied immediately. Please contact the user to inform them of these changes.",
       confirm: "Confirm permission updates",
       cancel: "Cancel",
+      saving: "Saving...",
+    },
+    saveError: {
+      heading: "Error on manage permissions page",
+      message: "There was an error on this page. Please try again.",
     },
   },
   CommonWordLimit: {

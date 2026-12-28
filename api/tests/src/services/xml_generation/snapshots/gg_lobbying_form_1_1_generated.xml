@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<GG_LobbyingForm:LobbyingForm xmlns:GG_LobbyingForm="http://apply.grants.gov/forms/GG_LobbyingForm-V1.1" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" GG_LobbyingForm:FormVersion="1.1">
+  <GG_LobbyingForm:ApplicantName>Lakeside State University</GG_LobbyingForm:ApplicantName>
+  <GG_LobbyingForm:AuthorizedRepresentativeName>
+    <globLib:PrefixName>Dr.</globLib:PrefixName>
+    <globLib:FirstName>Renee</globLib:FirstName>
+    <globLib:MiddleName>Ann</globLib:MiddleName>
+    <globLib:LastName>Alvarez</globLib:LastName>
+    <globLib:SuffixName>PhD</globLib:SuffixName>
+  </GG_LobbyingForm:AuthorizedRepresentativeName>
+  <GG_LobbyingForm:AuthorizedRepresentativeTitle>Director, Sponsored Programs</GG_LobbyingForm:AuthorizedRepresentativeTitle>
+  <GG_LobbyingForm:AuthorizedRepresentativeSignature>Renee Alvarez</GG_LobbyingForm:AuthorizedRepresentativeSignature>
+  <GG_LobbyingForm:SubmittedDate>2026-11-02</GG_LobbyingForm:SubmittedDate>
+</GG_LobbyingForm:LobbyingForm>

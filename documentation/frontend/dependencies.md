@@ -50,6 +50,10 @@ On cadence TBD, check the current node version used by [the 24-bookworm-slim Doc
 
 Whenever this version is updated, make sure to run a fresh `npm i` on the project as well, and commit any changes to the lockfile so we avoid lockfile mismatches in CI.
 
+### React USWDS
+
+`forms/site` renders components from `frontend/src` with its own copy of `@trussworks/react-uswds`, so always upgrade it in both packages together.
+
 ## Testing
 
 When updating a dependency, the application must be tested to ensure that it still works as expected.

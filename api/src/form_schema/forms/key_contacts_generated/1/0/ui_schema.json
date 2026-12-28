@@ -7,7 +7,16 @@
         {
           "type": "Control",
           "scope": "#/properties/applicant_organization_name",
-          "label": "Applicant Organization Name"
+          "label": "Applicant Organization Name",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -80,7 +89,46 @@
                 {
                   "type": "Control",
                   "scope": "#/properties/address/properties/state",
-                  "label": "State"
+                  "label": "State",
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "scope": "#/properties/address/properties/country",
+                      "schema": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "not": {
+                                  "type": [
+                                    "null",
+                                    "boolean",
+                                    "object",
+                                    "array",
+                                    "number",
+                                    "string"
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "const": ""
+                              },
+                              {
+                                "type": "array",
+                                "maxItems": 0
+                              }
+                            ]
+                          },
+                          {
+                            "const": "USA: UNITED STATES"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 },
                 {
                   "type": "Control",

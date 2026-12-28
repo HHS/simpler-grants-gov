@@ -26,7 +26,7 @@ const LOCAL_TEST_USER_IDS: Record<TestUserKey, string> = {
   // (OPPORTUNITY_PUBLISHER) on the E2E agency. Default user for apply-flow,
   // opportunity-creation, and saved-opportunity tests.
   primaryOrgAdmin: "f15c7491-7ebc-4f4f-8de6-3ac0594d9c63",
-  // ORG_MEMBER (not admin) of "E2E Test Organization": has VIEW_ORG_MEMBERSHIP
+  // Collaborator (not admin) of "E2E Test Organization": has VIEW_ORG_MEMBERSHIP
   // but NOT MANAGE_ORG_MEMBERS. Used to assert a non-default (org-member) user
   // can log in and view their organization's detail page.
   orgMember: "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",

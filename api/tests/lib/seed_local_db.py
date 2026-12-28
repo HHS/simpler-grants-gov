@@ -20,6 +20,10 @@ from src.form_schema.forms import (
     get_forms_for_all_forms_competition,
     init_form_registry,
 )
+from src.task.opportunities.build_automatic_opportunities import (
+    PREFILL_COVER_SHEETS,
+    forms_that_prefill_from,
+)
 from src.util.local import error_if_not_local
 from tests.lib.seed_agencies import _build_agencies
 from tests.lib.seed_agencies_and_users import _build_agencies_and_users
@@ -172,6 +176,29 @@ def _build_opportunities(
         is_archived_non_forecast_summary=True,
         agency_code="USAID-ETH",
     )
+
+    # IDs are hardcoded to de-duplicate multiple seeding runs
+    sort_traits = (
+        # Opportunities to test title sorting
+        ("426e700e-e51d-40c4-9b8c-46ee9637899c", "has_lower_a_title"),
+        ("f9596e02-573e-4eb9-9045-200b96d87e6c", "has_upper_a_title"),
+        ("abaa120c-30a4-467e-9439-5104d4376c94", "has_lower_z_title"),
+        ("4de5fe15-0882-458c-818d-e6540abbf502", "has_upper_z_title"),
+        ("8105ed3a-5cc4-48fd-a8bd-54bef17f3592", "has_lower_accented_a_title"),
+        ("2ac6521c-4999-4752-a0ec-edc2ab670692", "has_upper_accented_a_title"),
+        # Opportunities to test award floor sorting
+        ("ab46ea40-2f49-4059-8ad5-a9eebcb50251", "has_nonzero_award_floor"),
+        ("840e05ff-087d-4bc4-b68b-a8d935e3645a", "has_zero_award_floor"),
+        ("71f71c3d-95d3-4641-8772-cbe806655479", "has_null_award_floor"),
+        # Opportunities to test award ceiling sorting
+        ("3acae453-3753-4ad2-a94f-616ae94c9e62", "has_nonzero_award_ceiling"),
+        ("1fa0d25b-5669-4ec3-aaa9-67c63fb7aef6", "has_zero_award_ceiling"),
+        ("9e4f2be9-2912-41bd-87ec-52120985b616", "has_null_award_ceiling"),
+    )
+    for id_str, trait in sort_traits:
+        opportunity_id = uuid.UUID(id_str)
+        if db_session.get(Opportunity, opportunity_id) is None:
+            factories.OpportunityFactory.create(opportunity_id=opportunity_id, **{trait: True})
 
     logger.info("Finished creating opportunities")
 
@@ -762,11 +789,88 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "9607f84f-ab9b-4d23-a5aa-d055318a5660",
         ),
         (
+            "RR_OtherProjectInfo_1_4_Generated",
+            "E2E-RROPIG",
+            "Research And Related Other Project Information (Generated)",
+            "a1da3b62-046e-5a6c-9125-eb9bfff1d65f",
+            "623f1425-f5b4-5a35-974a-920ee4f5b7da",
+        ),
+        (
+            "SBIR_STTR_Information_3_0_Generated",
+            "E2E-SBIRG",
+            "SBIR/STTR Information (Generated)",
+            "d6310a13-d725-5af5-82b6-c1a3853b1a43",
+            "79405b17-2a5c-51b2-933e-59dd6f93986b",
+        ),
+        (
+            "RR_PersonalData_1_2_Generated",
+            "E2E-RRPDG",
+            "Research & Related Personal Data (Generated)",
+            "34f51b1c-f338-569e-8df0-db9121de06b5",
+            "48ca2c11-7d9a-5b25-9269-8d3eed3fe254",
+        ),
+        (
+            "NASA_OtherProjectInformation_Generated",
+            "E2E-NASAOPIG",
+            "NASA Other Project Information (Generated)",
+            "463a781d-99c5-40e8-aa6a-ab9422278d43",
+            "b23da88f-b8a9-4ce9-bfaa-d2a948678277",
+        ),
+        (
             "Nasa_PIandAORSupplementalDataSheet_Generated",
             "E2E-NASAPIAORG",
             "NASA - PI and AOR Supplemental Data Sheet (Generated)",
             "17281277-7149-4a77-b13e-89fe7e2f344a",
             "6e013478-113e-468c-9069-de18e2c42437",
+        ),
+        (
+            "SF424_Individual_Generated",
+            "E2E-SF424INDG",
+            "Application for Federal Domestic Assistance - Individual (Generated)",
+            "9b289ebf-b283-4f99-8e52-2f5574b5d998",
+            "f6727e55-70f7-416c-9da1-b6c4af0f8c76",
+        ),
+        (
+            "RR_SF424_5_0_Generated",
+            "E2E-SF424RRG",
+            "Application for Federal Assistance (SF 424 R&R) (Generated)",
+            "1000d30f-4679-4f47-851a-fb044fa63bd9",
+            "f0b44b97-6a91-44a8-a62f-a9d33849c55e",
+        ),
+        (
+            "RR_SF424_Multi_Project_Cover_4_0_Generated",
+            "E2E-RRMPCG",
+            "SF-424 R&R Multi-Project Cover (Generated)",
+            "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            "70a20140-6daf-4394-b795-e409f1a628f2",
+        ),
+        (
+            "NEH_Labor_Standards_Generated",
+            "E2E-LABSTDG",
+            "Assurances as to Labor Standards (Generated)",
+            "aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79",
+            "704ab6a0-4464-4412-82d0-19e3195bceb0",
+        ),
+        (
+            "FRA_Generated",
+            "E2E-FRAF30G",
+            "FRA F 30 (Generated)",
+            "a7951eec-d268-4bb1-a34d-2caea9af2a44",
+            "6ad90e61-a010-4a0a-a5e2-8f341b50179e",
+        ),
+        (
+            "GG_LobbyingForm_Generated",
+            "E2E-GGLOBG",
+            "Grants.gov Lobbying Form (Generated)",
+            "0813469f-c681-4071-b20c-841c75ab6d66",
+            "846ad1d5-e1d0-4134-af49-59b6ccaac611",
+        ),
+        (
+            "CD511_Generated",
+            "E2E-CD511G",
+            "CD511 Form (Generated)",
+            "0d3a155f-9fc4-41d5-85a9-c930377e9f57",
+            "4d315fd2-10a4-42dc-8ef2-dde4127f814a",
         ),
         (
             "SF424_4_0",
@@ -776,11 +880,74 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "f0a1b2c3-d4e5-6789-0abc-def123456789",
         ),
         (
+            "SF424_4_0_Generated",
+            "E2E-SF424G",
+            "Application for Federal Assistance (SF-424) (Generated)",
+            "0e79ba36-1deb-4806-aef5-9c99d4514310",
+            "4f322ebf-6c5a-4746-903a-cec4b82183b4",
+        ),
+        (
             "SF424_Short_3_0",
             "E2E-SF424SHORT",
             "SF-424 Short Organizational",
             "425c2ffe-6fbd-4852-ab72-b64467fe3df0",
             "e5a3d7f1-9c26-4b84-9a15-6d3f827a1b4e",
+        ),
+        (
+            "SF424_Short_Generated",
+            "E2E-SF424SHORTG",
+            "SF-424 Short Organizational (Generated)",
+            "349938c3-85b2-44ab-bd38-2c6ffc3d9b91",
+            "eb8722d2-9581-4fe0-88d8-82d312202264",
+        ),
+        (
+            "SF424_Mandatory_3_0_Generated",
+            "E2E-SF424MANDATORYG",
+            "SF424 Mandatory Form (Generated)",
+            "a8350acc-77b5-448e-b78b-2fc0002a9c88",
+            "af749b1e-8c46-48d7-bb1a-a0f59f3d1351",
+        ),
+        (
+            "RRSF424_SF424B_Generated",
+            "E2E-SF424BRRG",
+            "Assurances for Non-Construction Programs (SF-424B - R & R) (Generated)",
+            "44d8ef23-f7bb-4628-8f0a-77c2751a8aea",
+            "7cf107a6-ab22-4059-950c-f5289f940a67",
+        ),
+        (
+            "Mandatory_SF424B_Generated",
+            "E2E-SF424BMANDG",
+            "Assurances for Non-Construction Programs (SF-424B - Mandatory) (Generated)",
+            "52e85c6f-8685-4880-8096-e669e3f19d18",
+            "cb9aef9b-c455-4c28-8e69-e6e8256580a4",
+        ),
+        (
+            "Individual_SF424B_Generated",
+            "E2E-SF424BINDG",
+            "Assurances for Non-Construction Programs (SF-424B Individual) (Generated)",
+            "ed47f825-9c38-4249-a589-84df5552a985",
+            "7ae0a7d8-ab2c-4236-b415-175aa4fab731",
+        ),
+        (
+            "SF424B_Generated",
+            "E2E-SF424BG",
+            "Assurances for Non-Construction Programs (SF-424B) (Generated)",
+            "28119664-7c2a-483b-ac37-ab790657ce7b",
+            "9eaa6037-0533-403b-820b-96bca2322df1",
+        ),
+        (
+            "Mandatory_SF424D_Generated",
+            "E2E-SF424DMANDG",
+            "Assurances for Construction Programs (SF-424D - Mandatory) (Generated)",
+            "18bb8a82-3c94-4ee6-a998-2d87bf3cc623",
+            "81702f40-478b-470e-8e9b-25f3853de762",
+        ),
+        (
+            "SF424D_Generated",
+            "E2E-SF424DG",
+            "Assurances for Construction Programs (SF-424D) (Generated)",
+            "9e160b0d-5e3e-4780-869f-a2b162f9bb9e",
+            "74f8cf25-90c4-4484-8f39-efce5dbfe85f",
         ),
         (
             "SF424A",
@@ -851,6 +1018,47 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
                 CompetitionOpenToApplicant.ORGANIZATION,
             ],
         )
+
+        if sgg_agency:
+            competition.opportunity.agency_code = "SGG"
+            competition.opportunity.agency_id = sgg_agency.agency_id
+
+        for aln in competition.opportunity.opportunity_assistance_listings:
+            aln.assistance_listing_number = "10.960"
+            aln.program_title = "Technical Agricultural Assistance"
+
+        db_session.flush()
+
+    _build_prefill_competitions(db_session, forms, sgg_agency)
+
+
+def _build_prefill_competitions(
+    db_session: db.Session, forms: dict[str, Form], sgg_agency: Agency | None
+) -> None:
+    """Create the E2E-PREFILL-* opportunities that build_automatic_opportunities.py creates:
+    one for each generated cover sheet, with every form that prefills from it."""
+    for prefix, cover_sheet in PREFILL_COVER_SHEETS:
+        title = f"E2E prefill from {cover_sheet.form_name}"
+        dependent_ids = forms_that_prefill_from(cover_sheet, list(forms.values()))
+        form_requirements = [(cover_sheet, True)] + [
+            (form, False) for form in forms.values() if form.form_id in dependent_ids
+        ]
+        for form, is_required in form_requirements:
+            competition = _build_seeded_competition_for_form(
+                db_session,
+                form,
+                opportunity_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS, f"simpler-grants-gov.prefill.{cover_sheet.form_id}"
+                ),
+                opportunity_number=f"E2E-PREFILL-{prefix}",
+                opportunity_title=title,
+                competition_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS,
+                    f"simpler-grants-gov.prefill-competition.{cover_sheet.form_id}",
+                ),
+                competition_title=title,
+                is_required=is_required,
+            )
 
         if sgg_agency:
             competition.opportunity.agency_code = "SGG"

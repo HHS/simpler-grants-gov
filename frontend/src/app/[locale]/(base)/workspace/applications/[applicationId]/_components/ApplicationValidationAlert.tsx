@@ -3,7 +3,7 @@ import { FormValidationWarning } from "src/types/applyForm/types";
 import { CompetitionForms } from "src/types/competitionsResponseTypes";
 
 import { useTranslations } from "next-intl";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading } from "@trussworks/react-uswds";
 
 const ApplicationValidationAlert = ({
   applicationForms,
@@ -68,12 +68,8 @@ const ApplicationValidationAlert = ({
   return (
     <>
       {formattedValidationErrors.length > 0 ? (
-        <Alert
-          validation
-          heading={t("submissionError.title")}
-          type="error"
-          headingLevel="h3"
-        >
+        <Alert validation type="error">
+          <AlertHeading level="h3">{t("submissionError.title")}</AlertHeading>
           {t("submissionValidationError.description")}
           <ul>
             {formattedValidationErrors.map(

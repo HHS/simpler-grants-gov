@@ -1466,6 +1466,7 @@ def test_get_application_list_expanded_returns_error_message_for_invalid_filter(
     agency = AgencyFactory.create()
     privileges = {Privilege.LEGACY_AGENCY_VIEWER}
     _, _, _, mtls_cert = setup_cert_user(agency, privileges)
+    mock_get_soap_response.return_value = SOAPResponse(data=b"", status_code=200, headers={})
     response = client.post(
         full_path,
         data=etree.tostring(envelope),
@@ -1497,6 +1498,7 @@ def test_get_application_list_expanded_always_calls_legacy_and_simpler(
     agency = AgencyFactory.create()
     privileges = {Privilege.LEGACY_AGENCY_VIEWER}
     _, _, _, mtls_cert = setup_cert_user(agency, privileges)
+    mock_get_soap_response.return_value = SOAPResponse(data=b"", status_code=200, headers={})
     response = client.post(
         full_path,
         data=etree.tostring(envelope),
@@ -1526,6 +1528,7 @@ def test_get_submission_list_expanded_always_calls_legacy_and_simpler(
     agency = AgencyFactory.create()
     privileges = {Privilege.LEGACY_AGENCY_GRANT_RETRIEVER}
     _, _, _, mtls_cert = setup_cert_user(agency, privileges)
+    mock_get_soap_response.return_value = SOAPResponse(data=b"", status_code=200, headers={})
     response = client.post(
         full_path,
         data=etree.tostring(envelope),
@@ -1568,6 +1571,7 @@ def test_if_actual_legacy_response_is_500_and_simpler_response_is_200_the_legacy
     )
     assert response.status_code == 500
     assert response.data == b"legacy"
+    mock_get_simpler_soap_response.assert_not_called()
 
 
 @mock.patch("src.legacy_soap_api.simpler_soap_api.get_legacy_response")
@@ -1664,6 +1668,7 @@ def test_get_submission_list_returns_error_message_for_invalid_filter(
     agency = AgencyFactory.create()
     privileges = {Privilege.LEGACY_AGENCY_GRANT_RETRIEVER}
     _, _, _, mtls_cert = setup_cert_user(agency, privileges)
+    mock_get_soap_response.return_value = SOAPResponse(data=b"", status_code=200, headers={})
     response = client.post(
         full_path,
         data=etree.tostring(envelope),
@@ -1695,6 +1700,7 @@ def test_get_submission_list_always_calls_legacy_and_simpler(
     agency = AgencyFactory.create()
     privileges = {Privilege.LEGACY_AGENCY_GRANT_RETRIEVER}
     _, _, _, mtls_cert = setup_cert_user(agency, privileges)
+    mock_get_soap_response.return_value = SOAPResponse(data=b"", status_code=200, headers={})
     response = client.post(
         full_path,
         data=etree.tostring(envelope),

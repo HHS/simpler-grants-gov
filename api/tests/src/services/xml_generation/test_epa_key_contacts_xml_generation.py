@@ -64,7 +64,7 @@ def _create_sample_contact_person(prefix="Dr.", first_name="John", last_name="Sm
             "city": "Washington",
             "state": "DC",
             "zip_code": "20001",
-            "country": "USA",
+            "country": "USA: UNITED STATES",
         },
         "phone": "202-555-1234",
         "fax": "202-555-5678",
@@ -167,7 +167,7 @@ class TestEPAKeyContactsXMLGeneration:
                     "city": "Boston",
                     "state": "MA",
                     "zip_code": "02101",
-                    "country": "USA",
+                    "country": "USA: UNITED STATES",
                 },
                 "phone": "617-555-1234",
                 "fax": "617-555-5678",
@@ -204,7 +204,7 @@ class TestEPAKeyContactsXMLGeneration:
         assert "City>Boston<" in xml_data
         assert "State>MA<" in xml_data
         assert "ZipPostalCode>02101<" in xml_data
-        assert "Country>USA<" in xml_data
+        assert "Country>USA: UNITED STATES<" in xml_data
 
         # Verify contact info
         assert "Phone>617-555-1234<" in xml_data

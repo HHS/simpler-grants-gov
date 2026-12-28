@@ -757,9 +757,7 @@ class UserInvitationRoleSchema(Schema):
             "example": "123e4567-e89b-12d3-a456-426614174000",
         }
     )
-    role_name = fields.String(
-        metadata={"description": "Role name", "example": "Organization Member"}
-    )
+    role_name = fields.String(metadata={"description": "Role name", "example": "Collaborator"})
     privileges = fields.List(
         fields.Enum(Privilege),
         metadata={"description": "List of privileges for this role"},

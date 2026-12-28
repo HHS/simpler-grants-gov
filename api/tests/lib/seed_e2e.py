@@ -4,7 +4,14 @@ import uuid
 from pydantic import Field
 
 import src.adapters.db as db
-from src.constants.static_role_values import E2E_TEST_USER_MANAGER_ROLE, ORG_ADMIN, ORG_MEMBER
+from src.constants.static_role_values import (
+    E2E_TEST_USER_MANAGER_ROLE,
+    MODIFY_APPLICATIONS,
+    ORG_ADMIN,
+    ORG_COLLABORATOR,
+    SUBMIT_APPLICATIONS,
+    VIEW_APPLICATIONS,
+)
 from src.util.env_config import PydanticBaseEnvConfig
 from tests.lib.seed_agencies_and_users import setup_agency
 from tests.lib.seed_data_utils import UserBuilder
@@ -127,7 +134,10 @@ def _build_users_and_tokens(db_session: db.Session) -> None:
     (
         UserBuilder(E2E_ORG_MEMBER_USER_ID, db_session, "e2e org member test user")
         .with_e2e_test_user()
-        .with_organization(e2e_organization, roles=[ORG_MEMBER])
+        .with_organization(
+            e2e_organization,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+        )
         .with_agency(e2e_agency, roles=[])
         .build()
     )

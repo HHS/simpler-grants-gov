@@ -120,6 +120,7 @@ export async function saveCurrentSearch(
 
   const savedSearchNameInput = page.locator("#saved-search-input");
   await savedSearchNameInput.waitFor({ state: "visible" });
+  await expect(page.getByText("Name this search query").first()).toBeVisible();
   await savedSearchNameInput.fill(searchName);
 
   const saveSearchButton = page.locator('[data-testid="save-search-button"]');
@@ -263,4 +264,53 @@ export async function deleteSavedSearchesByName(
       );
     }
   }
+}
+
+/**
+ * Creates a saved search for the authenticated user through the app's API, without going
+ * through the search page. Use it to set up a pre-existing saved search for a test.
+ */
+export async function createSavedSearchViaApi(
+  page: Page,
+  searchName: string,
+  searchParams: Record<string, string>,
+): Promise<void> {
+  const response = await page.request.post("/api/user/saved-searches", {
+    data: { name: searchName, ...searchParams },
+  });
+  if (!response.ok()) {
+    throw new Error(
+      `Failed to create saved search "${searchName}": ${response.status()}`,
+    );
+  }
+}
+
+/**
+ * Reads the criteria shown for one saved search on the Saved Search Queries page, as
+ * label -> value (for example { "Search terms": "health equity" }). Must be called while
+ * on /workspace/saved-search-queries.
+ */
+export async function readSavedSearchDefinition(
+  page: Page,
+  searchName: string,
+): Promise<Record<string, string>> {
+  const item = page
+    .locator("li")
+    .filter({ has: page.getByRole("link", { name: searchName, exact: true }) })
+    .first();
+  await expect(item).toBeVisible({ timeout: 30000 });
+
+  return item
+    .locator('[data-testid="saved-search-definition"] > div')
+    .evaluateAll((rows) =>
+      Object.fromEntries(
+        rows.map((row) => {
+          const [label, value] = Array.from(row.querySelectorAll("span"));
+          return [
+            (label?.textContent ?? "").replace(/:\s*$/, "").trim(),
+            (value?.textContent ?? "").trim(),
+          ];
+        }),
+      ),
+    );
 }

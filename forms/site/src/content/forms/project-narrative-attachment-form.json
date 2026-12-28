@@ -31,7 +31,7 @@
   "children": [
     {
       "kind": "section",
-      "label": "1. Project Narrative File(s)",
+      "label": "Project Narrative File(s)",
       "children": [
         {
           "kind": "field",

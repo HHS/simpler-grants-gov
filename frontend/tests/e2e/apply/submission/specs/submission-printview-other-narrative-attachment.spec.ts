@@ -15,5 +15,5 @@ testAttachmentSubmissionAndPrint({
   opportunityNumber:
     OTHER_NARRATIVE_GENERATED_OPPORTUNITY_DATA.opportunityNumber,
   attachmentField: "attachments",
-  attachmentSectionId: "form-section-1-other-narrative-file-s",
+  attachmentSectionId: "form-section-other-narrative-file-s",
 });

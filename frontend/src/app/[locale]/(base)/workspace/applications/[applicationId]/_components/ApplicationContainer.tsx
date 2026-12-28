@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import {
   Alert,
+  AlertHeading,
   SummaryBox,
   SummaryBoxContent,
   SummaryBoxHeading,
@@ -131,12 +132,8 @@ const ApplicationContainer = ({
         </SummaryBox>
       )}
       {error && (
-        <Alert
-          heading={t("submissionError.title")}
-          headingLevel="h3"
-          type="error"
-          validation
-        >
+        <Alert type="error" validation>
+          <AlertHeading level="h3">{t("submissionError.title")}</AlertHeading>
           {t.rich("submissionError.description", {
             "email-link": (content) => (
               <a href="mailto:simpler@grants.gov">{content}</a>

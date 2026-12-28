@@ -3,6 +3,11 @@
  */
 
 import { startApplicationHandler } from "src/app/api/applications/start/handler";
+import {
+  ForbiddenError,
+  MissingAuthError,
+  UnauthorizedError,
+} from "src/errors";
 
 import { NextRequest } from "next/server";
 
@@ -55,4 +60,28 @@ describe("POST request", () => {
     expect(mockPostStartApp).toHaveBeenCalledTimes(1);
     expect(json.message).toBe("Application start success");
   });
+
+  it.each([
+    ["missing authentication", new MissingAuthError(), 401],
+    ["rejected authentication", new UnauthorizedError("unauthorized"), 401],
+    ["forbidden", new ForbiddenError("forbidden"), 403],
+    ["unexpected", new Error("unexpected"), 500],
+  ])(
+    "returns the error status for a %s failure",
+    async (_label, startApplicationError, expectedStatus) => {
+      mockPostStartApp.mockImplementationOnce(() =>
+        Promise.reject(startApplicationError),
+      );
+
+      const response = await startApplicationHandler(
+        fakeRequestStartApp(true, "POST"),
+      );
+
+      const json = (await response.json()) as { message: string };
+      expect(response.status).toBe(expectedStatus);
+      expect(json.message).toBe(
+        `Error attempting to start application: ${startApplicationError.message}`,
+      );
+    },
+  );
 });

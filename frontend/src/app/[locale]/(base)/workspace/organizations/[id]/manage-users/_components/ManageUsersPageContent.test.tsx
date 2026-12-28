@@ -50,13 +50,16 @@ jest.mock(
 );
 
 jest.mock(
-  "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/InviteLegacyUsersButton",
+  "src/app/[locale]/(base)/workspace/organizations/[id]/manage-users/_components/ViewLegacyUsersSection",
   () => ({
-    InviteLegacyUsersButton: () => <button>InviteLegacyUsersButton</button>,
+    ViewLegacyUsersSection: () => <div data-testid="view-legacy-users" />,
   }),
 );
 
-type UserOrganizationInviteProps = { organizationId: string };
+type UserOrganizationInviteProps = {
+  organizationId: string;
+  externalCollaboratorsEnabled?: boolean;
+};
 
 const UserOrganizationInviteMock = jest.fn<
   void,
@@ -176,7 +179,7 @@ describe("ManageUsersPageContent", () => {
     expect(pageHeaderProps.organizationName).toBeUndefined();
   });
 
-  it("renders the roster, then invited users, then the invite section", async () => {
+  it("renders the legacy users link, then the roster, then the invite section, then invited users", async () => {
     const component = await ManageUsersPageContent({
       organizationId,
       authorizedData: authorizedDataStub,
@@ -185,16 +188,31 @@ describe("ManageUsersPageContent", () => {
 
     const sectionOrder = screen
       .getAllByTestId(
-        /^(page-header|active-users-section|invited-users-section|user-org-invite)$/,
+        /^(page-header|view-legacy-users|user-org-invite|invited-users-section|active-users-section)$/,
       )
       .map((element) => element.getAttribute("data-testid"));
 
     expect(sectionOrder).toEqual([
       "page-header",
+      "view-legacy-users",
       "active-users-section",
-      "invited-users-section",
       "user-org-invite",
+      "invited-users-section",
     ]);
+  });
+
+  it("passes the external collaborators flag to the invite section", async () => {
+    render(
+      await ManageUsersPageContent({
+        organizationId,
+        authorizedData: authorizedDataStub,
+        externalCollaboratorsEnabled: true,
+      }),
+    );
+
+    expect(
+      UserOrganizationInviteMock.mock.calls[0][0].externalCollaboratorsEnabled,
+    ).toBe(true);
   });
 
   describe("manage permissions links", () => {

@@ -19,14 +19,10 @@ ignore:
   - fix-state: wont-fix
   - fix-state: unknown
 
-  # PROPOSED temporary risk acceptance; do not merge without infra/security review.
   # CPython socket.getaddrinfo host/port truncation; 3.14 backport is open.
   # Scope: every consumer of this shared config, only Python 3.14.10 binaries.
   # Issue: https://github.com/HHS/simpler-grants-gov/issues/13178
   # Backport: https://github.com/python/cpython/pull/160926
-  # Owner and risk approver: pending assignment in #13178; required before merge.
-  # Proposed review-by: 2026-11-12 (not automatic expiry; recheck before merge).
-  # Remove after supported patched images are adopted and pass unsuppressed scans.
   # Last checked: 2026-11-05
   - vulnerability: CVE-2026-116566
     reason: "Temporary Python 3.14.10 exception proposed in #13178; risk approval pending"
@@ -35,8 +31,8 @@ ignore:
       version: "3.14.10"
       type: binary
 
-  # Same CVE as above, for the API and analytics images after the Python 3.15.2
-  # upgrade (#13027). Grype lists the fix only in 3.16.0; 3.15.2 is still affected.
+  # Same CVE as above, for the API and analytics images after the Python 3.15.3
+  # upgrade (#13027). Grype lists the fix only in 3.16.0; 3.15.3 is still affected.
   # Covered by the same #13178 risk acceptance; remove with the rule above.
   # Issue: https://github.com/HHS/simpler-grants-gov/issues/13027
   # Last checked: 2026-11-11
@@ -44,37 +40,123 @@ ignore:
     reason: "Temporary Python 3.15.2 exception, same risk acceptance as #13178"
     package:
       name: python
-      version: "3.15.2"
+      version: "3.15.3"
       type: binary
 
-  # Python 3.15.2 CVEs (api + analytics); Grype lists fixes only in 3.16.0 / 3.16.0a2
+  # Python 3.15.2, now 3.15.3 CVEs (api + analytics); Grype lists fixes only in 3.16.0 / 3.16.0a2
   # Ignored until we can test a Python upgrade; remove when PYTHON_VERSION is bumped
-  # Last checked: 11/18/2026
-  - vulnerability: CVE-2026-124249
-    package:
-      name: python
-      version: "3.15.2"
-      type: binary
+  # Last checked: 12/21/2026
   - vulnerability: CVE-2026-115559
     package:
       name: python
-      version: "3.15.2"
+      version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-103995
     package:
       name: python
-      version: "3.15.2"
+      version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-115791
     package:
       name: python
-      version: "3.15.2"
+      version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
   - vulnerability: CVE-2026-19552
     package:
       name: python
-      version: "3.15.2"
+      version: "3.15.3"
+      reason: "No stable version released with fix"
       type: binary
+
+  # Python 3.15.3 CVEs (api + analytics, #13909). Grype lists fixes only in 3.16.0 / 3.16.0a2.
+  # Remove each rule when we adopt a Python release that fixes it and Anchore passes without it.
+  # Last checked: 2026-12-21
+  # Windows-only tarfile advisory; API and analytics run Python on Amazon Linux.
+  # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
+  # 3.15 backport: https://github.com/python/cpython/pull/161356
+  - vulnerability: CVE-2026-107784
+    reason: "Windows-only tarfile advisory; images run on Amazon Linux"
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+      reason: "No stable version released with fix"
+      location: "/usr/local/lib/libpython3.15.so"
+  - vulnerability: CVE-2026-147483
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+  # Same CVE as the 3.14.10 rule at the top of this file; still unfixed in 3.15.3.
+  # Covered by the #13178 risk acceptance; remove with that rule.
+  # Issue: https://github.com/HHS/simpler-grants-gov/issues/13178
+  - vulnerability: CVE-2026-116566
+    reason: "Temporary Python 3.15.3 exception, same risk acceptance as #13178"
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+  - vulnerability: CVE-2026-115559
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+  - vulnerability: CVE-2026-16052
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+  - vulnerability: CVE-2026-103995
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+  - vulnerability: CVE-2026-115791
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+  - vulnerability: CVE-2026-19552
+    package:
+      name: python
+      version: "3.15.3"
+      reason: "No stable version released with fix"
+      type: binary
+
+  # API and analytics use Python 3.15.3 on Amazon Linux, outside the
+  # Windows-only tarfile advisory.
+  # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
+  # 3.15 backport: https://github.com/python/cpython/pull/161356
+  # Last checked: 2026-12-21
+  # Remove once the patched API and analytics base image passes Anchore without this rule.
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.15.3"
+      type: binary
+      location: "/usr/local/lib/libpython3.15.so"
+
+  # NOFO Builder's Debian Linux image is outside the Windows-only tarfile advisory.
+  # Advisory: https://www.openwall.com/lists/oss-security/2026/11/23/18
+  # Builder rule: https://github.com/HHS/simpler-grants-pdf-builder/pull/1445
+  # 3.14 backport: https://github.com/python/cpython/pull/161356
+  # Last checked: 2026-12-01. Review by 2026-12-08.
+  # Remove once the patched NOFO base image passes Anchore without this rule.
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.14.10"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
 
   # NOFO Builder uses Python 3.14.10. Mirror the three medium findings from Builder PR #1400.
   # https://github.com/HHS/simpler-grants-pdf-builder/pull/1400
@@ -94,6 +176,46 @@ ignore:
       name: python
       version: "3.14.10"
       type: binary
+
+  # Approved temporary disposition for the exact NOFO Builder Python 3.14.11
+  # Debian image. The CPython 3.14.11 release includes the relevant backports,
+  # but Grype currently matches these findings with incorrect version ranges.
+  # Evidence and removal tracking: https://github.com/HHS/simpler-grants-gov/issues/13178
+  # Upstream matcher report: https://github.com/anchore/grype/issues/4010
+  # Approver: Matt Dragon. Implementation owner: @benbrasso.
+  # Review by: 2027-01-09. Remove after Anchore passes for this image without
+  # these entries; do not lower the Medium severity threshold.
+  # Last checked: 2026-12-09
+  - vulnerability: CVE-2026-107784
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-124249
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-116566
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-115559
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
+  - vulnerability: CVE-2026-115791
+    package:
+      name: python
+      version: "3.14.11"
+      type: binary
+      location: "/usr/local/lib/libpython3.14.so.1.0"
 
   # next 16.4.2 (frontend); fixed in 16.4.5, ignored until the upgrade is tested
   # Last checked: 11/18/2026
@@ -199,3 +321,15 @@ ignore:
     package:
       name: rustls
       type: rust-crate
+
+  # rsa 0.9.10 (Marvin timing side channel) statically linked in the uv binary (/usr/bin/uv) from the python base image
+  # Pulled in via uv-auth -> reqsign -> reqsign-google (GCS service-account signing), which our images never configure
+  # Fixed in rsa 0.10.0; uv main and latest release (0.13.13) still lock reqsign-google 3.2.0 -> rsa 0.9.10
+  # Remove once a uv release ships rsa >= 0.10.0 and UV_VERSION in api/docker-python-base is bumped
+  # Last checked: 12/07/2026
+  - vulnerability: GHSA-c38w-74pg-36hr
+    package:
+      name: rsa
+      version: "0.9.10"
+      type: rust-crate
+      location: "/usr/bin/uv"

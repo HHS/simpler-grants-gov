@@ -1276,7 +1276,7 @@ class TestLegacySoapApiGrantorGetApplicationListExpanded:
     def test_get_application_list_expanded_response_logs_package_id_filter(
         self, db_session, enable_factory_create, caplog
     ):
-        """PackageID is an unsupported filter — it is logged but not applied to the DB query."""
+        """PackageID filter is applied to the DB query and logged."""
         caplog.set_level(logging.INFO)
         agency = AgencyFactory.create()
         submission = setup_application_submission(

@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sbir:SBIR_STTR_Information_3_0 xmlns:sbir="http://apply.grants.gov/forms/SBIR_STTR_Information_3_0-V3.0" xmlns:att="http://apply.grants.gov/system/Attachments-V1.0" sbir:FormVersion="3.0">
+  <sbir:Agency>Other</sbir:Agency>
+  <sbir:OtherAgency>Example agency</sbir:OtherAgency>
+  <sbir:SBCControlID>001234567</sbir:SBCControlID>
+  <sbir:ProgramType>Both</sbir:ProgramType>
+  <sbir:ApplicationType>Phase II</sbir:ApplicationType>
+  <sbir:PhaseILetterofIntentNumber>LOI-17</sbir:PhaseILetterofIntentNumber>
+  <sbir:AgencyTopicSubtopic>T123</sbir:AgencyTopicSubtopic>
+  <sbir:SmallBusinessEligibility>Y: Yes</sbir:SmallBusinessEligibility>
+  <sbir:NumberOfEmployees>2</sbir:NumberOfEmployees>
+  <sbir:VCOC>N: No</sbir:VCOC>
+  <sbir:FacultyStudentOwned>N: No</sbir:FacultyStudentOwned>
+  <sbir:SubcontractsIncluded>Y: Yes</sbir:SubcontractsIncluded>
+  <sbir:SubcontractorNames>Example laboratory</sbir:SubcontractorNames>
+  <sbir:LocatedInHUBZone>N: No</sbir:LocatedInHUBZone>
+  <sbir:DomesticPerformance>N: No</sbir:DomesticPerformance>
+  <sbir:NonDomesticPerformanceExplanation>
+    <att:FileName>explanation.pdf</att:FileName>
+    <att:MimeType>application/pdf</att:MimeType>
+    <att:FileLocation att:href="explanation.pdf"/>
+    <ns0:HashValue xmlns:ns0="http://apply.grants.gov/system/Global-V1.0" ns0:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</ns0:HashValue>
+  </sbir:NonDomesticPerformanceExplanation>
+  <sbir:EquivalentProposalsSubmitted>Y: Yes</sbir:EquivalentProposalsSubmitted>
+  <sbir:EquivalentProposalRecipients>Example agency</sbir:EquivalentProposalRecipients>
+  <sbir:DisclosurePermission>N: No</sbir:DisclosurePermission>
+  <sbir:TABARequest>N: No</sbir:TABARequest>
+  <sbir:CommercializationPlan>
+    <att:FileName>plan.pdf</att:FileName>
+    <att:MimeType>application/pdf</att:MimeType>
+    <att:FileLocation att:href="plan.pdf"/>
+    <ns1:HashValue xmlns:ns1="http://apply.grants.gov/system/Global-V1.0" ns1:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</ns1:HashValue>
+  </sbir:CommercializationPlan>
+  <sbir:SBIR_PhaseIIAwardsReceived>Y: Yes</sbir:SBIR_PhaseIIAwardsReceived>
+  <sbir:SBIR_CommercializationHistory>
+    <att:FileName>history.pdf</att:FileName>
+    <att:MimeType>application/pdf</att:MimeType>
+    <att:FileLocation att:href="history.pdf"/>
+    <ns2:HashValue xmlns:ns2="http://apply.grants.gov/system/Global-V1.0" ns2:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</ns2:HashValue>
+  </sbir:SBIR_CommercializationHistory>
+  <sbir:SBIR_PDPIPrimarilyEmployed>N: No</sbir:SBIR_PDPIPrimarilyEmployed>
+  <sbir:STTR_PDPICommitment>Y: Yes</sbir:STTR_PDPICommitment>
+  <sbir:STTR_JointPerformancePercentage>Y: Yes</sbir:STTR_JointPerformancePercentage>
+  <sbir:SAMUEI>EXAMPLE12345</sbir:SAMUEI>
+</sbir:SBIR_STTR_Information_3_0>

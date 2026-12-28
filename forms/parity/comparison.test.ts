@@ -112,10 +112,10 @@ describe("Key Contacts", () => {
     });
   });
 
-  describe("Applicant Organization Name", () => {
+  describe("Middle Name", () => {
     it("matches every source it is compared with", () => {
       const field = form.fields.find(
-        (f) => f.field.json_path === "applicant_organization_name",
+        (f) => f.field.json_path === "key_contacts[].name.middle_name",
       )!;
       const statuses = new Set(
         field.rows.flatMap((row) =>

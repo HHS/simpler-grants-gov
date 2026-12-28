@@ -32,4 +32,11 @@ module "infra_staging_config" {
   # Enables ECS Exec access for debugging or jump access.
   # Defaults to `false`. Uncomment the next line to enable.
   # enable_command_execution = true
+
+  bot_protection_waf = {
+    action                   = "block"
+    page_rate_limit_per_ip   = 6000
+    volume_action            = "block"
+    volume_rate_limit_per_ip = 9000
+  }
 }

@@ -1,14 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Alert } from "@trussworks/react-uswds";
+import { Alert, AlertHeading, AlertText } from "@trussworks/react-uswds";
 
 const GeneralErrorAlert = ({ callToAction }: { callToAction?: string }) => {
   const t = useTranslations("Errors");
 
   return (
-    <Alert type="error" heading={t("heading")} headingLevel="h4">
-      {t("genericMessage")} {callToAction}
+    <Alert type="error">
+      <AlertHeading level="h4">{t("heading")}</AlertHeading>
+      <AlertText>
+        {t("genericMessage")} {callToAction}
+      </AlertText>
     </Alert>
   );
 };

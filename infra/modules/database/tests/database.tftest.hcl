@@ -201,3 +201,25 @@ run "snapshot_identifier_is_set_when_provided" {
     error_message = "Snapshot identifier should be set when provided"
   }
 }
+
+run "opens_oracle_port_when_oracle_cidr_is_set" {
+  command = plan
+
+  assert {
+    condition     = length(aws_vpc_security_group_ingress_rule.ingress_from_oracle) == 1 && length(aws_vpc_security_group_egress_rule.egress_to_oracle) == 1
+    error_message = "Databases that sync with Grants.gov Oracle need port 1521 open to the Oracle network"
+  }
+}
+
+run "opens_no_oracle_port_without_oracle_cidr" {
+  command = plan
+
+  variables {
+    grants_gov_oracle_cidr_block = null
+  }
+
+  assert {
+    condition     = length(aws_vpc_security_group_ingress_rule.ingress_from_oracle) == 0 && length(aws_vpc_security_group_egress_rule.egress_to_oracle) == 0
+    error_message = "A database without an Oracle CIDR must not open port 1521"
+  }
+}

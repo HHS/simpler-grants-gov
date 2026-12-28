@@ -14,6 +14,7 @@ const mockGetFormData = jest.fn();
 const mockGetApplicationDetails = jest.fn();
 const mockRedirect = jest.fn();
 const mockNotFound = jest.fn();
+const mockApplyForm = jest.fn();
 
 jest.mock("src/services/featureFlags/withFeatureFlag", () => ({
   __esModule: true,
@@ -50,7 +51,13 @@ jest.mock("src/app/[locale]/(base)/error/page", () => ({
 
 jest.mock(
   "src/app/[locale]/(base)/workspace/applications/[applicationId]/form/[appFormId]/_components/ApplyForm",
-  () => ({ __esModule: true, default: () => <div>APPLY FORM</div> }),
+  () => ({
+    __esModule: true,
+    default: (props: unknown) => {
+      mockApplyForm(props);
+      return <div>APPLY FORM</div>;
+    },
+  }),
 );
 
 const renderFormPage = async () => {
@@ -134,9 +141,35 @@ describe("application form page", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("renders the shared signed-out message when application details reject the session after the form data loads", async () => {
+    mockGetFormData.mockResolvedValue({ data: {} });
+    mockGetApplicationDetails.mockRejectedValue(
+      new UnauthorizedError("unauthorized"),
+    );
+
+    await renderFormPage();
+
+    expect(screen.getByText("SHARED SIGNED OUT MESSAGE")).toBeInTheDocument();
+    expect(screen.queryByText("TOP LEVEL ERROR")).not.toBeInTheDocument();
+    expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+    expect(mockNotFound).not.toHaveBeenCalled();
+  });
+
+  it("calls notFound when the application does not exist", async () => {
+    mockGetFormData.mockResolvedValue({ error: "NotFound" });
+    mockGetApplicationDetails.mockRejectedValue(new NotFoundError("not found"));
+    mockNotFound.mockImplementationOnce(() => {
+      throw new Error("NEXT_NOT_FOUND");
+    });
+
+    await expect(renderFormPage()).rejects.toThrow("NEXT_NOT_FOUND");
+
+    expect(mockNotFound).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("TOP LEVEL ERROR")).not.toBeInTheDocument();
+  });
+
   it.each([
     ["forbidden", new ForbiddenError("forbidden")],
-    ["not found", new NotFoundError("not found")],
     ["server", new InternalServerError("server error")],
   ])(
     "renders the error page for a %s application details error",
@@ -151,6 +184,7 @@ describe("application form page", () => {
         screen.queryByText("SHARED SIGNED OUT MESSAGE"),
       ).not.toBeInTheDocument();
       expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+      expect(mockNotFound).not.toHaveBeenCalled();
     },
   );
 
@@ -164,5 +198,68 @@ describe("application form page", () => {
       screen.queryByText("SHARED SIGNED OUT MESSAGE"),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+  });
+
+  it("shows the warning for a missing conditionally required object on its required field", async () => {
+    mockGetFormData.mockResolvedValue({
+      data: {
+        applicationName: "Application",
+        formName: "Form",
+        formId: "form",
+        applicationAttachments: [],
+        applicationResponse: { application: { application_type: "Revision" } },
+        formSchema: {
+          type: "object",
+          properties: {
+            application: {
+              type: "object",
+              properties: {
+                application_type: { type: "string" },
+                revision: {
+                  type: "object",
+                  properties: { type: { type: "string", title: "Type" } },
+                },
+              },
+            },
+          },
+        },
+        conditionalValidationRules: {
+          application: [
+            {
+              if: { properties: { application_type: { const: "Revision" } } },
+              then: {
+                required: ["revision"],
+                properties: { revision: { required: ["type"] } },
+              },
+            },
+          ],
+        },
+        formUiSchema: [
+          {
+            type: "field",
+            definition:
+              "/properties/application/properties/revision/properties/type",
+          },
+        ],
+        formValidationWarnings: [
+          {
+            field: "$.application.revision",
+            message: "'revision' is a required property",
+            type: "required",
+            value: null,
+          },
+        ],
+      },
+    });
+
+    await renderFormPage();
+
+    expect(mockApplyForm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        validationWarnings: [
+          expect.objectContaining({ htmlField: "application--revision--type" }),
+        ],
+      }),
+    );
   });
 });

@@ -8,6 +8,7 @@ export const NSF_SUGGESTED_REVIEWERS_FORM_MATCHER =
 export const NSF_SUGGESTED_REVIEWERS_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: NSF_SUGGESTED_REVIEWERS_FORM_MATCHER,
+  omb: { ombNumber: "3145-0058", expirationDate: "11/30/2026" },
   fields: {
     suggestedReviewers: {
       selector: "#suggested_reviewers",

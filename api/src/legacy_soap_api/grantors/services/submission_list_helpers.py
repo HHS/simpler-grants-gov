@@ -176,6 +176,10 @@ def get_submissions(
         )
         if grants_gov_tracking_numbers:
             has_other_filters = True
+            logger.info(
+                f"{operation_name} Filter: GrantsGovTrackingNumbers",
+                extra={"grants_gov_tracking_numbers": str(grants_gov_tracking_numbers)},
+            )
             stmt = stmt.where(
                 [
                     ApplicationSubmission.legacy_tracking_number == tracking_number
@@ -185,6 +189,10 @@ def get_submissions(
         cfda_numbers = get_filter_values(submission_filters, GetSubmissionListFilter.CFDA_NUMBER)
         if cfda_numbers:
             has_other_filters = True
+            logger.info(
+                f"{operation_name} Filter: CFDANumbers",
+                extra={"cfda_numbers": str(cfda_numbers)},
+            )
             stmt = stmt.where(
                 [
                     OpportunityAssistanceListing.assistance_listing_number == cfda
@@ -196,6 +204,10 @@ def get_submissions(
         )
         if funding_opportunity_numbers:
             has_other_filters = True
+            logger.info(
+                f"{operation_name} Filter: FundingOpportunityNumbers",
+                extra={"funding_opportunity_numbers": str(funding_opportunity_numbers)},
+            )
             stmt = stmt.where(
                 [
                     Opportunity.opportunity_number == opportunity_number
@@ -207,10 +219,24 @@ def get_submissions(
         )
         if opportunity_ids:
             has_other_filters = True
+            logger.info(
+                f"{operation_name} Filter: OpportunityIDs",
+                extra={"opportunity_ids": str(opportunity_ids)},
+            )
             stmt = stmt.where(
                 [Opportunity.legacy_opportunity_id == int(oid) for oid in opportunity_ids if oid][
                     -1
                 ]
+            )
+        package_ids = get_filter_values(submission_filters, GetSubmissionListFilter.PACKAGE_ID)
+        if package_ids:
+            has_other_filters = True
+            logger.info(
+                f"{operation_name} Filter: PackageIDs",
+                extra={"package_ids": str(package_ids)},
+            )
+            stmt = stmt.where(
+                [Competition.legacy_package_id == package_id for package_id in package_ids][-1]
             )
 
         # Status filter is applied last because it requires a translation layer (string →
@@ -243,12 +269,27 @@ def get_submissions(
                     if not has_other_filters:
                         return []
 
+        # SubmissionMethod filter: "web" and "workspace" both refer to Simpler's web submissions.
+        # All other values (PDF, S2S, Third Party S2S) only exist in legacy — return nothing
+        # from Simpler's side.
+        submission_methods = get_filter_values(
+            submission_filters, GetSubmissionListFilter.SUBMISSION_METHOD
+        )
+        if submission_methods:
+            # Only the last value is applied (Last One Wins, consistent with other filters)
+            submission_method_value = str(submission_methods[-1]).lower()
+            logger.info(
+                f"{operation_name} Filter: SubmissionMethod",
+                extra={"submission_method": submission_method_value},
+            )
+            if submission_method_value not in {"web", "workspace"}:
+                return []
+
         # Unsupported but logged
         unsupported_filters = {
             "competition_id": get_filter_values(
                 submission_filters, GetSubmissionListFilter.COMPETITION_ID
             ),
-            "package_id": get_filter_values(submission_filters, GetSubmissionListFilter.PACKAGE_ID),
             "submission_title": get_filter_values(
                 submission_filters, GetSubmissionListFilter.SUBMISSION_TITLE
             ),

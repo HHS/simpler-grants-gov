@@ -66,6 +66,7 @@ export const DeleteFileModal = ({
             disabled={deletePending}
             modalRef={modalRef}
             unstyled
+            data-focus
           >
             {t("cancelDeleteCta")}
           </ModalToggleButton>

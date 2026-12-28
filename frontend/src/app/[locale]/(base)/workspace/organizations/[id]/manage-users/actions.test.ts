@@ -4,6 +4,7 @@ import { ActionErrorCode } from "src/types/generalTypes";
 
 const getSessionMock = jest.fn();
 const mockCreateInvitation = jest.fn();
+const isFeatureEnabledMock = jest.fn();
 
 jest.mock("src/services/auth/session", () => ({
   getSession: (): unknown => getSessionMock(),
@@ -11,6 +12,16 @@ jest.mock("src/services/auth/session", () => ({
 
 jest.mock("next-intl/server", () => ({
   getTranslations: () => identity,
+}));
+
+jest.mock("next/headers", () => ({
+  cookies: () => Promise.resolve({}),
+}));
+
+jest.mock("src/services/featureFlags/FeatureFlagManager", () => ({
+  featureFlagsManager: {
+    isFeatureEnabled: (name: string): unknown => isFeatureEnabledMock(name),
+  },
 }));
 
 jest.mock("src/services/fetch/fetchers/organizationsFetcher", () => ({
@@ -102,5 +113,52 @@ describe("user profile form action", () => {
     );
     expect(result.errorMessage).toEqual("generic error message: fake error");
     expect(result.errorCode).toBeUndefined();
+  });
+  describe("when external collaborators are enabled", () => {
+    const inviteWithConfirmation = (confirmRole?: string) => {
+      const inviteFormData = new FormData();
+      inviteFormData.append("email", "an email");
+      inviteFormData.append("role", "smith");
+      if (confirmRole) {
+        inviteFormData.append("confirmRole", confirmRole);
+      }
+      return inviteUserAction(
+        null,
+        inviteFormData,
+        "1",
+        "generic error message",
+      );
+    };
+
+    beforeEach(() => {
+      getSessionMock.mockResolvedValue({ token: "logged in", user_id: "1" });
+      isFeatureEnabledMock.mockReturnValue(true);
+    });
+
+    it("checks the external collaborators flag", async () => {
+      await inviteWithConfirmation("on");
+
+      expect(isFeatureEnabledMock).toHaveBeenCalledWith(
+        "enableExternalCollaborators",
+      );
+    });
+
+    it("returns a validation error if the confirmation is not checked", async () => {
+      const result = await inviteWithConfirmation();
+
+      expect(result.validationErrors).toEqual({ confirmRole: ["confirmRole"] });
+      expect(mockCreateInvitation).not.toHaveBeenCalled();
+    });
+
+    it("sends the invitation if the confirmation is checked", async () => {
+      mockCreateInvitation.mockResolvedValue({
+        organization_invitation_id: "fun_id",
+      });
+
+      const result = await inviteWithConfirmation("on");
+
+      expect(result.validationErrors).toBeUndefined();
+      expect(result.invitationCreated).toEqual("fun_id");
+    });
   });
 });

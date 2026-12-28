@@ -7,6 +7,7 @@ export const NSF_DEVIATION_AUTHORIZATION_FORM_MATCHER =
 export const NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: NSF_DEVIATION_AUTHORIZATION_FORM_MATCHER,
+  omb: { ombNumber: "3145-0058", expirationDate: "11/30/2026" },
   fields: {
     deviationAuthorization: {
       testId: "textarea",

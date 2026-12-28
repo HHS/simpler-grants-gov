@@ -8,5 +8,21 @@
     "gg_pre_population": {
       "rule": "assistance_listing_number"
     }
+  },
+  "applicant_name": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.applicant.organization.name"
+      }
+    }
+  },
+  "project_title": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.project.title"
+      }
+    }
   }
 }

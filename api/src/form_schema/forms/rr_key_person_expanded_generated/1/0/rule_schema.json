@@ -1,5 +1,77 @@
 {
   "principal_investigator": {
+    "name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.name"
+        }
+      }
+    },
+    "title": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.title"
+        }
+      }
+    },
+    "department": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.department"
+        }
+      }
+    },
+    "organization_name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.name"
+        }
+      }
+    },
+    "division": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.division"
+        }
+      }
+    },
+    "address": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.address"
+        }
+      }
+    },
+    "phone": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.phone"
+        }
+      }
+    },
+    "fax": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.fax"
+        }
+      }
+    },
+    "email": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.email"
+        }
+      }
+    },
     "biographical_sketch": {
       "gg_validation": {
         "rule": "attachment"

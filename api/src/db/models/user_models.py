@@ -583,7 +583,11 @@ class UserNotificationPreference(ApiSchemaTable, TimestampMixin):
 
 
 class NotificationJobContent(ApiSchemaTable, TimestampMixin):
-    """Rendered email content for a single run of a bulk notification job"""
+    """Rendered email content for a notification job.
+
+    A job can store one shared email for every recipient or one email per recipient,
+    so job_id is indexed but not unique.
+    """
 
     __tablename__ = "notification_job_content"
 
@@ -591,7 +595,7 @@ class NotificationJobContent(ApiSchemaTable, TimestampMixin):
         UUID, primary_key=True, default=uuid.uuid4
     )
 
-    job_id: Mapped[uuid.UUID] = mapped_column(UUID, ForeignKey(JobLog.job_id), unique=True)
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID, ForeignKey(JobLog.job_id), index=True)
     job: Mapped[JobLog] = relationship(JobLog)
 
     notification_type: Mapped[NotificationType] = mapped_column(

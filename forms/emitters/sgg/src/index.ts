@@ -8,6 +8,8 @@ export const $decorators = {
   "SimplerForms.Sgg": {
     sync: d.$sync,
     attachment: d.$attachment,
+    priority: d.$priority,
+    commonModel: d.$commonModel,
     prePopulate: d.$prePopulate,
     postPopulate: d.$postPopulate,
   },

@@ -2,7 +2,10 @@ import csv
 import io
 from unittest.mock import Mock, patch
 
+import boto3
 import pytest
+from botocore.exceptions import ClientError
+from botocore.stub import Stubber
 
 from src.adapters.aws.api_gateway_adapter import (
     ApiGatewayConfig,
@@ -10,8 +13,12 @@ from src.adapters.aws.api_gateway_adapter import (
     ApiKeyImportResponse,
     _clear_mock_import_responses,
     _get_mock_import_responses,
+    add_api_key_to_usage_plan,
+    enable_api_key,
     get_boto_api_gateway_client,
     import_api_key,
+    list_api_keys,
+    list_usage_plan_key_ids,
 )
 
 
@@ -376,3 +383,86 @@ class TestMockResponseHelpers:
         assert request_data["description"] == "Test Description"
         assert isinstance(response_data, ApiKeyImportResponse)
         assert response_data.name == "Test Name"
+
+
+@pytest.fixture
+def stubbed_client():
+    client = boto3.client(
+        "apigateway",
+        region_name="us-east-1",
+        aws_access_key_id="testing",
+        aws_secret_access_key="testing",
+    )
+    with Stubber(client) as stubber:
+        yield client, stubber
+        stubber.assert_no_pending_responses()
+
+
+class TestBackfillHelpers:
+    """Stubber checks each request against the API Gateway service model."""
+
+    def test_list_api_keys_follows_pagination(self, stubbed_client):
+        client, stubber = stubbed_client
+        stubber.add_response(
+            "get_api_keys",
+            {
+                "items": [{"id": "key1", "name": "one", "description": "d1", "enabled": False}],
+                "position": "next-page",
+            },
+            {"includeValues": False},
+        )
+        stubber.add_response(
+            "get_api_keys",
+            {"items": [{"id": "key2", "name": "two", "enabled": True}]},
+            {"includeValues": False, "position": "next-page"},
+        )
+
+        keys = list_api_keys(client)
+
+        assert [(k.id, k.description, k.enabled) for k in keys] == [
+            ("key1", "d1", False),
+            ("key2", None, True),
+        ]
+
+    def test_list_usage_plan_key_ids(self, stubbed_client):
+        client, stubber = stubbed_client
+        stubber.add_response("get_usage_plan", {"id": "plan1"}, {"usagePlanId": "plan1"})
+        stubber.add_response(
+            "get_usage_plan_keys",
+            {"items": [{"id": "key1"}, {"id": "key2"}]},
+            {"usagePlanId": "plan1"},
+        )
+
+        assert list_usage_plan_key_ids(client, "plan1") == {"key1", "key2"}
+
+    def test_list_usage_plan_key_ids_missing_plan(self, stubbed_client):
+        client, stubber = stubbed_client
+        stubber.add_client_error(
+            "get_usage_plan", service_error_code="NotFoundException", http_status_code=404
+        )
+
+        with pytest.raises(ClientError):
+            list_usage_plan_key_ids(client, "missing")
+
+    def test_enable_api_key(self, stubbed_client):
+        client, stubber = stubbed_client
+        stubber.add_response(
+            "update_api_key",
+            {"id": "key1", "enabled": True},
+            {
+                "apiKey": "key1",
+                "patchOperations": [{"op": "replace", "path": "/enabled", "value": "true"}],
+            },
+        )
+
+        enable_api_key(client, "key1")
+
+    def test_add_api_key_to_usage_plan(self, stubbed_client):
+        client, stubber = stubbed_client
+        stubber.add_response(
+            "create_usage_plan_key",
+            {"id": "key1", "type": "API_KEY"},
+            {"usagePlanId": "plan1", "keyId": "key1", "keyType": "API_KEY"},
+        )
+
+        add_api_key_to_usage_plan(client, "key1", "plan1")

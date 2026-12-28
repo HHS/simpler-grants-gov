@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Mandatory_SF424D:Assurances xmlns:Mandatory_SF424D="http://apply.grants.gov/forms/Mandatory_SF424D-V1.1" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" Mandatory_SF424D:programType="Construction" Mandatory_SF424D:FormVersion="1.1">
+  <Mandatory_SF424D:AuthorizedRepresentative>
+    <Mandatory_SF424D:RepresentativeName>Renee Alvarez</Mandatory_SF424D:RepresentativeName>
+    <Mandatory_SF424D:RepresentativeTitle>Director, Sponsored Programs</Mandatory_SF424D:RepresentativeTitle>
+  </Mandatory_SF424D:AuthorizedRepresentative>
+  <Mandatory_SF424D:ApplicantOrganizationName>Lakeside State University</Mandatory_SF424D:ApplicantOrganizationName>
+  <Mandatory_SF424D:SubmittedDate>2026-11-02</Mandatory_SF424D:SubmittedDate>
+</Mandatory_SF424D:Assurances>

@@ -94,6 +94,7 @@ export const fieldDefinitionsPPSL: FormFillFieldDefinitions = {
 export const PPSL_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: PPSL_FORM_MATCHER,
+  omb: { ombNumber: "4040-0010", expirationDate: "08/31/2029" },
   fields: fieldDefinitionsPPSL,
 } as const;
 

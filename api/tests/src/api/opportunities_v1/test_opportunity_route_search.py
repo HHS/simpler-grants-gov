@@ -7,7 +7,10 @@ from unittest.mock import patch
 import pytest
 from dateutil.relativedelta import relativedelta
 
-from src.api.opportunities_v1.opportunity_schemas import OpportunityV1Schema
+from src.api.opportunities_v1.opportunity_schemas import (
+    SEARCH_QUERY_MAX_LENGTH,
+    OpportunityV1Schema,
+)
 from src.constants.lookup_constants import (
     ApplicantType,
     FundingCategory,
@@ -718,6 +721,22 @@ class TestOpportunityRouteSearch(BaseTestClass):
             ),
             (get_search_request(agency_one_of=["LOC"]), [LOC_TEACHING, LOC_HIGHER_EDUCATION]),
             (get_search_request(agency_one_of=["DOS-ECA"]), [DOS_DIGITAL_LITERACY]),
+            # Agency code (replaces the deprecated agency filter)
+            (get_search_request(agency_code_one_of=["not an agency"]), []),
+            (
+                get_search_request(agency_code_one_of=["NASA"]),
+                [NASA_SPACE_FELLOWSHIP, NASA_INNOVATIONS, NASA_SUPERSONIC, NASA_K12_DIVERSITY],
+            ),
+            (get_search_request(agency_code_one_of=["DOS-ECA"]), [DOS_DIGITAL_LITERACY]),
+            # agency and agency_code are combined if both are sent
+            (
+                get_search_request(agency_one_of=["LOC"], agency_code_one_of=["DOS-ECA"]),
+                [LOC_TEACHING, LOC_HIGHER_EDUCATION, DOS_DIGITAL_LITERACY],
+            ),
+            (
+                get_search_request(agency_one_of=["LOC"], agency_code_one_of=["LOC"]),
+                [LOC_TEACHING, LOC_HIGHER_EDUCATION],
+            ),
             (get_search_request(agency_one_of=["DOC-EDA"]), [DOC_SPACE_COAST, DOC_MANUFACTURING]),
             (
                 get_search_request(
@@ -1687,6 +1706,49 @@ class TestOpportunityRouteSearch(BaseTestClass):
         # results being returned are as expected.
         call_search_and_validate(client, user_api_key_id, search_request, expected_results)
 
+    @pytest.mark.parametrize(
+        "endpoint", ["/v1/opportunities/search", "/v1/opportunities/search/csv"]
+    )
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "a" * SEARCH_QUERY_MAX_LENGTH,
+            " | ".join(["research"] * 30),
+        ],
+        ids=["max_length", "or_concatenated_keywords"],
+    )
+    def test_search_query_max_length_200(self, client, user_api_key_id, endpoint, query):
+        """Queries up to the max length are accepted."""
+        search_request = {"query": query}
+        if endpoint == "/v1/opportunities/search":
+            search_request = get_search_request(query=query)
+
+        resp = client.post(endpoint, json=search_request, headers={"X-API-Key": user_api_key_id})
+        assert resp.status_code == 200
+
+    @pytest.mark.parametrize(
+        "endpoint", ["/v1/opportunities/search", "/v1/opportunities/search/csv"]
+    )
+    def test_search_query_too_long_422(self, client, user_api_key_id, endpoint):
+        """Queries longer than the max length are rejected."""
+        query = "a" * (SEARCH_QUERY_MAX_LENGTH + 1)
+        search_request = {"query": query}
+        if endpoint == "/v1/opportunities/search":
+            search_request = get_search_request(query=query)
+
+        resp = client.post(endpoint, json=search_request, headers={"X-API-Key": user_api_key_id})
+        assert resp.status_code == 422
+
+        errors = resp.get_json()["errors"]
+        assert errors == [
+            {
+                "field": "query",
+                "message": f"Length must be between 1 and {SEARCH_QUERY_MAX_LENGTH}.",
+                "type": "min_or_max_length",
+                "value": None,
+            }
+        ]
+
     def test_search_query_facets_200(self, client, user_api_key_id):
         search_response = client.post(
             "/v1/opportunities/search",
@@ -1772,6 +1834,21 @@ class TestOpportunityRouteSearch(BaseTestClass):
         data = resp.json["data"]
 
         assert len(data) == 3
+        assert [opp["opportunity_id"] for opp in data] == [
+            opp.opportunity_id for opp in [DOS_DIGITAL_LITERACY, DOC_SPACE_COAST, DOC_MANUFACTURING]
+        ]
+
+    def test_search_top_level_agency_and_agency_code_200(self, client, db_session, user_api_key_id):
+        resp = client.post(
+            "/v1/opportunities/search",
+            json=get_search_request(
+                top_level_agency_one_of=["DOS"], agency_code_one_of=["DOC-EDA"]
+            ),
+            headers={"X-API-Key": user_api_key_id},
+        )
+        assert resp.status_code == 200
+        data = resp.json["data"]
+
         assert [opp["opportunity_id"] for opp in data] == [
             opp.opportunity_id for opp in [DOS_DIGITAL_LITERACY, DOC_SPACE_COAST, DOC_MANUFACTURING]
         ]

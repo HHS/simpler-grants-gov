@@ -1,0 +1,798 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "equals",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "country"
+          },
+          "operator": "eq",
+          "right": "USA"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not equal",
+      "input": {
+        "country": "CAN"
+      },
+      "expression": {
+        "$not": {
+          "$is": {
+            "left": {
+              "$get": "country"
+            },
+            "operator": "eq",
+            "right": "USA"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not equal with absent value",
+      "input": {},
+      "expression": {
+        "$not": {
+          "$is": {
+            "left": {
+              "$get": "country"
+            },
+            "operator": "eq",
+            "right": "USA"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "equals null",
+      "input": {
+        "country": null
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "country"
+          },
+          "operator": "eq",
+          "right": null
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "boolean doesn't equal number",
+      "input": {
+        "agreed": true
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "agreed"
+          },
+          "operator": "eq",
+          "right": 1
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "less than",
+      "input": {
+        "count": 3
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "count"
+          },
+          "operator": "lt",
+          "right": 5
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "less than or equal",
+      "input": {
+        "count": 5
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "count"
+          },
+          "operator": "lte",
+          "right": 5
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "greater than",
+      "input": {
+        "count": 5
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "count"
+          },
+          "operator": "gt",
+          "right": 5
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "dates in order",
+      "input": {
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "end"
+          },
+          "operator": "gte",
+          "right": {
+            "$get": "start"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in",
+      "input": {
+        "state": "MD"
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "state"
+          },
+          "operator": "in",
+          "right": ["MD", "VA"]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in matches empty list",
+      "input": {
+        "codes": []
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "codes"
+          },
+          "operator": "in",
+          "right": [null, "", []]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in matches list by its items",
+      "input": {
+        "codes": ["A"]
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$get": "codes"
+          },
+          "operator": "in",
+          "right": [["A"], ["B"]]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in with list field",
+      "input": {
+        "codes": ["A", "E"]
+      },
+      "expression": {
+        "$is": {
+          "left": "E",
+          "operator": "in",
+          "right": {
+            "$get": "codes"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "count compared",
+      "input": {
+        "people": [{}, {}, {}]
+      },
+      "expression": {
+        "$is": {
+          "left": {
+            "$count": {
+              "$get": "people"
+            }
+          },
+          "operator": "gte",
+          "right": 3
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exists",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$exists": {
+          "$get": "country"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exists with absent value",
+      "input": {},
+      "expression": {
+        "$exists": {
+          "$get": "country"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "exists with empty string",
+      "input": {
+        "country": ""
+      },
+      "expression": {
+        "$exists": {
+          "$get": "country"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "and",
+      "input": {
+        "country": "CAN"
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "eq",
+                "right": "USA"
+              }
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "or",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$or": [
+          {
+            "$is": {
+              "left": {
+                "$get": "country"
+              },
+              "operator": "eq",
+              "right": "CAN"
+            }
+          },
+          {
+            "$is": {
+              "left": {
+                "$get": "country"
+              },
+              "operator": "eq",
+              "right": "USA"
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "not",
+      "input": {},
+      "expression": {
+        "$not": {
+          "$exists": {
+            "$get": "country"
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "answered with absent value",
+      "input": {},
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "in",
+                "right": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with null",
+      "input": {
+        "country": null
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "in",
+                "right": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with empty string",
+      "input": {
+        "country": ""
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "in",
+                "right": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with empty list",
+      "input": {
+        "country": []
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "in",
+                "right": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "answered with value",
+      "input": {
+        "country": "USA"
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "in",
+                "right": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "answered with false",
+      "input": {
+        "country": false
+      },
+      "expression": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "country"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "country"
+                },
+                "operator": "in",
+                "right": [null, "", []]
+              }
+            }
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "equals treats missing entry as null",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": [
+            {
+              "$get": "a"
+            }
+          ],
+          "operator": "eq",
+          "right": [null]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "in finds null for missing entry",
+      "input": {
+        "lines": [{}]
+      },
+      "expression": {
+        "$is": {
+          "left": null,
+          "operator": "in",
+          "right": {
+            "$each": {
+              "items": {
+                "$get": "lines"
+              },
+              "return": {
+                "$get": "amount"
+              }
+            }
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not of absent value",
+      "input": {},
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not of false",
+      "input": {
+        "agrees": false
+      },
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "not of null",
+      "input": {
+        "agrees": null
+      },
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "not of string",
+      "input": {
+        "agrees": "yes"
+      },
+      "expression": {
+        "$not": {
+          "$get": "agrees"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "and with absent entry",
+      "input": {
+        "isUS": true
+      },
+      "expression": {
+        "$and": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "and with only absent entries",
+      "input": {},
+      "expression": {
+        "$and": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "and with null entry",
+      "input": {
+        "isUS": true,
+        "hasZip": null
+      },
+      "expression": {
+        "$and": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "or with absent entry",
+      "input": {
+        "hasZip": true
+      },
+      "expression": {
+        "$or": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": true
+    },
+    {
+      "name": "or with only absent entries",
+      "input": {},
+      "expression": {
+        "$or": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "output": false
+    },
+    {
+      "name": "or with null entry",
+      "input": {
+        "isUS": null
+      },
+      "expression": {
+        "$or": [
+          {
+            "$get": "isUS"
+          },
+          {
+            "$get": "hasZip"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "and of list field",
+      "input": {
+        "checks": [true, true]
+      },
+      "expression": {
+        "$and": {
+          "$get": "checks"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "and of absent list",
+      "input": {},
+      "expression": {
+        "$and": {
+          "$get": "checks"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "or of absent list",
+      "input": {},
+      "expression": {
+        "$or": {
+          "$get": "checks"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "and of null list",
+      "input": {
+        "checks": null
+      },
+      "expression": {
+        "$and": {
+          "$get": "checks"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "and over each with missing item",
+      "input": {
+        "lines": [
+          {
+            "done": true
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$and": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "done"
+            }
+          }
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "or over each with missing item",
+      "input": {
+        "lines": [
+          {},
+          {
+            "done": true
+          }
+        ]
+      },
+      "expression": {
+        "$or": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "done"
+            }
+          }
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exists of object with every key absent",
+      "input": {},
+      "expression": {
+        "$exists": {
+          "name": {
+            "$get": "name"
+          }
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "exists of empty object field",
+      "input": {
+        "applicant": {}
+      },
+      "expression": {
+        "$exists": {
+          "$get": "applicant"
+        }
+      },
+      "output": true
+    }
+  ]
+}

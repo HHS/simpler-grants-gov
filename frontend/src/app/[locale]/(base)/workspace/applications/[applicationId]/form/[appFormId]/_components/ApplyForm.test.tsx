@@ -605,7 +605,7 @@ describe("ApplyForm", () => {
       expect(alert).toHaveTextContent("this is an error");
     });
   });
-  it("provides correct validation message", async () => {
+  it("shows the OMB information above the validation message after saving", async () => {
     mockHandleFormAction.mockResolvedValue({
       applicationId: "test",
       error: false,
@@ -618,6 +618,8 @@ describe("ApplyForm", () => {
       <ApplyForm
         applicationId=""
         formId="test"
+        ombNumber="4040-0006"
+        expirationDate="2028-06-30"
         formSchema={formSchema}
         savedFormData={{ name: "myself" }}
         uiSchema={uiSchema}
@@ -647,6 +649,12 @@ describe("ApplyForm", () => {
       const alert = screen.getByTestId("alert");
       expect(alert).toHaveTextContent("validationMessage");
     });
+    expect(
+      screen
+        .getByText("ombNumber")
+        .compareDocumentPosition(screen.getByTestId("alert")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     // error for field
     await waitFor(() => {
       const alert = screen.getByTestId("errorMessage");

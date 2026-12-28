@@ -30,6 +30,10 @@ model KeyContact {
   @UI.label("Title")
   title?: Questions.People.PersonTitle;
 
+  /** Enter the contact's organizational affiliation. */
+  @UI.label("Organizational Affiliation")
+  organizationalAffiliation?: Questions.Organizations.OrgName;
+
   /** Enter the person's complete address. */
   @UI.label("Address")
   address: Questions.Types.AddressZipPlusFour;
@@ -45,10 +49,6 @@ model KeyContact {
   /** Enter the email address. */
   @UI.label("Email")
   email: Questions.People.PersonEmail;
-
-  /** Enter the contact's organizational affiliation. */
-  @UI.label("Organizational Affiliation")
-  organizationalAffiliation?: Questions.Organizations.OrgName;
 }
 
 // =============================================================================

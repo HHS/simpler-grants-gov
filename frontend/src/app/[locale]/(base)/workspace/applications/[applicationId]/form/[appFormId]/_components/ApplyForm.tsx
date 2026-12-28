@@ -21,11 +21,19 @@ import {
 import { useTranslations } from "next-intl";
 import { useNavigationGuard } from "next-navigation-guard";
 import { ReactNode, useActionState, useEffect, useMemo, useState } from "react";
-import { Alert, FormGroup } from "@trussworks/react-uswds";
+import {
+  Alert,
+  AlertHeading,
+  AlertText,
+  FormGroup,
+} from "@trussworks/react-uswds";
 
 import { FormFields } from "src/components/apply-form/FormFields";
-import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms/convertUiSchema";
-import { JsonFormsFields } from "src/components/apply-form/jsonforms/JsonFormsFields";
+import FormOmbInfo from "src/components/apply-form/FormOmbInfo";
+import {
+  JsonFormsFields,
+  JsonFormsUiSchema,
+} from "src/components/apply-form/jsonforms";
 import LeftHandFormNav from "src/components/core/forms/LeftHandFormNav";
 import ApplyFormActionButtons from "./ApplyFormActionButtons";
 import { ApplyFormMessage } from "./ApplyFormMessage";
@@ -61,6 +69,8 @@ interface ApplyFormFormContext {
 const ApplyForm = ({
   applicationId,
   formId,
+  ombNumber,
+  expirationDate,
   formSchema,
   savedFormData,
   validationWarnings,
@@ -74,6 +84,8 @@ const ApplyForm = ({
 }: {
   applicationId: string;
   formId: string;
+  ombNumber?: string | null;
+  expirationDate?: string | null;
   formSchema: RJSFSchema;
   savedFormData: object;
   uiSchema: UiSchema;
@@ -226,8 +238,9 @@ const ApplyForm = ({
 
   if (!formSchema || !formSchema.properties || isEmpty(formSchema.properties)) {
     return (
-      <Alert data-testid="alert" type="error" heading="Error" headingLevel="h4">
-        Error rendering form
+      <Alert data-testid="alert" type="error">
+        <AlertHeading level="h4">Error</AlertHeading>
+        <AlertText>Error rendering form</AlertText>
       </Alert>
     );
   }
@@ -241,7 +254,7 @@ const ApplyForm = ({
       }}
       noValidate
     >
-      <div className="display-flex flex-align-center flex-justify margin-bottom-2">
+      <div className="tablet:display-flex flex-align-start flex-justify margin-bottom-2">
         <div>
           {required}
           {isFormSaved && lastUpdatedAt && (
@@ -269,6 +282,7 @@ const ApplyForm = ({
       </div>
       <div className="usa-in-page-nav-container">
         <FormGroup className="order-2 width-full">
+          <FormOmbInfo ombNumber={ombNumber} expirationDate={expirationDate} />
           <ApplyFormMessage
             saved={saved}
             error={error}
@@ -281,12 +295,14 @@ const ApplyForm = ({
             {jsonFormsUiSchema ? (
               <JsonFormsFields
                 key={saved ? "after-save" : "before-save"}
-                errors={saved ? displayValidationWarnings : null}
-                formData={formObject}
-                schema={formSchema}
-                uiSchema={jsonFormsUiSchema}
-                formContext={formContextValue}
-                isFormLocked={isFormLocked}
+                schema={formSchema as object}
+                uischema={jsonFormsUiSchema}
+                data={formObject}
+                readonly={isFormLocked}
+                onChange={handleFormEdited}
+                warnings={saved ? (displayValidationWarnings ?? []) : []}
+                onListEntryRemove={handleFieldListEntryDelete}
+                sggFormContext={formContextValue}
               />
             ) : (
               <FormFields

@@ -20,7 +20,12 @@ from src.constants.lookup_constants import (
     OpportunityCategory,
     OpportunityStatus,
 )
-from src.db.models.competition_models import Competition, CompetitionForm, CompetitionInstruction
+from src.db.models.competition_models import (
+    Competition,
+    CompetitionForm,
+    CompetitionInstruction,
+    Form,
+)
 from src.db.models.opportunity_models import (
     CurrentOpportunitySummary,
     Opportunity,
@@ -34,13 +39,18 @@ from src.form_schema.forms import (
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
+    CD511Generated_v1_1,
     EDAbstractGenerated_v1_1,
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
+    FRAF30Generated_v1_0,
     GG_LobbyingForm_v1_1,
+    GGLobbyingGenerated_v1_1,
     KeyContacts_v2_0,
     KeyContactsGenerated_v2_0,
+    LaborStandardsGenerated_v1_0,
+    NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
@@ -60,12 +70,27 @@ from src.form_schema.forms import (
     ProjectPerformanceSiteLocation_v4_0,
     RRKeyPersonExpandedGenerated_v4_0,
     RRKeyPersonGenerated_v3_0,
+    RROtherProjectInformationGenerated_v1_4,
+    RRPersonalDataGenerated_v1_2,
+    SbirSttrInformationGenerated_v3_0,
     SF424_v4_0,
     SF424a_v1_0,
     SF424b_v1_1,
+    SF424BGenerated_v1_1,
+    SF424BIndividualGenerated_v1_1,
+    SF424BMandatoryGenerated_v1_1,
+    SF424BRRGenerated_v1_1,
     SF424c_v2_0,
     SF424d_v1_1,
+    SF424DGenerated_v1_1,
+    SF424DMandatoryGenerated_v1_1,
+    SF424Generated_v4_0,
+    SF424IndividualGenerated_v2_0,
+    SF424MandatoryGenerated_v3_0,
+    SF424RRGenerated_v5_0,
+    SF424RRMultiProjectCoverGenerated_v4_0,
     SF424Short_v3_0,
+    SF424ShortGenerated_v3_0,
     SFLLL_v2_0,
     SupplementaryNEHCoverSheet_v3_0,
     get_active_forms,
@@ -87,6 +112,15 @@ PUBLIC_COMPETITION_ID_MAX_LENGTH = 40
 # A new ALL-forms opportunity is created each day, with the date after this prefix
 ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX = "SGG-ALL-Forms-"
 
+# The generated cover sheets that other forms prefill from, each with the suffix of its
+# opportunity number: E2E-PREFILL-SF424RR
+PREFILL_COVER_SHEETS: list[tuple[str, Form]] = [
+    ("SF424", SF424Generated_v4_0),
+    ("SF424RR", SF424RRGenerated_v5_0),
+    ("SF424M", SF424MandatoryGenerated_v3_0),
+    ("SF424S", SF424ShortGenerated_v3_0),
+]
+
 
 def build_public_competition_id(opportunity_number: str, competition_number: int) -> str:
     """Build a stable, uppercase public competition ID from the opportunity
@@ -107,6 +141,11 @@ def build_competition_title(opportunity_number: str, title: str) -> str:
     if opportunity_number.startswith(ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX):
         return f"ALL-Forms {DEFAULT_COMPETITION_TITLE}"
     return f"{opportunity_number.removeprefix('SGG-')} {DEFAULT_COMPETITION_TITLE}"
+
+
+def forms_that_prefill_from(cover_sheet: Form, forms: list[Form]) -> list[uuid.UUID]:
+    """Return the IDs of the forms that list ``cover_sheet`` in their ``prefill_sources``."""
+    return [form.form_id for form in forms if cover_sheet.form_id in (form.prefill_sources or [])]
 
 
 @dataclasses.dataclass
@@ -295,6 +334,33 @@ class BuildAutomaticOpportunitiesTask(Task):
 
         # Create various other specific scenarios
         self._create_opportunity_scenarios()
+        self._create_prefill_opportunities(forms)
+
+    def _create_prefill_opportunities(self, forms: list[Form]) -> None:
+        """Create an opportunity for each generated cover sheet, with every form that prefills
+        from it, which allows a tester to fill in the cover sheet and check the answers that
+        prefill copies into the other forms.
+
+        The forms come from each form's ``prefill_sources``, so a form that adds a cover sheet
+        to its sources joins that cover sheet's opportunity.
+        """
+        for prefix, cover_sheet in PREFILL_COVER_SHEETS:
+            self.create_opportunity(
+                OpportunityContainer(
+                    opportunity_title=f"E2E prefill from {cover_sheet.form_name}",
+                    opportunity_number=f"E2E-PREFILL-{prefix}",
+                    opportunity_id=uuid.uuid5(
+                        uuid.NAMESPACE_DNS, f"simpler-grants-gov.prefill.{cover_sheet.form_id}"
+                    ),
+                ),
+                competitions=[
+                    CompetitionContainer(
+                        competition_title=f"E2E prefill from {cover_sheet.form_name}",
+                        required_form_ids=[cover_sheet.form_id],
+                        optional_form_ids=forms_that_prefill_from(cover_sheet, forms),
+                    )
+                ],
+            )
 
     def _create_isolated_form_opportunity(
         self, prefix: str, form_label: str, form_id: uuid.UUID, opportunity_id: uuid.UUID
@@ -800,10 +866,76 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "7b0b7e69-0943-429e-b380-ebaf69985400",
             ),
             (
+                "E2E-RROPIG",
+                "Research And Related Other Project Information (Generated)",
+                RROtherProjectInformationGenerated_v1_4.form_id,
+                "a1da3b62-046e-5a6c-9125-eb9bfff1d65f",
+            ),
+            (
+                "E2E-SBIRG",
+                "SBIR/STTR Information (Generated)",
+                SbirSttrInformationGenerated_v3_0.form_id,
+                "d6310a13-d725-5af5-82b6-c1a3853b1a43",
+            ),
+            (
+                "E2E-RRPDG",
+                "Research & Related Personal Data (Generated)",
+                RRPersonalDataGenerated_v1_2.form_id,
+                "34f51b1c-f338-569e-8df0-db9121de06b5",
+            ),
+            (
+                "E2E-NASAOPIG",
+                "NASA Other Project Information (Generated)",
+                NasaOtherProjectInformationGenerated_v1_0.form_id,
+                "463a781d-99c5-40e8-aa6a-ab9422278d43",
+            ),
+            (
                 "E2E-NASAPIAORG",
                 "NASA - PI and AOR Supplemental Data Sheet (Generated)",
                 NasaPIAndAORGenerated_v1_0.form_id,
                 "17281277-7149-4a77-b13e-89fe7e2f344a",
+            ),
+            (
+                "E2E-SF424INDG",
+                "Application for Federal Domestic Assistance - Individual (Generated)",
+                SF424IndividualGenerated_v2_0.form_id,
+                "9b289ebf-b283-4f99-8e52-2f5574b5d998",
+            ),
+            (
+                "E2E-SF424RRG",
+                "Application for Federal Assistance (SF 424 R&R) (Generated)",
+                SF424RRGenerated_v5_0.form_id,
+                "1000d30f-4679-4f47-851a-fb044fa63bd9",
+            ),
+            (
+                "E2E-RRMPCG",
+                "SF-424 R&R Multi-Project Cover (Generated)",
+                SF424RRMultiProjectCoverGenerated_v4_0.form_id,
+                "bcc362c8-9188-4362-b263-8b296a2a2b76",
+            ),
+            (
+                "E2E-LABSTDG",
+                "Assurances as to Labor Standards (Generated)",
+                LaborStandardsGenerated_v1_0.form_id,
+                "aa3eeea0-a6e7-4780-9ebb-5f01bcefcc79",
+            ),
+            (
+                "E2E-FRAF30G",
+                "FRA F 30 (Generated)",
+                FRAF30Generated_v1_0.form_id,
+                "a7951eec-d268-4bb1-a34d-2caea9af2a44",
+            ),
+            (
+                "E2E-GGLOBG",
+                "Grants.gov Lobbying Form (Generated)",
+                GGLobbyingGenerated_v1_1.form_id,
+                "0813469f-c681-4071-b20c-841c75ab6d66",
+            ),
+            (
+                "E2E-CD511G",
+                "CD511 Form (Generated)",
+                CD511Generated_v1_1.form_id,
+                "0d3a155f-9fc4-41d5-85a9-c930377e9f57",
             ),
             (
                 "E2E-SF424",
@@ -812,10 +944,64 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             ),
             (
+                "E2E-SF424G",
+                "Application for Federal Assistance (SF-424) (Generated)",
+                SF424Generated_v4_0.form_id,
+                "0e79ba36-1deb-4806-aef5-9c99d4514310",
+            ),
+            (
                 "E2E-SF424SHORT",
                 "SF-424 Short Organizational",
                 SF424Short_v3_0.form_id,
                 "425c2ffe-6fbd-4852-ab72-b64467fe3df0",
+            ),
+            (
+                "E2E-SF424SHORTG",
+                "SF-424 Short Organizational (Generated)",
+                SF424ShortGenerated_v3_0.form_id,
+                "349938c3-85b2-44ab-bd38-2c6ffc3d9b91",
+            ),
+            (
+                "E2E-SF424MANDATORYG",
+                "SF424 Mandatory Form (Generated)",
+                SF424MandatoryGenerated_v3_0.form_id,
+                "a8350acc-77b5-448e-b78b-2fc0002a9c88",
+            ),
+            (
+                "E2E-SF424BRRG",
+                "Assurances for Non-Construction Programs (SF-424B - R & R) (Generated)",
+                SF424BRRGenerated_v1_1.form_id,
+                "44d8ef23-f7bb-4628-8f0a-77c2751a8aea",
+            ),
+            (
+                "E2E-SF424BMANDG",
+                "Assurances for Non-Construction Programs (SF-424B - Mandatory) (Generated)",
+                SF424BMandatoryGenerated_v1_1.form_id,
+                "52e85c6f-8685-4880-8096-e669e3f19d18",
+            ),
+            (
+                "E2E-SF424BINDG",
+                "Assurances for Non-Construction Programs (SF-424B Individual) (Generated)",
+                SF424BIndividualGenerated_v1_1.form_id,
+                "ed47f825-9c38-4249-a589-84df5552a985",
+            ),
+            (
+                "E2E-SF424BG",
+                "Assurances for Non-Construction Programs (SF-424B) (Generated)",
+                SF424BGenerated_v1_1.form_id,
+                "28119664-7c2a-483b-ac37-ab790657ce7b",
+            ),
+            (
+                "E2E-SF424DMANDG",
+                "Assurances for Construction Programs (SF-424D - Mandatory) (Generated)",
+                SF424DMandatoryGenerated_v1_1.form_id,
+                "18bb8a82-3c94-4ee6-a998-2d87bf3cc623",
+            ),
+            (
+                "E2E-SF424DG",
+                "Assurances for Construction Programs (SF-424D) (Generated)",
+                SF424DGenerated_v1_1.form_id,
+                "9e160b0d-5e3e-4780-869f-a2b162f9bb9e",
             ),
             (
                 "E2E-SF424A",
