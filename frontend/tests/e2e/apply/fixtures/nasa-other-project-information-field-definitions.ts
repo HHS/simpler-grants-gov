@@ -26,6 +26,7 @@ const yesRadio = (id: string, field: string) => ({
 export const NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: NASA_OTHER_PROJECT_INFORMATION_FORM_MATCHER,
+  omb: { ombNumber: "2700-0092", expirationDate: "09/30/2026" },
   fields: {
     civilService: yesRadio(civilServiceId, CIVIL_SERVICE),
     fiscalYear: {

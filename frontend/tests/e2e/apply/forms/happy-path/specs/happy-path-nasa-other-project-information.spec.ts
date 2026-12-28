@@ -13,12 +13,15 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { fillField } from "tests/e2e/utils/fields/fill-fields";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
 import { saveForm } from "tests/e2e/utils/forms/save-form-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const config = NASA_OTHER_PROJECT_INFORMATION_FORM_CONFIG;
@@ -37,7 +40,7 @@ test(
   "Application form completion happy path - NASA Other Project Information",
   { tag: [APPLY_FORMS, FULL_REGRESSION] },
   async ({ page, context }, testInfo) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000); // 10-min timeout
     await authenticateE2eUser(
       page,
       context,

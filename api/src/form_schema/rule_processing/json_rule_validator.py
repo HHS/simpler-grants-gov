@@ -3,6 +3,7 @@ import typing
 
 from src.api.response import ValidationErrorDetail
 from src.form_schema.rule_processing.json_rule_context import JsonRule, JsonRuleContext
+from src.form_schema.rule_processing.json_rule_expression import condition_is_met
 from src.form_schema.rule_processing.json_rule_util import build_path_str
 from src.util.dict_util import get_nested_value
 from src.validation.validation_constants import ValidationErrorType
@@ -61,6 +62,8 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
         for application_attachment in context.application_form.application.application_attachments
     ]
 
+    attachment_ids_before = set(context.attachment_ids)
+
     # Fetch the value
     value = get_nested_value(context.json_data, json_rule.path)
 
@@ -90,6 +93,10 @@ def validate_attachments(context: JsonRuleContext, json_rule: JsonRule) -> None:
             path=json_rule.path,
             index=None,
         )
+
+    # Drop the attachment's IDs from the submission when its `when` condition is false
+    if not condition_is_met(context, json_rule, default=True):
+        context.attachment_ids.intersection_update(attachment_ids_before)
 
 
 VALIDATION_RULES = {"attachment": validate_attachments}

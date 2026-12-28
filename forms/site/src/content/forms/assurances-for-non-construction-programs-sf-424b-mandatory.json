@@ -53,7 +53,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the position title.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.",
           "constraints": "minLength 1, maxLength 45",
           "json_path": "signer.title",
           "xml_path": "Mandatory_SF424B:AuthorizedRepresentative/Mandatory_SF424B:RepresentativeTitle"
@@ -66,7 +66,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the legal name of the organization.",
+          "help_text": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
           "constraints": "minLength 1, maxLength 60",
           "json_path": "organization_name",
           "xml_path": "Mandatory_SF424B:ApplicantOrganizationName"

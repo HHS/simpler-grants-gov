@@ -3,6 +3,7 @@ import "simpler-forms";
 import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
+import "#forms/sf424-r-r/form.tsp";
 
 import "./examples.tsp";
 import "./fragments.tsp";
@@ -30,6 +31,7 @@ namespace Forms.NasaPIAndAOR;
   expirationDate: "2029-11-30",
 })
 @example(Examples.form)
+@Sgg.priority(Forms.SF424Research.ResearchCover)
 model NasaPIAndAOR {
   authorizedRepresentative: NasaAuthorizedRepresentative;
   principalInvestigator: NasaPrincipalInvestigator;

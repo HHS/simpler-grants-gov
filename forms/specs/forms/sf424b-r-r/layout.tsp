@@ -69,8 +69,13 @@ model SF424BRRLayout {
     @UI.label("Signature of Authorized Certifying Official")
     signature: Questions.Certifications.AssuranceSigner.signature;
 
+    @doc(Help.AuthorizedRepresentative.title)
     title: Questions.Certifications.AssuranceSigner.title;
+
     organizationName: SF424BRR.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: SF424BRR.coverSheetHasOrgName;
 
     @UI.label("Date Submitted")
     dateSigned: Questions.Certifications.AssuranceSigner.dateSigned;

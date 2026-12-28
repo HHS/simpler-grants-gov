@@ -393,28 +393,10 @@
           "if": {
             "properties": {
               "type": {
-                "const": "Both"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "required": [
-              "phase_ii_awards_received",
-              "principal_investigator_primary_employment",
-              "appointment_and_minimum_effort_certified",
-              "small_business_and_institution_work_shares_certified",
-              "research_partner_uei"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "SBIR"
+                "enum": [
+                  "SBIR",
+                  "Both"
+                ]
               }
             },
             "required": [
@@ -432,7 +414,10 @@
           "if": {
             "properties": {
               "type": {
-                "const": "STTR"
+                "enum": [
+                  "STTR",
+                  "Both"
+                ]
               }
             },
             "required": [

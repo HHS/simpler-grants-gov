@@ -16,13 +16,13 @@ model ResearchAndRelatedOtherProjectInformationLayout {
       involved: HumanSubjects.involved;
 
       @UI.label("1.a. If YES to Human Subjects")
-      @UI.visibleWhen(HumanSubjects.involved, true)
+      @UI.visible(When<Is<HumanSubjects.involved, "eq", true>>)
       humanSubjectsDetails: {
         exempt: HumanSubjects.exempt;
         exemptionNumbers: HumanSubjects.exemptionNumbers;
 
         @UI.label("")
-        @UI.visibleWhen(HumanSubjects.exempt, false)
+        @UI.visible(When<Is<HumanSubjects.exempt, "eq", false>>)
         irb: {
           irbPending: HumanSubjects.irbPending;
           irbApprovalDate: HumanSubjects.irbApprovalDate;
@@ -38,7 +38,7 @@ model ResearchAndRelatedOtherProjectInformationLayout {
       used: AnimalUse.used;
 
       @UI.label("2.a. If YES to Vertebrate Animals")
-      @UI.visibleWhen(AnimalUse.used, true)
+      @UI.visible(When<Is<AnimalUse.used, "eq", true>>)
       animalUseDetails: {
         iacucPending: AnimalUse.iacucPending;
         iacucApprovalDate: AnimalUse.iacucApprovalDate;
@@ -57,7 +57,7 @@ model ResearchAndRelatedOtherProjectInformationLayout {
       answer: EnvironmentalImpact.answer;
 
       @UI.label("")
-      @UI.visibleWhen(EnvironmentalImpact.answer, true)
+      @UI.visible(When<Is<EnvironmentalImpact.answer, "eq", true>>)
       environmentalImpactDetails: {
         explanation: EnvironmentalImpact.explanation;
 

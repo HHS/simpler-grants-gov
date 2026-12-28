@@ -8,15 +8,25 @@ import { gotoWithRetry } from "tests/e2e/utils/common/lifecycle-utils";
 import {
   deleteAllSavedOpportunities,
   ensureOpportunityIsSaved,
+  ensureOpportunitySavedToOrganization,
 } from "tests/e2e/utils/saved-opportunities/save-opportunity-utils";
 
 const { DISCOVERY, FULL_REGRESSION } = VALID_TAGS;
 
-const { baseUrl, targetEnv } = playwrightEnv;
+const { baseUrl, targetEnv, testOrgLabel } = playwrightEnv;
 
 const SAVED_OPPORTUNITY = {
   title: "TEST-APPLY-ORG-IND-OT01",
   opportunityNumber: "TEST-APPLY-ORG-IND-ON01",
+} as const;
+
+// Seeded opportunity (open to organizations only) that this suite saves to the user's
+// organization through the API and never saves as the user. The id is static and the same
+// in the local and staging seeds (seed_local_db.py, build_automatic_opportunities.py).
+const ORG_SAVED_OPPORTUNITY = {
+  id: "b3c4d5e6-7f80-9012-abcd-3456789012cd",
+  title: "TEST-APPLY-ORG-OT01",
+  opportunityNumber: "TEST-APPLY-ORG-ON01",
 } as const;
 
 // Empty-state copy (SavedOpportunities.noSavedCTAParagraphOne / noSavedCTAParagraphTwo)
@@ -397,6 +407,122 @@ test.describe("Saved Opportunities", () => {
       await expect(
         postedTerm.locator("xpath=following-sibling::dd"),
       ).toHaveText(DATE_FORMAT, { timeout });
+    },
+  );
+
+  /**
+   * @scenario Organization saved opportunities displayed in list
+   *
+   * The opportunity is saved to the user's organization (not by the user), so its card should
+   * show the organization as the owner. The ownership filter ("Filter by organization")
+   * is the organization context: the item is listed under the organization and not under
+   * "Individual". The organization save is left in place afterwards (see
+   * ensureOpportunitySavedToOrganization).
+   */
+  test(
+    "Saved opportunities list shows opportunities saved to the user's organization",
+    { tag: [DISCOVERY, FULL_REGRESSION] },
+    async ({ page, context }, { project }) => {
+      const isMobile = !!project.name.match(/[Mm]obile/);
+      const timeout = targetEnv !== "local" ? 30000 : 5000;
+
+      // Given the user is logged in as an organization user
+      const session = await authenticateE2eUser(page, context, isMobile);
+
+      // And the user's organization has saved an opportunity
+      const organizationId = await ensureOpportunitySavedToOrganization(
+        session,
+        ORG_SAVED_OPPORTUNITY.id,
+        testOrgLabel,
+      );
+
+      // When the user navigates directly to the "/saved-opportunities" URL
+      await gotoWithRetry(page, `${baseUrl}/saved-opportunities`, {
+        timeout: targetEnv !== "local" ? 300000 : 60000,
+      });
+      await expect(page).toHaveTitle(
+        "Saved opportunities | Simpler.Grants.gov",
+        { timeout },
+      );
+
+      // Then no error should be displayed
+      await expect(
+        page.getByRole("heading", { name: /500|Internal Server Error/i }),
+      ).not.toBeVisible();
+      await expect(page.locator("body")).not.toContainText(
+        "Something went wrong",
+      );
+
+      // And the organization saved opportunity should be listed
+      const orgSavedCard = page.getByRole("article", {
+        name: ORG_SAVED_OPPORTUNITY.title,
+        exact: true,
+      });
+      await expect(orgSavedCard).toBeVisible({ timeout });
+      await expect(orgSavedCard).toContainText(
+        ORG_SAVED_OPPORTUNITY.opportunityNumber,
+      );
+
+      // And the opportunity should display the organization name as a "Shared with:" tag
+      // with the text "Saved by <organization name>"
+      const cardTags = orgSavedCard
+        .getByRole("list", { name: "Shared with:" })
+        .getByRole("listitem");
+      const organizationTag = cardTags.filter({ hasText: testOrgLabel });
+      await expect(organizationTag).toHaveCount(1, { timeout });
+      await expect(organizationTag).toContainText(`Saved by ${testOrgLabel}`, {
+        timeout,
+      });
+
+      // And the opportunity should not display an "Individual" tag, because the user
+      // did not save it themselves
+      await expect(
+        cardTags.filter({ hasText: "Individual" }),
+        `${ORG_SAVED_OPPORTUNITY.title} should only be saved by the organization, not by the user`,
+      ).toHaveCount(0);
+
+      // When the user filters the list by "Individual"
+      const ownershipFilter = page.getByLabel("Filter by organization");
+      await ownershipFilter.selectOption({ label: "Individual" });
+      await expect(page).toHaveURL(/savedBy=individual/, { timeout });
+
+      // Then the organization saved opportunity should not be listed
+      await expect(orgSavedCard).toHaveCount(0, { timeout });
+
+      // When the user filters the list by their organization
+      await ownershipFilter.selectOption({ label: testOrgLabel });
+      await expect(page).toHaveURL(
+        new RegExp(`savedBy=organization(:|%3A)${organizationId}`, "i"),
+        { timeout },
+      );
+
+      // Then the organization saved opportunity should be listed with the organization tag
+      await expect(orgSavedCard).toBeVisible({ timeout });
+      await expect(
+        orgSavedCard
+          .getByRole("list", { name: "Shared with:" })
+          .getByRole("listitem")
+          .filter({ hasText: testOrgLabel }),
+      ).toHaveCount(1, { timeout });
+
+      // When the user clicks the opportunity title link
+      await orgSavedCard
+        .getByRole("link", { name: ORG_SAVED_OPPORTUNITY.title })
+        .click();
+
+      // Then the URL should navigate to the opportunity detail page
+      await expect(page).toHaveURL(
+        new RegExp(`/opportunity/${ORG_SAVED_OPPORTUNITY.id}`),
+        { timeout },
+      );
+
+      // And the detail page should display the opportunity without errors
+      await expect(
+        page.getByRole("heading", { name: /500|Internal Server Error/i }),
+      ).not.toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: ORG_SAVED_OPPORTUNITY.title }),
+      ).toBeVisible({ timeout });
     },
   );
 });

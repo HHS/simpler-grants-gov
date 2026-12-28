@@ -34,13 +34,21 @@ model AD1047Layout {
   @UI.label("Certification")
   certification: {
     organizationName: AD1047.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: AD1047.coverSheetHasOrgName;
+
     projectName: AD1047.projectName;
   };
 
   @UI.label("Name(s) and Title(s) of Authorized Representative(s)")
   @UI.field(AD1047.signer)
   signer: {
-    @UI.flatten name: Questions.Certifications.Signer.name;
+    @UI.flatten
+    @UI.field(Questions.Certifications.Signer.name)
+    name: CommonModel.PrefillHelp.Editable.SignerNameLayout;
+
+    @doc(Help.AuthorizedRepresentative.title)
     title: Questions.Certifications.Signer.title;
   };
 

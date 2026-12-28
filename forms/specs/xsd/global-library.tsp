@@ -24,23 +24,23 @@ enum Namespaces {
 /** `globLib:HumanNameDataType` */
 @ns(Namespaces.globLib)
 model HumanNameDataType {
-  @Mapping.from(grantsGovXml, PersonName.prefix)
+  @Mapping.from(PersonName.prefix)
   @name("PrefixName")
   prefixName?: string;
 
-  @Mapping.from(grantsGovXml, PersonName.firstName)
+  @Mapping.from(PersonName.firstName)
   @name("FirstName")
   firstName: string;
 
-  @Mapping.from(grantsGovXml, PersonName.middleName)
+  @Mapping.from(PersonName.middleName)
   @name("MiddleName")
   middleName?: string;
 
-  @Mapping.from(grantsGovXml, PersonName.lastName)
+  @Mapping.from(PersonName.lastName)
   @name("LastName")
   lastName: string;
 
-  @Mapping.from(grantsGovXml, PersonName.suffix)
+  @Mapping.from(PersonName.suffix)
   @name("SuffixName")
   suffixName?: string;
 }
@@ -48,37 +48,41 @@ model HumanNameDataType {
 /** `globLib:AddressDataTypeV3`. State and Province are an `xs:choice`. */
 @ns(Namespaces.globLib)
 model AddressDataTypeV3 {
-  @Mapping.from(grantsGovXml, Address.street1)
+  @Mapping.from(Address.street1)
   @name("Street1")
   street1: string;
 
-  @Mapping.from(grantsGovXml, Address.street2)
+  @Mapping.from(Address.street2)
   @name("Street2")
   street2?: string;
 
-  @Mapping.from(grantsGovXml, Address.city)
+  @Mapping.from(Address.city)
   @name("City")
   city: string;
 
-  @Mapping.from(grantsGovXml, Address.county)
+  @Mapping.from(Address.county)
   @name("County")
   county?: string;
 
-  @Mapping.from(grantsGovXml, Address.state)
-  @Mapping.when(Address.country, Operator.equals, "USA: UNITED STATES")
+  @Mapping.from(
+    Address.state,
+    When<Is<Address.country, "eq", "USA: UNITED STATES">>
+  )
   @name("State")
   state?: string;
 
-  @Mapping.from(grantsGovXml, Address.province)
-  @Mapping.when(Address.country, Operator.notEquals, "USA: UNITED STATES")
+  @Mapping.from(
+    Address.province,
+    When<Not<Is<Address.country, "eq", "USA: UNITED STATES">>>
+  )
   @name("Province")
   province?: string;
 
-  @Mapping.from(grantsGovXml, Address.zipCode)
+  @Mapping.from(Address.zipCode)
   @name("ZipPostalCode")
   zipPostalCode?: string;
 
-  @Mapping.from(grantsGovXml, Address.country)
+  @Mapping.from(Address.country)
   @name("Country")
   country: string;
 }

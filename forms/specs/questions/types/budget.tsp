@@ -14,7 +14,7 @@ namespace Questions.Types;
 @UI.label("Amount")
 @pattern("^\\d{1,12}([.]\\d{2})?$")
 @maxLength(15)
-scalar BudgetAmount extends string;
+scalar BudgetAmount extends DecimalString;
 
 // `globLib:BudgetTotalAmountDataType`: a decimal from 0 to 9999999999999.99, one digit wider
 // than `BudgetAmount`.
@@ -24,4 +24,4 @@ scalar BudgetAmount extends string;
 @UI.label("Total")
 @pattern("^\\d{1,13}([.]\\d{2})?$")
 @maxLength(16)
-scalar BudgetTotalAmount extends string;
+scalar BudgetTotalAmount extends DecimalString;

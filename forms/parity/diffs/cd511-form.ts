@@ -1,6 +1,10 @@
 import type { FormDiff, Pinned, Recorded } from "../harness/model.ts";
-import { PAPER_COPY_HELP, POST_POPULATED } from "./attestation.ts";
-import { FREE_TEXT_HELP, SHARED_HELP } from "./common.ts";
+import {
+  coverSheetFlag,
+  PAPER_COPY_HELP,
+  POST_POPULATED,
+} from "./attestation.ts";
+import { PREFILLED_HELP } from "./common.ts";
 
 /** Award Number and Project Name, one of which is required. */
 const ONE_OF: Recorded = {
@@ -33,6 +37,44 @@ export const DIFF: FormDiff = {
       "02-11": { ...POST_POPULATED, plan: "Submitted Date", source: "DATE" },
     },
     differingHelp: {
+      "02-01": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
+        source:
+          "Enter legal name of applicant, which will undertake the assistance activity.",
+      },
+      "02-04": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix.",
+        source:
+          "Select the Prefix from the provided list or enter a new Prefix not provided on the list.",
+      },
+      "02-05": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name.",
+        source: "Enter the First Name. This field is required.",
+      },
+      "02-06": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name.",
+        source: "Enter the Middle Name.",
+      },
+      "02-07": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name.",
+        source: "Enter the Last Name. This field is required.",
+      },
+      "02-08": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix.",
+        source:
+          "Select the Suffix from the provided list or enter a new Suffix not provided on the list.",
+      },
+      "02-09": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title.",
+        source: "Enter in the Position Title.",
+      },
       "02-02": {
         ...ONE_OF_HELP,
         plan: "Enter the project award number. Required if Project Name is blank.",
@@ -42,33 +84,6 @@ export const DIFF: FormDiff = {
         ...ONE_OF_HELP,
         plan: "Enter the name of the project. Required if Award Number is blank.",
         source: "Enter the name of the project.",
-      },
-      "02-04": {
-        ...FREE_TEXT_HELP,
-        plan: "Enter the prefix.",
-        source:
-          "Select the Prefix from the provided list or enter a new Prefix not provided on the list.",
-      },
-      "02-05": {
-        ...SHARED_HELP,
-        plan: "Enter the first name.",
-        source: "Enter the First Name. This field is required.",
-      },
-      "02-07": {
-        ...SHARED_HELP,
-        plan: "Enter the last name.",
-        source: "Enter the Last Name. This field is required.",
-      },
-      "02-08": {
-        ...FREE_TEXT_HELP,
-        plan: "Enter the suffix.",
-        source:
-          "Select the Suffix from the provided list or enter a new Suffix not provided on the list.",
-      },
-      "02-09": {
-        ...SHARED_HELP,
-        plan: "Enter the position title.",
-        source: "Enter in the Position Title.",
       },
       "02-10": {
         ...PAPER_COPY_HELP,
@@ -97,4 +112,5 @@ export const DIFF: FormDiff = {
       "ContactName/LastName/required": CONTACT_NAME,
     },
   },
+  ...coverSheetFlag,
 };

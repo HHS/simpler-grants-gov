@@ -22,98 +22,130 @@
         }
       },
       "HumanSubjectsSupplement": {
-        "$when": {
-          "condition": {
-            "field": "human_subjects.involved",
-            "operator": "equals",
-            "value": true
-          },
-          "then": {
-            "ExemptFedReg": {
+        "ExemptFedReg": {
+          "$when": {
+            "condition": {
+              "field": "human_subjects.involved",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
               "$transform": {
                 "name": "boolean_to_yes_no",
                 "value": {
                   "$field": "human_subjects.exempt"
                 }
               }
-            },
-            "ExemptionNumbers": {
-              "$when": {
-                "condition": {
-                  "field": "human_subjects.exempt",
-                  "operator": "equals",
-                  "value": true
-                },
-                "then": {
-                  "ExemptionNumber": {
-                    "$each": {
-                      "items": {
-                        "$field": "human_subjects.exemption_numbers"
+            }
+          }
+        },
+        "ExemptionNumbers": {
+          "ExemptionNumber": {
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "human_subjects.involved",
+                    "operator": "equals",
+                    "value": true
+                  },
+                  {
+                    "field": "human_subjects.exempt",
+                    "operator": "equals",
+                    "value": true
+                  }
+                ]
+              },
+              "then": {
+                "$each": {
+                  "items": {
+                    "$field": "human_subjects.exemption_numbers"
+                  },
+                  "map": {
+                    "$transform": {
+                      "name": "map_values",
+                      "value": {
+                        "$field": "."
                       },
-                      "map": {
-                        "$transform": {
-                          "name": "map_values",
-                          "value": {
-                            "$field": "."
-                          },
-                          "params": {
-                            "mappings": {
-                              "1": "E1",
-                              "2": "E2",
-                              "3": "E3",
-                              "4": "E4",
-                              "5": "E5",
-                              "6": "E6",
-                              "7": "E7",
-                              "8": "E8"
-                            }
-                          }
+                      "params": {
+                        "mappings": {
+                          "1": "E1",
+                          "2": "E2",
+                          "3": "E3",
+                          "4": "E4",
+                          "5": "E5",
+                          "6": "E6",
+                          "7": "E7",
+                          "8": "E8"
                         }
                       }
                     }
                   }
                 }
               }
-            },
-            "HumanSubjectIRBReviewIndicator": {
-              "$when": {
-                "condition": {
+            }
+          }
+        },
+        "HumanSubjectIRBReviewIndicator": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "human_subjects.involved",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
                   "field": "human_subjects.exempt",
                   "operator": "equals",
                   "value": false
-                },
-                "then": {
-                  "$transform": {
-                    "name": "boolean_to_yes_no",
-                    "value": {
-                      "$field": "human_subjects.irb_pending"
-                    }
-                  }
+                }
+              ]
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "human_subjects.irb_pending"
                 }
               }
-            },
-            "HumanSubjectIRBReviewDate": {
-              "$when": {
-                "condition": {
-                  "all": [
-                    {
-                      "field": "human_subjects.irb_pending",
-                      "operator": "equals",
-                      "value": false
-                    },
-                    {
-                      "field": "human_subjects.exempt",
-                      "operator": "equals",
-                      "value": false
-                    }
-                  ]
+            }
+          }
+        },
+        "HumanSubjectIRBReviewDate": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "human_subjects.involved",
+                  "operator": "equals",
+                  "value": true
                 },
-                "then": {
-                  "$field": "human_subjects.irb_approval_date"
+                {
+                  "field": "human_subjects.irb_pending",
+                  "operator": "equals",
+                  "value": false
+                },
+                {
+                  "field": "human_subjects.exempt",
+                  "operator": "equals",
+                  "value": false
                 }
-              }
+              ]
             },
-            "HumanSubjectAssuranceNumber": {
+            "then": {
+              "$field": "human_subjects.irb_approval_date"
+            }
+          }
+        },
+        "HumanSubjectAssuranceNumber": {
+          "$when": {
+            "condition": {
+              "field": "human_subjects.involved",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
               "$field": "human_subjects.assurance_number"
             }
           }
@@ -128,34 +160,52 @@
         }
       },
       "VertebrateAnimalsSupplement": {
-        "$when": {
-          "condition": {
-            "field": "vertebrate_animals.used",
-            "operator": "equals",
-            "value": true
-          },
-          "then": {
-            "VertebrateAnimalsIACUCReviewIndicator": {
+        "VertebrateAnimalsIACUCReviewIndicator": {
+          "$when": {
+            "condition": {
+              "field": "vertebrate_animals.used",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
               "$transform": {
                 "name": "boolean_to_yes_no",
                 "value": {
                   "$field": "vertebrate_animals.iacuc_pending"
                 }
               }
-            },
-            "VertebrateAnimalsIACUCApprovalDateReviewDate": {
-              "$when": {
-                "condition": {
+            }
+          }
+        },
+        "VertebrateAnimalsIACUCApprovalDateReviewDate": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "vertebrate_animals.used",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
                   "field": "vertebrate_animals.iacuc_pending",
                   "operator": "equals",
                   "value": false
-                },
-                "then": {
-                  "$field": "vertebrate_animals.iacuc_approval_date"
                 }
-              }
+              ]
             },
-            "AssuranceNumber": {
+            "then": {
+              "$field": "vertebrate_animals.iacuc_approval_date"
+            }
+          }
+        },
+        "AssuranceNumber": {
+          "$when": {
+            "condition": {
+              "field": "vertebrate_animals.used",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
               "$field": "vertebrate_animals.assurance_number"
             }
           }
@@ -191,32 +241,41 @@
           }
         },
         "EnvironmentalExemption": {
-          "$when": {
-            "condition": {
-              "field": "environmental_impact.answer",
-              "operator": "equals",
-              "value": true
-            },
-            "then": {
-              "EnvironmentalExemptionIndicator": {
+          "EnvironmentalExemptionIndicator": {
+            "$when": {
+              "condition": {
+                "field": "environmental_impact.answer",
+                "operator": "equals",
+                "value": true
+              },
+              "then": {
                 "$transform": {
                   "name": "boolean_to_yes_no",
                   "value": {
                     "$field": "environmental_impact.assessment_or_exemption.answer"
                   }
                 }
-              },
-              "EnvironmentalExemptionExplanation": {
-                "$when": {
-                  "condition": {
-                    "field": "environmental_impact.assessment_or_exemption.answer",
+              }
+            }
+          },
+          "EnvironmentalExemptionExplanation": {
+            "$when": {
+              "condition": {
+                "all": [
+                  {
+                    "field": "environmental_impact.answer",
                     "operator": "equals",
                     "value": true
                   },
-                  "then": {
-                    "$field": "environmental_impact.assessment_or_exemption.explanation"
+                  {
+                    "field": "environmental_impact.assessment_or_exemption.answer",
+                    "operator": "equals",
+                    "value": true
                   }
-                }
+                ]
+              },
+              "then": {
+                "$field": "environmental_impact.assessment_or_exemption.explanation"
               }
             }
           }

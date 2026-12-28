@@ -30,6 +30,10 @@ services:
         - RUN_UID=${RUN_UID:-4000}
         - RUN_USER=${RUN_USER:-cms}
     env_file: ./.env.development
+    environment:
+      # Like ECS, trust only the CMS domain, so the smoke test checks that /health
+      # still answers requests for localhost
+      DRUPAL_TRUSTED_HOST_PATTERNS: '^cms\.example\.gov$'
     read_only: true
     tmpfs:
       - /tmp

@@ -27,25 +27,25 @@ enum Namespaces {
 @name("LobbyingForm")
 @ns(Namespaces.GG_LobbyingForm)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/GG_LobbyingForm-V1.1.xsd")
-@Mapping.from(grantsGovXml, GrantsGovLobbying)
+@Mapping.for(grantsGovXml, GrantsGovLobbying)
 model Root {
-  @Mapping.from(grantsGovXml, GrantsGovLobbying.organizationName)
+  @Mapping.from(GrantsGovLobbying.organizationName)
   @name("ApplicantName")
   applicantName: string;
 
-  @Mapping.from(grantsGovXml, Signer.name)
+  @Mapping.from(Path<[GrantsGovLobbying.signer, Signer.name]>)
   @name("AuthorizedRepresentativeName")
   authorizedRepresentativeName: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, Signer.title)
+  @Mapping.from(Path<[GrantsGovLobbying.signer, Signer.title]>)
   @name("AuthorizedRepresentativeTitle")
   authorizedRepresentativeTitle: string;
 
-  @Mapping.from(grantsGovXml, Signer.signature)
+  @Mapping.from(Path<[GrantsGovLobbying.signer, Signer.signature]>)
   @name("AuthorizedRepresentativeSignature")
   authorizedRepresentativeSignature: string;
 
-  @Mapping.from(grantsGovXml, Signer.dateSigned)
+  @Mapping.from(Path<[GrantsGovLobbying.signer, Signer.dateSigned]>)
   @name("SubmittedDate")
   submittedDate: plainDate;
 

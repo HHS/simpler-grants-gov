@@ -18,6 +18,7 @@
           "options": {
             "widget": "TextArea"
           },
+          "label": "Type of Submission - Other (specify)",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -26,8 +27,7 @@
                 "const": "Other"
               }
             }
-          },
-          "label": "Type of Submission - Other (specify)"
+          }
         },
         {
           "type": "Control",
@@ -43,6 +43,7 @@
           "options": {
             "widget": "TextArea"
           },
+          "label": "Frequency - Other (specify)",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -51,8 +52,7 @@
                 "const": "Other"
               }
             }
-          },
-          "label": "Frequency - Other (specify)"
+          }
         },
         {
           "type": "Control",
@@ -68,6 +68,7 @@
           "options": {
             "widget": "TextArea"
           },
+          "label": "Consolidated Application/Plan/Funding Request Explanation",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -76,8 +77,7 @@
                 "const": true
               }
             }
-          },
-          "label": "Consolidated Application/Plan/Funding Request Explanation"
+          }
         },
         {
           "type": "Control",
@@ -383,6 +383,7 @@
         {
           "type": "Control",
           "scope": "#/properties/applicant/properties/type/properties/other_specify",
+          "label": "Other (specify)",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -391,8 +392,7 @@
                 "const": "X: Other (specify)"
               }
             }
-          },
-          "label": "Other (specify)"
+          }
         },
         {
           "type": "Control",
@@ -537,6 +537,7 @@
         {
           "type": "Control",
           "scope": "#/properties/application/properties/state_review/properties/date",
+          "label": "State Review Date",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -545,8 +546,7 @@
                 "const": "a. This submission was made available to the State under Executive Order 12372 Process for review on"
               }
             }
-          },
-          "label": "State Review Date"
+          }
         }
       ],
       "label": "16. Is Submission Subject to Review by State Under Executive Order 12372 Process?"
@@ -568,6 +568,7 @@
           "options": {
             "widget": "TextArea"
           },
+          "label": "Applicant Federal Debt Delinquency Explanation",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -576,8 +577,7 @@
                 "const": true
               }
             }
-          },
-          "label": "Applicant Federal Debt Delinquency Explanation"
+          }
         }
       ],
       "label": "17. Is the Applicant Delinquent on Any Federal Debt?"

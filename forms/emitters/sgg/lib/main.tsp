@@ -78,6 +78,28 @@ enum PostPopulationRule {
   signature: "signature",
 }
 
+/**
+ * This source is the common model, filled from each form's `@Mapping.for(mapping, …)` model.
+ * The property's type is the common model: every model that a form maps into it has to be shaped
+ * like part of it. The API reads the source as `common`.
+ *
+ * ```typespec
+ * model Sources {
+ *   @Populate.stage(Stage.pre)
+ *   @Sgg.commonModel(Mappings.Target.commonModel)
+ *   common: CommonModel.Proposal;
+ * }
+ * ```
+ */
+extern dec commonModel(target: ModelProperty, mapping: EnumMember);
+
+/**
+ * The forms that this form copies answers from through `Sources.common`, highest priority first.
+ * For each answer, the API uses the first listed form in the application that has it. Each
+ * listed form needs `@Sgg.sync` and a `@Mapping.for` model for the common model.
+ */
+extern dec priority(target: Model, ...forms: Model[]);
+
 /** Populate this answer using an existing API provider before submission. */
 extern dec prePopulate(target: ModelProperty, rule: PrePopulationRule);
 

@@ -8,7 +8,12 @@
           "$ref": "#/$defs/Director"
         }
       ],
-      "title": "Project Director/Principal Investigator"
+      "title": "Project Director/Principal Investigator",
+      "properties": {
+        "name": {
+          "readOnly": true
+        }
+      }
     },
     "co_project_directors": {
       "type": "array",

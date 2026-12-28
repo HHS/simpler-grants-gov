@@ -145,6 +145,8 @@ module "service" {
     # certificate bundle.
     DB_AUTH   = "iam"
     PGSSLMODE = "verify-full"
+    # Drupal rejects requests for any other host name (read by settings.php).
+    DRUPAL_TRUSTED_HOST_PATTERNS = "^${replace(local.service_config.domain_name, ".", "\\.")}$"
   }
 
   secrets = [{

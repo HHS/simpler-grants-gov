@@ -16,30 +16,21 @@ const codesWith = async (augment: string) => {
   return program.diagnostics.map((d) => d.code);
 };
 
-const INCOMPLETE = "simpler-forms-sgg/sync-xml-transform-incomplete";
+const REMOVED = "simpler-forms-sgg/sync-xml-transform-removed";
 
 describe("@Sgg.sync's XML format", () => {
-  // The transform rules leave out <Profile>, which wraps the PI's name and attachments.
   it.each([
     "@@SimplerForms.Sgg.sync(Forms.RRKeyPerson.RRKeyPerson);",
     `@@SimplerForms.Sgg.sync(Forms.RRKeyPerson.RRKeyPerson, #{ xml: "transform" });`,
-  ])("rejects transform rules that leave out elements: %s", async (augment) => {
-    expect(await codesWith(augment)).toContain(INCOMPLETE);
+  ])("rejects transform rules: %s", async (augment) => {
+    expect(await codesWith(augment)).toContain(REMOVED);
   });
 
-  it("accepts the XML mapping, which writes them", async () => {
+  it("accepts the XML mapping", async () => {
     expect(
       await codesWith(
         `@@SimplerForms.Sgg.sync(Forms.RRKeyPerson.RRKeyPerson, #{ xml: "mapping" });`,
       ),
     ).toEqual([]);
-  });
-
-  it.each([
-    "Forms.KeyContacts.KeyContacts",
-    "Forms.EPAKeyContacts.EPAKeyContacts",
-    "Forms.PerformanceSites.PerformanceSites",
-  ])("accepts transform rules that write the whole XSD: %s", async (form) => {
-    expect(await codesWith(`@@SimplerForms.Sgg.sync(${form});`)).toEqual([]);
   });
 });

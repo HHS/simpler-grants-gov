@@ -205,6 +205,7 @@ def update_user_organization_roles(
             field="role_ids",
             roles_added=new_role_ids - existing_role_ids,
             roles_removed=existing_role_ids - new_role_ids,
+            role_names=role_names,
         )
 
     replace_individual_application_roles(db_session, org_user, new_application_roles)
@@ -243,6 +244,7 @@ def update_user_organization_roles(
             application_id=application_id,
             roles_added=new_ids - previous_ids,
             roles_removed=previous_ids - new_ids,
+            role_names=role_names,
         )
 
     new_is_external = data["is_external"]
@@ -266,6 +268,8 @@ def update_user_organization_roles(
             acting_user_id=user.user_id,
             scope=ORGANIZATION_SCOPE,
             field="is_external",
+            previous_value=previous_is_external,
+            new_value=new_is_external,
         )
 
     # Push changes to database and refresh

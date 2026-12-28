@@ -35,13 +35,13 @@ enum Namespaces {
 @name("Nasa_PIandAORSupplementalDataSheet")
 @ns(Namespaces.Nasa_PIandAORSupplementalDataSheet)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/Nasa_PIandAORSupplementalDataSheet-V1.0.xsd")
-@Mapping.from(grantsGovXml, NasaForm)
+@Mapping.for(grantsGovXml, NasaForm)
 model Root {
-  @Mapping.from(grantsGovXml, NasaForm.authorizedRepresentative)
+  @Mapping.from(NasaForm.authorizedRepresentative)
   @name("AuthorizedRepresentativeName")
   authorizedRepresentativeName: AuthorizedRepresentativeName;
 
-  @Mapping.from(grantsGovXml, NasaForm.principalInvestigator)
+  @Mapping.from(NasaForm.principalInvestigator)
   @name("PrincipalInvestigatorName")
   principalInvestigatorName: PrincipalInvestigatorName;
 
@@ -55,11 +55,11 @@ model Root {
 /** The AOR's name and NSPIRES username. */
 @ns(Namespaces.Nasa_PIandAORSupplementalDataSheet)
 model AuthorizedRepresentativeName {
-  @Mapping.from(grantsGovXml, AOR.name)
+  @Mapping.from(AOR.name)
   @name("AORName")
   aorName: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, AOR.nspiresUsername)
+  @Mapping.from(AOR.nspiresUsername)
   @name("UserName")
   userName?: string;
 }
@@ -67,26 +67,29 @@ model AuthorizedRepresentativeName {
 /** The PI's name, and whether they take part as a government or foreign employee. */
 @ns(Namespaces.Nasa_PIandAORSupplementalDataSheet)
 model PrincipalInvestigatorName {
-  @Mapping.from(grantsGovXml, PI.name)
+  @Mapping.from(PI.name)
   @name("PDPIName")
   pdpiName: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, PI.usGovernmentParticipation)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, PI.usGovernmentParticipation>
+  )
   @name("USGovernmentParticipation")
   usGovernmentParticipation: string;
 
-  @Mapping.from(grantsGovXml, PI.federalAgency)
+  @Mapping.from(PI.federalAgency)
   @name("FederalAgency")
   federalAgency?: string;
 
-  @Mapping.from(grantsGovXml, PI.federalAgencyDollar)
-  @Mapping.transform(Transformation.currencyFormat)
+  @Mapping.from(
+    Transform<Transformation.currencyFormat, PI.federalAgencyDollar>
+  )
   @name("FederalAgencyDollar")
   federalAgencyDollar?: string;
 
-  @Mapping.from(grantsGovXml, PI.internationalParticipation)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, PI.internationalParticipation>
+  )
   @name("InternationalParticipation")
   internationalParticipation: string;
 }

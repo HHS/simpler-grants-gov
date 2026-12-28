@@ -50,6 +50,10 @@ jest.mock("src/components/core/UnauthenticatedMessage", () => ({
   UnauthenticatedMessage: () => <div>SHARED SIGNED OUT MESSAGE</div>,
 }));
 
+jest.mock("src/components/core/UnauthorizedMessage", () => ({
+  UnauthorizedMessage: () => <div>UNAUTHORIZED MESSAGE</div>,
+}));
+
 jest.mock("src/app/[locale]/(base)/error/page", () => ({
   __esModule: true,
   default: () => <div>TOP LEVEL ERROR</div>,
@@ -99,25 +103,37 @@ describe("application landing page", () => {
     expect(mockNotFound).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["forbidden", new ForbiddenError("forbidden")],
-    ["server", new InternalServerError("server error")],
-  ])(
-    "still renders the error page for a %s error",
-    async (_label, requestError) => {
-      mockGetApplicationDetails.mockRejectedValue(requestError);
+  it("renders the unauthorized message when the API returns 403", async () => {
+    mockGetApplicationDetails.mockRejectedValue(
+      new ForbiddenError("forbidden"),
+    );
 
-      await renderApplicationPage();
+    await renderApplicationPage();
 
-      expect(screen.getByText("TOP LEVEL ERROR")).toBeInTheDocument();
-      expect(
-        screen.queryByText("SHARED SIGNED OUT MESSAGE"),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText("APPLICATION")).not.toBeInTheDocument();
-      expect(mockNotFound).not.toHaveBeenCalled();
-      expect(mockLoggerError).not.toHaveBeenCalled();
-    },
-  );
+    expect(screen.getByText("UNAUTHORIZED MESSAGE")).toBeInTheDocument();
+    expect(screen.queryByText("TOP LEVEL ERROR")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("SHARED SIGNED OUT MESSAGE"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("APPLICATION")).not.toBeInTheDocument();
+    expect(mockNotFound).not.toHaveBeenCalled();
+  });
+
+  it("still renders the error page for a server error", async () => {
+    mockGetApplicationDetails.mockRejectedValue(
+      new InternalServerError("server error"),
+    );
+
+    await renderApplicationPage();
+
+    expect(screen.getByText("TOP LEVEL ERROR")).toBeInTheDocument();
+    expect(
+      screen.queryByText("SHARED SIGNED OUT MESSAGE"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("APPLICATION")).not.toBeInTheDocument();
+    expect(mockNotFound).not.toHaveBeenCalled();
+    expect(mockLoggerError).not.toHaveBeenCalled();
+  });
 
   it("renders the error page and logs when the application details response cannot be processed", async () => {
     mockGetApplicationDetails.mockResolvedValue({ status_code: 200, data: {} });

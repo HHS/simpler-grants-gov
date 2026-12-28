@@ -198,7 +198,9 @@ def _get_request_context_info(request: flask.Request) -> dict:
         "request.internal_id": internal_request_id,
     }
 
+    # Sent by the frontend so API logs and events can be matched to the user's session
     correlation_id = request.headers.get("X-Correlation-Id")
+    flask.g.correlation_id = correlation_id
     if correlation_id is not None:
         data["request.correlation_id"] = correlation_id
 

@@ -16,19 +16,22 @@ import {
 } from "@playwright/test";
 import {
   RR_PERSONAL_DATA_CO_DIRECTORS,
-  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/rr-personal-data-data";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { chooseFormsForSubmission } from "tests/e2e/utils/forms/choose-forms-for-submission-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
-import { loadOpportunityConfig } from "tests/e2e/utils/submission/load-opportunity-config";
+import { loadPrefillOpportunityConfig } from "tests/e2e/utils/submission/load-opportunity-config";
 import type { FilledFormEntry } from "tests/e2e/utils/submission/opportunity-print-view.types";
 import {
   buildHappyPathTestData,
@@ -41,26 +44,34 @@ import {
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
 
+test.use(FORM_SPEC_TIMEOUTS);
+
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
 
 // Only the opportunity number is declared here.
 // All opportunity/form details are resolved from form specific fixtures.
-const OPPORTUNITY_NUMBER =
-  RR_PERSONAL_DATA_GENERATED_OPPORTUNITY_DATA.opportunityNumber;
-const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
+// Fill the SF-424 (R&R) first, which prefills the PD/PI's name
+const opportunityConfig = loadPrefillOpportunityConfig(
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA.opportunityNumber,
+  RR_PERSONAL_DATA_PREFILL_OPPORTUNITY_DATA.formKey,
+);
 
 const applicantScenarios = [
   {
-    testName: `Complete the Research & Related Personal Data (Generated) Form Submission and Print View workflow for an Organization user`,
+    testName: `Complete the Research & Related Personal Data (Generated) Form, prefilled from the SF-424 (R&R), Submission and Print View workflow for an Organization user`,
     orgLabel: testOrgLabel,
   },
   {
-    testName: `Complete the Research & Related Personal Data (Generated) Form Submission and Print View workflow for an Individual user`,
+    testName: `Complete the Research & Related Personal Data (Generated) Form, prefilled from the SF-424 (R&R), Submission and Print View workflow for an Individual user`,
     orgLabel: undefined,
   },
 ] as const;
+
+// Wait up to 90 seconds for the cover sheet's save. Saving a prefill source
+// pre-populates every form that prefills from it.
+const COVER_SHEET_SAVE_TIMEOUT = 90_000;
 
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
 test.beforeEach(({ page: _ }, testInfo) => {
@@ -75,7 +86,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000); // 5-min timeout
+      test.setTimeout(600_000); // 10-min timeout
 
       const isMobile = testInfo.project.name.match(/[Mm]obile/);
       const baseSuffix = Date.now();
@@ -98,7 +109,15 @@ for (const { testName, orgLabel } of applicantScenarios) {
         await fillForm(testInfo, page, form.formConfig, testData, false);
 
         // --- Verify save succeeded while still on the form page ---
-        await verifyFormStatusAfterSave(page, "complete");
+        // Wait longer for the cover sheet, which is the first form.
+        await verifyFormStatusAfterSave(
+          page,
+          "complete",
+          undefined,
+          undefined,
+          index === 0 ? COVER_SHEET_SAVE_TIMEOUT : undefined,
+        );
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // --- Capture the form URL ---
         const formUrl = page.url();
@@ -114,12 +133,13 @@ for (const { testName, orgLabel } of applicantScenarios) {
         // --- Store form data and print URL for later validation ---
         filledForms.push({
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,
           userEnteredFieldTestIds: form.userEnteredFieldTestIds,
           expectedSectionHeading:
+            form.expectedSectionHeading ??
             /Project Director\/Principal Investigator and Co-Project Director/,
         });
       }
@@ -127,6 +147,12 @@ for (const { testName, orgLabel } of applicantScenarios) {
       // --- Return to application landing page before submitting ---
       await page.goto(applicationUrl);
       await page.waitForLoadState("domcontentloaded");
+
+      // --- Answer "Submit with application?" for each optional form ---
+      await chooseFormsForSubmission(
+        page,
+        filledForms.map(({ formConfig }) => formConfig.formName),
+      );
 
       // --- Submit Application ---
       await submitApplicationAndVerify(page, "success");

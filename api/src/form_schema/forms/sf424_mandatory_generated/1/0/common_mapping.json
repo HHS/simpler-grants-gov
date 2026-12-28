@@ -1,0 +1,40 @@
+{
+  "root": {
+    "applicant": {
+      "organization": {
+        "name": {
+          "$get": "applicant.organization.name"
+        }
+      }
+    },
+    "project": {
+      "title": {
+        "$get": "project.title"
+      }
+    },
+    "contacts": {
+      "authorized_representative": {
+        "name": {
+          "prefix": {
+            "$get": "contacts.authorized_representative.name.prefix"
+          },
+          "first_name": {
+            "$get": "contacts.authorized_representative.name.first_name"
+          },
+          "middle_name": {
+            "$get": "contacts.authorized_representative.name.middle_name"
+          },
+          "last_name": {
+            "$get": "contacts.authorized_representative.name.last_name"
+          },
+          "suffix": {
+            "$get": "contacts.authorized_representative.name.suffix"
+          }
+        },
+        "title": {
+          "$get": "contacts.authorized_representative.title"
+        }
+      }
+    }
+  }
+}

@@ -209,8 +209,8 @@ export interface FormDiff {
   /** The plan's `slug`. Its `spec_id` names the compiled form. */
   slug: string;
   /**
-   * The XML format the form is checked in. Defaults to `xml-transform`; a form whose XSD wraps
-   * fields in elements with no field of their own needs `xml-mapping`, which can write them.
+   * The XML format the form is checked in. Defaults to `xml-mapping`, the only format
+   * `form-library-xml` writes.
    */
   xml?: XmlFormat;
   /** Labels and help the form takes from its questions rather than from the DAT. */

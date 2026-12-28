@@ -53,6 +53,10 @@ model CD511Layout {
   @UI.label("1. Applicant Information")
   award: {
     organizationName: CD511.organizationName;
+
+    @UI.omit
+    coverSheetHasOrgName: CD511.coverSheetHasOrgName;
+
     awardNumber: CD511.awardNumber;
     projectName: CD511.projectName;
   };
@@ -60,7 +64,11 @@ model CD511Layout {
   @UI.label("2. Contact Person")
   @UI.field(CD511.signer)
   signer: {
-    @UI.flatten name: Questions.Certifications.Signer.name;
+    @UI.flatten
+    @UI.field(Questions.Certifications.Signer.name)
+    name: CommonModel.PrefillHelp.Editable.SignerNameLayout;
+
+    @doc(Help.AuthorizedRepresentative.title)
     title: Questions.Certifications.Signer.title;
   };
 

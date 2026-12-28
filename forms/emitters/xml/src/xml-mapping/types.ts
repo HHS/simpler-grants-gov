@@ -1,8 +1,6 @@
-import type { Model, ModelProperty, Program, Type } from "@typespec/compiler";
+import type { Model, Program, Type } from "@typespec/compiler";
 
 import { stateKeys } from "../lib.js";
-import type { Value } from "../runtime/format.js";
-import { propTransform } from "../simpler-forms.js";
 
 /** Whether a type is a list, and the model it contains, directly or as each item. */
 export interface TypeShape {
@@ -46,28 +44,4 @@ export function isAttachment(
   return (
     type?.kind === "Scalar" && program.stateSet(stateKeys.attachment).has(type)
   );
-}
-
-/**
- * Return the mapping value for an element that writes one value from `field`: an
- * `$attachment`, a `$transform` from `@Mapping.transform`, or the field as is. Pass the item
- * type as `type` for a list of values.
- */
-export function valueElement(
-  program: Program,
-  prop: ModelProperty,
-  field: string,
-  type = prop.type,
-): Value {
-  if (isAttachment(program, type)) return { $attachment: field };
-  const { name: transform, params } = propTransform(program, prop) ?? {};
-  return transform
-    ? {
-        $transform: {
-          name: transform,
-          value: { $field: field },
-          ...(params ? { params } : {}),
-        },
-      }
-    : { $field: field };
 }

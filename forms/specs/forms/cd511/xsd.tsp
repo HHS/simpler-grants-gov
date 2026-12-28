@@ -27,33 +27,33 @@ enum Namespaces {
 @name("CD511")
 @ns(Namespaces.CD511)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/CD511-V1.1.xsd")
-@Mapping.from(grantsGovXml, CD511)
+@Mapping.for(grantsGovXml, CD511)
 model Root {
-  @Mapping.from(grantsGovXml, CD511.organizationName)
+  @Mapping.from(CD511.organizationName)
   @name("OrganizationName")
   organizationName: string;
 
-  @Mapping.from(grantsGovXml, CD511.awardNumber)
+  @Mapping.from(CD511.awardNumber)
   @name("AwardNumber")
   awardNumber?: string;
 
-  @Mapping.from(grantsGovXml, CD511.projectName)
+  @Mapping.from(CD511.projectName)
   @name("ProjectName")
   projectName?: string;
 
-  @Mapping.from(grantsGovXml, Signer.name)
+  @Mapping.from(Path<[CD511.signer, Signer.name]>)
   @name("ContactName")
   contactName?: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, Signer.title)
+  @Mapping.from(Path<[CD511.signer, Signer.title]>)
   @name("Title")
   title: string;
 
-  @Mapping.from(grantsGovXml, Signer.signature)
+  @Mapping.from(Path<[CD511.signer, Signer.signature]>)
   @name("Signature")
   signature: string;
 
-  @Mapping.from(grantsGovXml, Signer.dateSigned)
+  @Mapping.from(Path<[CD511.signer, Signer.dateSigned]>)
   @name("SubmittedDate")
   submittedDate: plainDate;
 

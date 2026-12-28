@@ -3,6 +3,7 @@ import {
   conditionalStar,
   emailMinLength,
   FREE_TEXT_HELP,
+  PREFILLED_HELP,
   SHARED_HELP,
   standardLabel,
 } from "./common.ts";
@@ -13,8 +14,20 @@ const KEY_CONTACT_HELP: Recorded = {
     "The form uses the help text of SGG's existing Key Contacts form, which is shorter than the DAT's. For Project Role it also leaves out “Additional contacts are optional.”",
 };
 
+const COVER_SHEET_FLAG: Recorded = {
+  category: "intentional",
+  reason:
+    "Prefill sets this hidden field to true when the SF-424 cover sheet has an organization name, which makes Applicant Organization Name read-only. The XML leaves it out.",
+};
+
 /** Every help text that differs from the DAT, pinned word for word. */
 const help: Record<string, Pinned> = {
+  "5": {
+    ...PREFILLED_HELP,
+    plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
+    source:
+      "Enter the legal name of the applicant that will undertake the assistance activity. This field is required.",
+  },
   // key_contacts[].project_role
   "7-01": {
     ...KEY_CONTACT_HELP,
@@ -133,4 +146,10 @@ export const DIFF: FormDiff = {
     outOfOrder: { "7-08": ROLE_FIRST, "7-09": ROLE_FIRST },
   },
   xsd: { differingRules: emailMinLength(["RoleOnProject/ContactEmail"]) },
+  jsonSchema: {
+    absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+  },
+  xmlMappingVsJsonSchema: {
+    absentFromPlan: { cover_sheet_has_org_name: COVER_SHEET_FLAG },
+  },
 };

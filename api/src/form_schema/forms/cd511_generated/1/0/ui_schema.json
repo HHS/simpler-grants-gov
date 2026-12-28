@@ -39,7 +39,16 @@
         {
           "type": "Control",
           "scope": "#/properties/organization_name",
-          "label": "Name of Applicant"
+          "label": "Name of Applicant",
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
@@ -60,32 +69,104 @@
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/prefix",
-          "label": "Prefix"
+          "label": "Prefix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the prefix."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/first_name",
-          "label": "First Name"
+          "label": "First Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the first name."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/middle_name",
-          "label": "Middle Name"
+          "label": "Middle Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the middle name."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/last_name",
-          "label": "Last Name"
+          "label": "Last Name",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the last name."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/name/properties/suffix",
-          "label": "Suffix"
+          "label": "Suffix",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the suffix."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         },
         {
           "type": "Control",
           "scope": "#/properties/signer/properties/title",
-          "label": "Title"
+          "label": "Title",
+          "options": {
+            "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the position title."
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_org_name",
+              "schema": {
+                "const": true
+              }
+            }
+          }
         }
       ],
       "label": "2. Contact Person"

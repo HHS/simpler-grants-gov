@@ -4,6 +4,12 @@ from ..harness.form_diff import FormDiff
 
 DIFF = FormDiff(
     module="key_contacts_generated",
+    unmapped_fields={
+        "cover_sheet_has_org_name": (
+            "A hidden flag that the API sets to make Applicant Organization Name read-only. It "
+            "isn't an answer, so the XML doesn't submit it."
+        ),
+    },
     differing_rules={
         "RoleOnProject.ContactEmail/minLength": (
             "Intentional: the form omits minLength because `format: email` already rejects an "

@@ -15,7 +15,7 @@ export type XmlFormat = "xml-transform" | "xml-mapping";
  */
 export function xmlFields(
   specId: string,
-  format: XmlFormat = "xml-transform",
+  format: XmlFormat = "xml-mapping",
 ): XmlTransformFields | undefined {
   if (format === "xml-mapping") {
     const mapping = loadXmlMapping(specId);

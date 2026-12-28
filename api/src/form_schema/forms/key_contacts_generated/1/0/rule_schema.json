@@ -1,0 +1,24 @@
+{
+  "applicant_organization_name": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.applicant.organization.name"
+      },
+      "order": 2,
+      "when": {
+        "$get": "cover_sheet_has_org_name"
+      }
+    }
+  },
+  "cover_sheet_has_org_name": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$exists": {
+          "$get": "common.applicant.organization.name"
+        }
+      }
+    }
+  }
+}

@@ -72,21 +72,25 @@ model SF424IndividualCitizenship {
   isUsCitizen: Questions.Types.YesNo;
 
   /** Select the country. This field is required if the applicant is not a U.S. citizen. */
-  @UI.enabledWhen(SF424IndividualCitizenship.isUsCitizen, false)
-  @Validation.requiredWhen(SF424IndividualCitizenship.isUsCitizen, false)
+  @UI.enabled(When<Is<SF424IndividualCitizenship.isUsCitizen, "eq", false>>)
+  @Validation.required(
+    When<Is<SF424IndividualCitizenship.isUsCitizen, "eq", false>>
+  )
   country?: Questions.Types.CountryCode;
 
   /** Enter the Alien Registration Number. */
   @UI.label("Alien Registration Number")
-  @UI.enabledWhen(SF424IndividualCitizenship.isUsCitizen, false)
+  @UI.enabled(When<Is<SF424IndividualCitizenship.isUsCitizen, "eq", false>>)
   @minLength(1)
   @maxLength(14)
   alienRegistrationNumber?: string;
 
   /** Enter the start date of the most recent residency in the U.S. This field is required if the applicant is not a U.S. citizen. */
   @UI.label("Residency Start Date")
-  @UI.enabledWhen(SF424IndividualCitizenship.isUsCitizen, false)
-  @Validation.requiredWhen(SF424IndividualCitizenship.isUsCitizen, false)
+  @UI.enabled(When<Is<SF424IndividualCitizenship.isUsCitizen, "eq", false>>)
+  @Validation.required(
+    When<Is<SF424IndividualCitizenship.isUsCitizen, "eq", false>>
+  )
   residencyStartDate?: plainDate;
 }
 

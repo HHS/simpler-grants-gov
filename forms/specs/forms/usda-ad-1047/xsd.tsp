@@ -28,29 +28,29 @@ enum Namespaces {
 @name("AD_1047")
 @ns(Namespaces.AD_1047)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/AD_1047-V1.0.xsd")
-@Mapping.from(grantsGovXml, AD1047)
+@Mapping.for(grantsGovXml, AD1047)
 model Root {
-  @Mapping.from(grantsGovXml, AD1047.organizationName)
+  @Mapping.from(AD1047.organizationName)
   @name("OrganizationName")
   organizationName: string;
 
-  @Mapping.from(grantsGovXml, AD1047.projectName)
+  @Mapping.from(AD1047.projectName)
   @name("ProjectName")
   projectName: string;
 
-  @Mapping.from(grantsGovXml, Signer.name)
+  @Mapping.from(Path<[AD1047.signer, Signer.name]>)
   @name("AuthorizedRepresentative")
   authorizedRepresentative: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, Signer.title)
+  @Mapping.from(Path<[AD1047.signer, Signer.title]>)
   @name("Title")
   title: string;
 
-  @Mapping.from(grantsGovXml, Signer.signature)
+  @Mapping.from(Path<[AD1047.signer, Signer.signature]>)
   @name("AORSignature")
   aorSignature: string;
 
-  @Mapping.from(grantsGovXml, Signer.dateSigned)
+  @Mapping.from(Path<[AD1047.signer, Signer.dateSigned]>)
   @name("DateSigned")
   dateSigned: plainDate;
 

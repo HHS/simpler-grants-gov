@@ -53,7 +53,7 @@
               "xml_path": "ProjectDirector/Name/PrefixName",
               "dat_field": "01-01",
               "pre_populated": "SF-424 (R&R) block 14-1 in Grants.gov; manual entry in SGG",
-              "help_text": "Enter the prefix.",
+              "help_text": "Pre-populated from the Application cover sheet. The PD/PI's prefix.",
               "constraints": "minLength 1, maxLength 10"
             },
             {
@@ -67,7 +67,7 @@
               "xml_path": "ProjectDirector/Name/FirstName",
               "dat_field": "01-02",
               "pre_populated": "SF-424 (R&R) block 14-2 in Grants.gov; manual entry in SGG",
-              "help_text": "Enter the first name.",
+              "help_text": "Pre-populated from the Application cover sheet. The PD/PI's first name.",
               "constraints": "minLength 1, maxLength 35"
             },
             {
@@ -81,7 +81,7 @@
               "xml_path": "ProjectDirector/Name/MiddleName",
               "dat_field": "01-03",
               "pre_populated": "SF-424 (R&R) block 14-3 in Grants.gov; manual entry in SGG",
-              "help_text": "Enter the middle name.",
+              "help_text": "Pre-populated from the Application cover sheet. The PD/PI's middle name.",
               "constraints": "minLength 1, maxLength 25"
             },
             {
@@ -95,7 +95,7 @@
               "xml_path": "ProjectDirector/Name/LastName",
               "dat_field": "01-04",
               "pre_populated": "SF-424 (R&R) block 14-4 in Grants.gov; manual entry in SGG",
-              "help_text": "Enter the last name.",
+              "help_text": "Pre-populated from the Application cover sheet. The PD/PI's last name.",
               "constraints": "minLength 1, maxLength 60"
             },
             {
@@ -109,7 +109,7 @@
               "xml_path": "ProjectDirector/Name/SuffixName",
               "dat_field": "01-05",
               "pre_populated": "SF-424 (R&R) block 14-5 in Grants.gov; manual entry in SGG",
-              "help_text": "Enter the suffix.",
+              "help_text": "Pre-populated from the Application cover sheet. The PD/PI's suffix.",
               "constraints": "minLength 1, maxLength 10"
             },
             {

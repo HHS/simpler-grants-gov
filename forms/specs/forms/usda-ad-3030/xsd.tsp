@@ -28,39 +28,41 @@ enum Namespaces {
 @name("AD_3030_2_0")
 @ns(Namespaces.AD_3030_2_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/AD_3030_2_0-V2.0.xsd")
-@Mapping.from(grantsGovXml, AD3030)
+@Mapping.for(grantsGovXml, AD3030)
 model Root {
-  @Mapping.from(grantsGovXml, AD3030.organizationName)
+  @Mapping.from(AD3030.organizationName)
   @name("ApplicantName")
   applicantName: string;
 
-  @Mapping.from(grantsGovXml, AD3030.applicantAddress)
+  @Mapping.from(AD3030.applicantAddress)
   @name("ApplicantAddress")
   applicantAddress: string;
 
-  @Mapping.from(grantsGovXml, AD3030.taxIdNumber)
+  @Mapping.from(AD3030.taxIdNumber)
   @name("TaxIDNumber")
   taxIdNumber: string;
 
-  @Mapping.from(grantsGovXml, AD3030.applicantFelony)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, AD3030.applicantFelony>
+  )
   @name("ApplicantFelony")
   applicantFelony: string;
 
-  @Mapping.from(grantsGovXml, AD3030.unpaidFederalTax)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, AD3030.unpaidFederalTax>
+  )
   @name("UnpaidFederalTax")
   unpaidFederalTax: string;
 
-  @Mapping.from(grantsGovXml, Signer.signature)
+  @Mapping.from(Path<[AD3030.signer, Signer.signature]>)
   @name("AORSignature")
   aorSignature: string;
 
-  @Mapping.from(grantsGovXml, Signer.title)
+  @Mapping.from(Path<[AD3030.signer, Signer.title]>)
   @name("Title")
   title: string;
 
-  @Mapping.from(grantsGovXml, Signer.dateSigned)
+  @Mapping.from(Path<[AD3030.signer, Signer.dateSigned]>)
   @name("DateSigned")
   dateSigned: plainDate;
 

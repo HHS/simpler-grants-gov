@@ -58,15 +58,13 @@ namespace AddressParts {
 @Meta.question(#{ id: "types/address" })
 @Meta.tag(Catalogue.Tag.address)
 @UI.label("Address")
-@Validation.requiredPathWhen(
-  "state",
-  "country",
-  Questions.Types.CountryCode.USA
+@Validation.required(
+  Address.state,
+  When<Is<Address.country, "eq", Questions.Types.CountryCode.USA>>
 )
-@Validation.requiredPathWhen(
-  "zipCode",
-  "country",
-  Questions.Types.CountryCode.USA
+@Validation.required(
+  Address.zipCode,
+  When<Is<Address.country, "eq", Questions.Types.CountryCode.USA>>
 )
 model Address {
   /** Enter the first line of the street address. */
@@ -87,16 +85,22 @@ model Address {
 
   /** Select the state. This field is required if the country is the United States. */
   @UI.label("State")
-  @UI.enabledWhen(
-    Address.country,
-    Questions.Types.CountryCode.USA,
-    #{ whileUnanswered: true }
+  @UI.enabled(
+    When<Or<[
+      Not<Answered<Address.country>>,
+      Is<Address.country, "eq", Questions.Types.CountryCode.USA>
+    ]>>
   )
   state?: Questions.Types.StateCode;
 
   /** Enter the province. */
   @UI.label("Province")
-  @UI.hiddenWhen(Address.country, Questions.Types.CountryCode.USA)
+  @UI.visible(
+    When<And<[
+      Answered<Address.country>,
+      Not<Is<Address.country, "eq", Questions.Types.CountryCode.USA>>
+    ]>>
+  )
   province?: Questions.Types.AddressParts.Province;
 
   /** Select the country. */
@@ -113,11 +117,10 @@ model Address {
 @UI.label("Address")
 model AddressZipPlusFour is Questions.Types.Address;
 
-@@Validation.constraintsWhen(
+@@Validation.constraints(
   AddressZipPlusFour.zipCode,
-  AddressZipPlusFour.country,
-  Questions.Types.CountryCode.USA,
-  #{ minLength: 9 }
+  #{ minLength: 9 },
+  When<Is<AddressZipPlusFour.country, "eq", Questions.Types.CountryCode.USA>>
 );
 
 @@doc(

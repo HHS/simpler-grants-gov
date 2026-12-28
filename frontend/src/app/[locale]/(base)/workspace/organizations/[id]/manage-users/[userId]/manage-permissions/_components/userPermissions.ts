@@ -9,20 +9,12 @@ import {
   OrganizationUserRoles,
 } from "src/types/organizationTypes";
 import { BaseRoleLogContext, findBaseRole } from "src/utils/roleUtils";
+import { formatFullName } from "src/utils/userNameUtils";
 
 import {
   ManagedUserPermissions,
   PermissionFormValues,
-} from "./mockPermissionsData";
-
-type LoadedPermissions = Pick<
-  ManagedUserPermissions,
-  | "baseRoleId"
-  | "roleName"
-  | "isExternal"
-  | "accessScope"
-  | "selectedApplicationIds"
->;
+} from "./PermissionsTypes";
 
 export type UpdateUserPermissionsRequest = {
   role_ids: string[];
@@ -31,20 +23,28 @@ export type UpdateUserPermissionsRequest = {
 };
 
 // Maps the user roles response to the values the permissions page shows.
+// The name falls back to the user's email when they have no profile.
 // View or Modify granted organization-wide mean access to all applications;
 // otherwise access is limited to the applications the user holds individual
 // roles on. Submit is ignored here because it is held organization-wide in
 // both cases.
 export const toManagedUserPermissions = (
-  { roles, individual_application_roles, is_external }: OrganizationUserRoles,
+  {
+    user,
+    roles,
+    individual_application_roles,
+    is_external,
+  }: OrganizationUserRoles,
   logContext: BaseRoleLogContext,
-): LoadedPermissions => {
+): ManagedUserPermissions => {
   const baseRole = findBaseRole(roles, logContext);
   const hasOrganizationWideAccess = roles.some(({ role_id }) =>
     APPLICATION_ACCESS_ROLE_IDS.includes(role_id),
   );
 
   return {
+    // formatFullName returns a space for a missing profile, so check it first
+    name: (user.profile && formatFullName(user.profile)) || user.email || "",
     baseRoleId: baseRole?.role_id ?? "",
     roleName: baseRole?.role_name ?? "",
     isExternal: is_external,

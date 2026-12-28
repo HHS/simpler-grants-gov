@@ -1,6 +1,6 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
-import { FORWARD_POPULATED } from "./attestation.ts";
-import { SHARED_HELP } from "./common.ts";
+import { coverSheetFlag } from "./attestation.ts";
+import { PREFILLED_HELP, SHARED_HELP } from "./common.ts";
 
 /** A DAT label in parentheses, as the paper form prints it under a blank. */
 const PARENTHESES: Recorded = {
@@ -27,8 +27,8 @@ export const DIFF: FormDiff = {
     },
     differingHelp: {
       "01-1": {
-        ...FORWARD_POPULATED,
-        plan: "Enter the legal name of the organization.",
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
         source: "This is the Applicant Information Legal Name from the SF-424.",
       },
       "03-0": {
@@ -43,4 +43,5 @@ export const DIFF: FormDiff = {
       },
     },
   },
+  ...coverSheetFlag,
 };
