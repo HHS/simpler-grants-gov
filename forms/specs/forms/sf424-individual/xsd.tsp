@@ -42,103 +42,191 @@ enum Namespaces {
 @name("SF424_Individual_2_0")
 @ns(Namespaces.SF424_Individual_2_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/SF424_Individual_2_0-V2.0.xsd")
-@Mapping.from(grantsGovXml, SF424Individual)
+@Mapping.for(grantsGovXml, SF424Individual)
 model Root {
-  @Mapping.from(grantsGovXml, Opportunity.agencyName)
+  @Mapping.from(Path<[SF424Individual.opportunity, Opportunity.agencyName]>)
   @name("FederalAgency")
   federalAgency: string;
 
-  @Mapping.from(grantsGovXml, AssistanceListing.number)
+  @Mapping.from(
+    Path<[
+      SF424Individual.opportunity,
+      Opportunity.assistanceListing,
+      AssistanceListing.number
+    ]>
+  )
   @name("CFDANumber")
   cfdaNumber?: string;
 
-  @Mapping.from(grantsGovXml, AssistanceListing.title)
+  @Mapping.from(
+    Path<[
+      SF424Individual.opportunity,
+      Opportunity.assistanceListing,
+      AssistanceListing.title
+    ]>
+  )
   @name("CFDATitle")
   cfdaTitle?: string;
 
-  @Mapping.from(grantsGovXml, Application.dateReceived)
+  @Mapping.from(Path<[SF424Individual.application, Application.dateReceived]>)
   @name("Date_Received")
   dateReceived: plainDate;
 
-  @Mapping.from(grantsGovXml, Opportunity.number)
+  @Mapping.from(Path<[SF424Individual.opportunity, Opportunity.number]>)
   @name("OpportunityID")
   opportunityId: string;
 
-  @Mapping.from(grantsGovXml, Opportunity.title)
+  @Mapping.from(Path<[SF424Individual.opportunity, Opportunity.title]>)
   @name("OpportunityTitle")
   opportunityTitle: string;
 
-  @Mapping.from(grantsGovXml, PointOfContact.name)
+  @Mapping.from(
+    Path<[
+      SF424Individual.contacts,
+      Forms.SF424Individual.SF424IndividualContacts.pointOfContact,
+      PointOfContact.name
+    ]>
+  )
   @name("AuthorizedRepresentativeName")
   name: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, PointOfContact.fax)
+  @Mapping.from(
+    Path<[
+      SF424Individual.contacts,
+      Forms.SF424Individual.SF424IndividualContacts.pointOfContact,
+      PointOfContact.fax
+    ]>
+  )
   @name("AuthorizedRepresentativeFax")
   fax?: string;
 
-  @Mapping.from(grantsGovXml, PointOfContact.email)
+  @Mapping.from(
+    Path<[
+      SF424Individual.contacts,
+      Forms.SF424Individual.SF424IndividualContacts.pointOfContact,
+      PointOfContact.email
+    ]>
+  )
   @name("AuthorizedRepresentativeEmail")
   email: string;
 
-  @Mapping.from(grantsGovXml, PointOfContact.phone)
+  @Mapping.from(
+    Path<[
+      SF424Individual.contacts,
+      Forms.SF424Individual.SF424IndividualContacts.pointOfContact,
+      PointOfContact.phone
+    ]>
+  )
   @name("AuthorizedRepresentativePhoneNumber")
   phone: string;
 
-  @Mapping.from(grantsGovXml, PointOfContact.eveningPhone)
+  @Mapping.from(
+    Path<[
+      SF424Individual.contacts,
+      Forms.SF424Individual.SF424IndividualContacts.pointOfContact,
+      PointOfContact.eveningPhone
+    ]>
+  )
   @name("EveningPhone")
   eveningPhone?: string;
 
-  @Mapping.from(grantsGovXml, PointOfContact.address)
+  @Mapping.from(
+    Path<[
+      SF424Individual.contacts,
+      Forms.SF424Individual.SF424IndividualContacts.pointOfContact,
+      PointOfContact.address
+    ]>
+  )
   @name("AuthorizedRepresentativeAddress")
   address: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, Citizenship.isUsCitizen)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<
+      Transformation.booleanToYesNo,
+      Path<[
+        SF424Individual.applicant,
+        Applicant.person,
+        Forms.SF424Individual.SF424IndividualPerson.citizenship,
+        Citizenship.isUsCitizen
+      ]>
+    >
+  )
   @name("citizenship")
   citizenship: string;
 
-  @Mapping.from(grantsGovXml, Citizenship.alienRegistrationNumber)
+  @Mapping.from(
+    Path<[
+      SF424Individual.applicant,
+      Applicant.person,
+      Forms.SF424Individual.SF424IndividualPerson.citizenship,
+      Citizenship.alienRegistrationNumber
+    ]>
+  )
   @name("AlienRegistrationNumber")
   alienNumber?: string;
 
-  @Mapping.from(grantsGovXml, Citizenship.country)
+  @Mapping.from(
+    Path<[
+      SF424Individual.applicant,
+      Applicant.person,
+      Forms.SF424Individual.SF424IndividualPerson.citizenship,
+      Citizenship.country
+    ]>
+  )
   @name("CountryofOrigin")
   country?: string;
 
-  @Mapping.from(grantsGovXml, Citizenship.residencyStartDate)
+  @Mapping.from(
+    Path<[
+      SF424Individual.applicant,
+      Applicant.person,
+      Forms.SF424Individual.SF424IndividualPerson.citizenship,
+      Citizenship.residencyStartDate
+    ]>
+  )
   @name("VisitDate")
   visitDate?: plainDate;
 
-  @Mapping.from(grantsGovXml, Applicant.congressionalDistrict)
+  @Mapping.from(
+    Path<[SF424Individual.applicant, Applicant.congressionalDistrict]>
+  )
   @name("CongressionalDistrictApplicant")
   district: string;
 
-  @Mapping.from(grantsGovXml, Project.title)
+  @Mapping.from(Path<[SF424Individual.project, Project.title]>)
   @name("ProjectTitle")
   title: string;
 
-  @Mapping.from(grantsGovXml, Project.description)
+  @Mapping.from(Path<[SF424Individual.project, Project.description]>)
   @name("ProjectDescription")
   description: string;
 
-  @Mapping.from(grantsGovXml, Timeline.startDate)
+  @Mapping.from(
+    Path<[SF424Individual.project, Project.timeline, Timeline.startDate]>
+  )
   @name("FundingPeriodStartDate")
   startDate: plainDate;
 
-  @Mapping.from(grantsGovXml, Timeline.endDate)
+  @Mapping.from(
+    Path<[SF424Individual.project, Project.timeline, Timeline.endDate]>
+  )
   @name("FundingPeriodEndDate")
   endDate: plainDate;
 
-  @Mapping.from(grantsGovXml, Certification.agree)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<
+      Transformation.booleanToYesNo,
+      Path<[SF424Individual.certification, Certification.agree]>
+    >
+  )
   @name("ApplicationCertification")
   agree: string;
 
-  @Mapping.from(grantsGovXml, Certification.signature)
+  @Mapping.from(Path<[SF424Individual.certification, Certification.signature]>)
   @name("AORSignature")
   signature: string;
 
-  @Mapping.from(grantsGovXml, Certification.dateSigned)
+  @Mapping.from(Path<[SF424Individual.certification, Certification.dateSigned]>)
   @name("AORDate")
   dateSigned: plainDate;
 

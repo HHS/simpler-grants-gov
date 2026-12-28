@@ -8,6 +8,9 @@ namespace Mappings;
 
 /** Each member is one mapping, written by the emitter `tspconfig.yaml` configures with it. */
 enum Target {
-  /** The XML Grants.gov's XSDs describe, written by `form-library-xml` as XML transform rules. */
+  /** The Grants.gov XML, written by `form-library-xml` as the XML mapping. */
   grantsGovXml,
+
+  /** The common model that other forms copy answers from, written by `simpler-forms-sgg`. */
+  commonModel,
 }

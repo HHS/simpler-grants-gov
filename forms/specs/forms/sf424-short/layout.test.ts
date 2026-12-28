@@ -58,12 +58,11 @@ function pointOfContactStates(
 ) {
   const { rule } = node;
   const result = rule && holds(rule.condition, data);
-  if (rule?.effect === "HIDE" && result) return found;
-  if (rule?.effect === "SHOW" && !result) {
-    if (node.scope?.startsWith(POINT_OF_CONTACT))
-      found.set(node.scope.slice(POINT_OF_CONTACT.length), "hidden");
-    return found;
-  }
+  if (
+    (rule?.effect === "HIDE" && result) ||
+    (rule?.effect === "SHOW" && !result)
+  )
+    return hide(node, found);
   if (rule?.effect === "ENABLE") enabled = !!result;
   if (rule?.effect === "DISABLE") enabled = !result;
   if (node.type === "Control" && node.scope?.startsWith(POINT_OF_CONTACT))
@@ -73,6 +72,14 @@ function pointOfContactStates(
     );
   for (const child of node.elements ?? [])
     pointOfContactStates(child, data, enabled, found);
+  return found;
+}
+
+/** Record `node` and every item 8 control under it as "hidden". */
+function hide(node: UiNode, found: Map<string, string>) {
+  if (node.scope?.startsWith(POINT_OF_CONTACT))
+    found.set(node.scope.slice(POINT_OF_CONTACT.length), "hidden");
+  for (const child of node.elements ?? []) hide(child, found);
   return found;
 }
 

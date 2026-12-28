@@ -1,0 +1,22 @@
+{
+  "authorized_representative": {
+    "name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.authorized_representative.name"
+        }
+      }
+    }
+  },
+  "principal_investigator": {
+    "name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.name"
+        }
+      }
+    }
+  }
+}

@@ -10787,7 +10787,7 @@ components:
         role_name:
           type: string
           description: Role name
-          example: Organization Member
+          example: Collaborator
         privileges:
           type: array
           description: List of privileges for this role

@@ -12,6 +12,14 @@ namespace Questions.Projects;
 @maxLength(200)
 scalar ProjectTitle extends string;
 
+// `globLib:ProjectNameDataType`
+/** Enter the name of the project. */
+@Meta.question(#{ id: "project/name" })
+@UI.label("Project Name")
+@minLength(1)
+@maxLength(60)
+scalar ProjectName extends string;
+
 /** Enter a brief description of the project. */
 @Meta.question(#{ id: "project/description" })
 @UI.label("Project Description")

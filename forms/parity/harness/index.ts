@@ -370,7 +370,7 @@ export interface FormPairs {
 
 /** Which of a form's emitted files to check. */
 export interface CheckOptions {
-  /** The format the XML mapping is read in. Defaults to the record's, then `xml-transform`. */
+  /** The format the XML mapping is read in. Defaults to the record's, then `xml-mapping`. */
   xml?: XmlFormat;
 }
 

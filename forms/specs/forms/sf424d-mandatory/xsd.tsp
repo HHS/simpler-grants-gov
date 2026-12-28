@@ -25,17 +25,17 @@ enum Namespaces {
 @name("Assurances")
 @ns(Namespaces.Mandatory_SF424D)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/Mandatory_SF424D-V1.1.xsd")
-@Mapping.from(grantsGovXml, SF424DMandatory)
+@Mapping.for(grantsGovXml, SF424DMandatory)
 model Root {
-  @Mapping.from(grantsGovXml, SF424DMandatory.signer)
+  @Mapping.from(SF424DMandatory.signer)
   @name("AuthorizedRepresentative")
   authorizedRepresentative?: AuthorizedRepresentative;
 
-  @Mapping.from(grantsGovXml, SF424DMandatory.organizationName)
+  @Mapping.from(SF424DMandatory.organizationName)
   @name("ApplicantOrganizationName")
   applicantOrganizationName?: string;
 
-  @Mapping.from(grantsGovXml, Signer.dateSigned)
+  @Mapping.from(Path<[SF424DMandatory.signer, Signer.dateSigned]>)
   @name("SubmittedDate")
   submittedDate?: plainDate;
 
@@ -45,11 +45,11 @@ model Root {
 
 @ns(Namespaces.Mandatory_SF424D)
 model AuthorizedRepresentative {
-  @Mapping.from(grantsGovXml, Signer.signature)
+  @Mapping.from(Signer.signature)
   @name("RepresentativeName")
   representativeName?: string;
 
-  @Mapping.from(grantsGovXml, Signer.title)
+  @Mapping.from(Signer.title)
   @name("RepresentativeTitle")
   representativeTitle?: string;
 }

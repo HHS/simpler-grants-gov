@@ -32,13 +32,13 @@ enum Namespaces {
 @name("Key_Contacts_2_0")
 @ns(Namespaces.Key_Contacts_2_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/Key_Contacts_2_0-V2.0.xsd")
-@Mapping.from(grantsGovXml, KeyContacts)
+@Mapping.for(grantsGovXml, KeyContacts)
 model Root {
-  @Mapping.from(grantsGovXml, KeyContacts.applicantOrganizationName)
+  @Mapping.from(KeyContacts.applicantOrganizationName)
   @name("ApplicantOrganizationName")
   applicantOrganizationName: string;
 
-  @Mapping.from(grantsGovXml, KeyContacts.keyContacts)
+  @Mapping.from(KeyContacts.keyContacts)
   @name("RoleOnProject")
   @maxItems(4)
   roleOnProject: RoleOnProject[];
@@ -52,35 +52,35 @@ model Root {
 
 @ns(Namespaces.Key_Contacts_2_0)
 model RoleOnProject {
-  @Mapping.from(grantsGovXml, KeyContact.projectRole)
+  @Mapping.from(KeyContact.projectRole)
   @name("ContactProjectRole")
   contactProjectRole: string;
 
-  @Mapping.from(grantsGovXml, KeyContact.name)
+  @Mapping.from(KeyContact.name)
   @name("ContactName")
   contactName: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, KeyContact.title)
+  @Mapping.from(KeyContact.title)
   @name("ContactTitle")
   contactTitle?: string;
 
-  @Mapping.from(grantsGovXml, KeyContact.organizationalAffiliation)
+  @Mapping.from(KeyContact.organizationalAffiliation)
   @name("ContactOrganizationalAffiliation")
   contactOrganizationalAffiliation?: string;
 
-  @Mapping.from(grantsGovXml, KeyContact.address)
+  @Mapping.from(KeyContact.address)
   @name("ContactAddress")
   contactAddress: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, KeyContact.phone)
+  @Mapping.from(KeyContact.phone)
   @name("ContactPhone")
   contactPhone: string;
 
-  @Mapping.from(grantsGovXml, KeyContact.fax)
+  @Mapping.from(KeyContact.fax)
   @name("ContactFax")
   contactFax?: string;
 
-  @Mapping.from(grantsGovXml, KeyContact.email)
+  @Mapping.from(KeyContact.email)
   @name("ContactEmail")
   contactEmail: string;
 }

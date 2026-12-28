@@ -1,3 +1,8 @@
+import {
+  generateXml,
+  type Condition,
+  type XmlMapping,
+} from "form-library-xml/runtime";
 import { describe, expect, it } from "vitest";
 
 import { xmlMappingCodes, xmlMappingFields } from "./xmlMapping.ts";
@@ -62,6 +67,72 @@ describe("xmlMappingFields", () => {
     expect([...xmlMappingFields(lists).byLink.keys()]).toEqual([
       "attachments[] -> Attachments/AttachedFile",
       "codes[] -> Code",
+    ]);
+  });
+
+  it("links each selected option to the element the writer emits for it", () => {
+    const role = (value: string): Condition => ({
+      field: "roles",
+      operator: "contains",
+      value,
+    });
+    const active: Condition = {
+      field: "active",
+      operator: "equals",
+      value: true,
+    };
+    const then = { $const: "Y: Yes" };
+    const options: XmlMapping = {
+      format: "xml-mapping",
+      namespaces: { default: "urn:f", f: "urn:f" },
+      root: {
+        Form: {
+          Person: {
+            $each: {
+              items: { $field: "people" },
+              map: {
+                Lead: { $when: { condition: role("A"), then } },
+                Partner: {
+                  $when: { condition: { all: [active, role("B")] }, then },
+                },
+              },
+            },
+          },
+        },
+      },
+    };
+    const write = (roles: string[], active: boolean) =>
+      generateXml(options, { people: [{ active, roles }] });
+    expect(write(["A"], true)).toContain("<f:Lead>Y: Yes</f:Lead>");
+    expect(write(["B"], true)).toContain("<f:Partner>Y: Yes</f:Partner>");
+    expect(write(["B"], true)).not.toContain("<f:Lead>");
+    expect(write(["B"], false)).not.toContain("<f:Partner>");
+    expect([...xmlMappingFields(options).byLink.keys()]).toEqual([
+      "people[].roles[] -> Person/Lead",
+      "people[].roles[] -> Person/Partner",
+    ]);
+  });
+
+  it("does not count a guard as a mapped answer", () => {
+    const role = { field: "roles", operator: "contains", value: "A" };
+    const other = { field: "types", operator: "contains", value: "B" };
+    const then = { $const: "Y: Yes" };
+    const guarded = {
+      root: {
+        Form: {
+          Name: { $when: { condition: role, then: { $field: "name" } } },
+          Either: { $when: { condition: { any: [role, other] }, then } },
+          Both: { $when: { condition: { all: [role, other] }, then } },
+          Excluded: { $when: { condition: { not: role }, then } },
+          Fallback: {
+            $when: { condition: role, then, else: { $field: "fallback" } },
+          },
+        },
+      },
+    };
+    expect([...xmlMappingFields(guarded).byLink.keys()]).toEqual([
+      "name -> Name",
+      "fallback -> Fallback",
     ]);
   });
 

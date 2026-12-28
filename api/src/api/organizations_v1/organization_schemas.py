@@ -165,7 +165,7 @@ class OrganizationUpdateUserRolesRequestSchema(Schema):
         required=True,
         validate=Length(min=1),
         metadata={
-            "description": "Exactly one base role (Admin, Collaborator, or Member), plus any granular application roles granted organization-wide"
+            "description": "Exactly one base role (Admin or Collaborator), plus any granular application roles granted organization-wide"
         },
     )
     individual_application_roles = fields.List(

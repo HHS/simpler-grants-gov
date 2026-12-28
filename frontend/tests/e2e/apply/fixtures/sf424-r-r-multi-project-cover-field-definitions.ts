@@ -15,5 +15,6 @@ export const fieldDefinitionsSF424RRMultiProjectCover: FormFillFieldDefinitions 
 export const SF424_R_R_MULTI_PROJECT_COVER_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "SF-424 R&R Multi-Project Cover",
+  omb: { ombNumber: "4040-0001", expirationDate: "01/31/2029" },
   fields: fieldDefinitionsSF424RRMultiProjectCover,
 } as const;

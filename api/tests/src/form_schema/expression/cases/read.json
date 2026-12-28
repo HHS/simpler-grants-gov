@@ -1,0 +1,147 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "field",
+      "input": { "country": "USA" },
+      "expression": { "$get": "country" },
+      "output": "USA"
+    },
+    {
+      "name": "nested field",
+      "input": { "applicant": { "address": { "state": "MD" } } },
+      "expression": { "$get": "applicant.address.state" },
+      "output": "MD"
+    },
+    {
+      "name": "absent field",
+      "input": {},
+      "expression": { "$get": "country" }
+    },
+    {
+      "name": "field below absent object",
+      "input": {},
+      "expression": { "$get": "applicant.name" }
+    },
+    {
+      "name": "null field",
+      "input": { "country": null },
+      "expression": { "$get": "country" },
+      "output": null
+    },
+    {
+      "name": "empty string field",
+      "input": { "country": "" },
+      "expression": { "$get": "country" },
+      "output": ""
+    },
+    {
+      "name": "empty list field",
+      "input": { "codes": [] },
+      "expression": { "$get": "codes" },
+      "output": []
+    },
+    {
+      "name": "item",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$get": "codes[0]" },
+      "output": "A"
+    },
+    {
+      "name": "item from end",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$get": "codes[-1]" },
+      "output": "C"
+    },
+    {
+      "name": "item past end",
+      "input": { "codes": ["A"] },
+      "expression": { "$get": "codes[1]" }
+    },
+    {
+      "name": "field of item",
+      "input": { "sites": [{ "name": "Main" }, { "name": "Annex" }] },
+      "expression": { "$get": "sites[1].name" },
+      "output": "Annex"
+    },
+    {
+      "name": "range path",
+      "input": { "codes": ["A", "B", "C"] },
+      "expression": { "$get": "codes[1:]" },
+      "error": true
+    },
+    {
+      "name": "string literal",
+      "input": {},
+      "expression": "USA",
+      "output": "USA"
+    },
+    {
+      "name": "number literal",
+      "input": {},
+      "expression": 5,
+      "output": 5
+    },
+    {
+      "name": "null literal",
+      "input": {},
+      "expression": null,
+      "output": null
+    },
+    {
+      "name": "list of literals",
+      "input": {},
+      "expression": ["A", "B"],
+      "output": ["A", "B"]
+    },
+    {
+      "name": "list with absent entry",
+      "input": { "b": 1 },
+      "expression": [{ "$get": "a" }, { "$get": "b" }],
+      "output": [null, 1]
+    },
+    {
+      "name": "object",
+      "input": { "applicant": { "name": "Ada", "state": "MD" } },
+      "expression": {
+        "name": { "$get": "applicant.name" },
+        "address": { "state": { "$get": "applicant.state" } }
+      },
+      "output": { "name": "Ada", "address": { "state": "MD" } }
+    },
+    {
+      "name": "object without absent keys",
+      "input": { "name": "Ada" },
+      "expression": {
+        "name": { "$get": "name" },
+        "phone": { "$get": "phone" }
+      },
+      "output": { "name": "Ada" }
+    },
+    {
+      "name": "object with every key absent",
+      "input": {},
+      "expression": { "name": { "$get": "name" }, "phone": { "$get": "phone" } }
+    },
+    {
+      "name": "object without nested object whose keys are absent",
+      "input": { "name": "Ada" },
+      "expression": {
+        "name": { "$get": "name" },
+        "address": { "state": { "$get": "state" } }
+      },
+      "output": { "name": "Ada" }
+    },
+    {
+      "name": "empty object literal",
+      "input": {},
+      "expression": {}
+    },
+    {
+      "name": "empty object field",
+      "input": { "applicant": {} },
+      "expression": { "$get": "applicant" },
+      "output": {}
+    }
+  ]
+}

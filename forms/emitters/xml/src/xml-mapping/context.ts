@@ -1,13 +1,12 @@
 import {
   resolveEncodedName,
+  type Enum,
   type EnumMember,
   type Model,
   type ModelProperty,
   type Program,
 } from "@typespec/compiler";
-import { getNs } from "@typespec/xml";
-
-import { jsonPropertyName, type PropertyCasing } from "../simpler-forms.js";
+import { getNs, $lib as xmlLib } from "@typespec/xml";
 
 /** An XML namespace from `@Xml.ns`: its URI and prefix. */
 export type Namespace = NonNullable<ReturnType<typeof getNs>>;
@@ -17,24 +16,25 @@ export interface MappingContext {
   program: Program;
   /** The mapping being built, e.g. `Mappings.grantsGov`. */
   mapping: EnumMember;
-  /** The casing of the form's JSON property names. */
-  casing: PropertyCasing;
+  /** The form the mapping reads. */
+  form: Model;
+  /** A property's JSON name, in the form's casing: the key `mappingDocument` writes it under. */
+  name: (prop: ModelProperty) => string;
   /** The root element's namespace. Elements in it are written without a prefix. */
   rootNs: Namespace;
 }
 
 /**
- * Where an element's fields are read from: a form model, and that model's JSON path below
- * the response, or below the current item inside an `$each`.
+ * Where an element's fields are read, as `mappingDocument` reads them: a model, and that
+ * model's path below the response, or below the current item inside an `$each`, whose list
+ * is in `root`. An `If` fills an object from `then` or `else`, each read in its own scope.
  */
 export interface ReadScope {
   from: Model;
-  prefix: string[];
-  /**
-   * While an element's `else` branch is built: the element, and the field its
-   * `@Mapping.otherwise` names.
-   */
-  otherwise?: { element: ModelProperty; field: string };
+  prefix: string;
+  root?: Model;
+  then?: ReadScope;
+  else?: ReadScope;
 }
 
 /**
@@ -59,14 +59,21 @@ export function elementKey(
     : name;
 }
 
-/** Return the JSON path to `steps` below `prefix`, with each property in the form's casing. */
-export function jsonPath(
-  ctx: MappingContext,
-  prefix: string[],
-  steps: ModelProperty[],
-): string[] {
-  return [
-    ...prefix,
-    ...steps.map((step) => jsonPropertyName(ctx.program, step, ctx.casing)),
-  ];
+/** Every namespace the enum that declares the root's namespace declares, by prefix. */
+export function declaredNamespaces(
+  program: Program,
+  rootNs: { namespace: string; prefix: string },
+): Record<string, string> {
+  const enums = program.stateSet(xmlLib.stateKeys.nsDeclaration) as Set<Enum>;
+  for (const declarations of enums) {
+    const members = [...declarations.members.values()];
+    if (
+      !members.some(
+        (m) => m.name === rootNs.prefix && m.value === rootNs.namespace,
+      )
+    )
+      continue;
+    return Object.fromEntries(members.map((m) => [m.name, String(m.value)]));
+  }
+  return { [rootNs.prefix]: rootNs.namespace };
 }

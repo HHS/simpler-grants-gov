@@ -14,11 +14,11 @@ from src.constants.static_role_values import (
     MODIFY_APPLICATIONS_ID,
     ORG_ADMIN_ID,
     ORG_COLLABORATOR_ID,
-    ORG_MEMBER_ID,
     SUBMIT_APPLICATIONS_ID,
     VIEW_APPLICATIONS_ID,
 )
 from src.db.migrations.utils import (
+    LEGACY_ORG_MEMBER_ROLE_ID,
     MEMBER_TO_COLLABORATOR_MIGRATION_EVENT,
     _ensure_user_type_lookup,
     migrate_members_to_collaborator,
@@ -28,7 +28,7 @@ from src.db.models.lookup.lookup_registry import LookupRegistry
 from src.db.models.lookup_models import LkUserType
 from src.db.models.user_models import OrganizationUserRole, Role, User
 from tests.lib import db_testing
-from tests.lib.organization_test_utils import create_org_user_with_roles
+from tests.lib.organization_test_utils import create_legacy_member_role, create_org_user_with_roles
 from tests.src.db.models.factories import (
     LinkOrganizationInvitationToRoleFactory,
     OrganizationFactory,
@@ -39,6 +39,11 @@ from tests.src.db.models.factories import (
 GRANULAR_ROLE_IDS = [VIEW_APPLICATIONS_ID, MODIFY_APPLICATIONS_ID, SUBMIT_APPLICATIONS_ID]
 SYSTEM_USER_ID = uuid.uuid4()
 REVISION_ID = "5ec60bfb1265"
+
+
+@pytest.fixture(autouse=True)
+def member_role(db_session):
+    return create_legacy_member_role(db_session)
 
 
 def _run_migration(db_session):
@@ -74,7 +79,7 @@ def _existing_member_org_user_count(db_session) -> int:
     return len(
         db_session.execute(
             select(OrganizationUserRole.organization_user_id).where(
-                OrganizationUserRole.role_id == ORG_MEMBER_ID
+                OrganizationUserRole.role_id == LEGACY_ORG_MEMBER_ROLE_ID
             )
         )
         .scalars()
@@ -83,7 +88,9 @@ def _existing_member_org_user_count(db_session) -> int:
 
 
 def test_migrate_members_to_collaborator(db_session, enable_factory_create):
-    member = create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_MEMBER_ID])
+    member = create_org_user_with_roles(
+        db_session, OrganizationFactory.create(), [LEGACY_ORG_MEMBER_ROLE_ID]
+    )
     # Not a Member - should be untouched
     admin = create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_ADMIN_ID])
     db_session.commit()
@@ -117,7 +124,9 @@ def test_migrate_members_to_collaborator(db_session, enable_factory_create):
     assert metadata["revision_id"] == REVISION_ID
     change = metadata["changes"][0]
     assert change["field"] == "role_ids"
-    assert change["removed"] == [{"id": str(ORG_MEMBER_ID), "name": "Organization Member"}]
+    assert change["removed"] == [
+        {"id": str(LEGACY_ORG_MEMBER_ROLE_ID), "name": "Organization Member"}
+    ]
     assert {role["id"] for role in change["added"]} == {
         str(ORG_COLLABORATOR_ID),
         *[str(role_id) for role_id in GRANULAR_ROLE_IDS],
@@ -131,7 +140,9 @@ def test_migrate_members_to_collaborator(db_session, enable_factory_create):
 def test_migrate_members_to_collaborator_skips_already_granted_roles(
     db_session, enable_factory_create
 ):
-    member = create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_MEMBER_ID])
+    member = create_org_user_with_roles(
+        db_session, OrganizationFactory.create(), [LEGACY_ORG_MEMBER_ROLE_ID]
+    )
     # Already has one of the granular roles - migration should not duplicate it
     OrganizationUserRoleFactory.create(
         organization_user=member, role=db_session.get(Role, VIEW_APPLICATIONS_ID)
@@ -166,7 +177,7 @@ def test_migrate_members_to_collaborator_admin_and_member_removes_member_only(
     db_session, enable_factory_create
 ):
     admin_member = create_org_user_with_roles(
-        db_session, OrganizationFactory.create(), [ORG_ADMIN_ID, ORG_MEMBER_ID]
+        db_session, OrganizationFactory.create(), [ORG_ADMIN_ID, LEGACY_ORG_MEMBER_ROLE_ID]
     )
     db_session.commit()
 
@@ -187,7 +198,9 @@ def test_migrate_members_to_collaborator_admin_and_member_removes_member_only(
     )
     change = audit_event.audit_metadata["changes"][0]
     assert change["added"] == []
-    assert change["removed"] == [{"id": str(ORG_MEMBER_ID), "name": "Organization Member"}]
+    assert change["removed"] == [
+        {"id": str(LEGACY_ORG_MEMBER_ROLE_ID), "name": "Organization Member"}
+    ]
 
 
 def test_migrate_members_to_collaborator_nothing_to_migrate(db_session, enable_factory_create):
@@ -206,7 +219,7 @@ def test_migrate_members_to_collaborator_migrates_pending_invitations(
     db_session, enable_factory_create
 ):
     existing_member_count = _existing_member_org_user_count(db_session)
-    member_role = db_session.get(Role, ORG_MEMBER_ID)
+    member_role = db_session.get(Role, LEGACY_ORG_MEMBER_ROLE_ID)
 
     # This test creates no Member org_users, only a pending invitation
     pending_invitation = OrganizationInvitationFactory.create()
@@ -237,7 +250,9 @@ def test_migrate_members_to_collaborator_migrates_pending_invitations(
         MEMBER_TO_COLLABORATOR_MIGRATION_EVENT, {"users_migrated": existing_member_count}
     )
     assert {link.role_id for link in pending_invitation.linked_roles} == {ORG_COLLABORATOR_ID}
-    assert {link.role_id for link in accepted_invitation.linked_roles} == {ORG_MEMBER_ID}
+    assert {link.role_id for link in accepted_invitation.linked_roles} == {
+        LEGACY_ORG_MEMBER_ROLE_ID
+    }
     assert {link.role_id for link in admin_member_invitation.linked_roles} == {ORG_ADMIN_ID}
 
 
@@ -279,7 +294,9 @@ def test_ensure_user_type_lookup_provisions_missing_row(schema_no_lookup):
 
 
 def test_migrate_members_to_collaborator_is_idempotent(db_session, enable_factory_create):
-    member = create_org_user_with_roles(db_session, OrganizationFactory.create(), [ORG_MEMBER_ID])
+    member = create_org_user_with_roles(
+        db_session, OrganizationFactory.create(), [LEGACY_ORG_MEMBER_ROLE_ID]
+    )
     db_session.commit()
 
     _run_migration(db_session)

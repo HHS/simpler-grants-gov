@@ -9,5 +9,10 @@
   "omb_number": "4040-0007",
   "expiration_date": "2028-07-31",
   "legacy_form_id": 328,
-  "form_instruction_id": "41318bb6-ad17-4951-9934-5095d5893bfe"
+  "form_instruction_id": "41318bb6-ad17-4951-9934-5095d5893bfe",
+  "prefill_sources": [
+    "cc8629d5-1ab5-5da2-87a4-214509f8af39",
+    "fd860b1c-c4e6-5713-a3ce-042d793f3952",
+    "71c2f8de-e6fd-5361-8698-865ed88611e5"
+  ]
 }

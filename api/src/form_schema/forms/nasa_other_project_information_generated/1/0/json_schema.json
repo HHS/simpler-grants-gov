@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "civil_service": {
+      "$ref": "#/$defs/CivilService"
+    },
+    "historic_impact": {
+      "$ref": "#/$defs/HistoricImpact"
+    },
+    "project_international_participation": {
+      "$ref": "#/$defs/InternationalParticipation"
+    },
+    "program_specific_data": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.attachment"
+        }
+      ],
+      "description": "4. Some NASA programs require that additional information be provided on a form template. NASA program-specific forms are found in the Application Instructions package that can be downloaded from grants.gov. The README file in that package provides reference documents for use when applying for NASA funding opportunities via Grants.gov. Attach a PDF using the template provided by NASA, if applicable.",
+      "title": "Program Specific Data"
+    },
+    "appendices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 100,
+      "description": "Select to add attachment(s). The attached file(s) should be in a PDF format.",
+      "title": "5. Appendices"
+    },
+    "endorsement_letters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 100,
+      "description": "Select to add attachment(s). The attached file(s) should be in a PDF format.",
+      "title": "6. Non-U.S. Organization Letters of Endorsement"
+    },
+    "irb_and_acuc_letters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/types.attachment"
+      },
+      "maxItems": 100,
+      "description": "Select to add attachment(s). The attached file(s) should be in a PDF format.",
+      "title": "7. IRB & ACUC Letters"
+    }
+  },
+  "required": [
+    "civil_service",
+    "historic_impact",
+    "project_international_participation"
+  ],
+  "examples": [
+    {
+      "civil_service": {
+        "answer": true,
+        "fiscal_year1": "2021",
+        "full_time_equivalents1": "0.50",
+        "fiscal_year2": "2020",
+        "full_time_equivalents2": "0"
+      },
+      "historic_impact": {
+        "answer": true,
+        "explanation": "The project may affect a historic wind tunnel. The team will consult its steward before work begins."
+      },
+      "project_international_participation": {
+        "answer": true,
+        "roles": [
+          "Collaborator",
+          "Facility"
+        ],
+        "explanation": "An international partner will provide access to an observatory and collaborate on reviewing the results."
+      },
+      "program_specific_data": "00000000-0000-4000-8000-000000000001",
+      "appendices": [
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003"
+      ],
+      "endorsement_letters": [
+        "00000000-0000-4000-8000-000000000004"
+      ],
+      "irb_and_acuc_letters": [
+        "00000000-0000-4000-8000-000000000005"
+      ]
+    },
+    {
+      "civil_service": {
+        "answer": false
+      },
+      "historic_impact": {
+        "answer": false
+      },
+      "project_international_participation": {
+        "answer": false
+      }
+    }
+  ],
+  "$defs": {
+    "FiscalYear": {
+      "type": "string",
+      "enum": [
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021"
+      ]
+    },
+    "FullTimeEquivalents": {
+      "type": "string",
+      "pattern": "^[0-9]{1,5}([.][0-9]{1,2})?$"
+    },
+    "CivilService": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "title": "1. Will NASA civil service personnel work on this project?"
+        },
+        "fiscal_year1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "description": "Select 1st project Fiscal Year.",
+          "title": "Fiscal Year 1"
+        },
+        "full_time_equivalents1": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "description": "Enter the number of FTE's for 1st project year.",
+          "title": "NASA effort (FTE) for fiscal year 1"
+        },
+        "fiscal_year2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "description": "Select 2nd project Fiscal Year.",
+          "title": "Fiscal Year 2"
+        },
+        "full_time_equivalents2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "description": "Enter the number of FTE's for 2nd project year.",
+          "title": "NASA effort (FTE) for fiscal year 2"
+        },
+        "fiscal_year3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "description": "Select 3rd project Fiscal Year.",
+          "title": "Fiscal Year 3"
+        },
+        "full_time_equivalents3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "description": "Enter the number of FTE's for 3rd project year.",
+          "title": "NASA effort (FTE) for fiscal year 3"
+        },
+        "fiscal_year4": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "description": "Select 4th project Fiscal Year.",
+          "title": "Fiscal Year 4"
+        },
+        "full_time_equivalents4": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "description": "Enter the number of FTE's for 4th project year.",
+          "title": "NASA effort (FTE) for fiscal year 4"
+        },
+        "fiscal_year5": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "description": "Select 5th project Fiscal Year.",
+          "title": "Fiscal Year 5"
+        },
+        "full_time_equivalents5": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "description": "Enter the number of FTE's for 5th project year.",
+          "title": "NASA effort (FTE) for fiscal year 5"
+        },
+        "fiscal_year6": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FiscalYear"
+            }
+          ],
+          "description": "Select 6th project Fiscal Year.",
+          "title": "Fiscal Year 6"
+        },
+        "full_time_equivalents6": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FullTimeEquivalents"
+            }
+          ],
+          "description": "Enter the number of FTE's for 6th project year.",
+          "title": "NASA effort (FTE) for fiscal year 6"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "then": {
+        "required": [
+          "fiscal_year1",
+          "full_time_equivalents1"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "fiscal_year2"
+              ]
+            },
+            "then": {
+              "required": [
+                "full_time_equivalents2"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fiscal_year3"
+              ]
+            },
+            "then": {
+              "required": [
+                "full_time_equivalents3"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fiscal_year4"
+              ]
+            },
+            "then": {
+              "required": [
+                "full_time_equivalents4"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fiscal_year5"
+              ]
+            },
+            "then": {
+              "required": [
+                "full_time_equivalents5"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fiscal_year6"
+              ]
+            },
+            "then": {
+              "required": [
+                "full_time_equivalents6"
+              ]
+            }
+          }
+        ]
+      },
+      "if": {
+        "properties": {
+          "answer": {
+            "const": true
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      }
+    },
+    "HistoricImpact": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "title": "2. Does this project have the potential to affect historic, archeological, or traditional cultural sites (such as Native American burial or ceremonial grounds) or historic objects (such as an historic aircraft or spacecraft)?"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Enter the explanation.",
+          "title": "2.a. If Yes, please explain"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "answer": {
+                "const": true
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          },
+          "then": {
+            "required": [
+              "explanation"
+            ]
+          }
+        }
+      ]
+    },
+    "InternationalRole": {
+      "type": "string",
+      "enum": [
+        "PI",
+        "Co-I",
+        "Collaborator",
+        "Equipment",
+        "Facility"
+      ]
+    },
+    "InternationalParticipation": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "title": "3. Does this proposed project involve any international participation, either a proposal submitted by a non-U.S. organization or a proposal from a U.S. organization with support from a non-U.S. organization in the form of participants, facilities, equipment, etc."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InternationalRole"
+          },
+          "maxItems": 5,
+          "description": "If the project involves international participation, select at least one.",
+          "title": "3.a. International participation role",
+          "uniqueItems": true
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Enter the explanation.",
+          "title": "3.b. If Yes, please explain"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "answer": {
+                "const": true
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          },
+          "then": {
+            "required": [
+              "roles",
+              "explanation"
+            ],
+            "properties": {
+              "roles": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    }
+  }
+}

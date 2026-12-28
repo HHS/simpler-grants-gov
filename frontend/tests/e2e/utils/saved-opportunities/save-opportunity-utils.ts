@@ -4,9 +4,11 @@ import playwrightEnv from "tests/e2e/playwright-env";
 const { targetEnv } = playwrightEnv;
 
 /**
- * Asserts that the Saved Opportunities page is fully rendered and the
- * opportunity link is visible. Called after the "newly saved" path to
- * confirm the page has settled before returning to the caller.
+ * Asserts that the Saved Opportunities page is fully rendered, the opportunity
+ * link is visible, and the opportunity is saved by the current user (its card
+ * shows the "Individual" tag with the "Saved by you" screen reader text).
+ * Called after the "newly saved" path to confirm the page has settled before
+ * returning to the caller.
  *
  * @param page  - Playwright Page instance
  * @param title - Exact opportunity title expected to be visible
@@ -26,6 +28,14 @@ async function assertSavedOpportunitiesPageReady(
   await expect(page.getByRole("link", { name: title })).toBeVisible({
     timeout,
   });
+
+  // An opportunity can be listed because it was shared to the user's
+  // organization without the user saving it, so the link alone is not enough.
+  await expect(
+    page
+      .getByRole("article", { name: title, exact: true })
+      .getByText("Saved by you"),
+  ).toBeAttached({ timeout });
 }
 
 /**
@@ -113,11 +123,15 @@ export async function ensureOpportunityIsSaved(
     timeout,
   });
 
+  // Check for the "Saved by you" tag, not just the link: the opportunity may be
+  // listed because it was shared to an organization, not saved by this user.
   let isAlreadySaved = false;
   try {
     await expect(
-      page.getByRole("link", { name: title, exact: true }),
-    ).toBeVisible({ timeout: 3000 });
+      page
+        .getByRole("article", { name: title, exact: true })
+        .getByText("Saved by you"),
+    ).toBeAttached({ timeout: 3000 });
     isAlreadySaved = true;
   } catch {
     isAlreadySaved = false;

@@ -39,30 +39,6 @@ ORG_ADMIN = Role(
     link_role_types=[LinkRoleRoleType(role_id=ORG_ADMIN_ID, role_type=RoleType.ORGANIZATION)],
 )
 
-ORG_MEMBER_ID = uuid.UUID("336a530f-a356-4fbd-85ef-bc0ce18f89c8")
-# is_core=False: Member is retired in favor of Collaborator. Existing Member
-# assignments are backfilled to Collaborator by the
-# migrate_members_to_collaborator_role migration;
-ORG_MEMBER = Role(
-    role_id=ORG_MEMBER_ID,
-    role_name="Organization Member",
-    is_core=False,
-    link_privileges=get_link_privileges(
-        ORG_MEMBER_ID,
-        [
-            Privilege.VIEW_ORG_MEMBERSHIP,
-            Privilege.START_APPLICATION,
-            Privilege.LIST_APPLICATION,
-            Privilege.VIEW_APPLICATION,
-            Privilege.MODIFY_APPLICATION,
-            Privilege.SUBMIT_APPLICATION,
-            Privilege.VIEW_ORG_SAVED_OPPORTUNITIES,
-            Privilege.MODIFY_ORG_SAVED_OPPORTUNITIES,
-        ],
-    ),
-    link_role_types=[LinkRoleRoleType(role_id=ORG_MEMBER_ID, role_type=RoleType.ORGANIZATION)],
-)
-
 # Role for collaborators within an organization.
 # Grants no application privileges - those are granted separately via the
 # granular application roles below. is_core=True so it appears in the
@@ -147,7 +123,7 @@ SUBMIT_APPLICATIONS = Role(
 )
 
 # Every organization user has exactly one of these base roles
-ORGANIZATION_BASE_ROLE_IDS = frozenset({ORG_ADMIN_ID, ORG_MEMBER_ID, ORG_COLLABORATOR_ID})
+ORGANIZATION_BASE_ROLE_IDS = frozenset({ORG_ADMIN_ID, ORG_COLLABORATOR_ID})
 
 GRANULAR_APPLICATION_ROLE_IDS = frozenset(
     {VIEW_APPLICATIONS_ID, MODIFY_APPLICATIONS_ID, SUBMIT_APPLICATIONS_ID}
@@ -285,7 +261,6 @@ CORE_ROLES = [
 ]
 
 NON_CORE_ROLES = [
-    ORG_MEMBER,
     VIEW_APPLICATIONS,
     MODIFY_APPLICATIONS,
     SUBMIT_APPLICATIONS,

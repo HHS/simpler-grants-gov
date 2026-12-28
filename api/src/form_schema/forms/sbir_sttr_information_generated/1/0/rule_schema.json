@@ -1,0 +1,25 @@
+{
+  "application": {
+    "commercialization_plan": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    }
+  },
+  "program": {
+    "commercialization_history": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    }
+  },
+  "project": {
+    "domestic_research": {
+      "explanation": {
+        "gg_validation": {
+          "rule": "attachment"
+        }
+      }
+    }
+  }
+}

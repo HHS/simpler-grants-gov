@@ -9,7 +9,8 @@
           "scope": "#/properties/funding_opportunity_number",
           "label": "Funding Opportunity Number",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {
@@ -17,7 +18,8 @@
           "scope": "#/properties/assistance_listing_number",
           "label": "Assistance Listing Number(s)",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {
@@ -25,7 +27,8 @@
           "scope": "#/properties/applicant_name",
           "label": "Applicant Name",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {
@@ -33,7 +36,8 @@
           "scope": "#/properties/project_title",
           "label": "Descriptive Title of Applicant's Project",
           "options": {
-            "widget": "Text"
+            "widget": "Text",
+            "readonly": true
           }
         },
         {

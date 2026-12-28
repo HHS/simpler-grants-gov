@@ -22,6 +22,7 @@ def add_audit_event(
     target_user: User | None = None,
     target_application_form: ApplicationForm | None = None,
     target_attachment: ApplicationAttachment | None = None,
+    audit_metadata: dict | None = None,
 ) -> None:
     """Add an application audit event and log it"""
     audit = ApplicationAudit(
@@ -31,6 +32,7 @@ def add_audit_event(
         target_user=target_user,
         target_application_form=target_application_form,
         target_attachment=target_attachment,
+        audit_metadata=audit_metadata,
     )
 
     db_session.add(audit)
@@ -58,6 +60,7 @@ def add_audit_event_by_id(
     target_user_id: uuid.UUID | None = None,
     target_application_form_id: uuid.UUID | None = None,
     target_attachment_id: uuid.UUID | None = None,
+    audit_metadata: dict | None = None,
 ) -> None:
     """Add an application audit event and log it"""
     audit = ApplicationAudit(
@@ -67,6 +70,7 @@ def add_audit_event_by_id(
         target_user_id=target_user_id,
         target_application_form_id=target_application_form_id,
         target_attachment_id=target_attachment_id,
+        audit_metadata=audit_metadata,
     )
 
     db_session.add(audit)

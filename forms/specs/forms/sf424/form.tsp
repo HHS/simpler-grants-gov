@@ -33,10 +33,21 @@ model SF424 {
   opportunity: SF424Opportunity;
 
   // Require the revision type here: it answers the application type, one level up.
-  @Validation.requiredPathWhen(
-    "revision.type",
-    "applicationType",
-    SF424ApplicationType.Revision
+  @Validation.required(
+    Path<[SF424Application.revision, SF424Revision.type]>,
+    When<Is<
+      SF424Application.applicationType,
+      "eq",
+      SF424ApplicationType.Revision
+    >>
+  )
+  @Validation.required(
+    SF424Application.revision,
+    When<Is<
+      SF424Application.applicationType,
+      "eq",
+      SF424ApplicationType.Revision
+    >>
   )
   application: SF424Application;
 

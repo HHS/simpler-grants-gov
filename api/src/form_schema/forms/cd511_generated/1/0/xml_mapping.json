@@ -1,0 +1,51 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/CD511-V1.1",
+    "CD511": "http://apply.grants.gov/forms/CD511-V1.1",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/CD511-V1.1.xsd",
+  "root": {
+    "CD511": {
+      "@CD511:FormVersion": {
+        "$const": "1.1"
+      },
+      "OrganizationName": {
+        "$field": "organization_name"
+      },
+      "AwardNumber": {
+        "$field": "award_number"
+      },
+      "ProjectName": {
+        "$field": "project_name"
+      },
+      "ContactName": {
+        "globLib:PrefixName": {
+          "$field": "signer.name.prefix"
+        },
+        "globLib:FirstName": {
+          "$field": "signer.name.first_name"
+        },
+        "globLib:MiddleName": {
+          "$field": "signer.name.middle_name"
+        },
+        "globLib:LastName": {
+          "$field": "signer.name.last_name"
+        },
+        "globLib:SuffixName": {
+          "$field": "signer.name.suffix"
+        }
+      },
+      "Title": {
+        "$field": "signer.title"
+      },
+      "Signature": {
+        "$field": "signer.signature"
+      },
+      "SubmittedDate": {
+        "$field": "signer.date_signed"
+      }
+    }
+  }
+}

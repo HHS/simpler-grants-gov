@@ -9,7 +9,7 @@ import {
   Grid,
 } from "@trussworks/react-uswds";
 
-import { PermissionsApplication } from "./mockPermissionsData";
+import { PermissionsApplication } from "./PermissionsTypes";
 
 interface ApplicationPickerProps {
   applications: PermissionsApplication[];

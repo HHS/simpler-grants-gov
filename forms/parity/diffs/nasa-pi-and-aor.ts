@@ -1,22 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { conditionalStar, PREPOPULATED_HELP, SHARED_HELP } from "./common.ts";
-
-const PREPOPULATED = "Pre-populated from the SF 424 (R&R).";
-
-/** The name fields of one person, numbered from `block`-1, pinned to the bank's help. */
-const nameHelp = (block: string): Record<string, Pinned> =>
-  Object.fromEntries(
-    ["prefix", "first name", "middle name", "last name", "suffix"].map(
-      (part, index) => [
-        `${block}-${index + 1}`,
-        {
-          ...PREPOPULATED_HELP,
-          plan: `Enter the ${part}.`,
-          source: PREPOPULATED,
-        },
-      ],
-    ),
-  );
+import { conditionalStar, PREFILLED_HELP, SHARED_HELP } from "./common.ts";
 
 const USERNAME_MIN_LENGTH: Pinned = {
   plan: null,
@@ -34,8 +17,56 @@ export const DIFF: FormDiff = {
       "3-7": conditionalStar("If yes, Select U.S. Government agency"),
     },
     differingHelp: {
-      ...nameHelp("2"),
-      ...nameHelp("3"),
+      "2-1": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The authorized representative's prefix.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "2-2": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The authorized representative's first name.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "2-3": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The authorized representative's middle name.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "2-4": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The authorized representative's last name.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "2-5": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The authorized representative's suffix.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "3-1": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's prefix.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "3-2": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's first name.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "3-3": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's middle name.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "3-4": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's last name.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
+      "3-5": {
+        ...PREFILLED_HELP,
+        plan: "Pre-populated from the Application cover sheet. The PD/PI's suffix.",
+        source: "Pre-populated from the SF 424 (R&R).",
+      },
       "2-6": {
         plan: "If registered with NSPIRES, enter your username.",
         source: "If registered with NSPIRES enter your username",

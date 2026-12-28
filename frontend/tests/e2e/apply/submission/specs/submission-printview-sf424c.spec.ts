@@ -20,7 +20,9 @@ import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
@@ -37,6 +39,8 @@ import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
+
+test.use(FORM_SPEC_TIMEOUTS);
 
 const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
@@ -59,7 +63,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000);
+      test.setTimeout(600_000); // 10-min timeout
 
       const isMobile = testInfo.project.name.match(/[Mm]obile/);
       const baseSuffix = Date.now();
@@ -81,6 +85,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
         await fillForm(testInfo, page, form.formConfig, testData, false);
 
         await verifyFormStatusAfterSave(page, "complete");
+        await verifyFormOmb(page, form.formConfig.omb);
 
         const formUrl = page.url();
 
@@ -93,7 +98,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
 
         filledForms.push({
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,
@@ -120,7 +125,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
       }
 
       const printUrl = sf424cForm.printUrl;
-      const formName = sf424cForm.formName;
+      const formName = sf424cForm.formConfig.formName;
       const formTitle =
         typeof formName === "string" ? formName : formName.source;
       const testData: Record<string, string> = sf424cForm.testData;
@@ -129,6 +134,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
 
       // Validate print view structure and read-only state
       await assertPrintViewIsReadOnly(page);
+      await verifyFormOmb(page, sf424cForm.formConfig.omb);
 
       // Form title is visible in h1 heading
       const pageHeading = await page.locator("h1").textContent();

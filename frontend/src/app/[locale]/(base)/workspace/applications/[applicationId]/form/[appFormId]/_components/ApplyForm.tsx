@@ -29,6 +29,7 @@ import {
 } from "@trussworks/react-uswds";
 
 import { FormFields } from "src/components/apply-form/FormFields";
+import FormOmbInfo from "src/components/apply-form/FormOmbInfo";
 import {
   JsonFormsFields,
   JsonFormsUiSchema,
@@ -68,6 +69,8 @@ interface ApplyFormFormContext {
 const ApplyForm = ({
   applicationId,
   formId,
+  ombNumber,
+  expirationDate,
   formSchema,
   savedFormData,
   validationWarnings,
@@ -81,6 +84,8 @@ const ApplyForm = ({
 }: {
   applicationId: string;
   formId: string;
+  ombNumber?: string | null;
+  expirationDate?: string | null;
   formSchema: RJSFSchema;
   savedFormData: object;
   uiSchema: UiSchema;
@@ -249,7 +254,7 @@ const ApplyForm = ({
       }}
       noValidate
     >
-      <div className="display-flex flex-align-center flex-justify margin-bottom-2">
+      <div className="tablet:display-flex flex-align-start flex-justify margin-bottom-2">
         <div>
           {required}
           {isFormSaved && lastUpdatedAt && (
@@ -277,6 +282,7 @@ const ApplyForm = ({
       </div>
       <div className="usa-in-page-nav-container">
         <FormGroup className="order-2 width-full">
+          <FormOmbInfo ombNumber={ombNumber} expirationDate={expirationDate} />
           <ApplyFormMessage
             saved={saved}
             error={error}

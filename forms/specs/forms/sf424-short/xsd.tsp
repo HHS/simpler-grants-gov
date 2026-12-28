@@ -47,133 +47,220 @@ enum Namespaces {
 @name("SF424_Short_3_0")
 @ns(Namespaces.SF424_Short_3_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/SF424_Short_3_0-V3.0.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
-  @Mapping.from(grantsGovXml, Opportunity.agencyName)
+  @Mapping.from(Path<[Form.opportunity, Opportunity.agencyName]>)
   @name("AgencyName")
   agencyName: string;
 
-  @Mapping.from(grantsGovXml, Questions.Opportunities.AssistanceListing.number)
+  @Mapping.from(
+    Path<[
+      Form.opportunity,
+      Opportunity.assistanceListing,
+      Questions.Opportunities.AssistanceListing.number
+    ]>
+  )
   @name("CFDANumber")
   assistanceListingNumber?: string;
 
-  @Mapping.from(grantsGovXml, Questions.Opportunities.AssistanceListing.title)
+  @Mapping.from(
+    Path<[
+      Form.opportunity,
+      Opportunity.assistanceListing,
+      Questions.Opportunities.AssistanceListing.title
+    ]>
+  )
   @name("CFDAProgramTitle")
   assistanceListingProgramTitle?: string;
 
-  @Mapping.from(grantsGovXml, Application.dateReceived)
+  @Mapping.from(Path<[Form.application, Application.dateReceived]>)
   @name("DateReceived")
   dateReceived: plainDate;
 
-  @Mapping.from(grantsGovXml, Opportunity.number)
+  @Mapping.from(Path<[Form.opportunity, Opportunity.number]>)
   @name("FundingOpportunityNumber")
   fundingOpportunityNumber: string;
 
-  @Mapping.from(grantsGovXml, Opportunity.title)
+  @Mapping.from(Path<[Form.opportunity, Opportunity.title]>)
   @name("FundingOpportunityTitle")
   fundingOpportunityTitle: string;
 
-  @Mapping.from(grantsGovXml, Organization.name)
+  @Mapping.from(
+    Path<[Form.applicant, Applicant.organization, Organization.name]>
+  )
   @name("OrganizationName")
   organizationName: string;
 
-  @Mapping.from(grantsGovXml, Organization.address)
+  @Mapping.from(
+    Path<[Form.applicant, Applicant.organization, Organization.address]>
+  )
   @name("Address")
   applicant: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, Organization.webAddress)
+  @Mapping.from(
+    Path<[Form.applicant, Applicant.organization, Organization.webAddress]>
+  )
   @name("ApplicantWebAddress")
   applicantWebAddress?: url;
 
-  @Mapping.from(grantsGovXml, Mapping.Item<ApplicantType.codes, 0>)
+  @Mapping.from(
+    Item<Path<[Form.applicant, Applicant.type, ApplicantType.codes]>, 0>
+  )
   @name("ApplicantTypeCode1")
   applicantTypeCode1: string;
 
-  @Mapping.from(grantsGovXml, Mapping.Item<ApplicantType.codes, 1>)
+  @Mapping.from(
+    Item<Path<[Form.applicant, Applicant.type, ApplicantType.codes]>, 1>
+  )
   @name("ApplicantTypeCode2")
   applicantTypeCode2?: string;
 
-  @Mapping.from(grantsGovXml, Mapping.Item<ApplicantType.codes, 2>)
+  @Mapping.from(
+    Item<Path<[Form.applicant, Applicant.type, ApplicantType.codes]>, 2>
+  )
   @name("ApplicantTypeCode3")
   applicantTypeCode3?: string;
 
-  @Mapping.from(grantsGovXml, ApplicantType.otherSpecify)
+  @Mapping.from(
+    Path<[Form.applicant, Applicant.type, ApplicantType.otherSpecify]>
+  )
   @name("ApplicantTypeOtherSpecify")
   applicantTypeOtherSpecify?: string;
 
-  @Mapping.from(grantsGovXml, Organization.ein)
+  @Mapping.from(
+    Path<[Form.applicant, Applicant.organization, Organization.ein]>
+  )
   @name("EmployerTaxpayerIdentificationNumber")
   employerTaxpayerIdentificationNumber: string;
 
-  @Mapping.from(grantsGovXml, Organization.uei)
+  @Mapping.from(
+    Path<[Form.applicant, Applicant.organization, Organization.uei]>
+  )
   @name("SAMUEI")
   samUei: string;
 
-  @Mapping.from(grantsGovXml, Applicant.congressionalDistrict)
+  @Mapping.from(Path<[Form.applicant, Applicant.congressionalDistrict]>)
   @name("CongressionalDistrictApplicant")
   congressionalDistrictApplicant: string;
 
-  @Mapping.from(grantsGovXml, Project.title)
+  @Mapping.from(Path<[Form.project, Project.title]>)
   @name("ProjectTitle")
   projectTitle: string;
 
-  @Mapping.from(grantsGovXml, Project.description)
+  @Mapping.from(Path<[Form.project, Project.description]>)
   @name("ProjectDescription")
   projectDescription: string;
 
-  @Mapping.from(grantsGovXml, Timeline.startDate)
+  @Mapping.from(Path<[Form.project, Project.timeline, Timeline.startDate]>)
   @name("ProjectStartDate")
   projectStartDate: plainDate;
 
-  @Mapping.from(grantsGovXml, Timeline.endDate)
+  @Mapping.from(Path<[Form.project, Project.timeline, Timeline.endDate]>)
   @name("ProjectEndDate")
   projectEndDate: plainDate;
 
-  @Mapping.from(grantsGovXml, Contacts.projectDirector)
+  @Mapping.from(Path<[Form.contacts, Contacts.projectDirector]>)
   @name("ProjectDirectorGroup")
   projectDirector: ContactPerson;
 
-  @Mapping.from(grantsGovXml, PointOfContact.sameAsProjectDirector)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<
+      Transformation.booleanToYesNo,
+      Path<[
+        Form.contacts,
+        Contacts.pointOfContact,
+        PointOfContact.sameAsProjectDirector
+      ]>
+    >
+  )
   @name("SameAsProjectDirector")
   sameAsProjectDirector?: string;
 
-  @Mapping.from(grantsGovXml, Contacts.projectDirector)
-  @Mapping.when(PointOfContact.sameAsProjectDirector, Operator.equals, true)
-  @Mapping.otherwise(grantsGovXml, Contacts.pointOfContact)
+  @Mapping.from(
+    If<
+      Is<
+        Path<[
+          Form.contacts,
+          Contacts.pointOfContact,
+          PointOfContact.sameAsProjectDirector
+        ]>,
+        "eq",
+        true
+      >,
+      Then = Path<[Form.contacts, Contacts.projectDirector]>,
+      Else = Path<[Form.contacts, Contacts.pointOfContact]>
+    >
+  )
   @name("ContactPersonGroup")
   contactPerson?: ContactPerson;
 
-  @Mapping.from(grantsGovXml, Questions.Certifications.Certification.agree)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<
+      Transformation.booleanToYesNo,
+      Path<[Form.certification, Questions.Certifications.Certification.agree]>
+    >
+  )
   @name("ApplicationCertification")
   applicationCertification: string;
 
-  @Mapping.from(grantsGovXml, Representative.name)
+  @Mapping.from(
+    Path<[
+      Form.contacts,
+      Contacts.authorizedRepresentative,
+      Representative.name
+    ]>
+  )
   @name("AuthorizedRepresentative")
   authorizedRepresentative: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, Representative.title)
+  @Mapping.from(
+    Path<[
+      Form.contacts,
+      Contacts.authorizedRepresentative,
+      Representative.title
+    ]>
+  )
   @name("AuthorizedRepresentativeTitle")
   authorizedRepresentativeTitle: string;
 
-  @Mapping.from(grantsGovXml, Representative.email)
+  @Mapping.from(
+    Path<[
+      Form.contacts,
+      Contacts.authorizedRepresentative,
+      Representative.email
+    ]>
+  )
   @name("AuthorizedRepresentativeEmail")
   authorizedRepresentativeEmail: string;
 
-  @Mapping.from(grantsGovXml, Representative.phone)
+  @Mapping.from(
+    Path<[
+      Form.contacts,
+      Contacts.authorizedRepresentative,
+      Representative.phone
+    ]>
+  )
   @name("AuthorizedRepresentativePhoneNumber")
   authorizedRepresentativePhoneNumber: string;
 
-  @Mapping.from(grantsGovXml, Representative.fax)
+  @Mapping.from(
+    Path<[Form.contacts, Contacts.authorizedRepresentative, Representative.fax]>
+  )
   @name("AuthorizedRepresentativeFaxNumber")
   authorizedRepresentativeFax?: string;
 
-  @Mapping.from(grantsGovXml, Questions.Certifications.Certification.signature)
+  @Mapping.from(
+    Path<[Form.certification, Questions.Certifications.Certification.signature]>
+  )
   @name("AuthorizedRepresentativeSignature")
   aorSignature: string;
 
-  @Mapping.from(grantsGovXml, Questions.Certifications.Certification.dateSigned)
+  @Mapping.from(
+    Path<[
+      Form.certification,
+      Questions.Certifications.Certification.dateSigned
+    ]>
+  )
   @name("AuthorizedRepresentativeDateSigned")
   authorizedRepresentativeDateSigned: plainDate;
 
@@ -190,27 +277,27 @@ model Root {
 /** `globLib:ContactPersonDataTypeV3` */
 @ns(Namespaces.globLib)
 model ContactPerson {
-  @Mapping.from(grantsGovXml, Contact.name)
+  @Mapping.from(Contact.name)
   @name("Name")
   name: GlobLib.HumanNameDataType;
 
-  @Mapping.from(grantsGovXml, Contact.title)
+  @Mapping.from(Contact.title)
   @name("Title")
   title?: string;
 
-  @Mapping.from(grantsGovXml, Contact.address)
+  @Mapping.from(Contact.address)
   @name("Address")
   address: GlobLib.AddressDataTypeV3;
 
-  @Mapping.from(grantsGovXml, Contact.phone)
+  @Mapping.from(Contact.phone)
   @name("Phone")
   phone?: string;
 
-  @Mapping.from(grantsGovXml, Contact.fax)
+  @Mapping.from(Contact.fax)
   @name("Fax")
   fax?: string;
 
-  @Mapping.from(grantsGovXml, Contact.email)
+  @Mapping.from(Contact.email)
   @name("Email")
   email?: string;
 }

@@ -26,6 +26,20 @@ export const standardLabel = (plan: string, source: string): Pinned => ({
 /** Help text a shared question words once for every form, where this form's DAT words it differently. */
 export const SHARED_HELP: Recorded = BANK_HELP;
 
+/** Help for an answer that the form copies from the cover sheet. */
+export const PREFILLED_HELP: Recorded = {
+  category: "intentional",
+  reason:
+    "Every form that copies this answer from the cover sheet uses the same help. It says the answer is pre-populated from the Application cover sheet, then describes the answer, or says what to enter if the cover sheet doesn't include it.",
+};
+
+/** Help that leaves out the DAT's note that the field is required. */
+export const REQUIRED_NOTE_HELP: Recorded = {
+  category: "intentional",
+  reason:
+    "The form leaves out the DAT's note that the field is required. The form marks required fields, and its error message names any that are missing.",
+};
+
 /** Labels and help text taken from the question bank rather than worded after the DAT. */
 export const BANK_WORDING: Wording = { labels: BANK_LABEL, help: BANK_HELP };
 
@@ -34,13 +48,6 @@ export const FREE_TEXT_HELP: Recorded = {
   category: "intentional",
   reason:
     "Grants.gov offers a list of prefixes and suffixes alongside free text. The form uses a free-text field only, so its help does not mention a list.",
-};
-
-/** Help that only says the DAT pre-populates the field from another form. */
-export const PREPOPULATED_HELP: Recorded = {
-  category: "intentional",
-  reason:
-    "The DAT's help only says the field is pre-populated from the SF 424 (R&R). The form doesn't pre-populate it yet, so it uses the question bank's help.",
 };
 
 /** Labels and help kept from the existing SGG forms with a single attachment list. */

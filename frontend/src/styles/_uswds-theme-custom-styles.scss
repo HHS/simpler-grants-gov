@@ -733,6 +733,27 @@ dl {
 }
 
 .simpler-apply-form {
+  .apply-form__action-buttons {
+    align-items: center;
+    gap: units(3);
+
+    @include at-media-max("tablet") {
+      flex-direction: column;
+      align-items: stretch;
+      margin-top: units(0.5);
+      gap: units(1);
+
+      .usa-button-group__item:last-child {
+        margin-right: units(0.5);
+      }
+
+      .usa-button,
+      .usa-tooltip {
+        width: 100%;
+      }
+    }
+  }
+
   .usa-input,
   .usa-select,
   fieldset[id^="form-section"] {

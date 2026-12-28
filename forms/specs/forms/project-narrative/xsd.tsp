@@ -19,7 +19,7 @@ enum Namespaces {
 @name("ProjectNarrativeAttachments_1_2")
 @ns(Namespaces.ProjectNarrativeAttachments_1_2)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/ProjectNarrativeAttachments_1_2-V1.2.xsd")
-@Mapping.from(grantsGovXml, ProjectNarrative)
+@Mapping.for(grantsGovXml, ProjectNarrative)
 model Root {
   @name("Attachments")
   attachments: AttachmentGroup;
@@ -29,7 +29,7 @@ model Root {
 @ns(Namespaces.att)
 model AttachmentGroup {
   @name("AttachedFile")
-  @Mapping.from(grantsGovXml, ProjectNarrative.attachments)
+  @Mapping.from(ProjectNarrative.attachments)
   @minItems(1)
   @maxItems(100)
   attachedFile: XSD.Att.AttachedFileDataType[];

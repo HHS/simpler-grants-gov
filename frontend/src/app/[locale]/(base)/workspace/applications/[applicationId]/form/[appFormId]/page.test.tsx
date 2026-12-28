@@ -141,9 +141,35 @@ describe("application form page", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("renders the shared signed-out message when application details reject the session after the form data loads", async () => {
+    mockGetFormData.mockResolvedValue({ data: {} });
+    mockGetApplicationDetails.mockRejectedValue(
+      new UnauthorizedError("unauthorized"),
+    );
+
+    await renderFormPage();
+
+    expect(screen.getByText("SHARED SIGNED OUT MESSAGE")).toBeInTheDocument();
+    expect(screen.queryByText("TOP LEVEL ERROR")).not.toBeInTheDocument();
+    expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+    expect(mockNotFound).not.toHaveBeenCalled();
+  });
+
+  it("calls notFound when the application does not exist", async () => {
+    mockGetFormData.mockResolvedValue({ error: "NotFound" });
+    mockGetApplicationDetails.mockRejectedValue(new NotFoundError("not found"));
+    mockNotFound.mockImplementationOnce(() => {
+      throw new Error("NEXT_NOT_FOUND");
+    });
+
+    await expect(renderFormPage()).rejects.toThrow("NEXT_NOT_FOUND");
+
+    expect(mockNotFound).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("TOP LEVEL ERROR")).not.toBeInTheDocument();
+  });
+
   it.each([
     ["forbidden", new ForbiddenError("forbidden")],
-    ["not found", new NotFoundError("not found")],
     ["server", new InternalServerError("server error")],
   ])(
     "renders the error page for a %s application details error",
@@ -158,6 +184,7 @@ describe("application form page", () => {
         screen.queryByText("SHARED SIGNED OUT MESSAGE"),
       ).not.toBeInTheDocument();
       expect(screen.queryByText("APPLY FORM")).not.toBeInTheDocument();
+      expect(mockNotFound).not.toHaveBeenCalled();
     },
   );
 

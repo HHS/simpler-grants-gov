@@ -120,13 +120,15 @@ model SF424Application {
   federalEntityIdentifier?: Questions.Applications.FederalId;
 
   /** For new applications leave blank. For a continuation or revision to an existing award, enter the previously assigned Federal award identifier number. If a changed/corrected application, enter the Federal Identifier in accordance with agency instructions. */
-  @Validation.requiredWhen(
-    SF424Application.applicationType,
-    SF424ApplicationType.Revision
-  )
-  @Validation.requiredWhen(
-    SF424Application.applicationType,
-    SF424ApplicationType.Continuation
+  @Validation.required(
+    When<Or<[
+      Is<
+        SF424Application.applicationType,
+        "eq",
+        SF424ApplicationType.Continuation
+      >,
+      Is<SF424Application.applicationType, "eq", SF424ApplicationType.Revision>
+    ]>>
   )
   federalAwardIdentifier?: Questions.Applications.FederalAwardId;
 
@@ -139,8 +141,10 @@ model SF424Revision {
   type?: SF424RevisionType;
 
   /** Please specify the type of revision. This field is required if E. Other is checked. */
-  @Validation.requiredWhen(SF424Revision.type, SF424RevisionType.Other)
-  @UI.enabledWhen(SF424Revision.type, SF424RevisionType.Other)
+  @Validation.required(
+    When<Is<SF424Revision.type, "eq", SF424RevisionType.Other>>
+  )
+  @UI.enabled(When<Is<SF424Revision.type, "eq", SF424RevisionType.Other>>)
   @minLength(0)
   @maxLength(21)
   otherSpecify?: string;
@@ -160,11 +164,12 @@ model SF424StateReview {
   status: SF424StateReviewStatus;
 
   /** If 'a' is selected, enter the date the application was submitted to the State. */
-  @Validation.requiredWhen(
-    SF424StateReview.status,
-    SF424StateReviewStatus.Available
+  @Validation.required(
+    When<Is<SF424StateReview.status, "eq", SF424StateReviewStatus.Available>>
   )
-  @UI.enabledWhen(SF424StateReview.status, SF424StateReviewStatus.Available)
+  @UI.enabled(
+    When<Is<SF424StateReview.status, "eq", SF424StateReviewStatus.Available>>
+  )
   date?: plainDate;
 }
 
@@ -218,9 +223,12 @@ model SF424ApplicantType {
   codes: Questions.Organizations.ApplicantType[];
 
   /** Enter the applicant type here if you selected "Other (specify)" for Type of applicant. */
-  @Validation.requiredWhen(
-    SF424ApplicantType.codes,
-    Questions.Organizations.ApplicantType.X
+  @Validation.required(
+    When<Is<
+      Questions.Organizations.ApplicantType.X,
+      "in",
+      SF424ApplicantType.codes
+    >>
   )
   @minLength(0)
   @maxLength(30)
@@ -231,8 +239,8 @@ model SF424DelinquentFederalDebt {
   /** If 'Yes,' provide explanation in attachment. */
   answer: Questions.Types.YesNo;
 
-  @Validation.requiredWhen(SF424DelinquentFederalDebt.answer, true)
-  @UI.enabledWhen(SF424DelinquentFederalDebt.answer, true)
+  @Validation.required(When<Is<SF424DelinquentFederalDebt.answer, "eq", true>>)
+  @UI.enabled(When<Is<SF424DelinquentFederalDebt.answer, "eq", true>>)
   explanation?: Questions.Types.Attachment;
 }
 
@@ -353,13 +361,15 @@ model SF424FundingSources {
   /** This field is automatically calculated by Grants.gov */
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
-  @Formula.sum(
-    SF424FundingSources.federal,
-    SF424FundingSources.applicant,
-    SF424FundingSources.state,
-    SF424FundingSources.local,
-    SF424FundingSources.other,
-    SF424FundingSources.programIncome
+  @Populate.value(
+    Sum<[
+      SF424FundingSources.federal,
+      SF424FundingSources.applicant,
+      SF424FundingSources.state,
+      SF424FundingSources.local,
+      SF424FundingSources.other,
+      SF424FundingSources.programIncome
+    ]>
   )
   total?: Questions.Types.BudgetTotalAmount;
 }

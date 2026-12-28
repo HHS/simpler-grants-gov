@@ -534,6 +534,7 @@ export const fieldDefinitionsKeyContacts: FormFillFieldDefinitions = {
 export const KEY_CONTACTS_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "KEY CONTACTS",
+  omb: { ombNumber: "4040-0010", expirationDate: "08/31/2029" },
   fields: fieldDefinitionsKeyContacts,
 } as const;
 

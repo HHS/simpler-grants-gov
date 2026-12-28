@@ -8,7 +8,7 @@
           "$ref": "#/$defs/organization.name"
         }
       ],
-      "description": "Enter the legal name of the applicant that will undertake the assistance activity. This field is required.",
+      "description": "Pre-populated from the Application cover sheet. If the cover sheet doesn't include it, enter the applicant's legal name.",
       "title": "Applicant Organization Name"
     },
     "key_contacts": {
@@ -20,6 +20,10 @@
       "maxItems": 4,
       "description": "Enter between 1 and 4 key contacts and their role on the project.",
       "title": "Key Contacts"
+    },
+    "cover_sheet_has_org_name": {
+      "type": "boolean",
+      "description": "Whether the SF-424, R&R, Mandatory, or Short cover sheet has the applicant's legal name."
     }
   },
   "required": [
@@ -109,6 +113,15 @@
           "description": "Enter the position title.",
           "title": "Title"
         },
+        "organizational_affiliation": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/organization.name"
+            }
+          ],
+          "description": "Enter the contact's organizational affiliation.",
+          "title": "Organizational Affiliation"
+        },
         "address": {
           "allOf": [
             {
@@ -144,15 +157,6 @@
           ],
           "description": "Enter the email address.",
           "title": "Email"
-        },
-        "organizational_affiliation": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/organization.name"
-            }
-          ],
-          "description": "Enter the contact's organizational affiliation.",
-          "title": "Organizational Affiliation"
         }
       },
       "required": [

@@ -22,6 +22,7 @@ export const fieldDefinitionsSf424DMandatory: FormFillFieldDefinitions = {
 export const SF424D_MANDATORY_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Assurances for Construction Programs (SF-424D - Mandatory)",
+  omb: { ombNumber: "4040-0009", expirationDate: "06/30/2028" },
   fields: fieldDefinitionsSf424DMandatory,
 } as const;
 

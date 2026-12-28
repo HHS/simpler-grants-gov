@@ -43,6 +43,7 @@
         {
           "type": "Control",
           "scope": "#/properties/application/properties/revision/properties/other_specify",
+          "label": "Other (specify)",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -62,8 +63,7 @@
                 }
               ]
             }
-          },
-          "label": "Other (specify)"
+          }
         }
       ],
       "label": "2. Type of Application"
@@ -581,6 +581,7 @@
         {
           "type": "Control",
           "scope": "#/properties/application/properties/state_review/properties/date",
+          "label": "State Review Date",
           "rule": {
             "effect": "ENABLE",
             "condition": {
@@ -589,8 +590,7 @@
                 "const": "a. This application was made available to the State under the Executive Order 12372 Process for review on"
               }
             }
-          },
-          "label": "State Review Date"
+          }
         }
       ],
       "label": "19. Is Application Subject to Review By State Under Executive Order 12372 Process?"

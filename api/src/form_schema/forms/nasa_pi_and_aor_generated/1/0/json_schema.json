@@ -3,10 +3,28 @@
   "type": "object",
   "properties": {
     "authorized_representative": {
-      "$ref": "#/$defs/NasaAuthorizedRepresentative"
+      "allOf": [
+        {
+          "$ref": "#/$defs/NasaAuthorizedRepresentative"
+        }
+      ],
+      "properties": {
+        "name": {
+          "readOnly": true
+        }
+      }
     },
     "principal_investigator": {
-      "$ref": "#/$defs/NasaPrincipalInvestigator"
+      "allOf": [
+        {
+          "$ref": "#/$defs/NasaPrincipalInvestigator"
+        }
+      ],
+      "properties": {
+        "name": {
+          "readOnly": true
+        }
+      }
     }
   },
   "required": [
@@ -53,7 +71,8 @@
             }
           ],
           "description": "Enter the person's name. First and last name are required.",
-          "title": "Name"
+          "title": "Name",
+          "readOnly": true
         },
         "nspires_username": {
           "allOf": [
@@ -136,7 +155,8 @@
             }
           ],
           "description": "Enter the person's name. First and last name are required.",
-          "title": "Name"
+          "title": "Name",
+          "readOnly": true
         },
         "us_government_participation": {
           "allOf": [

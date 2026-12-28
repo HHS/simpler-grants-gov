@@ -132,23 +132,41 @@ model SF424ShortLayout {
 
     // Disable each field, not the group: the group also has the checkbox.
     @UI.flatten
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    @UI.enabled(
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
     name: ShortPointOfContact.name;
 
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    @UI.enabled(
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
     title: ShortPointOfContact.title;
 
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    @UI.enabled(
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
     email: ShortPointOfContact.email;
 
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    @UI.enabled(
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
     phone: ShortPointOfContact.phone;
 
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    @UI.enabled(
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
     fax: ShortPointOfContact.fax;
 
+    // Hide Province while this is checked. The enable rule above only disables it, since
+    // Province's own SHOW rule goes on a layout around the control.
     @UI.flatten
-    @UI.disabledWhen(ShortPointOfContact.sameAsProjectDirector, true)
+    @UI.enabled(
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
+    @UI.visible(
+      Questions.Types.AddressZipPlusFour.province,
+      When<Not<Is<ShortPointOfContact.sameAsProjectDirector, "eq", true>>>
+    )
     address: ShortPointOfContact.address;
   };
 

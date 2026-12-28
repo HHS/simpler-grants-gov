@@ -100,9 +100,12 @@ model ShortApplicantType {
 
   /** Enter the applicant type here if you selected "Other (specify)" for Type of applicant. */
   @UI.label("Type of Applicant Other Explanation")
-  @Validation.requiredWhen(
-    ShortApplicantType.codes,
-    Questions.Organizations.ApplicantType.X
+  @Validation.required(
+    When<Is<
+      Questions.Organizations.ApplicantType.X,
+      "in",
+      ShortApplicantType.codes
+    >>
   )
   @minLength(0)
   @maxLength(30)

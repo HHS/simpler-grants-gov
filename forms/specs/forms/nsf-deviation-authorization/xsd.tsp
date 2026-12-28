@@ -21,9 +21,9 @@ enum Namespaces {
 @name("NSF_DeviationAuthorization")
 @ns(Namespaces.NSF_DeviationAuthorization)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NSF_DeviationAuthorization-V1.1.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
-  @Mapping.from(grantsGovXml, Form.deviationAuthorization)
+  @Mapping.from(Form.deviationAuthorization)
   @name("DeviationAuthorization")
   deviationAuthorization?: string;
 

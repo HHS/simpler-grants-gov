@@ -173,6 +173,30 @@ export const formatValidationWarning = (
 ): string => {
   return validationWarningOverrides(message, fieldName, fieldSchema?.title);
 };
+
+const exclusiveChoiceWarning = (
+  warning: FormValidationWarning,
+  schema?: SchemaField,
+  formData?: object,
+) => {
+  const exclusive = schema?.["x-exclusive-values"];
+  if (warning.type !== "maxItems" || !exclusive?.length) return;
+
+  // A list can also exceed its ordinary size limit. Check for a conflict
+  // at this row, but only quote labels from the schema in the warning.
+  const choices: unknown = get(formData, warning.field.replace(/^\$\./, ""));
+  if (
+    !Array.isArray(choices) ||
+    !exclusive.some((item) => choices.includes(item))
+  )
+    return;
+
+  const options = new Intl.ListFormat("en", { type: "disjunction" }).format(
+    exclusive.map((item) => `“${item}”`),
+  );
+  return `For ${schema?.title ?? "this question"}, select ${options} by itself or choose other options instead.`;
+};
+
 export const findValidationErrors = (
   errors: FormValidationWarning[],
   definition: string | undefined,
@@ -219,11 +243,9 @@ export const findValidationErrors = (
         definition,
         uiSchema,
       });
-      const formatted = formatValidationWarning(
-        fieldName,
-        directWarning.message,
-        fieldSchema,
-      );
+      const formatted =
+        exclusiveChoiceWarning(directWarning, fieldSchema, context.formData) ??
+        formatValidationWarning(fieldName, directWarning.message, fieldSchema);
       const htmlField = getHtmlFieldForWarning({
         definition,
         field: directWarning.field,

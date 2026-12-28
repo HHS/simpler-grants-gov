@@ -627,6 +627,8 @@ jobs:
       #
       #   Will always run at least one of the following three steps, based on this logic
       #
+      #   If playwright_tags is supplied, only "Run E2E tests" runs, filtered by those tags. Otherwise:
+      #
       #   - Any e2e utils have changed?
       #       - Yes
       #         - Run All E2E tests (utils updated)
@@ -644,7 +646,7 @@ jobs:
         uses: ./.github/actions/e2e
         env:
           E2E_UTILS_CHANGED: ${{ steps.changed-e2e-utils.outputs.any_changed }}
-        if: ${{ env.E2E_UTILS_CHANGED == 'true' }}
+        if: ${{ env.E2E_UTILS_CHANGED == 'true' && inputs.playwright_tags == '' }}
         with:
           version: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           target: "local"
@@ -669,7 +671,7 @@ jobs:
         uses: ./.github/actions/e2e
         env:
           E2E_UTILS_CHANGED: ${{ steps.changed-e2e-utils.outputs.any_changed }}
-        if: ${{ env.E2E_UTILS_CHANGED != 'true' }}
+        if: ${{ env.E2E_UTILS_CHANGED != 'true' || inputs.playwright_tags != '' }}
         with:
           version: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           target: "local"
@@ -695,7 +697,7 @@ jobs:
         env:
           E2E_UTILS_CHANGED: ${{ steps.changed-e2e-utils.outputs.any_changed }}
           E2E_SPECS_CHANGED: ${{ steps.changed-e2e-spec-files.outputs.all_changed_files }}
-        if: ${{ env.E2E_SPECS_CHANGED != '' && env.E2E_UTILS_CHANGED != 'true' }}
+        if: ${{ env.E2E_SPECS_CHANGED != '' && env.E2E_UTILS_CHANGED != 'true' && inputs.playwright_tags == '' }}
         with:
           version: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           target: "local"
@@ -727,3 +729,4 @@ jobs:
     with:
       run_id: ${{ github.run_id }}
       target: local
+      

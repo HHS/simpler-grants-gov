@@ -318,6 +318,32 @@ describe("updateOrganizationUserRoles", () => {
       },
     });
   });
+
+  it("sends individual_application_roles when they're provided", async () => {
+    mockGetSession.mockResolvedValue({ token: "faketoken" });
+
+    fetchOrganizationMock.mockReturnValue({
+      ok: true,
+      status: 200,
+      json: () => ({ data: { fake: "updated-user" } }),
+    });
+    fetchOrganizationWithMethodMock.mockReturnValue(fetchOrganizationMock);
+
+    await updateOrganizationUserRoles("org-123", "user-1", ["role-1"], true, [
+      { application_id: "app-1", role_ids: ["role-2"] },
+    ]);
+
+    expect(fetchOrganizationMock).toHaveBeenCalledWith({
+      subPath: "org-123/users/user-1",
+      body: {
+        role_ids: ["role-1"],
+        is_external: true,
+        individual_application_roles: [
+          { application_id: "app-1", role_ids: ["role-2"] },
+        ],
+      },
+    });
+  });
 });
 
 describe("removeOrganizationUser", () => {

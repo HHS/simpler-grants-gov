@@ -16,6 +16,8 @@ interface FormDetailFields {
   form_id: string;
   form_instruction: FormInstruction;
   form_name: string;
+  omb_number?: string | null;
+  expiration_date?: string | null;
   form_json_schema: RJSFSchema;
 }
 

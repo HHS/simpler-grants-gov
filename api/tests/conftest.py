@@ -23,6 +23,7 @@ import src.app as app_entry
 import tests.src.db.models.factories as factories
 from src.adapters import search
 from src.adapters.aws import S3Config
+from src.adapters.aws.s3_adapter import _get_default_s3_client
 from src.adapters.oauth.login_gov.login_gov_jwt import LoginGovConfig
 from src.adapters.oauth.login_gov.mock_login_gov_oauth_client import MockLoginGovOauthClient
 from src.auth.api_jwt_auth import create_jwt_for_user
@@ -495,6 +496,13 @@ def reset_aws_env_vars(monkeypatch):
     monkeypatch.delenv("AWS_DYNAMODB_ENDPOINT_URL", raising=False)
     monkeypatch.delenv("CDN_URL", raising=False)
     monkeypatch.setattr("src.adapters.aws.aws_session._aws_config", None)
+
+
+@pytest.fixture(autouse=True)
+def clear_default_s3_client():
+    # Create a new S3 client in each test, so a client from moto or another test's
+    # environment isn't reused
+    _get_default_s3_client.cache_clear()
 
 
 @pytest.fixture

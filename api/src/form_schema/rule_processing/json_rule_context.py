@@ -50,6 +50,9 @@ class JsonRuleContext:
 
         self.rules: list[JsonRule] = []
 
+        # Prefill sources, built once by the first prefill rule
+        self.sources: dict | None = None
+
     @property
     def opportunity(self) -> Opportunity:
         """Property getter for the opportunity, just because that's a really long path"""

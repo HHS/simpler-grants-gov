@@ -24,30 +24,32 @@ enum Namespaces {
 @name("PHS398_CareerDevelopmentAwardSup_6_0")
 @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_CareerDevelopmentAwardSup_6_0-V6.0.xsd")
-@Mapping.from(grantsGovXml, Form)
+@Mapping.for(grantsGovXml, Form)
 model Root {
   @name("CareerDevelopmentAwardAttachments")
   careerDevelopmentAwardAttachments?: Attachments;
 
   @name("CitizenshipIndicator")
-  @Mapping.from(grantsGovXml, Form.isUsCitizenOrNational)
-  @Mapping.transform(Transformation.booleanToYesNo)
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, Form.isUsCitizenOrNational>
+  )
   citizenshipIndicator: string;
 
-  @Mapping.when(Form.isUsCitizenOrNational, Operator.equals, false)
+  @Mapping.from(
+    Form.nonUsCitizenshipStatus,
+    When<Is<Form.isUsCitizenOrNational, "eq", false>>
+  )
   @name("isNonUSCitizenship")
-  @Mapping.from(grantsGovXml, Form.nonUsCitizenshipStatus)
   nonUsCitizenship?: string;
 
-  @Mapping.when(Form.isUsCitizenOrNational, Operator.equals, false)
-  @Mapping.when(
-    Form.nonUsCitizenshipStatus,
-    Operator.equals,
-    "Temporary U.S. Visa"
+  @Mapping.from(
+    Transform<Transformation.booleanToYesNo, Form.permanentResidentByAward>,
+    When<And<[
+      Is<Form.isUsCitizenOrNational, "eq", false>,
+      Is<Form.nonUsCitizenshipStatus, "eq", "Temporary U.S. Visa">
+    ]>>
   )
   @name("PermanentResidentByAwardIndicator")
-  @Mapping.from(grantsGovXml, Form.permanentResidentByAward)
-  @Mapping.transform(Transformation.booleanToYesNo)
   permanentResidentByAwardIndicator?: string;
 
   @attribute @name("FormVersion") formVersion: "6.0";
@@ -59,7 +61,7 @@ model Attachments {
   introductionToApplication?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.introductionToApplication)
+    @Mapping.from(Form.introductionToApplication)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -67,7 +69,7 @@ model Attachments {
   candidateInformationAndGoals?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.candidateInformationAndGoals)
+    @Mapping.from(Form.candidateInformationAndGoals)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -75,7 +77,7 @@ model Attachments {
   specificAims?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.specificAims)
+    @Mapping.from(Form.specificAims)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -83,7 +85,7 @@ model Attachments {
   researchStrategy: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.researchStrategy)
+    @Mapping.from(Form.researchStrategy)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -91,7 +93,7 @@ model Attachments {
   progressReportPublicationList?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.progressReportPublicationList)
+    @Mapping.from(Form.progressReportPublicationList)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -99,7 +101,7 @@ model Attachments {
   responsibleConductOfResearch?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.responsibleConductOfResearch)
+    @Mapping.from(Form.responsibleConductOfResearch)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -107,7 +109,7 @@ model Attachments {
   mentoringPlan?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.mentoringPlan)
+    @Mapping.from(Form.mentoringPlan)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -115,7 +117,7 @@ model Attachments {
   statementsOfSupport?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.statementsOfSupport)
+    @Mapping.from(Form.statementsOfSupport)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -123,7 +125,7 @@ model Attachments {
   lettersOfSupport?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.lettersOfSupport)
+    @Mapping.from(Form.lettersOfSupport)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -132,7 +134,7 @@ model Attachments {
   institutionalEnvironment?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.institutionalEnvironment)
+    @Mapping.from(Form.institutionalEnvironment)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -140,7 +142,7 @@ model Attachments {
   institutionalCommitment?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.institutionalCommitment)
+    @Mapping.from(Form.institutionalCommitment)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -148,7 +150,7 @@ model Attachments {
   candidatesContribution?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.candidatesContribution)
+    @Mapping.from(Form.candidatesContribution)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -156,7 +158,7 @@ model Attachments {
   vertebrateAnimals?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.vertebrateAnimals)
+    @Mapping.from(Form.vertebrateAnimals)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -164,7 +166,7 @@ model Attachments {
   selectAgentResearch?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.selectAgentResearch)
+    @Mapping.from(Form.selectAgentResearch)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -172,7 +174,7 @@ model Attachments {
   consortiumContractualArrangements?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.consortiumContractualArrangements)
+    @Mapping.from(Form.consortiumContractualArrangements)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -180,7 +182,7 @@ model Attachments {
   resourceSharingPlans?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.resourceSharingPlans)
+    @Mapping.from(Form.resourceSharingPlans)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -188,7 +190,7 @@ model Attachments {
   otherPlans?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.otherPlans)
+    @Mapping.from(Form.otherPlans)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -196,7 +198,7 @@ model Attachments {
   keyBiologicalAndOrChemicalResources?: {
     @ns(Namespaces.PHS398_CareerDevelopmentAwardSup_6_0)
     @name("attFile")
-    @Mapping.from(grantsGovXml, Form.keyBiologicalAndOrChemicalResources)
+    @Mapping.from(Form.keyBiologicalAndOrChemicalResources)
     file: XSD.Att.AttachedFileDataType;
   };
 
@@ -207,7 +209,7 @@ model Attachments {
 @ns(Namespaces.att)
 model Appendix {
   @name("AttachedFile")
-  @Mapping.from(grantsGovXml, Form.appendix)
+  @Mapping.from(Form.appendix)
   @maxItems(100)
   attachedFile: XSD.Att.AttachedFileDataType[];
 }

@@ -49,6 +49,11 @@ class FormAlphaSchema(Schema):
         metadata={"description": "The OMB number for the form", "example": "4040-0001"},
     )
 
+    expiration_date = fields.Date(
+        allow_none=True,
+        metadata={"description": "The OMB expiration date for the form", "example": "2029-03-31"},
+    )
+
     legacy_form_id = fields.Integer(
         allow_none=True,
         metadata={"description": "The legacy form ID", "example": 123},

@@ -62,6 +62,20 @@ function setPopulationRule(
   rules.set(target, rule.value);
 }
 
+/** `@Sgg.commonModel`: this source is the common model, filled from `mapping`'s models. */
+export const $commonModel = (
+  ctx: DecoratorContext,
+  target: ModelProperty,
+  mapping: EnumMember,
+) => ctx.program.stateMap(stateKeys.commonModel).set(target, mapping);
+
+/** `@Sgg.priority`: the forms that this form copies answers from, highest priority first. */
+export const $priority = (
+  ctx: DecoratorContext,
+  target: Model,
+  ...forms: Model[]
+) => ctx.program.stateMap(stateKeys.priority).set(target, forms);
+
 /** The rule the API uses to fill this answer before submission. */
 export const $prePopulate = (
   ctx: DecoratorContext,

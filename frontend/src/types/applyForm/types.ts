@@ -21,6 +21,7 @@ export type SchemaField = {
   maxLength?: number;
   format?: string;
   enum?: string[];
+  "x-exclusive-values"?: string[];
   description?: string;
 };
 
