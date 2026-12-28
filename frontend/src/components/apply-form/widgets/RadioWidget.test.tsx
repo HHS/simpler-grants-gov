@@ -64,38 +64,46 @@ describe("RadioWidget", () => {
     expect(screen.getByLabelText("Option 3")).toBeDisabled();
   });
 
-  it("focuses the radio group when an error summary link for its field is clicked", async () => {
-    const user = userEvent.setup();
+  it.each([
+    ["Option 2", "Option 2"],
+    [undefined, "Option 1"],
+  ])(
+    "focuses the checked radio, or the first radio when none is checked, from the error summary link (value %s)",
+    async (value, focused) => {
+      const user = userEvent.setup();
 
-    const warnings: FormattedFormValidationWarning[] = [
-      {
-        field: `$.${WidgetProps.id}`,
-        message: `'${WidgetProps.id}' is a required property`,
-        formatted: "Choose an option is required",
-        type: "required",
-        value: null,
-        htmlField: WidgetProps.id,
-        definition: `/properties/${WidgetProps.id}`,
-      },
-    ];
+      const warnings: FormattedFormValidationWarning[] = [
+        {
+          field: `$.${WidgetProps.id}`,
+          message: `'${WidgetProps.id}' is a required property`,
+          formatted: "Choose an option is required",
+          type: "required",
+          value: null,
+          htmlField: WidgetProps.id,
+          definition: `/properties/${WidgetProps.id}`,
+        },
+      ];
 
-    render(
-      <>
-        <ApplyFormMessage
-          error={false}
-          validationWarnings={warnings}
-          saved={true}
-        />
-        <RadioWidget {...WidgetProps} />
-      </>,
-    );
+      render(
+        <>
+          <ApplyFormMessage
+            error={false}
+            validationWarnings={warnings}
+            saved={true}
+          />
+          <RadioWidget {...WidgetProps} value={value} />
+        </>,
+      );
 
-    const link = screen.getByRole("link", {
-      name: "Choose an option is required",
-    });
+      const link = screen.getByRole("link", {
+        name: "Choose an option is required",
+      });
 
-    await user.click(link);
+      await user.click(link);
 
-    expect(screen.getByTestId(WidgetProps.id)).toHaveFocus();
-  });
+      expect(screen.getByLabelText(focused)).toHaveFocus();
+      // A focusable group takes focus on each label click, before the radio does.
+      expect(screen.getByRole("radiogroup")).not.toHaveAttribute("tabindex");
+    },
+  );
 });

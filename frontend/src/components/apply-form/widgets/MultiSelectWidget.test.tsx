@@ -1,6 +1,13 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ApplyFormMessage } from "src/app/[locale]/(base)/workspace/applications/[applicationId]/form/[appFormId]/_components/ApplyFormMessage";
+import { useTranslationsMock } from "src/utils/testing/intlMocks";
 
 import MultiSelect from "./MultiSelectWidget";
+
+jest.mock("next-intl", () => ({
+  useTranslations: () => useTranslationsMock(),
+}));
 
 it("omits disabled choices on Save but submits an enabled list at its limit", () => {
   const choices = ["Equipment", "Facility"];
@@ -31,4 +38,38 @@ it("omits disabled choices on Save but submits an enabled list at its limit", ()
 
   rerender(form(true));
   expect(submitted()).toEqual([]);
+});
+
+it("focuses the combobox when an error summary link for its field is clicked", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <ApplyFormMessage
+        error={false}
+        validationWarnings={[
+          {
+            field: "$.roles",
+            message: "'roles' is a required property",
+            formatted: "Roles is required",
+            type: "required",
+            value: null,
+            htmlField: "roles",
+            definition: "/properties/roles",
+          },
+        ]}
+        saved={true}
+      />
+      <MultiSelect
+        id="roles"
+        schema={{ title: "Roles" }}
+        value={[]}
+        required
+        options={{ enumOptions: [{ label: "Equipment", value: "Equipment" }] }}
+      />
+    </>,
+  );
+
+  await user.click(screen.getByRole("link", { name: "Roles is required" }));
+
+  expect(screen.getByRole("combobox")).toHaveFocus();
 });
