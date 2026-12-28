@@ -6,8 +6,12 @@ on:
       - frontend/**
       - .github/workflows/ci-frontend-a11y.yml
 
+permissions: {}
+
 jobs:
   build:
+    permissions:
+      contents: read
     name: Pa11y-ci tests
     runs-on: ubuntu-22.04
     defaults:
@@ -22,6 +26,8 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -37,14 +43,16 @@ jobs:
 
       - name: Setup Chrome
         id: setup-chrome
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1.7.3
         with:
           chrome-version: stable
 
       - name: Point puppeteer at system Chrome
         run: |
-          echo "PUPPETEER_EXECUTABLE_PATH=${{ steps.setup-chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
-          "${{ steps.setup-chrome.outputs.chrome-path }}" --version
+          echo "PUPPETEER_EXECUTABLE_PATH=${STEPS_SETUP_CHROME_OUTPUTS_CHROME_PATH}" >> "$GITHUB_ENV"
+          "${STEPS_SETUP_CHROME_OUTPUTS_CHROME_PATH}" --version
+        env:
+          STEPS_SETUP_CHROME_OUTPUTS_CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
 
       - name: Create screenshots directory
         run: mkdir -p screenshots-output

@@ -16,8 +16,11 @@ on:
         default: "main"
         description: Tag or branch or SHA to deploy
 
+permissions: {}
+
 jobs:
   force-failure-job:
+    permissions: {}
     runs-on: ubuntu-22.04
     name: Force Failure Job
 
@@ -27,7 +30,10 @@ jobs:
           exit 1
 
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [force-failure-job]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

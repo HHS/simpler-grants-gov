@@ -14,6 +14,8 @@ on:
 
 concurrency: cd-nofos-${{ inputs.environment || 'dev' }}
 
+permissions: {}
+
 jobs:
   deploy:
     name: Deploy
@@ -23,6 +25,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Restore NOFOs commit hash
         uses: actions/cache/restore@v4
@@ -55,8 +59,12 @@ jobs:
         run: make release-publish APP_NAME=nofos IMAGE_TAG="$(cat /tmp/commit-hash.txt)"
 
       - name: Run migrations
+        env:
+          ENVIRONMENT: ${{ inputs.environment || 'dev' }}
         run: |
-          make release-run-database-migrations APP_NAME=nofos ENVIRONMENT=${{ inputs.environment || 'dev'  }} IMAGE_TAG="$(cat /tmp/commit-hash.txt)"
+          make release-run-database-migrations APP_NAME=nofos ENVIRONMENT="${ENVIRONMENT}" IMAGE_TAG="$(cat /tmp/commit-hash.txt)"
 
       - name: Deploy release
-        run: make release-deploy APP_NAME=nofos ENVIRONMENT=${{ inputs.environment || 'dev' }} IMAGE_TAG="$(cat /tmp/commit-hash.txt)"
+        env:
+          ENVIRONMENT: ${{ inputs.environment || 'dev' }}
+        run: make release-deploy APP_NAME=nofos ENVIRONMENT="${ENVIRONMENT}" IMAGE_TAG="$(cat /tmp/commit-hash.txt)"

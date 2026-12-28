@@ -11,17 +11,21 @@ on:
         default: true
         type: boolean
 
-permissions:
-  id-token: write
-  contents: read
+# Each job sets the GITHUB_TOKEN permissions it needs
+permissions: {}
 
 jobs:
   cleanup-ecr:
+    permissions:
+      contents: read
+      id-token: write
     name: Clean up unused ECR images
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Configure AWS credentials
         uses: ./.github/actions/configure-aws-credentials
@@ -45,7 +49,10 @@ jobs:
           ./bin/cleanup-ecr
 
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [cleanup-ecr]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

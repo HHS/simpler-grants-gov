@@ -10,6 +10,8 @@ on:
       - .github/scripts/nofo_history/**
       - .github/scripts/nofo_readability/**
       - .github/workflows/**
+      - .github/actions/**
+      - .github/zizmor.yml
   pull_request:
     paths:
       - bin/**
@@ -17,56 +19,103 @@ on:
       - .github/scripts/nofo_history/**
       - .github/scripts/nofo_readability/**
       - .github/workflows/**
+      - .github/actions/**
+      - .github/zizmor.yml
+
+permissions: {}
 
 jobs:
   test-nofo-readability-runtime:
+    permissions:
+      contents: read
     name: Test NOFO runtime verification helper
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Run offline verification helper tests
         run: python3 -m unittest discover -s .github/scripts/nofo_readability/tests -p 'test_*.py' -v
   test-nofo-history-preparation:
+    permissions:
+      contents: read
     name: Test NOFO history preparation helper
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Run offline preparation tests
         run: python3 -m unittest discover -s .github/scripts/nofo_history/tests -p 'test_*.py' -v
   lint-github-actions:
+    permissions:
+      contents: read
     # Lint github actions files using https://github.com/rhysd/actionlint
     # This job configuration is largely copied from https://github.com/rhysd/actionlint/blob/main/docs/usage.md#use-actionlint-on-github-actions
     name: Lint GitHub Actions workflows
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Download actionlint
         id: get_actionlint
         run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
         shell: bash
       - name: Check workflow files
-        run: ${{ steps.get_actionlint.outputs.executable }} -color
+        run: ${STEPS_GET_ACTIONLINT_OUTPUTS_EXECUTABLE} -color
         shell: bash
+        env:
+          STEPS_GET_ACTIONLINT_OUTPUTS_EXECUTABLE: ${{ steps.get_actionlint.outputs.executable }}
+  lint-github-actions-security:
+    # Check workflows and actions for security problems using https://github.com/zizmorcore/zizmor.
+    # Its settings, including which actions must be pinned to a commit SHA, are in .github/zizmor.yml.
+    name: Lint GitHub Actions security
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The image is pinned by digest. Keep the tag and digest together when updating.
+      # --offline skips the audits that call the GitHub API, so the job needs no token.
+      - name: Run zizmor
+        uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        with:
+          args: --offline --format github .
   lint-scripts:
+    permissions:
+      contents: read
     name: Lint scripts
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Shellcheck
         run: make infra-lint-scripts
   check-frontend-feature-flag-options:
+    permissions:
+      contents: read
     name: Check frontend feature flag workflow options
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check options match frontend feature flag parameters
         run: ./bin/check-frontend-feature-flag-options
   check-terraform-format:
+    permissions:
+      contents: read
     name: Check Terraform format
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: 1.14.3
           terraform_wrapper: false
@@ -75,22 +124,30 @@ jobs:
           echo "If this fails, run 'make infra-format'"
           make infra-lint-terraform
   validate-terraform:
+    permissions:
+      contents: read
     name: Validate Terraform modules
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: 1.14.3
           terraform_wrapper: false
       - name: Validate
         run: make infra-validate-modules
   unit-test-terraform-modules:
+    permissions:
+      contents: read
     name: Unit test Terraform modules
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: 1.14.3
           terraform_wrapper: false
@@ -101,10 +158,14 @@ jobs:
           terraform -chdir=infra/nofos/app-config init -backend=false -lockfile=readonly
           terraform -chdir=infra/nofos/app-config test
   check-compliance-with-checkov:
+    permissions:
+      contents: read
     name: Check compliance with checkov
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -114,7 +175,7 @@ jobs:
         # There is currently no way to specify the checkov version to pin to (See https://github.com/bridgecrewio/checkov-action/issues/41)
         # so we need to pin the version of the checkov-action, which indirectly pins the checkov version.
         # In this case, checkov-action v12.2875.0 is mapped to checkov v3.2.257.
-        uses: bridgecrewio/checkov-action@v12.3112.0
+        uses: bridgecrewio/checkov-action@a7683e7b72a04503521247973281ec8142e1ac1f # v12.3112.0
         with:
           directory: infra
           framework: terraform
@@ -128,6 +189,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Run Trivy IaC scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

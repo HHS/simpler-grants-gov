@@ -16,13 +16,19 @@ defaults:
   run:
     working-directory: ./api
 
+permissions: {}
+
 jobs:
   lint-test:
+    permissions:
+      contents: read
     if: ${{ inputs.skip_checks == null || inputs.skip_checks == false }}
     name: API Lint, Format & Tests
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Initialize the docker containers
         run: make init
@@ -43,6 +49,7 @@ jobs:
         run: make test-coverage
 
   skip-checks:
+    permissions: {}
     if: ${{ inputs.skip_checks != null && inputs.skip_checks == true }}
     name: Skip Checks
     runs-on: ubuntu-22.04

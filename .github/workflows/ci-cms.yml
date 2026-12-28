@@ -10,12 +10,18 @@ defaults:
   run:
     working-directory: ./cms
 
+permissions: {}
+
 jobs:
   lint-test:
+    permissions:
+      contents: read
     name: CMS Lint, Static Analysis & Dependency Audit
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Build development image
         run: make build
@@ -39,10 +45,14 @@ jobs:
         run: make composer-audit
 
   config-check:
+    permissions:
+      contents: read
     name: CMS Config Drift
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Build development image
         run: make build

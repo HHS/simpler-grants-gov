@@ -8,6 +8,8 @@ on:
         required: true
         type: string
 
+permissions: {}
+
 jobs:
   infra-test-e2e:
     name: Test service
@@ -19,8 +21,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: 1.14.3
           terraform_wrapper: false
@@ -37,4 +41,6 @@ jobs:
           environment: dev
 
       - name: Run Terratest
-        run: make APP_NAME=${{ inputs.app_name }} infra-test-service
+        run: make APP_NAME="${INPUTS_APP_NAME}" infra-test-service
+        env:
+          INPUTS_APP_NAME: ${{ inputs.app_name }}

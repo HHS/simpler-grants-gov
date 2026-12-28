@@ -11,14 +11,20 @@ defaults:
   run:
     working-directory: ./.github/linters # ensures that this job runs from the ./linters sub-directory
 
+permissions: {}
+
 jobs:
   run-inherit-metadata:
+    permissions:
+      contents: read
     name: Run bulk inherit parent metadata
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GH_TOKEN_PROJECT_ACCESS }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Propagate project metadata from parent issue to sub-issues
         run: |

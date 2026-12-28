@@ -24,30 +24,35 @@ runs:
       id: get-network-name
       if: ${{ inputs.app_name && inputs.environment }}
       run: |
-        echo "Get network name for app_name=${{ inputs.app_name }} and environment=${{ inputs.environment }}"
+        echo "Get network name for app_name=${INPUTS_APP_NAME} and environment=${INPUTS_ENVIRONMENT}"
 
-        terraform -chdir="infra/${{ inputs.app_name }}/app-config" init > /dev/null
-        terraform -chdir="infra/${{ inputs.app_name }}/app-config" apply -auto-approve > /dev/null
+        terraform -chdir="infra/${INPUTS_APP_NAME}/app-config" init > /dev/null
+        terraform -chdir="infra/${INPUTS_APP_NAME}/app-config" apply -auto-approve > /dev/null
 
-        if [[ "${{ inputs.environment }}" == "shared" ]]; then
-          network_name=$(terraform -chdir="infra/${{ inputs.app_name }}/app-config" output -raw shared_network_name)
+        if [[ "${INPUTS_ENVIRONMENT}" == "shared" ]]; then
+          network_name=$(terraform -chdir="infra/${INPUTS_APP_NAME}/app-config" output -raw shared_network_name)
         else
-          # Use --arg + .[$env] rather than ".${{ inputs.environment }}" so that
+          # Use --arg + .[$env] rather than ".${INPUTS_ENVIRONMENT}" so that
           # environment names containing a hyphen (e.g. "infra-dev") are treated
           # as a single key. A bare jq path like .infra-dev parses "-" as
           # subtraction and fails with "jq: error: dev/0 is not defined".
-          network_name=$(terraform -chdir="infra/${{ inputs.app_name }}/app-config" output -json environment_configs | jq -r --arg env "${{ inputs.environment }}" '.[$env].network_name')
+          network_name=$(terraform -chdir="infra/${INPUTS_APP_NAME}/app-config" output -json environment_configs | jq -r --arg env "${INPUTS_ENVIRONMENT}" '.[$env].network_name')
         fi
 
         echo "Network name retrieved: ${network_name}"
         echo "network_name=${network_name}" >> "$GITHUB_OUTPUT"
       shell: bash
+      env:
+        INPUTS_APP_NAME: ${{ inputs.app_name }}
+        INPUTS_ENVIRONMENT: ${{ inputs.environment }}
 
     - name: Get account name from network
       id: get-account-name
       if: ${{ inputs.network_name || steps.get-network-name.outputs.network_name }}
+      env:
+        NETWORK_NAME: ${{ inputs.network_name || steps.get-network-name.outputs.network_name }}
       run: |
-        network_name="${{ inputs.network_name || steps.get-network-name.outputs.network_name }}"
+        network_name="${NETWORK_NAME}"
         echo "Get account name for network: ${network_name}"
 
         terraform -chdir="infra/project-config" init > /dev/null
@@ -59,7 +64,9 @@ runs:
       shell: bash
 
     - name: Get AWS account authentication details (AWS account, IAM role, AWS region)
+      id: get-auth-details
       env:
+        ACCOUNT_NAME: ${{ inputs.account_name || steps.get-account-name.outputs.account_name }}
         TF_LOG: INFO
       run: |
         # Get AWS account authentication details (AWS account, IAM role, AWS region)
@@ -68,7 +75,7 @@ runs:
 
         echo "::group::AWS account authentication details"
 
-        account_name="${{ inputs.account_name || steps.get-account-name.outputs.account_name }}"
+        account_name="${ACCOUNT_NAME}"
 
         terraform -chdir="infra/project-config" init > /dev/null
         terraform -chdir="infra/project-config" apply -auto-approve > /dev/null
@@ -90,12 +97,11 @@ runs:
 
         echo "::endgroup::"
 
-        echo "Setting env vars AWS_ROLE_TO_ASSUME and AWS_REGION..."
-        echo "AWS_ROLE_TO_ASSUME=${aws_role_to_assume}" >> "$GITHUB_ENV"
-        echo "AWS_REGION=${aws_region}" >> "$GITHUB_ENV"
+        echo "aws_role_to_assume=${aws_role_to_assume}" >> "$GITHUB_OUTPUT"
+        echo "aws_region=${aws_region}" >> "$GITHUB_OUTPUT"
       shell: bash
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v4
+      uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
       with:
-        role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
-        aws-region: ${{ env.AWS_REGION }}
+        role-to-assume: ${{ steps.get-auth-details.outputs.aws_role_to_assume }}
+        aws-region: ${{ steps.get-auth-details.outputs.aws_region }}

@@ -10,14 +10,20 @@ on:
     # Run every day at 07:00 UTC (3am ET, 12am PT) after engineers are likely done with work
     - cron: "0 7 * * *"
 
+permissions: {}
+
 jobs:
   collect-configs:
+    permissions:
+      contents: read
     name: Collect configs
     runs-on: ubuntu-latest
     outputs:
       root_module_configs: ${{ steps.collect-infra-deploy-status-check-configs.outputs.root_module_configs }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Collect root module configurations
         id: collect-infra-deploy-status-check-configs
         run: |
@@ -44,7 +50,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v2
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1 # v2.0.3
         with:
           terraform_version: 1.14.3
           terraform_wrapper: false

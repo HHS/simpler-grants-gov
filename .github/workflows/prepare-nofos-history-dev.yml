@@ -23,6 +23,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
       - name: Configure dev AWS credentials

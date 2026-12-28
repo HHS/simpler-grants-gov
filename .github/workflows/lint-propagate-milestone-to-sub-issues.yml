@@ -23,18 +23,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set issue URL
         id: set-url
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "url=${{ inputs.issue_url }}" >> "$GITHUB_OUTPUT"
+            echo "url=${INPUTS_ISSUE_URL}" >> "$GITHUB_OUTPUT"
           else
-            echo "url=${{ github.event.issue.html_url }}" >> "$GITHUB_OUTPUT"
+            echo "url=${GITHUB_EVENT_ISSUE_HTML_URL}" >> "$GITHUB_OUTPUT"
           fi
+        env:
+          INPUTS_ISSUE_URL: ${{ inputs.issue_url }}
+          GITHUB_EVENT_ISSUE_HTML_URL: ${{ github.event.issue.html_url }}
 
       - name: Run propagate milestone to sub-issues script
         run: |
-          ./scripts/propagate-milestone-to-sub-issues.sh "${{ steps.set-url.outputs.url }}"
+          ./scripts/propagate-milestone-to-sub-issues.sh "${STEPS_SET_URL_OUTPUTS_URL}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STEPS_SET_URL_OUTPUTS_URL: ${{ steps.set-url.outputs.url }}

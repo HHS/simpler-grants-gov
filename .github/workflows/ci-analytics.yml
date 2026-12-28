@@ -2,6 +2,13 @@ name: Analytics Checks
 
 on:
   workflow_call:
+    secrets:
+      GH_TOKEN_PROJECT_ACCESS:
+        required: false
+      REPORTING_CHANNEL_ID_TEST:
+        required: false
+      SLACK_BOT_TOKEN:
+        required: false
     inputs:
       skip_checks:
         type: boolean
@@ -16,8 +23,12 @@ defaults:
   run:
     working-directory: ./analytics
 
+permissions: {}
+
 jobs:
   lint-test:
+    permissions:
+      contents: read
     if: ${{ inputs.skip_checks == null || inputs.skip_checks == false }}
     name: Analytics Lint, Format & Tests
     runs-on: ubuntu-22.04
@@ -29,6 +40,8 @@ jobs:
     steps:
       # set up python
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Initialize the DB a bit before we run the migrations
       # to give the DB time to fully initialize
@@ -54,6 +67,7 @@ jobs:
       # - name: Run reports
       #   run: make sprint-reports
   skip-checks:
+    permissions: {}
     if: ${{ inputs.skip_checks != null && inputs.skip_checks == true }}
     name: Skip Checks
     runs-on: ubuntu-22.04

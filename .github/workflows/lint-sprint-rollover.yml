@@ -10,13 +10,16 @@ on:
     # and this GitHub action won't move tickets out of the current sprint
     - cron: "0 6 * * 3"
 
+permissions: {}
+
 jobs:
   sprint-rollover:
+    permissions: {}
     name: Roll over open tickets
     runs-on: ubuntu-latest
 
     steps:
-      - uses: blombard/move-to-next-iteration@master
+      - uses: blombard/move-to-next-iteration@8fb535cfb55cf73166dac4760bc23d80860e3996 # v0.7.0
         with:
           owner: HHS
           number: 13
@@ -30,9 +33,12 @@ jobs:
   # Notification on failure
   # =====================================================
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [sprint-rollover]
     uses: ./.github/workflows/send-slack-notification.yml
     with:
       "channel_id": "alerts-infra-lower-envs"
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

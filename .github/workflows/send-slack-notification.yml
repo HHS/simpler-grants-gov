@@ -21,47 +21,47 @@ on:
         type: string
         default: "#alerts-infra"
 
+permissions: {}
+
 jobs:
   send-slack-notification:
+    permissions: {}
     name: Send Slack notification on failure
     runs-on: ubuntu-22.04
     steps:
       - name: Send Slack notification
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+          CHANNEL: ${{ inputs.channel_id || secrets.SLACK_ALERTS_CHANNEL_ID }}
+        # jq builds the JSON so a quote in a workflow or ref name can't break the payload
         run: |
-          curl -X POST -H "Authorization: Bearer ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}" \
-          -H "Content-Type: application/json; charset=utf-8" \
-          --data '{
-            "channel": "${{ inputs.channel_id || secrets.SLACK_ALERTS_CHANNEL_ID }}",
-            "text": ":x: *GitHub Actions Failure Alert*",
-            "attachments": [
-            {
-              "color": "#ff0000",
-              "title": "Workflow *'"${{ github.workflow }}"'* failed",
-              "fields": [
-              {
-                "title": "Run By",
-                "value": "'"${{ github.triggering_actor }}"'"
-              },
-              {
-                "title": "Event Name",
-                "value": "'"${{ github.event_name }}"'"
-              },
-              {
-                "title": "Ref Type",
-                "value": "'"${{ github.ref_type }}"'"
-              },
-              {
-                "title": "Ref Name",
-                "value": "'"${{ github.ref_name }}"'"
-              },
-              {
-                "title": "Workflow URL",
-                "value": "'"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"'"
-              }
-              ],
-              "footer": "GitHub Actions",
-              "footer_icon": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
-              "ts": '$(date +%s)'
-            }
-            ]
-          }' https://slack.com/api/chat.postMessage
+          jq -n \
+            --arg channel "${CHANNEL}" \
+            --arg workflow "${GITHUB_WORKFLOW}" \
+            --arg actor "${GITHUB_TRIGGERING_ACTOR}" \
+            --arg event "${GITHUB_EVENT_NAME}" \
+            --arg ref_type "${GITHUB_REF_TYPE}" \
+            --arg ref_name "${GITHUB_REF_NAME}" \
+            --arg url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --argjson ts "$(date +%s)" \
+            '{
+              channel: $channel,
+              text: ":x: *GitHub Actions Failure Alert*",
+              attachments: [{
+                color: "#ff0000",
+                title: "Workflow *\($workflow)* failed",
+                fields: [
+                  {title: "Run By", value: $actor},
+                  {title: "Event Name", value: $event},
+                  {title: "Ref Type", value: $ref_type},
+                  {title: "Ref Name", value: $ref_name},
+                  {title: "Workflow URL", value: $url}
+                ],
+                footer: "GitHub Actions",
+                footer_icon: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+                ts: $ts
+              }]
+            }' |
+            curl -X POST -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+              -H "Content-Type: application/json; charset=utf-8" \
+              --data @- https://slack.com/api/chat.postMessage

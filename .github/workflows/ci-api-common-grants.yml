@@ -12,12 +12,18 @@ defaults:
   run:
     working-directory: ./api
 
+permissions: {}
+
 jobs:
   check-spec:
+    permissions:
+      contents: read
     name: CommonGrants OpenAPI Spec Validation
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Initialize the docker containers
         run: make init
@@ -28,7 +34,8 @@ jobs:
           node-version: "20.x"
 
       - name: Install CommonGrants CLI
-        run: npm install -g @common-grants/cli
+        # Pinned; a lockfile for one informational (continue-on-error) check is not worth the upkeep
+        run: npm install -g @common-grants/cli@0.6.0 # zizmor: ignore[adhoc-packages]
 
       - name: Generate and validate spec
         run: make check-spec

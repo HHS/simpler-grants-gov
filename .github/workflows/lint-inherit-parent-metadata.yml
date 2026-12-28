@@ -22,12 +22,18 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Run inherit parent milestone script
         run: |
-          ./scripts/inherit-parent-milestone.sh "${{ github.event.issue.html_url }}"
+          ./scripts/inherit-parent-milestone.sh "${GITHUB_EVENT_ISSUE_HTML_URL}"
+        env:
+          GITHUB_EVENT_ISSUE_HTML_URL: ${{ github.event.issue.html_url }}
 
       - name: Run inherit parent deliverable script
         run: |
-          ./scripts/inherit-parent-deliverable.sh "${{ github.event.issue.html_url }}" \
+          ./scripts/inherit-parent-deliverable.sh "${GITHUB_EVENT_ISSUE_HTML_URL}" \
             --project "${PROJECT_NUMBER}"
+        env:
+          GITHUB_EVENT_ISSUE_HTML_URL: ${{ github.event.issue.html_url }}

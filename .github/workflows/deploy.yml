@@ -22,10 +22,15 @@ on:
 
 concurrency: cd-${{inputs.app_name}}-${{ inputs.environment }}
 
+permissions: {}
+
 jobs:
   # Don't need to call the build-and-publish workflow since the database-migrations
   # workflow already calls it
   database-migrations:
+    permissions:
+      contents: read
+      id-token: write
     name: Database migrations
     uses: ./.github/workflows/database-migrations.yml
     with:
@@ -41,6 +46,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
@@ -52,4 +59,8 @@ jobs:
           environment: ${{ inputs.environment }}
 
       - name: Deploy release
-        run: make release-deploy APP_NAME=${{ inputs.app_name }} ENVIRONMENT=${{ inputs.environment }} IMAGE_TAG=${{ needs.database-migrations.outputs.commit_hash }}
+        run: make release-deploy APP_NAME="${INPUTS_APP_NAME}" ENVIRONMENT="${INPUTS_ENVIRONMENT}" IMAGE_TAG="${NEEDS_DATABASE_MIGRATIONS_OUTPUTS_COMMIT_HASH}"
+        env:
+          INPUTS_APP_NAME: ${{ inputs.app_name }}
+          INPUTS_ENVIRONMENT: ${{ inputs.environment }}
+          NEEDS_DATABASE_MIGRATIONS_OUTPUTS_COMMIT_HASH: ${{ needs.database-migrations.outputs.commit_hash }}

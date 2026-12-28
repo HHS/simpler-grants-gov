@@ -15,8 +15,13 @@ on:
       - .github/workflows/ci-infra-service.yml
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   infra-service-checks:
+    permissions:
+      contents: read
+      id-token: write
     name: Infra Service Checks
     uses: ./.github/workflows/infra-service.yml
     with:

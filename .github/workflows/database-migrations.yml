@@ -22,8 +22,13 @@ on:
 
 concurrency: database-migrations-${{ inputs.app_name }}-${{ inputs.environment }}
 
+permissions: {}
+
 jobs:
   build-and-publish:
+    permissions:
+      contents: read
+      id-token: write
     name: Build
     uses: ./.github/workflows/build-and-publish.yml
     with:
@@ -43,6 +48,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
@@ -55,4 +62,8 @@ jobs:
 
       - name: Run migrations
         run: |
-          make release-run-database-migrations APP_NAME=${{ inputs.app_name }} ENVIRONMENT=${{ inputs.environment }} IMAGE_TAG=${{ needs.build-and-publish.outputs.commit_hash }}
+          make release-run-database-migrations APP_NAME="${INPUTS_APP_NAME}" ENVIRONMENT="${INPUTS_ENVIRONMENT}" IMAGE_TAG="${NEEDS_BUILD_AND_PUBLISH_OUTPUTS_COMMIT_HASH}"
+        env:
+          INPUTS_APP_NAME: ${{ inputs.app_name }}
+          INPUTS_ENVIRONMENT: ${{ inputs.environment }}
+          NEEDS_BUILD_AND_PUBLISH_OUTPUTS_COMMIT_HASH: ${{ needs.build-and-publish.outputs.commit_hash }}

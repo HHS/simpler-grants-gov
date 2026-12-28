@@ -79,6 +79,8 @@ concurrency:
   group: restore-db-${{ inputs.target_environment }}
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   share-snapshot:
     name: Copy and share source snapshot
@@ -93,6 +95,8 @@ jobs:
       manual_copy_id: ${{ steps.share.outputs.manual_copy_id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Validate inputs
         env:
@@ -269,6 +273,8 @@ jobs:
       backup_snapshot_id: ${{ steps.backup.outputs.backup_snapshot_id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
@@ -318,8 +324,10 @@ jobs:
           terraform -chdir="infra/api/database" apply \
             -auto-approve \
             -var="environment_name=${{ inputs.target_environment }}" \
-            -var="database_snapshot_id=${{ needs.share-snapshot.outputs.shared_snapshot_arn }}" \
+            -var="database_snapshot_id=${NEEDS_SHARE_SNAPSHOT_OUTPUTS_SHARED_SNAPSHOT_ARN}" \
             -replace="module.database.aws_rds_cluster.db"
+        env:
+          NEEDS_SHARE_SNAPSHOT_OUTPUTS_SHARED_SNAPSHOT_ARN: ${{ needs.share-snapshot.outputs.shared_snapshot_arn }}
 
       # always() so the rollback pointer is recorded even when the apply failed
       # partway — that is exactly when someone needs the backup id.
@@ -358,6 +366,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Required before configure-aws-credentials — see note in share-snapshot.
       - name: Set up Terraform
@@ -382,6 +392,9 @@ jobs:
             || echo "::warning::Could not delete ${MANUAL_COPY_ID}; remove it manually."
 
   run-migrations:
+    permissions:
+      contents: read
+      id-token: write
     name: Run DB migrations
     needs: [restore]
     # The seeded cluster carries the SOURCE environment's schema, which may
@@ -394,6 +407,7 @@ jobs:
       version: ${{ github.sha }}
 
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [share-snapshot, restore, run-migrations]
     uses: ./.github/workflows/send-slack-notification.yml
@@ -401,4 +415,6 @@ jobs:
       # The team environments (infra-sgg*) belong to the SGG contract team, so
       # their restore failures go to that team's channel instead of #alerts-infra.
       channel_id: ${{ startsWith(inputs.target_environment, 'infra-sgg') && 'sgg-contract-team' || '#alerts-infra' }}
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

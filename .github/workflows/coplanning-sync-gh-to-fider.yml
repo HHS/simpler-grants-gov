@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,7 +39,7 @@ jobs:
         run: |
           python run.py \
             --org "${{ github.repository_owner }}" \
-            --repo "${{ github.event.repository.name }}" \
+            --repo "${GITHUB_EVENT_REPOSITORY_NAME}" \
             --label "Coplanning Proposal" \
             --issue-sections "Summary" \
             --issue-sections "Problem Statement" \
@@ -48,13 +50,15 @@ jobs:
             --sync-direction github-to-platform \
             --update-existing \
             --dry-run
+        env:
+          GITHUB_EVENT_REPOSITORY_NAME: ${{ github.event.repository.name }}
 
       - name: Run script (real run)
         if: github.event_name == 'workflow_dispatch'
         run: |
           python run.py \
             --org "${{ github.repository_owner }}" \
-            --repo "${{ github.event.repository.name }}" \
+            --repo "${GITHUB_EVENT_REPOSITORY_NAME}" \
             --label "Coplanning Proposal" \
             --issue-sections "Summary" \
             --issue-sections "Problem Statement" \
@@ -64,3 +68,5 @@ jobs:
             --platform fider \
             --sync-direction github-to-platform \
             --update-existing
+        env:
+          GITHUB_EVENT_REPOSITORY_NAME: ${{ github.event.repository.name }}

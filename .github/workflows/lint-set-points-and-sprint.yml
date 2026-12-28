@@ -9,8 +9,12 @@ defaults:
   run:
     working-directory: ./.github/linters # ensures that this job runs from the ./linters sub-directory
 
+permissions: {}
+
 jobs:
   run-project-linters:
+    permissions:
+      contents: read
     name: Run set points and sprint values on close
     runs-on: ubuntu-22.04
     # Prevents duplicate runs of this linter for the same issue
@@ -22,6 +26,8 @@ jobs:
       ISSUE_URL: ${{ github.event.issue.html_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set default values for sprint and points if unset
         run: |
