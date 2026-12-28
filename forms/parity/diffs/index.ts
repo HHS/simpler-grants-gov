@@ -23,8 +23,10 @@ import { DIFF as nsfKeyPersonExpanded } from "./nsf-senior-key-person-profile-ex
 import { DIFF as nsfReviewers } from "./nsf-suggested-reviewers.ts";
 import { DIFF as otherNarrative } from "./other-attachments-form.ts";
 import { DIFF as phsCareerDevelopment } from "./phs-398-career-development-award-supplemental-form.ts";
+import { DIFF as phsModularBudget } from "./phs-398-modular-budget.ts";
 import { DIFF as phsResearchPlan } from "./phs-398-research-plan.ts";
 import { DIFF as phsResearchTraining } from "./phs-398-research-training-program-plan.ts";
+import { DIFF as phsTrainingBudget } from "./phs-398-training-budget.ts";
 import { DIFF as projectAbstractSummary } from "./project-abstract-summary.ts";
 import { DIFF as projectAbstract } from "./project-abstract.ts";
 import { DIFF as projectNarrative } from "./project-narrative-attachment-form.ts";
@@ -52,6 +54,8 @@ export const DIFFS: FormDiff[] = [
   phsResearchPlan,
   phsResearchTraining,
   phsCareerDevelopment,
+  phsModularBudget,
+  phsTrainingBudget,
   attachments,
   keyContacts,
   epaKeyContacts,

@@ -25,3 +25,18 @@ scalar BudgetAmount extends DecimalString;
 @pattern("^\\d{1,13}([.]\\d{2})?$")
 @maxLength(16)
 scalar BudgetTotalAmount extends DecimalString;
+
+// Both PHS budgets require a description for each indirect cost entry.
+/** Enter the type of indirect cost. */
+@Meta.question(#{ id: "types/indirect-cost-type" })
+@UI.label("Indirect (F&A) Type")
+@minLength(1)
+@maxLength(64)
+@pattern("\\S")
+scalar IndirectCostType extends string;
+
+// Both PHS budgets allow percentages through 999.99.
+@Meta.question(#{ id: "types/indirect-rate" })
+@UI.label("Indirect (F&A) Rate (%)")
+@pattern("^[0-9]{1,3}([.][0-9]{1,2})?$")
+scalar IndirectRate extends string;

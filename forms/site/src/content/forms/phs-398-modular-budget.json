@@ -1,12 +1,387 @@
 {
   "title": "PHS 398 Modular Budget",
   "slug": "phs-398-modular-budget",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["R&R"],
   "category": "Budget & Financial Forms",
   "apps_count": 162092,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/403",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/PHS398_ModularBudget_1_2-V1.2_F403.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS398_ModularBudget_1_2-V1.2.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS398_ModularBudget_1_2-V1.2_F403.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS398_ModularBudget_1_2-V1.2_F403.xls",
+  "spec_id": "phs-398-modular-budget",
+  "omb_number": "0925-0001",
+  "expiration_date": "12/31/2027",
+  "widgets": [
+    "FieldListWidget",
+    "SelectWidget",
+    "TextWidget",
+    "ApplicationAttachmentWidget"
+  ],
+  "new_concepts": [],
+  "description": "Request research funding in $25,000 increments for up to five budget periods. Enter the direct, consortium, and indirect costs for each period and attach the applicable budget justifications.",
+  "notes": [
+    "Applicants enter one to five budget periods. The Grants.gov instructions start with one period and allow deletion of additional periods. The XML schema permits zero periods.",
+    "Choose direct costs from $0 through $250,000 in $25,000 steps. The instructions use a Funds Requested ($) column. The form shows the two dollar amounts separately. On Save, SGG adds the selected amount to consortium costs. This is the first budget here to use a menu of dollar amounts in a sum.",
+    "Each period can have up to four indirect costs. Each entry requires a type and funds requested. Rate and base are optional.",
+    "SGG calculates period and project totals on Save. It uses $0.00 for an empty sum. Applicants do not enter totals and there are no additional fields to complete after submission."
+  ],
+  "risks": [
+    "Grants.gov starts each period at $0.00. The preview and installed form start blank, so applicants must select an amount even when it is zero.",
+    "The DAT prohibits an end date before the start date. The current API accepts reversed dates, tracked in #13582.",
+    "Entering only a rate for an indirect cost leaves Type and Funds Requested missing. Save returns both warnings but the frontend drops them for nested entries (#13621). Verify both messages in SGG before installation.",
+    "Confirm whether Grants.gov sends zero or omits optional calculated fields when the applicant enters no indirect costs.",
+    "Confirm that the upload service checks each justification for PDF format and that the application displays the three files under the correct headings."
+  ],
+  "children": [
+    {
+      "kind": "section",
+      "label": "Budget Period",
+      "widget": "FieldListWidget",
+      "min_items": 1,
+      "max_items": 5,
+      "children": [
+        {
+          "kind": "field",
+          "id": "periods-start-date",
+          "label": "Start Date",
+          "help_text": "Enter your requested start date for the budget period.",
+          "required": false,
+          "type": "Date",
+          "widget": "TextWidget",
+          "json_path": "periods[].start_date",
+          "xml_path": "Periods/BudgetPeriodStartDate",
+          "dat_field": "1-5-2",
+          "constraints": "format date"
+        },
+        {
+          "kind": "field",
+          "id": "periods-end-date",
+          "label": "End Date",
+          "help_text": "Enter your requested end date for the budget period.",
+          "required": false,
+          "type": "Date",
+          "widget": "TextWidget",
+          "json_path": "periods[].end_date",
+          "xml_path": "Periods/BudgetPeriodEndDate",
+          "dat_field": "1-5-3",
+          "constraints": "format date"
+        },
+        {
+          "kind": "section",
+          "label": "A. Direct Costs",
+          "widget": "FieldsetWidget",
+          "children": [
+            {
+              "kind": "field",
+              "id": "periods-direct-costs-less-consortium-fand-a",
+              "label": "Direct Cost less Consortium Indirect (F&A)",
+              "help_text": "Enter the amount of direct costs, less any consortium indirect (F&A) costs for this budget period. This figure must be in $25,000 increments and may not exceed $250,000. This field is required.",
+              "required": true,
+              "type": "Choice",
+              "widget": "SelectWidget",
+              "json_path": "periods[].direct_costs_less_consortium_fand_a",
+              "xml_path": "Periods/DirectCost/DirectCostLessConsortiumFandA",
+              "dat_field": "A-01-03",
+              "constraints": "enum [\"0.00\", \"25000.00\", \"50000.00\", \"75000.00\", \"100000.00\", \"125000.00\", \"150000.00\", \"175000.00\", \"200000.00\", \"225000.00\", \"250000.00\"]",
+              "pre_populated": "Grants.gov starts each period at $0.00. In SGG, select an amount even when it is zero."
+            },
+            {
+              "kind": "field",
+              "id": "periods-consortium-fand-a",
+              "label": "Consortium Indirect (F&A)",
+              "help_text": "Enter actual consortium indirect (F&A) costs for this budget period.\n\nIf this project does not involve a consortium costs, leave blank.",
+              "required": false,
+              "type": "Amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "periods[].consortium_fand_a",
+              "xml_path": "Periods/DirectCost/ConsortiumFandA",
+              "dat_field": "A-01-04",
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$"
+            },
+            {
+              "kind": "field",
+              "id": "periods-direct-total",
+              "label": "Total Direct Costs",
+              "help_text": "Total direct costs for this budget period (auto-calculated).",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "periods[].direct_total",
+              "xml_path": "Periods/DirectCost/TotalFundsRequestedDirectCosts",
+              "dat_field": "A-01-05",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.    Direct Cost Less Consortium F&A + Consortium F&A."
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "label": "B. Indirect (F&A) Costs",
+          "widget": "FieldsetWidget",
+          "children": [
+            {
+              "kind": "section",
+              "label": "Indirect Cost",
+              "widget": "FieldListWidget",
+              "min_items": 0,
+              "max_items": 4,
+              "children": [
+                {
+                  "kind": "field",
+                  "id": "periods-indirect-costs-type",
+                  "label": "Indirect (F&A) Type",
+                  "help_text": "Enter the type of base; e.g., Salary & Wages, Modified Total Direct Costs, Other (explain).  Also indicate if Off-site.  If more than one rate/base is involved, use separate lines for each.   If you do not have a current indirect (F&A) rate(s) approved by a Federal agency, indicate \"None--will negotiate\" and include information for a proposed rate.  Use the budget justification if additional space is needed.",
+                  "required": "Conditional (required for each indirect cost)",
+                  "type": "Text",
+                  "widget": "TextWidget",
+                  "json_path": "periods[].indirect_costs[].type",
+                  "xml_path": "Periods/IndirectCost/IndirectCostItems/IndirectCostTypeDescription",
+                  "dat_field": "B-01-02",
+                  "constraints": "minLength 1, maxLength 64, pattern \\S"
+                },
+                {
+                  "kind": "field",
+                  "id": "periods-indirect-costs-rate",
+                  "label": "Indirect (F&A) Rate (%)",
+                  "help_text": "Enter the most recent Indirect (F&A) rate(s) established with a cognizant Federal office, or in the case of for-profit organizations, the rate(s) established with the appropriate agency. If you have a cognizant/ oversight agency and are selected for an award, you must submit your indirect rate proposal to that office for approval.  If you do not have a cognizant/oversight agency, contact the awarding agency.",
+                  "required": false,
+                  "type": "Percentage",
+                  "widget": "TextWidget",
+                  "json_path": "periods[].indirect_costs[].rate",
+                  "xml_path": "Periods/IndirectCost/IndirectCostItems/IndirectCostRate",
+                  "dat_field": "B-01-03",
+                  "constraints": "pattern ^[0-9]{1,3}([.][0-9]{1,2})?$"
+                },
+                {
+                  "kind": "field",
+                  "id": "periods-indirect-costs-base",
+                  "label": "Indirect (F&A) Base ($)",
+                  "help_text": "Enter the base amount for the indirect (F&A) type.",
+                  "required": false,
+                  "type": "Amount in dollars",
+                  "widget": "TextWidget",
+                  "json_path": "periods[].indirect_costs[].base",
+                  "xml_path": "Periods/IndirectCost/IndirectCostItems/IndirectCostBase",
+                  "dat_field": "B-01-04",
+                  "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$"
+                },
+                {
+                  "kind": "field",
+                  "id": "periods-indirect-costs-funds-requested",
+                  "label": "Funds Requested ($)",
+                  "help_text": "Enter funds requested for the indirect (F&A) type.",
+                  "required": "Conditional (required for each indirect cost)",
+                  "type": "Amount in dollars",
+                  "widget": "TextWidget",
+                  "json_path": "periods[].indirect_costs[].funds_requested",
+                  "xml_path": "Periods/IndirectCost/IndirectCostItems/IndirectCostFundsRequested",
+                  "dat_field": "B-01-05",
+                  "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "id": "periods-cognizant-agency",
+              "label": "Cognizant Agency (Agency Name, POC Name and Phone Number)",
+              "help_text": "Enter the agency name, Point of Contact (POC) name, and POC phone number for the cognizant Federal agency.  If no cognizant agency is known, enter \"None\".",
+              "required": false,
+              "type": "Text",
+              "widget": "TextWidget",
+              "json_path": "periods[].cognizant_agency",
+              "xml_path": "Periods/IndirectCost/CognizantFederalAgency",
+              "dat_field": "B-01-07",
+              "constraints": "maxLength 180"
+            },
+            {
+              "kind": "field",
+              "id": "periods-agreement-date",
+              "label": "Indirect (F&A) Rate Agreement Date",
+              "help_text": "If you have a negotiated rate agreement, enter the agreement date.",
+              "required": false,
+              "type": "Date",
+              "widget": "TextWidget",
+              "json_path": "periods[].agreement_date",
+              "xml_path": "Periods/IndirectCost/IndirectCostAgreementDate",
+              "dat_field": "B-01-08",
+              "constraints": "format date"
+            },
+            {
+              "kind": "field",
+              "id": "periods-indirect-total",
+              "label": "Total Indirect (F&A) Costs",
+              "help_text": "Total indirect (F&A) costs for this budget period  (auto-calculated).",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "periods[].indirect_total",
+              "xml_path": "Periods/IndirectCost/TotalFundsRequestedIndirectCost",
+              "dat_field": "B-01-09",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.   Sum of Indirect Costs \"Funds Requested\" amounts."
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "label": "C. Total Direct and Indirect (F&A) Costs (A + B)",
+          "widget": "FieldsetWidget",
+          "children": [
+            {
+              "kind": "field",
+              "id": "periods-total",
+              "label": "Funds Requested ($)",
+              "help_text": "Total direct and indirect (F&A) costs requested for this budget period (auto-calculated).",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "periods[].total",
+              "xml_path": "Periods/TotalFundsRequestedDirectIndirectCosts",
+              "dat_field": "C-01-02",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.   Total Direct Costs + Total Indirect Costs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Cumulative Budget Information",
+      "widget": "FieldsetWidget",
+      "children": [
+        {
+          "kind": "section",
+          "label": "1. Total Costs, Entire Project Period",
+          "widget": "FieldsetWidget",
+          "children": [
+            {
+              "kind": "field",
+              "id": "totals-direct-costs-less-consortium-fand-a",
+              "label": "Section A, Total Direct Cost less Consortium Indirect (F&A) for Entire Project Period $",
+              "help_text": "Auto-calculated.",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "totals.direct_costs_less_consortium_fand_a",
+              "xml_path": "CummulativeBudgetInfo/EntirePeriodTotalCost/CumulativeDirectCostLessConsortiumFandA",
+              "dat_field": "F-01-02",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.  Sum of Direct Costs Less Consortium F&A for all budget periods."
+            },
+            {
+              "kind": "field",
+              "id": "totals-consortium-fand-a",
+              "label": "Section A, Total Consortium Indirect (F&A) for Entire Project Period $",
+              "help_text": "Auto-calculated.",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "totals.consortium_fand_a",
+              "xml_path": "CummulativeBudgetInfo/EntirePeriodTotalCost/CumulativeConsortiumFandA",
+              "dat_field": "F-01-03",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.  Sum of Consortium F&A for all budget periods."
+            },
+            {
+              "kind": "field",
+              "id": "totals-direct",
+              "label": "Section A, Total Direct Costs for Entire Project Period $",
+              "help_text": "Auto-calculated.",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "totals.direct",
+              "xml_path": "CummulativeBudgetInfo/EntirePeriodTotalCost/CumulativeTotalFundsRequestedDirectCosts",
+              "dat_field": "F-01-04",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.  Sum of Total Direct Costs for all budget periods."
+            },
+            {
+              "kind": "field",
+              "id": "totals-indirect",
+              "label": "Section B, Total Indirect (F&A) Costs for Entire Project Period $",
+              "help_text": "Auto-calculated.",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "totals.indirect",
+              "xml_path": "CummulativeBudgetInfo/EntirePeriodTotalCost/CumulativeTotalFundsRequestedIndirectCost",
+              "dat_field": "F-01-05",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.  Sum of Total Indirect Costs for all budget periods."
+            },
+            {
+              "kind": "field",
+              "id": "totals-total",
+              "label": "Section C, Total Direct and Indirect (F&A) Costs (A+B) for Entire Project Period $",
+              "help_text": "Auto-calculated.",
+              "required": false,
+              "type": "Calculated amount in dollars",
+              "widget": "TextWidget",
+              "json_path": "totals.total",
+              "xml_path": "CummulativeBudgetInfo/EntirePeriodTotalCost/CumulativeTotalFundsRequestedDirectIndirectCosts",
+              "dat_field": "F-01-06",
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "pre_populated": "Read-only, calculated field.  Sum of Total Direct and Indirect Costs for all budget periods."
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "label": "2. Budget Justifications",
+          "widget": "FieldsetWidget",
+          "children": [
+            {
+              "kind": "field",
+              "id": "justifications-personnel",
+              "label": "Personnel Justification",
+              "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+              "required": false,
+              "type": "PDF attachment ID",
+              "widget": "ApplicationAttachmentWidget",
+              "json_path": "justifications.personnel",
+              "xml_path": "CummulativeBudgetInfo/BudgetJustifications/PersonnelJustification/attFile",
+              "dat_field": "G-01-01",
+              "constraints": "format uuid"
+            },
+            {
+              "kind": "field",
+              "id": "justifications-consortium",
+              "label": "Consortium Justification",
+              "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+              "required": false,
+              "type": "PDF attachment ID",
+              "widget": "ApplicationAttachmentWidget",
+              "json_path": "justifications.consortium",
+              "xml_path": "CummulativeBudgetInfo/BudgetJustifications/ConsortiumJustification/attFile",
+              "dat_field": "G-01-02",
+              "constraints": "format uuid"
+            },
+            {
+              "kind": "field",
+              "id": "justifications-additional-narrative",
+              "label": "Additional Narrative Justification",
+              "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+              "required": false,
+              "type": "PDF attachment ID",
+              "widget": "ApplicationAttachmentWidget",
+              "json_path": "justifications.additional_narrative",
+              "xml_path": "CummulativeBudgetInfo/BudgetJustifications/AdditionalNarrativeJustification/attFile",
+              "dat_field": "G-01-03",
+              "constraints": "format uuid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "widget": "FieldsetWidget",
+      "help_text": "Public reporting burden for this collection of information is estimated to average 1 hour per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information.  An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB control number.  Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to: NIH, Project Clearance Branch, 6705 Rockledge Drive, MSC 7974, Bethesda, MD 20892-7974, ATTN: PRA (0925-0001).  Do not return the completed form to this address.",
+      "children": []
+    }
+  ]
 }
