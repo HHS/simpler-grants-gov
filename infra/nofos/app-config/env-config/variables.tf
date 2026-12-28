@@ -202,12 +202,24 @@ variable "announcement_services_exchange" {
     before the bucket details are agreed. Setting bucket_name grants access to
     the exchange folders under prefix: list and read incoming/, write processed/
     and failed/, and delete from incoming/. Set kms_key_arn if the bucket uses
-    SSE-KMS.
+    SSE-KMS. For a DEV read-only proof instead of that wider exchange, set
+    verify_incoming_object only. No SSE-KMS access is granted for the proof.
   EOT
   type = object({
-    bucket_name = optional(string)
-    prefix      = optional(string, "")
-    kms_key_arn = optional(string)
+    bucket_name            = optional(string)
+    prefix                 = optional(string, "")
+    kms_key_arn            = optional(string)
+    verify_incoming_object = optional(bool, false)
   })
   default = null
+
+  validation {
+    condition = try(!var.announcement_services_exchange.verify_incoming_object || (
+      var.environment == "infra-dev" &&
+      var.announcement_services_exchange.bucket_name == null &&
+      var.announcement_services_exchange.kms_key_arn == null &&
+      var.announcement_services_exchange.prefix == ""
+    ), true)
+    error_message = "Single-object verification is for infra-dev only, without full exchange access."
+  }
 }
