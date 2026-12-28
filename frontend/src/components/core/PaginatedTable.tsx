@@ -175,11 +175,7 @@ export function PaginatedTable<RowData>({
   };
 
   if (hasError) {
-    return (
-      <Alert type="error" headingLevel="h4">
-        {errorMessage}
-      </Alert>
-    );
+    return <Alert type="error">{errorMessage}</Alert>;
   }
 
   if (!pageData) {
@@ -211,7 +207,7 @@ export function PaginatedTable<RowData>({
   return (
     <div aria-busy={isLoading}>
       {showLastPageNotice && (
-        <Alert type="info" slim headingLevel="h4" className="margin-bottom-2">
+        <Alert type="info" slim className="margin-bottom-2">
           {LAST_PAGE_MESSAGE}
         </Alert>
       )}
