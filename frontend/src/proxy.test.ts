@@ -59,14 +59,18 @@ describe("proxy cache and index headers", () => {
     "leaves signed-out %p to the next.config cache rules",
     (pathname) => {
       const response = proxy(requestFor(pathname));
-      expect(response.headers.get("Cache-Control")).toBeNull();
+      expect(response.headers.get("Cache-Control")).toBe(
+        "no-store, must-revalidate, max-age=0",
+      );
       expect(response.headers.get("X-Robots-Tag")).toBeNull();
     },
   );
 
   it.each(publicPaths)("keeps signed-in %p no-store", (pathname) => {
     const response = proxy(requestFor(pathname, true));
-    expect(response.headers.get("Cache-Control")).toBe("no-store, max-age=0");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "no-store, must-revalidate, max-age=0",
+    );
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
   });
 
@@ -76,6 +80,8 @@ describe("proxy cache and index headers", () => {
         headers: { cookie: "session=" },
       }),
     );
-    expect(response.headers.get("Cache-Control")).toBeNull();
+    expect(response.headers.get("Cache-Control")).toBe(
+      "no-store, must-revalidate, max-age=0",
+    );
   });
 });
