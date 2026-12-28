@@ -1,0 +1,832 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "application_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ResearchApplicationType"
+        }
+      ],
+      "title": "Application type from SF-424 (R&R)",
+      "readOnly": true
+    },
+    "vertebrate_animals_used": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "To change this answer, edit R&R Other Project Information.",
+      "title": "Vertebrate animal use from R&R Other Project Information",
+      "readOnly": true
+    },
+    "vertebrate_animals": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PhsCoverVertebrateAnimals"
+        }
+      ],
+      "title": "1. Vertebrate Animals"
+    },
+    "income_anticipated": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "title": "Is program income anticipated during the periods for which the grant support is requested?"
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PhsCoverProgramIncomePeriodsItem"
+      },
+      "maxItems": 10,
+      "title": "Income by budget period"
+    },
+    "human_stem_cells": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/types.yes-no"
+        }
+      ],
+      "description": "If you select Yes, enter the registry numbers below or indicate that the numbers are not available yet.",
+      "title": "Does the proposed project involve human embryonic stem cells?"
+    },
+    "registry_number_unavailable": {
+      "type": "boolean",
+      "description": "Check box if you plan to use approved human embryonic stem cells, but cannot reference specific stem cell lines at time of application.",
+      "title": "Specific stem cell line cannot be referenced at this time. One from the registry will be used."
+    },
+    "registry_numbers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/research.stem-cell-registry-number"
+      },
+      "maxItems": 200,
+      "description": "Enter each four-digit number from the NIH Human Embryonic Stem Cell\nRegistry, such as 0004.\nTo mark the numbers unavailable, delete all rows, including blank ones.",
+      "title": "Registry numbers"
+    },
+    "human_fetal_tissue": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PhsCoverHumanFetalTissue"
+        }
+      ],
+      "title": "4. Human Fetal Tissue"
+    },
+    "inventions_and_patents": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PhsCoverInventionsAndPatents"
+        }
+      ],
+      "title": "5. Inventions and Patents"
+    },
+    "changes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PhsCoverChanges"
+        }
+      ],
+      "title": "6. Change of Investigator or Recipient"
+    }
+  },
+  "required": [
+    "income_anticipated",
+    "human_stem_cells",
+    "human_fetal_tissue"
+  ],
+  "examples": [
+    {
+      "income_anticipated": true,
+      "periods": [
+        {
+          "budget_period": 1,
+          "anticipated_amount": "1250.50",
+          "sources": "Workshop registration"
+        }
+      ],
+      "human_stem_cells": true,
+      "registry_numbers": [
+        "0004"
+      ],
+      "human_fetal_tissue": {
+        "involved": false
+      }
+    },
+    {
+      "income_anticipated": false,
+      "human_stem_cells": false,
+      "human_fetal_tissue": {
+        "involved": false
+      }
+    }
+  ],
+  "then": {
+    "properties": {
+      "registry_numbers": {
+        "maxItems": 0
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "human_stem_cells",
+      "registry_number_unavailable"
+    ],
+    "properties": {
+      "human_stem_cells": {
+        "const": true
+      },
+      "registry_number_unavailable": {
+        "const": true
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "allOf": [
+          {
+            "allOf": [
+              {
+                "properties": {
+                  "vertebrate_animals_used": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "vertebrate_animals_used"
+                ]
+              },
+              {
+                "properties": {
+                  "vertebrate_animals": {
+                    "type": "object",
+                    "properties": {
+                      "euthanized": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "euthanized"
+                    ]
+                  }
+                },
+                "required": [
+                  "vertebrate_animals"
+                ]
+              }
+            ]
+          },
+          {
+            "properties": {
+              "vertebrate_animals": {
+                "type": "object",
+                "properties": {
+                  "avma_consistent": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "avma_consistent"
+                ]
+              }
+            },
+            "required": [
+              "vertebrate_animals"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "vertebrate_animals": {
+            "required": [
+              "method_and_scientific_justification"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "vertebrate_animals_used": {
+                "const": true
+              }
+            },
+            "required": [
+              "vertebrate_animals_used"
+            ]
+          },
+          {
+            "properties": {
+              "vertebrate_animals": {
+                "type": "object",
+                "properties": {
+                  "euthanized": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "euthanized"
+                ]
+              }
+            },
+            "required": [
+              "vertebrate_animals"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "vertebrate_animals": {
+            "required": [
+              "avma_consistent"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vertebrate_animals_used": {
+            "const": true
+          }
+        },
+        "required": [
+          "vertebrate_animals_used"
+        ]
+      },
+      "then": {
+        "properties": {
+          "vertebrate_animals": {
+            "required": [
+              "euthanized"
+            ]
+          }
+        },
+        "required": [
+          "vertebrate_animals"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "income_anticipated": {
+            "const": true
+          }
+        },
+        "required": [
+          "income_anticipated"
+        ]
+      },
+      "then": {
+        "required": [
+          "periods"
+        ],
+        "properties": {
+          "periods": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "human_stem_cells": {
+                "const": true
+              }
+            },
+            "required": [
+              "human_stem_cells"
+            ]
+          },
+          {
+            "not": {
+              "properties": {
+                "registry_number_unavailable": {
+                  "const": true
+                }
+              },
+              "required": [
+                "registry_number_unavailable"
+              ]
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "registry_numbers"
+        ],
+        "properties": {
+          "registry_numbers": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "application_type": {
+                "enum": [
+                  "Renewal",
+                  "Resubmission"
+                ]
+              }
+            },
+            "required": [
+              "application_type"
+            ]
+          },
+          {
+            "properties": {
+              "inventions_and_patents": {
+                "type": "object",
+                "properties": {
+                  "inventions_and_patents": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "inventions_and_patents"
+                ]
+              }
+            },
+            "required": [
+              "inventions_and_patents"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "inventions_and_patents": {
+            "required": [
+              "previously_reported"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "application_type": {
+            "const": "Renewal"
+          }
+        },
+        "required": [
+          "application_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inventions_and_patents": {
+            "required": [
+              "inventions_and_patents"
+            ]
+          }
+        },
+        "required": [
+          "inventions_and_patents"
+        ]
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "application_type": {
+                "enum": [
+                  "Revision",
+                  "Renewal",
+                  "Resubmission",
+                  "Continuation"
+                ]
+              }
+            },
+            "required": [
+              "application_type"
+            ]
+          },
+          {
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "recipient_changed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "recipient_changed"
+                ]
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "changes": {
+            "required": [
+              "former_organization"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "application_type": {
+                "enum": [
+                  "Revision",
+                  "Renewal",
+                  "Resubmission",
+                  "Continuation"
+                ]
+              }
+            },
+            "required": [
+              "application_type"
+            ]
+          },
+          {
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "investigator_changed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "investigator_changed"
+                ]
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "changes": {
+            "properties": {
+              "former_investigator": {
+                "required": [
+                  "last_name",
+                  "first_name"
+                ]
+              }
+            },
+            "required": [
+              "former_investigator"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ResearchApplicationType": {
+      "type": "string",
+      "enum": [
+        "New",
+        "Resubmission",
+        "Renewal",
+        "Continuation",
+        "Revision"
+      ]
+    },
+    "PhsCoverVertebrateAnimals": {
+      "type": "object",
+      "properties": {
+        "euthanized": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "Answer this question if you indicated animal use on R&R Other Project Information.",
+          "title": "Are vertebrate animals euthanized?"
+        },
+        "avma_consistent": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "Answer this if you selected Yes to animal euthanasia.",
+          "title": "Is method consistent with American Veterinary Medical Association (AVMA) guidelines?"
+        },
+        "method_and_scientific_justification": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "If your method does not follow the AVMA guidelines, describe the method and explain why you will use it.",
+          "title": "If \"No\" to AVMA guidelines, describe method and provide scientific justification"
+        }
+      },
+      "title": "1. Vertebrate Animals",
+      "additionalProperties": false
+    },
+    "PhsCoverProgramIncomePeriodsItem": {
+      "type": "object",
+      "properties": {
+        "budget_period": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "If program income is anticipated, enter the budget period in this column. If the application is funded, the Notice of Award will provide specific instructions regarding the use of such income.",
+          "title": "Budget Period"
+        },
+        "anticipated_amount": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "If program income is anticipated, enter the amount of anticipated program income for the specified budget period.",
+          "title": "Anticipated Amount ($)"
+        },
+        "sources": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150,
+          "description": "If program income is anticipated, enter the source of program income for the specified budget period.",
+          "title": "Source(s)"
+        }
+      },
+      "required": [
+        "budget_period",
+        "anticipated_amount",
+        "sources"
+      ],
+      "title": "Program income details",
+      "additionalProperties": false
+    },
+    "PhsCoverHumanFetalTissue": {
+      "type": "object",
+      "properties": {
+        "involved": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "If you select Yes, upload the compliance assurance and sample IRB consent form below.",
+          "title": "Does the proposed project involve human fetal tissue obtained from elective abortions?"
+        },
+        "compliance_assurance": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF formatted file. Required if answered “Yes” for the “Does the proposed project involve human fetal tissue obtained from elective abortions?” question. See agency-specific instructions for additional information.",
+          "title": "If \"yes\" then provide the HFT Compliance Assurance"
+        },
+        "sample_irb_consent_form": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF formatted file. Required if answered “Yes” for the “Does the proposed project involve human fetal tissue obtained from elective abortions?” question. See agency-specific instructions for additional information.",
+          "title": "If \"yes\" then provide the HFT Sample IRB Consent Form"
+        }
+      },
+      "required": [
+        "involved"
+      ],
+      "title": "4. Human Fetal Tissue",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "involved": {
+                "const": true
+              }
+            },
+            "required": [
+              "involved"
+            ]
+          },
+          "then": {
+            "required": [
+              "compliance_assurance",
+              "sample_irb_consent_form"
+            ]
+          }
+        }
+      ]
+    },
+    "PhsCoverInventionsAndPatents": {
+      "type": "object",
+      "properties": {
+        "inventions_and_patents": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "For a renewal or resubmission of a renewal, select Yes if any inventions were conceived or reduced to practice during the previous period of support. You must answer for a renewal.",
+          "title": "Inventions and Patents"
+        },
+        "previously_reported": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "If you answered Yes, indicate whether you previously reported the invention or patent information to the Public Health Service agency or to the official responsible for patent matters at your organization.",
+          "title": "Previously Reported"
+        }
+      },
+      "title": "5. Inventions and Patents",
+      "additionalProperties": false
+    },
+    "PhsCoverChangesFormerInvestigator": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.prefix"
+            }
+          ],
+          "description": "Enter the former project director or principal investigator’s prefix, if applicable.",
+          "title": "Prefix"
+        },
+        "first_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.first-name"
+            }
+          ],
+          "description": "If this application reflects a change in project director/principal investigator, enter the first (given) name of the former project director/principal investigator.",
+          "title": "First Name"
+        },
+        "middle_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.middle-name"
+            }
+          ],
+          "description": "If this application reflects a change in project director/principal investigator, enter the middle name of the former project director/principal investigator.",
+          "title": "Middle Name"
+        },
+        "last_name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.last-name"
+            }
+          ],
+          "description": "If this application reflects a change in project director/principal investigator, enter the last (family) name of the former project director/principal investigator.",
+          "title": "Last Name"
+        },
+        "suffix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/person.name.suffix"
+            }
+          ],
+          "description": "Enter the former project director or principal investigator’s suffix, if applicable.",
+          "title": "Suffix"
+        }
+      },
+      "title": "Former project director/principal investigator",
+      "additionalProperties": false
+    },
+    "PhsCoverChanges": {
+      "type": "object",
+      "properties": {
+        "investigator_changed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "Select Yes if the project director or principal investigator changed since your previous application or award. Leave this blank for a new application.",
+          "title": "Change of Project Director/Principal Investigator"
+        },
+        "former_investigator": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/PhsCoverChangesFormerInvestigator"
+            }
+          ],
+          "title": "Former project director/principal investigator"
+        },
+        "recipient_changed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "Select Yes if the recipient organization changed since your previous application or award. Leave this blank for a new application.",
+          "title": "Change of Recipient Organization"
+        },
+        "former_organization": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/organization.name"
+            }
+          ],
+          "description": "Enter the name of the previous recipient organization.",
+          "title": "Name of former organization"
+        }
+      },
+      "title": "6. Change of Investigator or Recipient",
+      "additionalProperties": false
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    },
+    "research.stem-cell-registry-number": {
+      "type": "string",
+      "maxLength": 4,
+      "pattern": "^[0-9]{4}$"
+    },
+    "types.budget-amount": {
+      "type": "string",
+      "maxLength": 15,
+      "pattern": "^\\d{1,12}([.]\\d{2})?$",
+      "description": "Enter the amount in dollars, with cents if any.",
+      "title": "Amount"
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    },
+    "person.name.prefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the prefix."
+    },
+    "person.name.first-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 35,
+      "description": "Enter the first name."
+    },
+    "person.name.middle-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25,
+      "description": "Enter the middle name."
+    },
+    "person.name.last-name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the last name."
+    },
+    "person.name.suffix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "description": "Enter the suffix."
+    },
+    "organization.name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Enter the legal name of the organization.",
+      "title": "Organization Name"
+    }
+  }
+}

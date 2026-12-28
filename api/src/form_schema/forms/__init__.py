@@ -32,6 +32,7 @@ from .performance_sites_generated import FORM as PerformanceSitesGenerated_v4_0
 from .phs_398_career_development_award_supplemental_form_generated import (
     FORM as PHSCareerDevelopmentGenerated_v6_0,
 )
+from .phs_398_cover_page_supplement_generated import FORM as PHS398CoverPageSupplementGenerated_v5_0
 from .phs_398_research_plan_generated import FORM as PHS398ResearchPlan_v5_0
 from .phs_398_research_training_program_plan_generated import (
     FORM as PHSResearchTrainingGenerated_v5_0,
@@ -108,6 +109,7 @@ _ALL_FORMS: list[Form] = [
     BudgetNarrativeGenerated_v1_2,
     OtherNarrativeGenerated_v1_2,
     ProjectAbstractGenerated_v1_2,
+    PHS398CoverPageSupplementGenerated_v5_0,
     PHS398ResearchPlan_v5_0,
     EDAbstractGenerated_v1_1,
     PHSCareerDevelopmentGenerated_v6_0,
@@ -155,6 +157,7 @@ GENERATED_FORMS: list[Form] = [
     BudgetNarrativeGenerated_v1_2,
     OtherNarrativeGenerated_v1_2,
     ProjectAbstractGenerated_v1_2,
+    PHS398CoverPageSupplementGenerated_v5_0,
     PHS398ResearchPlan_v5_0,
     EDAbstractGenerated_v1_1,
     PHSCareerDevelopmentGenerated_v6_0,

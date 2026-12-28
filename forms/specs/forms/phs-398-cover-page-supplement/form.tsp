@@ -11,6 +11,10 @@ import "./examples.tsp";
 import "./fragments.tsp";
 using SimplerForms;
 namespace Forms.Phs398CoverPageSupplement;
+@Sgg.sync(#{
+  instructions: "509244f8-54ec-4274-902b-769ae0fb44e5",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "phs-398-cover-page-supplement",
   formName: "PHS 398 Cover Page Supplement",

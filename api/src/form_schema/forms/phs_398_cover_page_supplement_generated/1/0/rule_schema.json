@@ -1,0 +1,48 @@
+{
+  "application_type": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.application_type"
+      }
+    }
+  },
+  "vertebrate_animals_used": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.animals_used"
+      }
+    }
+  },
+  "human_fetal_tissue": {
+    "compliance_assurance": {
+      "gg_validation": {
+        "rule": "attachment",
+        "when": {
+          "$is": {
+            "left": {
+              "$get": "human_fetal_tissue.involved"
+            },
+            "operator": "eq",
+            "right": true
+          }
+        }
+      }
+    },
+    "sample_irb_consent_form": {
+      "gg_validation": {
+        "rule": "attachment",
+        "when": {
+          "$is": {
+            "left": {
+              "$get": "human_fetal_tissue.involved"
+            },
+            "operator": "eq",
+            "right": true
+          }
+        }
+      }
+    }
+  }
+}
