@@ -147,6 +147,7 @@ jobs:
           do-chrome-install: "true"
   create-report:
     permissions:
+      actions: read
       contents: read
     name: Create Merged Test Report
     if: ${{ !cancelled() }}

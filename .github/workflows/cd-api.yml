@@ -96,6 +96,7 @@ jobs:
   # staging too, and the apply flows depend on the API contract.
   e2e-test-staging:
     permissions:
+      actions: read
       contents: read
     name: E2E Staging (post-deploy)
     needs: [deploy]

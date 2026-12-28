@@ -22,7 +22,8 @@ permissions: {}
 jobs:
   e2e-create-report:
     permissions:
-      # No actions: read: download-artifact has no github-token, so it reads this run with the runner token
+      # download-artifact is given a run-id
+      actions: read
       contents: read
     continue-on-error: true
     runs-on: ubuntu-22.04

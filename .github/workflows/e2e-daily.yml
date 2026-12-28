@@ -20,6 +20,7 @@ permissions: {}
 jobs:
   daily-e2e-tests-deployed:
     permissions:
+      actions: read
       contents: read
     name: Daily E2E tests (staging)
     uses: ./.github/workflows/e2e-deployed-env.yml
@@ -39,6 +40,7 @@ jobs:
       send_slack_notification: false
   daily-e2e-tests-local:
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     name: Daily E2E tests (local)

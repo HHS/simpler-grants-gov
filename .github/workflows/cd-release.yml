@@ -119,6 +119,7 @@ jobs:
   # Local E2Es can run independently and do not need to wait for deployment.
   e2e-test-local:
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     name: E2E Local (on Deploy)
@@ -163,6 +164,7 @@ jobs:
       
   e2e-test-staging:
     permissions:
+      actions: read
       contents: read
     name: E2E Staging (on Deploy)
     needs: [deploy-frontend]

@@ -22,8 +22,8 @@ jobs:
   build:
     permissions:
       contents: read
-      # configure-pages only reads the Pages site (enablement is off), so read is enough
-      pages: read
+      # actions/configure-pages reads the Pages site settings
+      pages: write
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
