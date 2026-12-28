@@ -31,6 +31,7 @@ class TestVerification(unittest.TestCase):
         self.ecs.wait_for_task.return_value = self.task
 
     def test_fixed_definition_without_overrides(self):
+        self.task["containers"].append({"name": "managed-sidecar"})
         runner.verify()
         self.ecs.aws.assert_called_with(
             "ecs",
@@ -43,6 +44,11 @@ class TestVerification(unittest.TestCase):
             network_configuration=self.network,
             count=1,
         )
+
+    def test_sidecar_exit_alone_is_not_success(self):
+        self.task["containers"] = [{"name": "managed-sidecar", "exitCode": 0}]
+        with self.assertRaises(RuntimeError):
+            runner.verify()
 
     def test_wrong_account(self):
         self.ecs.aws.side_effect = [{"Account": "other"}]

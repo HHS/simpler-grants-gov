@@ -64,11 +64,13 @@ def verify():
             reason="DEV check interrupted",
         )
         raise
+    # ECS can inject a managed monitoring sidecar. Only the verifier's
+    # own exit code establishes whether the pinned read passed.
+    exits = [c.get("exitCode") for c in task["containers"] if c["name"] == "as-verify"]
     if (
         task.get("taskDefinitionArn") != definition
         or task.get("stopCode") != "EssentialContainerExited"
-        or [(c["name"], c.get("exitCode")) for c in task["containers"]]
-        != [("as-verify", 0)]
+        or exits != [0]
     ):
         raise RuntimeError("Verification did not pass")
 
