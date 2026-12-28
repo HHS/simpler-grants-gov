@@ -35,7 +35,7 @@ jobs:
           echo "json=$policy" >> "$GITHUB_OUTPUT"
       - name: Authenticate for the fixed production alarm test
         id: aws
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           aws-region: us-east-1
           role-to-assume: arn:aws:iam::315341936575:role/simpler-grants-gov-github-actions

@@ -100,6 +100,7 @@ runs:
       with:
         ref: ${{ inputs.version }}
         clean: false
+        persist-credentials: false
 
     - name: Set up Node
       if: ${{ inputs.needs_node_setup == 'true' }}
@@ -109,12 +110,13 @@ runs:
         cache: ${{ inputs.package_manager }}
         cache-dependency-path: ${{ inputs.lockfile_path }}
 
-    - name: Install Playwright core package
+    # npm ci installs the exact versions in package-lock.json, including @playwright/test
+    - name: Install frontend dependencies
       if: ${{ inputs.needs_node_setup == 'true' }}
       shell: bash
       working-directory: ./frontend
       run: |
-        npm install @playwright/test
+        npm ci
 
     # Conditionally install Chrome if requested
     - name: Install Chrome and dependencies
@@ -141,24 +143,28 @@ runs:
         npx playwright install --with-deps webkit
 
     - name: Set target urls for environment
+      id: target-urls
       shell: bash
       run: |
-        if [[ ${{ inputs.target }} = "staging" ]]; then
-          echo "base_url=https://staging.simpler.grants.gov" >> "$GITHUB_ENV"
-          echo "api_url=https://api.staging.simpler.grants.gov" >> "$GITHUB_ENV"
-        elif [[ ${{ inputs.target }} = "grantor1" ]]; then
-          echo "base_url=https://grantor1.teams.simpler.grants.gov" >> "$GITHUB_ENV"
-          echo "api_url=https://api.grantor1.teams.simpler.grants.gov" >> "$GITHUB_ENV"
-        elif [[ ${{ inputs.target }} = "grantor2" ]]; then
-          echo "base_url=https://grantor2.teams.simpler.grants.gov" >> "$GITHUB_ENV"
-          echo "api_url=https://api.grantor2.teams.simpler.grants.gov" >> "$GITHUB_ENV"
+        if [[ "${INPUTS_TARGET}" = "staging" ]]; then
+          echo "base_url=https://staging.simpler.grants.gov" >> "$GITHUB_OUTPUT"
+          echo "api_url=https://api.staging.simpler.grants.gov" >> "$GITHUB_OUTPUT"
+        elif [[ "${INPUTS_TARGET}" = "grantor1" ]]; then
+          echo "base_url=https://grantor1.teams.simpler.grants.gov" >> "$GITHUB_OUTPUT"
+          echo "api_url=https://api.grantor1.teams.simpler.grants.gov" >> "$GITHUB_OUTPUT"
+        elif [[ "${INPUTS_TARGET}" = "grantor2" ]]; then
+          echo "base_url=https://grantor2.teams.simpler.grants.gov" >> "$GITHUB_OUTPUT"
+          echo "api_url=https://api.grantor2.teams.simpler.grants.gov" >> "$GITHUB_OUTPUT"
         fi
+      env:
+        INPUTS_TARGET: ${{ inputs.target }}
 
     # Playwright names its blob report after the shard number alone, so a run that
     # shards two projects would have both projects write report-1.zip and collide
     # once the report job merges them into one directory. shard_label
     # gives each matrix entry its own name for both the file and the artifact.
     - name: Name this shard's blob report
+      id: blob-report
       shell: bash
       env:
         SHARD_LABEL: ${{ inputs.shard_label }}
@@ -166,8 +172,8 @@ runs:
         TARGET: ${{ inputs.target }}
       run: |
         label="${SHARD_LABEL:-$CURRENT_SHARD}"
-        echo "blob_output_name=report-${label}.zip" >> "$GITHUB_ENV"
-        echo "blob_report_name=blob-report-shard-${TARGET}-${label}" >> "$GITHUB_ENV"
+        echo "blob_output_name=report-${label}.zip" >> "$GITHUB_OUTPUT"
+        echo "blob_report_name=blob-report-shard-${TARGET}-${label}" >> "$GITHUB_OUTPUT"
 
     - name: Run specified e2e tests
       if: ${{ inputs.spec_files != '' }}
@@ -177,19 +183,20 @@ runs:
         TOTAL_SHARDS: ${{ inputs.total_shards }}
         CURRENT_SHARD: ${{ inputs.current_shard }}
         PLAYWRIGHT_PROJECTS: ${{ inputs.playwright_projects }}
-        PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ env.blob_output_name }}
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ steps.blob-report.outputs.blob_output_name }}
         PLAYWRIGHT_TARGET_ENV: ${{ inputs.target }}
-        PLAYWRIGHT_BASE_URL: ${{ env.base_url }}
-        PLAYWRIGHT_API_URL: ${{ env.api_url }}
+        PLAYWRIGHT_BASE_URL: ${{ steps.target-urls.outputs.base_url }}
+        PLAYWRIGHT_API_URL: ${{ steps.target-urls.outputs.api_url }}
         PLAYWRIGHT_WORKERS: ${{ inputs.workers }}
         STAGING_TEST_USER_EMAIL: ${{ inputs.staging_test_user_email }}
         STAGING_TEST_USER_PASSWORD: ${{ inputs.staging_test_user_password }}
         STAGING_TEST_USER_MFA_KEY: ${{ inputs.staging_test_user_mfa_key }}
         SESSION_SECRET_OVERRIDE: ${{ inputs.staging_client_session_secret }}
         TEST_USER_MANAGER_API_KEY: ${{ inputs.test_user_manager_api_key }}
+        INPUTS_SPEC_FILES: ${{ inputs.spec_files }}
 
       run: |
-        npm run test:e2e -- ${{ inputs.spec_files }}
+        npm run test:e2e -- ${INPUTS_SPEC_FILES}
       shell: bash
 
     - name: Run all e2e tests (Shard ${{ inputs.current_shard }}/${{ inputs.total_shards }})
@@ -200,10 +207,10 @@ runs:
         TOTAL_SHARDS: ${{ inputs.total_shards }}
         CURRENT_SHARD: ${{ inputs.current_shard }}
         PLAYWRIGHT_PROJECTS: ${{ inputs.playwright_projects }}
-        PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ env.blob_output_name }}
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ steps.blob-report.outputs.blob_output_name }}
         PLAYWRIGHT_TARGET_ENV: ${{ inputs.target }}
-        PLAYWRIGHT_BASE_URL: ${{ env.base_url }}
-        PLAYWRIGHT_API_URL: ${{ env.api_url }}
+        PLAYWRIGHT_BASE_URL: ${{ steps.target-urls.outputs.base_url }}
+        PLAYWRIGHT_API_URL: ${{ steps.target-urls.outputs.api_url }}
         PLAYWRIGHT_WORKERS: ${{ inputs.workers }}
         STAGING_TEST_USER_EMAIL: ${{ inputs.staging_test_user_email }}
         STAGING_TEST_USER_PASSWORD: ${{ inputs.staging_test_user_password }}
@@ -223,19 +230,20 @@ runs:
         TOTAL_SHARDS: ${{ inputs.total_shards }}
         CURRENT_SHARD: ${{ inputs.current_shard }}
         PLAYWRIGHT_PROJECTS: ${{ inputs.playwright_projects }}
-        PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ env.blob_output_name }}
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ steps.blob-report.outputs.blob_output_name }}
         PLAYWRIGHT_TARGET_ENV: ${{ inputs.target }}
-        PLAYWRIGHT_BASE_URL: ${{ env.base_url }}
-        PLAYWRIGHT_API_URL: ${{ env.api_url }}
+        PLAYWRIGHT_BASE_URL: ${{ steps.target-urls.outputs.base_url }}
+        PLAYWRIGHT_API_URL: ${{ steps.target-urls.outputs.api_url }}
         PLAYWRIGHT_WORKERS: ${{ inputs.workers }}
         STAGING_TEST_USER_EMAIL: ${{ inputs.staging_test_user_email }}
         STAGING_TEST_USER_PASSWORD: ${{ inputs.staging_test_user_password }}
         STAGING_TEST_USER_MFA_KEY: ${{ inputs.staging_test_user_mfa_key }}
         SESSION_SECRET_OVERRIDE: ${{ inputs.staging_client_session_secret }}
         TEST_USER_MANAGER_API_KEY: ${{ inputs.test_user_manager_api_key }}
+        INPUTS_PLAYWRIGHT_TAGS: ${{ inputs.playwright_tags }}
 
       run: |
-        npm run test:e2e -- --grep "${{ inputs.playwright_tags }}"
+        npm run test:e2e -- --grep "${INPUTS_PLAYWRIGHT_TAGS}"
       shell: bash
 
     - name: Debug logging on failure
@@ -271,6 +279,6 @@ runs:
       id: upload-blob-report
       uses: actions/upload-artifact@v7
       with:
-        name: ${{ env.blob_report_name }}
+        name: ${{ steps.blob-report.outputs.blob_report_name }}
         path: /home/runner/work/simpler-grants-gov/simpler-grants-gov/frontend/blob-report
         retention-days: 1

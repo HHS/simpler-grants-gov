@@ -35,6 +35,8 @@ on:
         type: boolean
         default: false
 
+permissions: {}
+
 jobs:
   copy-ssm-params:
     name: Copy SSM Parameters
@@ -45,6 +47,8 @@ jobs:
     environment: ${{ inputs.target_environment }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
@@ -66,7 +70,10 @@ jobs:
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [copy-ssm-params]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

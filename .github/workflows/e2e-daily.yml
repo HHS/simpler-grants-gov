@@ -15,29 +15,45 @@ on:
         required: false
         type: string
 
+permissions: {}
+
 jobs:
   daily-e2e-tests-deployed:
+    permissions:
+      contents: read
     name: Daily E2E tests (staging)
     uses: ./.github/workflows/e2e-deployed-env.yml
     if: always()
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}
+      STAGING_CLIENT_SESSION_SECRET: ${{ secrets.STAGING_CLIENT_SESSION_SECRET }}
+      STAGING_TEST_USER_EMAIL: ${{ secrets.STAGING_TEST_USER_EMAIL }}
+      STAGING_TEST_USER_MANAGER_API_KEY: ${{ secrets.STAGING_TEST_USER_MANAGER_API_KEY }}
+      STAGING_TEST_USER_MFA_KEY: ${{ secrets.STAGING_TEST_USER_MFA_KEY }}
+      STAGING_TEST_USER_PASSWORD: ${{ secrets.STAGING_TEST_USER_PASSWORD }}
     with:
       version: ${{ inputs.version || github.ref }}
       target: staging
       playwright_tags: "@smoke|@full-regression"
       send_slack_notification: false
   daily-e2e-tests-local:
+    permissions:
+      contents: read
+      pull-requests: read
     name: Daily E2E tests (local)
     uses: ./.github/workflows/ci-frontend-e2e.yml
     if: always()
-    secrets: inherit
     with:
       version: ${{ inputs.version || github.ref }}
       playwright_tags: "@smoke|@full-regression"
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [daily-e2e-tests-deployed, daily-e2e-tests-local]
     uses: ./.github/workflows/send-slack-notification.yml
     with:
       "channel_id": "alerts-e2e"
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

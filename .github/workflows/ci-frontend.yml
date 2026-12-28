@@ -25,14 +25,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   tests:
+    permissions:
+      contents: read
     if: ${{ inputs.skip_checks == null || inputs.skip_checks == false }}
     name: FE Lint, Type Check, Format & Tests
     runs-on: ubuntu-22.04
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -63,12 +69,16 @@ jobs:
 
   # Confirms the front end still builds successfully
   check-frontend-builds:
+    permissions:
+      contents: read
     if: ${{ inputs.skip_checks == null || inputs.skip_checks == false }}
     name: FE Build Check
     runs-on: ubuntu-22.04
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -92,12 +102,16 @@ jobs:
 
   # Confirms Storybook still builds successfully
   check-storybook-builds:
+    permissions:
+      contents: read
     if: ${{ inputs.skip_checks == null || inputs.skip_checks == false }}
     name: FE Storybook Build Check
     runs-on: ubuntu-22.04
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -107,6 +121,7 @@ jobs:
       - run: npm run storybook-build
 
   skip-checks:
+    permissions: {}
     if: ${{ inputs.skip_checks != null && inputs.skip_checks == true }}
     name: Skip Checks
     runs-on: ubuntu-22.04

@@ -11,8 +11,12 @@ defaults:
   run:
     working-directory: ./.github/linters # ensures that this job runs from the ./linters sub-directory
 
+permissions: {}
+
 jobs:
   dry-run-project-linters:
+    permissions:
+      contents: read
     name: Dry run GitHub project linters
     runs-on: ubuntu-22.04
     env:
@@ -29,6 +33,8 @@ jobs:
       ISSUE_WITH_SUB_ISSUES: "https://github.com/HHS/simpler-grants-gov/issues/5107"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Dry run - Set points and sprint field (update metadata)
         run: |

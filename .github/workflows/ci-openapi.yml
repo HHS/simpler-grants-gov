@@ -10,8 +10,15 @@ defaults:
   run:
     working-directory: ./api
 
+permissions: {}
+
 jobs:
   update-openapi-docs:
+    permissions:
+      # pushes the docs branch
+      contents: write
+      # opens the PR and requests reviewers
+      pull-requests: write
     runs-on: ubuntu-22.04
 
     steps:
@@ -19,6 +26,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # fetch full history so we can create branches properly
+          # Kept: this job pushes a branch with the checkout credential
+          persist-credentials: true
 
       # Generate artifacts on the triggering ref BEFORE switching branches
       - name: Build Docker images
@@ -145,8 +154,10 @@ jobs:
       - name: Debug - Check outputs
         working-directory: .
         run: |
-          echo "Changed value: ${{ steps.commit.outputs.changed }}"
+          echo "Changed value: ${STEPS_COMMIT_OUTPUTS_CHANGED}"
           echo "Condition will be: ${{ steps.commit.outputs.changed == 'true' }}"
+        env:
+          STEPS_COMMIT_OUTPUTS_CHANGED: ${{ steps.commit.outputs.changed }}
 
       - name: Create Pull Request (only if none exists)
         if: steps.commit.outputs.changed == 'true'

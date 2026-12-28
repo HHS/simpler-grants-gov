@@ -10,11 +10,8 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow access to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job sets the GITHUB_TOKEN permissions it needs
+permissions: {}
 
 # Cancel any older in-progress runs of this workflow
 concurrency:
@@ -23,10 +20,16 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      # actions/configure-pages reads the Pages site settings
+      pages: read
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -40,14 +43,19 @@ jobs:
         run: npm ci
         working-directory: ./frontend
       - name: Build
-        run: NEXT_PUBLIC_BASE_PATH=${{ steps.pages_config.outputs.base_path }} npm run storybook-build
+        run: NEXT_PUBLIC_BASE_PATH=${STEPS_PAGES_CONFIG_OUTPUTS_BASE_PATH} npm run storybook-build
         working-directory: ./frontend
+        env:
+          STEPS_PAGES_CONFIG_OUTPUTS_BASE_PATH: ${{ steps.pages_config.outputs.base_path }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./frontend/storybook-static
 
   deploy:
+    permissions:
+      id-token: write
+      pages: write
     environment:
       name: github-pages
       url: ${{ steps.hosting.outputs.page_url }}

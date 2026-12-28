@@ -57,8 +57,12 @@ concurrency:
   group: ${{ github.workflow }}-local-${{ github.ref }}
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   get-api-commit-hash:
+    permissions:
+      contents: read
     name: Get API commit hash
     runs-on: ubuntu-22.04
     outputs:
@@ -69,6 +73,7 @@ jobs:
           ref: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           repository: ${{ github.event.repository.full_name }}
           fetch-depth: 1000
+          persist-credentials: false
       - name: Get commit hash
         id: get-api-commit-hash
         env:
@@ -81,6 +86,8 @@ jobs:
           echo "commit_hash=$APP_COMMIT_HASH" >> "$GITHUB_OUTPUT"
 
   get-frontend-commit-hash:
+    permissions:
+      contents: read
     name: Get frontend commit hash
     runs-on: ubuntu-22.04
     outputs:
@@ -91,6 +98,7 @@ jobs:
           ref: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           repository: ${{ github.event.repository.full_name }}
           fetch-depth: 1000
+          persist-credentials: false
       - name: Get commit hash
         id: get-frontend-commit-hash
         env:
@@ -105,6 +113,8 @@ jobs:
   # do this in it's own step so that each parallel process in the matrix job below isn't having to download and install stuff
   # based on this https://justin.poehnelt.com/posts/caching-playwright-in-github-actions/
   playwright-cache:
+    permissions:
+      contents: read
     name: Playwright caching
     needs: [get-api-commit-hash]
     runs-on: ubuntu-22.04
@@ -114,6 +124,7 @@ jobs:
         with:
           ref: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           repository: ${{ github.event.repository.full_name }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -173,6 +184,8 @@ jobs:
           path: /tmp/playwright.tar.gz
 
   build-api-if-not-cached:
+    permissions:
+      contents: read
     name: Build API if not cached
     needs: [get-api-commit-hash]
     runs-on: ubuntu-24.04
@@ -183,6 +196,7 @@ jobs:
         with:
           ref: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           repository: ${{ github.event.repository.full_name }}
+          persist-credentials: false
 
       - name: Restore API Docker image cached
         id: restore-docker-image-cached
@@ -219,6 +233,10 @@ jobs:
           key: api-test-img-${{ needs.get-api-commit-hash.outputs.commit_hash }}
 
   run-e2e-tests-local:
+    permissions:
+      contents: read
+      # tj-actions/changed-files lists the PR's files
+      pull-requests: read
     name: Prepare infra and run E2E tests
     needs:
       [
@@ -241,6 +259,8 @@ jobs:
         with:
           ref: ${{ inputs.version || github.event.pull_request.head.sha || github.head_ref || github.ref }}
           repository: ${{ github.event.repository.full_name }}
+          # Kept: tj-actions/changed-files fetches with the checkout credential
+          persist-credentials: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -415,7 +435,7 @@ jobs:
 
       - name: Get list of changed apply form files
         id: changed-apply-form-files
-        uses: tj-actions/changed-files@v47.0.6
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
             frontend/tests/e2e/apply/**/*.spec.ts
@@ -482,7 +502,7 @@ jobs:
       # the apply flow, so they appear in the apply filter above as well.
       - name: Get list of changed discovery files
         id: changed-discovery-files
-        uses: tj-actions/changed-files@v47.0.6
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
             frontend/tests/e2e/search/**/*.spec.ts
@@ -545,7 +565,7 @@ jobs:
 
       - name: Get list of changed core e2e files
         id: changed-e2e-utils
-        uses: tj-actions/changed-files@v47.0.6
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
             frontend/tests/playwright.config.ts
@@ -555,7 +575,7 @@ jobs:
 
       - name: Get list of changed e2e spec files
         id: changed-e2e-spec-files
-        uses: tj-actions/changed-files@v47.0.6
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files: |
             frontend/tests/**/*.spec.ts
@@ -567,6 +587,7 @@ jobs:
           DISCOVERY_CHANGED: ${{ steps.changed-discovery-files.outputs.any_changed }}
           E2E_SPECS_CHANGED: ${{ steps.changed-e2e-spec-files.outputs.any_changed }}
           E2E_UTILS_CHANGED: ${{ steps.changed-e2e-utils.outputs.any_changed }}
+          INPUTS_PLAYWRIGHT_TAGS: ${{ inputs.playwright_tags }}
 
         run: |
           echo "Any apply form files changed? $APPLY_FORMS_CHANGED"
@@ -586,7 +607,7 @@ jobs:
           elif [[ $GITHUB_EVENT_NAME = "push" ]]; then
             echo "test_group_tags=@smoke|@full-regression" >> "$GITHUB_ENV"
           else
-            echo "test_group_tags=${{ inputs.playwright_tags }}" >> "$GITHUB_ENV"
+            echo "test_group_tags=${INPUTS_PLAYWRIGHT_TAGS}" >> "$GITHUB_ENV"
           fi
 
       # PRs run Chrome only.
@@ -697,11 +718,12 @@ jobs:
           do-webkit-install: ${{ env.playwright_projects == '' && matrix.shard == 3 && 'true' || 'false' }}
 
   create-report:
+    permissions:
+      contents: read
     name: Create Merged Test Report
     if: ${{ !cancelled() }}
     needs: run-e2e-tests-local
     uses: ./.github/workflows/e2e-create-report.yml
-    secrets: inherit
     with:
       run_id: ${{ github.run_id }}
       target: local

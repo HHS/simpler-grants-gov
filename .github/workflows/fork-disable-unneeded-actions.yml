@@ -10,8 +10,14 @@ on:
     # and this GitHub action won't move tickets out of the current sprint
     - cron: "0 6 * * 1"
 
+permissions: {}
+
 jobs:
   disable-scheduled:
+    permissions:
+      # gh workflow disable
+      actions: write
+      contents: read
     name: Disable scheduled jobs
     runs-on: ubuntu-latest
     steps:
@@ -20,6 +26,7 @@ jobs:
         with:
           ref: ${{ github.ref }}
           clean: false
+          persist-credentials: false
 
       - id: disable-scheduled-step
         name: Disable jobs not needed in the fork

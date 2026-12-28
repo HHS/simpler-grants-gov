@@ -49,15 +49,24 @@ on:
         default: false
         description: Skip vulnerability scans while deploying
 
+permissions: {}
+
 jobs:
   analytics-checks:
+    permissions:
+      contents: read
     name: Run Analytics Checks
     uses: ./.github/workflows/ci-analytics.yml
-    secrets: inherit
+    secrets:
+      GH_TOKEN_PROJECT_ACCESS: ${{ secrets.GH_TOKEN_PROJECT_ACCESS }}
+      REPORTING_CHANNEL_ID_TEST: ${{ secrets.REPORTING_CHANNEL_ID_TEST }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
     with:
       skip_checks: ${{ inputs.skip_checks != null && inputs.skip_checks != false }}
 
   vulnerability-scans:
+    permissions:
+      contents: read
     name: Vulnerability Scans
     uses: ./.github/workflows/vulnerability-scans.yml
     with:
@@ -66,6 +75,9 @@ jobs:
       skip_vuln_scans: ${{ inputs.skip_vuln_scans != null && inputs.skip_vuln_scans != false }}
 
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     name: Deploy
     needs: [analytics-checks, vulnerability-scans]
     uses: ./.github/workflows/deploy.yml
@@ -81,7 +93,10 @@ jobs:
       version: ${{ inputs.version || github.ref }}
 
   send-slack-notification:
+    permissions: {}
     if: failure() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     needs: [analytics-checks, vulnerability-scans, deploy]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

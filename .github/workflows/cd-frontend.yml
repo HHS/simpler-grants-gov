@@ -53,14 +53,20 @@ on:
         default: false
         description: Skip vulnerability scans while deploying
 
+permissions: {}
+
 jobs:
   frontend-checks:
+    permissions:
+      contents: read
     name: Run Frontend Checks
     uses: ./.github/workflows/ci-frontend.yml
     with:
       skip_checks: ${{ inputs.skip_checks != null && inputs.skip_checks != false }}
 
   vulnerability-scans:
+    permissions:
+      contents: read
     name: Vulnerability Scans
     uses: ./.github/workflows/vulnerability-scans.yml
     with:
@@ -69,6 +75,9 @@ jobs:
       skip_vuln_scans: ${{ inputs.skip_vuln_scans != null && inputs.skip_vuln_scans != false }}
 
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     name: Deploy
     needs: [frontend-checks, vulnerability-scans]
     uses: ./.github/workflows/deploy.yml
@@ -84,6 +93,8 @@ jobs:
       version: ${{ inputs.version || github.ref }}
 
   e2e-test-staging:
+    permissions:
+      contents: read
     name: E2E Staging (post-deploy)
     needs: [deploy]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -94,7 +105,14 @@ jobs:
       group: staging-e2e-post-deploy
       cancel-in-progress: true
     uses: ./.github/workflows/e2e-deployed-env.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}
+      STAGING_CLIENT_SESSION_SECRET: ${{ secrets.STAGING_CLIENT_SESSION_SECRET }}
+      STAGING_TEST_USER_EMAIL: ${{ secrets.STAGING_TEST_USER_EMAIL }}
+      STAGING_TEST_USER_MANAGER_API_KEY: ${{ secrets.STAGING_TEST_USER_MANAGER_API_KEY }}
+      STAGING_TEST_USER_MFA_KEY: ${{ secrets.STAGING_TEST_USER_MFA_KEY }}
+      STAGING_TEST_USER_PASSWORD: ${{ secrets.STAGING_TEST_USER_PASSWORD }}
     with:
       version: ${{ inputs.version || github.sha }}
       target: staging
@@ -102,8 +120,11 @@ jobs:
       send_slack_notification: false
 
   send-slack-notification:
+    permissions: {}
     if: failure() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     needs: [frontend-checks, vulnerability-scans, deploy, e2e-test-staging]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}
     

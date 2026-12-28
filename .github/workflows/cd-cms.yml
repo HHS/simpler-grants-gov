@@ -27,8 +27,13 @@ on:
         default: "main"
         type: string
 
+permissions: {}
+
 jobs:
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     name: Deploy
     uses: ./.github/workflows/deploy.yml
     with:

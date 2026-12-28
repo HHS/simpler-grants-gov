@@ -20,12 +20,14 @@ on:
     # Run every day at (8am ET, 5am PT) before the start of the workday
     - cron: "0 12 * * *"
 
-permissions:
-  contents: read
-  id-token: write
+# Each job sets the GITHUB_TOKEN permissions it needs
+permissions: {}
 
 jobs:
   check-ssl-certificates:
+    permissions:
+      contents: read
+      id-token: write
     name: Check SSL Certificates
     runs-on: ubuntu-latest
     strategy:
@@ -37,6 +39,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
@@ -56,7 +60,10 @@ jobs:
         uses: ./.github/actions/ssl-checker
 
   send-slack-notification:
+    permissions: {}
     if: failure() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     needs: [check-ssl-certificates]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

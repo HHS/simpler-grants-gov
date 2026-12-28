@@ -34,6 +34,8 @@ on:
           - "true"
           - "false"
 
+permissions: {}
+
 jobs:
   update-feature-flag:
     name: Update Feature Flag
@@ -43,6 +45,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Terraform
         uses: ./.github/actions/setup-terraform
@@ -69,15 +73,17 @@ jobs:
 
       - name: Update feature flag value
         run: |
-          echo "Updating ${{ steps.validate.outputs.ssm_param_name }} to ${{ inputs.value }}"
+          echo "Updating ${STEPS_VALIDATE_OUTPUTS_SSM_PARAM_NAME} to ${{ inputs.value }}"
 
           aws ssm put-parameter \
-            --name "${{ steps.validate.outputs.ssm_param_name }}" \
+            --name "${STEPS_VALIDATE_OUTPUTS_SSM_PARAM_NAME}" \
             --value "${{ inputs.value }}" \
             --type SecureString \
             --overwrite
 
           echo "Feature flag updated successfully"
+        env:
+          STEPS_VALIDATE_OUTPUTS_SSM_PARAM_NAME: ${{ steps.validate.outputs.ssm_param_name }}
 
       - name: Restart frontend ECS service
         run: |
@@ -125,7 +131,10 @@ jobs:
           done
 
   send-slack-notification:
+    permissions: {}
     if: failure()
     needs: [update-feature-flag]
     uses: ./.github/workflows/send-slack-notification.yml
-    secrets: inherit
+    secrets:
+      ALERTS_SLACK_BOT_TOKEN: ${{ secrets.ALERTS_SLACK_BOT_TOKEN }}
+      SLACK_ALERTS_CHANNEL_ID: ${{ secrets.SLACK_ALERTS_CHANNEL_ID }}

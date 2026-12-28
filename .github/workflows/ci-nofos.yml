@@ -17,8 +17,12 @@ on:
         default: "main"
         type: string
 
+permissions: {}
+
 jobs:
   lint-test:
+    permissions:
+      contents: read
     name: NOFOs Lint, Format & Tests
     runs-on: ubuntu-22.04
     steps:
@@ -26,6 +30,7 @@ jobs:
         with:
           repository: HHS/simpler-grants-pdf-builder
           ref: ${{ inputs.version || 'main' }}
+          persist-credentials: false
 
       - name: Build Docker container DEV
         run: make build

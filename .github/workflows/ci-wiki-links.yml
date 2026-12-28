@@ -13,12 +13,18 @@ defaults:
   run:
     working-directory: ./.github/linters # ensures that this job runs from the ./linters sub-directory
 
+permissions: {}
+
 jobs:
   check-wiki-links:
+    permissions:
+      contents: read
     name: Check wiki links in SUMMARY.md
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Check all wiki files are linked in SUMMARY.md
         run: ./scripts/check-wiki-pages-linked-to-summary.sh

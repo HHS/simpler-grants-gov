@@ -17,13 +17,19 @@ env:
 defaults:
   run:
     working-directory: ./frontend
+permissions: {}
+
 jobs:
   e2e-create-report:
+    permissions:
+      contents: read
     continue-on-error: true
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
@@ -57,14 +63,16 @@ jobs:
 
       - name: Set target environment
         run: |
-          if [[ -z "${{ inputs.target }}" ]]; then
+          if [[ -z "${INPUTS_TARGET}" ]]; then
             echo "defaulted_target=staging" >> "$GITHUB_ENV";
           else
-            echo "defaulted_target=${{ inputs.target }}" >> "$GITHUB_ENV";
+            echo "defaulted_target=${INPUTS_TARGET}" >> "$GITHUB_ENV";
           fi
+        env:
+          INPUTS_TARGET: ${{ inputs.target }}
       - name: Check target environment
         run: |
-          if [[ "${{ env.defaulted_target }}" != "local" && "${{ env.defaulted_target }}" != "staging" && "${{ env.defaulted_target }}" != "grantor1" && "${{ env.defaulted_target }}" != "grantor2" ]]; then
+          if [[ "${defaulted_target}" != "local" && "${defaulted_target}" != "staging" && "${defaulted_target}" != "grantor1" && "${defaulted_target}" != "grantor2" ]]; then
             echo "Unsupported target environment"
             exit 1
           fi
