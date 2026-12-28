@@ -8,11 +8,14 @@ if (fs.existsSync(envPath)) {
   dotenv.config({ path: envPath, quiet: true });
 }
 
-// Organization label shown in the "Start new application" modal dropdown.
-// Must match the legal_business_name in seed_orgs_and_users.py.
+// Organization label shown in the "Start new application" modal dropdown: the
+// organization every primaryOrgAdmin in the target's user pool administers.
+// local: legal_business_name in api/tests/lib/seed_orgs_and_users.py.
+// staging: E2E_POOL_ORGANIZATION_NAME in
+//   api/src/task/e2e/setup_e2e_test_users_task.py.
 const TEST_ORG_LABELS: Record<string, string> = {
   local: "Sally's Soup Emporium",
-  staging: "Automatic staging Organization for UEI AUTOHQDCCHBY",
+  staging: "Simpler Grants E2E Automation Organization",
   grantor1: "Automatic staging Organization for UEI AUTOHQDCCHBY",
   grantor2: "Automatic staging Organization for UEI AUTOHQDCCHBY",
 };
@@ -66,6 +69,10 @@ const playwrightEnv = {
   isCi: process.env.CI,
   totalShards: process.env.TOTAL_SHARDS,
   currentShard: process.env.CURRENT_SHARD,
+  // Added to the shard and worker index when picking a pooled test user, so
+  // jobs that share an environment and a shard number get different users.
+  // See utils/auth/sharded-test-user-utils.ts.
+  userPoolOffset: process.env.E2E_USER_POOL_OFFSET,
   // Comma separated list of Playwright project (browser) names to run, e.g.
   // "Chrome". Unset means run every project defined for the target env.
   requestedProjects: process.env.PLAYWRIGHT_PROJECTS,

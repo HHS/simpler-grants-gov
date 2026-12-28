@@ -43,8 +43,8 @@ on:
 # One run per target at a time, shared by every caller (cd-frontend, cd-api,
 # cd-release, daily). In a reusable workflow github.workflow is the
 # CALLER's name, so a literal prefix is needed for callers to share a group.
-# Runs queue instead of cancelling: the suite shares a handful of static test
-# users, so two concurrent runs against one target would collide.
+# Runs queue instead of cancelling: each job in a run has its own pooled test
+# user, but a second run would reuse the same users and collide.
 concurrency:
   group: e2e-deployed-env-${{ inputs.target || 'staging' }}
   cancel-in-progress: false
@@ -55,8 +55,8 @@ jobs:
     runs-on: ubuntu-22.04
     # Shard across runners rather than raising the per-runner worker count: the
     # deployed suite keeps workers at 1 (see the workers input below) because
-    # every test authenticates as one of a handful of static shared test users,
-    # so in-process parallelism is the riskier way to add concurrency.
+    # the staging user pool has one primaryOrgAdmin per job (7 of 10 in use),
+    # so more workers per job would have to share users.
     #
     # Each project gets its own shard count instead of sharing one matrix. On a
     # deployed target, most spec files skip everything but Chrome (see
@@ -68,18 +68,59 @@ jobs:
       # A scheduled regression run wants results for every shard, not an early exit.
       fail-fast: false
       matrix:
+        # user_pool_offset gives each job its own primaryOrgAdmin from the
+        # staging user pool (see utils/auth/sharded-test-user-utils.ts). The
+        # Chrome shards take slots 0-5 from their shard number; the mobile job
+        # is also shard 1, so it is offset to slot 6.
         include:
-          - { projects: "Chrome", shard: 1, total_shards: 6, label: chrome-1 }
-          - { projects: "Chrome", shard: 2, total_shards: 6, label: chrome-2 }
-          - { projects: "Chrome", shard: 3, total_shards: 6, label: chrome-3 }
-          - { projects: "Chrome", shard: 4, total_shards: 6, label: chrome-4 }
-          - { projects: "Chrome", shard: 5, total_shards: 6, label: chrome-5 }
-          - { projects: "Chrome", shard: 6, total_shards: 6, label: chrome-6 }
+          - {
+              projects: "Chrome",
+              shard: 1,
+              total_shards: 6,
+              label: chrome-1,
+              user_pool_offset: 0,
+            }
+          - {
+              projects: "Chrome",
+              shard: 2,
+              total_shards: 6,
+              label: chrome-2,
+              user_pool_offset: 0,
+            }
+          - {
+              projects: "Chrome",
+              shard: 3,
+              total_shards: 6,
+              label: chrome-3,
+              user_pool_offset: 0,
+            }
+          - {
+              projects: "Chrome",
+              shard: 4,
+              total_shards: 6,
+              label: chrome-4,
+              user_pool_offset: 0,
+            }
+          - {
+              projects: "Chrome",
+              shard: 5,
+              total_shards: 6,
+              label: chrome-5,
+              user_pool_offset: 0,
+            }
+          - {
+              projects: "Chrome",
+              shard: 6,
+              total_shards: 6,
+              label: chrome-6,
+              user_pool_offset: 0,
+            }
           - {
               projects: "Mobile chrome",
               shard: 1,
               total_shards: 1,
               label: mobile-1,
+              user_pool_offset: 6,
             }
     steps:
       - name: Set target environment
@@ -113,6 +154,7 @@ jobs:
           current_shard: ${{ matrix.shard }}
           playwright_projects: ${{ matrix.projects }}
           shard_label: ${{ matrix.label }}
+          user_pool_offset: ${{ matrix.user_pool_offset }}
           workers: 1
           playwright_tags: ${{ env.test_group_tags }}
           staging_test_user_email: ${{ secrets.STAGING_TEST_USER_EMAIL }}
@@ -137,4 +179,3 @@ jobs:
     with:
       "channel_id": "alerts-e2e"
     secrets: inherit
-    

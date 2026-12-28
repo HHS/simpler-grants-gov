@@ -32,7 +32,7 @@ npx playwright install --with-deps chromium
 PLAYWRIGHT_WORKERS=1 npm run test:e2e -- --project=Chrome --grep '@smoke'
 ```
 
-Deployed runs do not start a local frontend or API. The [E2E composite action](../../.github/actions/e2e/action.yml) contains the URL mapping for `staging`, `grantor1`, and `grantor2`. These targets have prepared test users and data; `dev` and `prod` are not supported target names.
+Deployed runs do not start a local frontend or API. The [E2E composite action](../../.github/actions/e2e/action.yml) contains the URL mapping for `staging`, `grantor1`, and `grantor2`. These targets have prepared test users and data (see [Staging test user pool](#staging-test-user-pool)); `dev` and `prod` are not supported target names.
 
 ### Spoofing logins
 
@@ -141,9 +141,37 @@ Both workflows split tests across runners and merge their blob reports:
 - [`ci-frontend-e2e.yml`](../../.github/workflows/ci-frontend-e2e.yml) uses four shards, each with its own API and frontend. Playwright defaults to 10 workers and `fullyParallel: true` for the local target.
 - [`e2e-deployed-env.yml`](../../.github/workflows/e2e-deployed-env.yml) uses six `Chrome` shards and one `Mobile chrome` shard against one shared environment. Each runner has one worker, and `fullyParallel` is false for deployed targets. The reusable workflow shares a concurrency group per target; post-deploy callers also share a cancellation group so the newest post-deploy check takes priority.
 
-[`sharded-test-user-utils.ts`](../../frontend/tests/e2e/utils/auth/sharded-test-user-utils.ts) maps the default `primaryOrgAdmin` identity across a pool of 10 local users. Deployed pools currently contain one user each, and other identities and organization data are shared. Sharding does not eliminate state interference; inspect shared data when tests fail only in parallel.
+[`sharded-test-user-utils.ts`](../../frontend/tests/e2e/utils/auth/sharded-test-user-utils.ts) maps the default `primaryOrgAdmin` identity across a pool of users, so concurrent processes don't share one. A process uses pool slot `E2E_USER_POOL_OFFSET + (CURRENT_SHARD - 1) + TEST_PARALLEL_INDEX`, modulo the pool size:
+
+| Target             | Pool                                                     | Concurrent processes                        | Slots used                                           |
+| ------------------ | -------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------- |
+| local              | 10 users seeded by `seed_e2e.py`, one database per shard | up to 10 workers per shard                  | 0-9, by worker                                       |
+| staging            | 10 users created by `setup-e2e-test-users` (below)       | 6 `Chrome` shards and 1 `Mobile chrome` job | 0-5 for the `Chrome` shards, 6 for mobile; 7-9 spare |
+| grantor1, grantor2 | the one staging `primaryOrgAdmin`                        | 7                                           | all share slot 0                                     |
+
+The mobile job is also shard 1, so `e2e-deployed-env.yml` passes `user_pool_offset: 6` for it. The other identities (`orgMember`, `noAgencyUser`) remain single shared users, and all staging processes still share organization-level data and the database, so tests must name the records they create with [`buildUniqueTestId`](../../frontend/tests/e2e/utils/common/unique-test-id-utils.ts) rather than relying on "the latest one". Inspect shared data when tests fail only in parallel.
+
+If you raise the staging shard count or `workers` so that more than 10 processes run at once, add users to the API task and to the staging pool first; otherwise slots wrap around and processes share users again.
 
 `TOTAL_SHARDS` and `CURRENT_SHARD` become Playwright's shard settings (both default to 1). Keep each matrix entry's shard number and total consistent. `PLAYWRIGHT_WORKERS` overrides the default worker count.
+
+##### Staging test user pool
+
+The staging `primaryOrgAdmin` pool is created by code, not by hand. The idempotent API task [`setup-e2e-test-users`](../../api/src/task/e2e/setup_e2e_test_users_task.py) creates or updates:
+
+- the "Simpler Grants E2E Automation Organization" (UEI `E2EPOOLORG01`), used only by E2E runs. Its name is the staging `testOrgLabel` in [`playwright-env.ts`](../../frontend/tests/e2e/playwright-env.ts).
+- the "E2E Automation Agency" (`E2EPOOL`), flagged as a test agency so it is left out of the public agency list and search.
+- 10 users with static ids, each an `ORG_ADMIN` of that organization, a member of that agency with no agency roles (matching the local `primaryOrgAdmin`), and holding the `E2E Test User` internal role.
+
+Each run puts roles back to that state, so it is safe to run again. It refuses to run outside `local`, `dev`, `staging` and `training`, the environments where the E2E token endpoint works. Run it after the API that contains it is deployed:
+
+```sh
+bin/run-command api <environment> '["flask", "task", "setup-e2e-test-users"]'
+```
+
+The user ids are listed in both the task and the staging pool in `sharded-test-user-utils.ts`; keep them in sync.
+
+All users, pooled or not, are fetched with the single test-user-manager API key (`STAGING_TEST_USER_MANAGER_API_KEY` in CI). `POST /v1/internal/e2e-token` issues a token for any user that holds the `E2E Test User` role, so new pool users need no new secrets and there is no per-user token to manage.
 
 ##### Why the deployed target shards each project separately
 
