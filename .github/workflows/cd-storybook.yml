@@ -22,7 +22,7 @@ jobs:
   build:
     permissions:
       contents: read
-      # actions/configure-pages reads the Pages site settings
+      # configure-pages only reads the Pages site (enablement is off), so read is enough
       pages: read
     runs-on: ubuntu-22.04
     steps:
