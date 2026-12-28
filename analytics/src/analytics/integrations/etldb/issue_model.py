@@ -163,7 +163,14 @@ class EtlIssueModel:
         issue_id, o_title, o_type, o_opened, o_closed, o_parent, o_epic_id = (
             self._select(issue_df["issue_ghid"])
         )
-        old_values = (o_title, o_type, o_opened, o_closed, o_parent, o_epic_id)
+        old_values = (
+            o_title,
+            o_type,
+            o_opened.strftime(self.dbh.dateformat) if o_opened is not None else None,
+            o_closed.strftime(self.dbh.dateformat) if o_closed is not None else None,
+            o_parent,
+            o_epic_id,
+        )
 
         # compare
         if issue_id is not None and new_values != old_values:
