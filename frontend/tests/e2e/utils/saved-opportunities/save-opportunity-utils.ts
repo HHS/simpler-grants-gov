@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import playwrightEnv from "tests/e2e/playwright-env";
+import { type E2eUserSession } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 
-const { targetEnv } = playwrightEnv;
+const { apiUrl, targetEnv } = playwrightEnv;
 
 /**
  * Asserts that the Saved Opportunities page is fully rendered, the opportunity
@@ -191,4 +192,72 @@ export async function deleteAllSavedOpportunities(page: Page): Promise<void> {
     "deleteAllSavedOpportunities: exceeded retry limit - saved opportunities " +
       "may be shared to an organization or being created faster than this cleans them up",
   );
+}
+
+/**
+ * Ensures an opportunity is saved to one of the user's organizations, without the user
+ * saving it themselves.
+ *
+ * Calls the backend API as the logged-in user: finds the organization by its legal business
+ * name, then POST /v1/organizations/:organization_id/saved-opportunities. The save is
+ * idempotent, so it is safe to call from several tests or workers at once. The organization
+ * save is intentionally not removed afterwards: every user in the organization sees it, so
+ * deleting it would race with other workers that are asserting on it.
+ *
+ * Requires the user to have the MODIFY_ORG_SAVED_OPPORTUNITIES privilege (org admins do).
+ *
+ * @param session          - userId and token returned by authenticateE2eUser
+ * @param opportunityId    - Id of the opportunity to save to the organization
+ * @param organizationName - Legal business name of the organization (e.g. testOrgLabel)
+ * @returns the id of the organization the opportunity was saved to
+ */
+export async function ensureOpportunitySavedToOrganization(
+  { userId, token }: E2eUserSession,
+  opportunityId: string,
+  organizationName: string,
+): Promise<string> {
+  const headers = { "X-SGG-Token": token, "Content-Type": "application/json" };
+
+  const organizationsResponse = await fetch(
+    `${apiUrl}/v1/users/${userId}/organizations`,
+    { headers },
+  );
+  if (!organizationsResponse.ok) {
+    throw new Error(
+      `Failed to fetch organizations for user ${userId}: ${organizationsResponse.status}`,
+    );
+  }
+  const { data: organizations } = (await organizationsResponse.json()) as {
+    data: {
+      organization_id: string;
+      sam_gov_entity?: { legal_business_name?: string | null } | null;
+    }[];
+  };
+  const organization = organizations.find(
+    (candidate) =>
+      candidate.sam_gov_entity?.legal_business_name?.trim() ===
+      organizationName,
+  );
+  if (!organization) {
+    throw new Error(
+      `User ${userId} does not belong to an organization named "${organizationName}"`,
+    );
+  }
+
+  const saveResponse = await fetch(
+    `${apiUrl}/v1/organizations/${organization.organization_id}/saved-opportunities`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ opportunity_id: opportunityId }),
+    },
+  );
+  if (!saveResponse.ok) {
+    throw new Error(
+      `Failed to save opportunity ${opportunityId} to organization ` +
+        `${organization.organization_id}: ${saveResponse.status} ${await saveResponse.text()}`,
+    );
+  }
+
+  return organization.organization_id;
 }
