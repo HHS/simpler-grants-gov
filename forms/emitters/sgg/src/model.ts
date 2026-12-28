@@ -1,6 +1,7 @@
 import type { Model, Program, Type } from "@typespec/compiler";
 import { jsonPropertyName, modelProperties } from "simpler-forms";
 
+import { AttachmentConditions } from "./attachments.js";
 import type { SyncOptions } from "./decorators.js";
 import { Formulas, type Scope } from "./formulas/index.js";
 import { stateKeys } from "./lib.js";
@@ -24,13 +25,12 @@ function isAttachment(p: Program, type: Type): boolean {
   return false;
 }
 
-const ATTACHMENT_RULE = { gg_validation: { rule: "attachment" } };
-
 /**
  * Rules follow the emitted answer paths and property names, including snake casing.
  * The schema records attachment ownership, pre- or post-population rules, and
  * calculations. A list of objects uses `gg_type: "array"` so the API applies its rules
- * per item.
+ * per item. An attachment rule's `when` is the XML mapping's condition on its field
+ * (`AttachmentConditions`).
  */
 export function ruleSchema(
   p: Program,
@@ -38,7 +38,10 @@ export function ruleSchema(
   casing: "preserve" | "snake",
 ): Record<string, unknown> {
   const formulas = new Formulas(p, model, casing);
-  return modelRules(p, model, casing, formulas, [
+  const attachments = new AttachmentConditions(p, model, (prop) =>
+    jsonPropertyName(p, prop, casing),
+  );
+  return modelRules(p, model, casing, formulas, attachments, [
     { model, place: { at: [], inList: false } },
   ]);
 }
@@ -48,13 +51,18 @@ function modelRules(
   model: Model,
   casing: "preserve" | "snake",
   formulas: Formulas,
+  attachments: AttachmentConditions,
   scopes: Scope[],
 ): Record<string, unknown> {
   const { place } = scopes.at(-1)!;
   const rules: Record<string, unknown> = {};
   for (const prop of modelProperties(model)) {
     const name = jsonPropertyName(p, prop, casing);
-    const here = { at: [...place.at, name], inList: place.inList };
+    const here = {
+      at: [...place.at, name],
+      inList: place.inList,
+      list: place.list,
+    };
     const type = prop.type;
     const array = type.kind === "Model" && type.indexer?.key.name === "integer";
     const item = array ? type.indexer!.value : type;
@@ -65,14 +73,24 @@ function modelRules(
     if (post) fieldRules.gg_post_population = { rule: post };
     if (isAttachment(p, item)) {
       formulas.rejectAttachment(prop, here);
-      rules[name] = { ...fieldRules, ...ATTACHMENT_RULE };
+      rules[name] = {
+        ...fieldRules,
+        gg_validation: { rule: "attachment", ...attachments.when(prop, here) },
+      };
       continue;
     }
     Object.assign(fieldRules, formulas.rules(prop, here));
     if (item.kind === "Model" && !scopes.some((s) => s.model === item)) {
-      const inner = modelRules(p, item, casing, formulas, [
+      const inner = modelRules(p, item, casing, formulas, attachments, [
         ...scopes,
-        { model: item, place: { at: here.at, inList: here.inList || array } },
+        {
+          model: item,
+          place: {
+            at: here.at,
+            inList: here.inList || array,
+            list: array ? here.at : here.list,
+          },
+        },
       ]);
       if (Object.keys(inner).length)
         Object.assign(
