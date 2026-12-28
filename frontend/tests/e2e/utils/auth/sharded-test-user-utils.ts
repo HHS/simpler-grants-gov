@@ -76,6 +76,25 @@ const PRIMARY_ORG_ADMIN_POOL_IDS: Partial<Record<SupportedEnvs, string[]>> = {
   grantor2: [getTestUserId("primaryOrgAdmin")],
 };
 
+// Collaborators in the same organization as the local primaryOrgAdmin pool, for
+// tests that change a Collaborator's permissions. Matches
+// E2E_ORG_COLLABORATOR_POOL_USER_IDS in api/tests/lib/seed_e2e.py.
+// Local only: no deployed environment has these users yet.
+const ORG_COLLABORATOR_POOL_IDS: Partial<Record<SupportedEnvs, string[]>> = {
+  local: [
+    "c01ab001-7d2e-4f3a-8b4c-5d6e7f8a9b01",
+    "c01ab002-7d2e-4f3a-8b4c-5d6e7f8a9b02",
+    "c01ab003-7d2e-4f3a-8b4c-5d6e7f8a9b03",
+    "c01ab004-7d2e-4f3a-8b4c-5d6e7f8a9b04",
+    "c01ab005-7d2e-4f3a-8b4c-5d6e7f8a9b05",
+    "c01ab006-7d2e-4f3a-8b4c-5d6e7f8a9b06",
+    "c01ab007-7d2e-4f3a-8b4c-5d6e7f8a9b07",
+    "c01ab008-7d2e-4f3a-8b4c-5d6e7f8a9b08",
+    "c01ab009-7d2e-4f3a-8b4c-5d6e7f8a9b09",
+    "c01ab00a-7d2e-4f3a-8b4c-5d6e7f8a9b0a",
+  ],
+};
+
 function parseNonNegativeInt(value: string | undefined): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 0;
@@ -117,4 +136,22 @@ export function getShardedPrimaryOrgAdminId(): string {
 
   const poolIndex = (getShardIndex() + getParallelIndex()) % pool.length;
   return pool[poolIndex] ?? fallback;
+}
+
+/**
+ * Returns the seeded Collaborator to use in the current worker. Throws where no
+ * pool exists, because falling back to a shared user would let a test change
+ * permissions that other tests rely on.
+ */
+export function getShardedOrgCollaboratorId(): string {
+  const pool =
+    ORG_COLLABORATOR_POOL_IDS[playwrightEnv.targetEnv as SupportedEnvs];
+
+  if (!pool?.length) {
+    throw new Error(
+      `No org Collaborator test users exist for "${playwrightEnv.targetEnv}"`,
+    );
+  }
+
+  return pool[(getShardIndex() + getParallelIndex()) % pool.length];
 }

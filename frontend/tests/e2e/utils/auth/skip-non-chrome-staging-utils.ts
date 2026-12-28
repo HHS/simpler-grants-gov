@@ -25,3 +25,14 @@ export function skipWebkit(testInfo: TestInfo): void {
     "Webkit tests are flaky in CI - reenable once resolved",
   );
 }
+
+/**
+ * Skip specs whose test users are only seeded locally.
+ * Call inside a test.beforeEach.
+ */
+export function skipDeployedEnvs(): void {
+  test.skip(
+    playwrightEnv.targetEnv !== "local",
+    "Runs locally only: the test users have not been set up in deployed environments",
+  );
+}
