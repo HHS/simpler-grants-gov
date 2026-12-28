@@ -58,7 +58,7 @@ jobs:
           environment: ${{ matrix.envs }}
 
       - name: Deploy Metabase
-        run: make release-deploy APP_NAME=metabase ENVIRONMENT=${MATRIX_ENVS} IMAGE_TAG=${INPUTS_IMAGE_TAG}
+        run: make release-deploy APP_NAME=metabase ENVIRONMENT="${MATRIX_ENVS}" IMAGE_TAG="${INPUTS_IMAGE_TAG}"
         env:
           MATRIX_ENVS: ${{ matrix.envs }}
           INPUTS_IMAGE_TAG: ${{ inputs.image_tag }}

@@ -59,7 +59,7 @@ jobs:
           environment: ${{ inputs.environment }}
 
       - name: Deploy release
-        run: make release-deploy APP_NAME=${INPUTS_APP_NAME} ENVIRONMENT=${INPUTS_ENVIRONMENT} IMAGE_TAG=${NEEDS_DATABASE_MIGRATIONS_OUTPUTS_COMMIT_HASH}
+        run: make release-deploy APP_NAME="${INPUTS_APP_NAME}" ENVIRONMENT="${INPUTS_ENVIRONMENT}" IMAGE_TAG="${NEEDS_DATABASE_MIGRATIONS_OUTPUTS_COMMIT_HASH}"
         env:
           INPUTS_APP_NAME: ${{ inputs.app_name }}
           INPUTS_ENVIRONMENT: ${{ inputs.environment }}
