@@ -4,12 +4,16 @@
 follows the [machine role setup](https://github.com/HHS/simpler-grants-gov/issues/13590).
 This is a manual test of one approved test object, **not** an acknowledgement
 of a submission. It does not list, import, copy back, delete or schedule work.
-No personal bucket login or access keys go into GitHub.
+No personal bucket login or access keys go into GitHub. Merging changes
+under `infra/nofos/` triggers the normal DEV deployment. It does not launch
+this test, and access for the test defaults to off.
 
 ## Before the run
 
-1. Confirm the partner has granted the DEV task role access to the test
-   object. Use non-sensitive test data only, in the agreed DEV region.
+1. Confirm the [operating boundary](https://github.com/HHS/simpler-grants-pdf-builder/issues/952)
+   and that the partner has granted the DEV task role access to the test
+   object. Use non-sensitive test data only, in the agreed DEV region:
+   a single `incoming/check.docx`-style key without subfolders, up to 15 MiB.
    Confirm SSE-S3; customer-managed KMS keys require separate review.
    Obtain the exact key, ETag and expected SHA-256 privately from the test
    owner. Compute the digest from the original bytes, not from the ETag.
