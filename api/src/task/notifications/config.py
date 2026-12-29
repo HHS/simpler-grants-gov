@@ -14,7 +14,14 @@ class EmailNotificationConfig(PydanticBaseEnvConfig):
     enable_org_saved_opportunity_notifications: bool = Field(
         default=False, alias="ENABLE_ORG_SAVED_OPPORTUNITY_NOTIFICATIONS"
     )
+    # Saved search emails have two independent flags during the queue migration, see
+    # documentation/api/tasks/notifications/email-notification-queue-cutover.md.
+    # Legacy: EmailNotificationTask sends saved search emails in-line
     enable_search_notifications: bool = Field(default=True, alias="ENABLE_SEARCH_NOTIFICATIONS")
+    # Queue: saved-search-notification queues saved search emails for the processor
+    enable_saved_search_notification_queue: bool = Field(
+        default=False, alias="ENABLE_SAVED_SEARCH_NOTIFICATION_QUEUE"
+    )
     reset_emails_without_sending: bool = Field(default=True, alias="RESET_EMAILS_WITHOUT_SENDING")
     sync_suppressed_emails: bool = Field(default=True, alias="SYNC_SUPPRESSED_EMAILS")
 

@@ -70,6 +70,10 @@ class SavedSearchNotificationTask(Task):
         self.notification_config = notification_config
 
     def run_task(self) -> None:
+        if not self.notification_config.enable_saved_search_notification_queue:
+            logger.info("Saved search notification queue is disabled, skipping saved search emails")
+            return
+
         # Everything is written in a single transaction so a failure partway through
         # leaves no queued emails behind and no saved search marked as notified.
         try:

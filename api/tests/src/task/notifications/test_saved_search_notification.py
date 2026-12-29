@@ -1,8 +1,10 @@
 from datetime import timedelta
+from unittest import mock
 
 import pytest
 from sqlalchemy import delete, select
 
+import src.task.notifications.email_notification as email_notification
 import src.task.notifications.saved_search_notification as saved_search_notification
 import src.task.notifications.search_notification as search_notification
 import tests.src.db.models.factories as factories
@@ -21,6 +23,7 @@ from src.db.models.user_models import (
     UserSavedSearch,
 )
 from src.task.notifications.config import EmailNotificationConfig, _reset_email_config
+from src.task.notifications.email_notification import EmailNotificationTask
 from src.task.notifications.process_notification_queue import (
     NotificationQueueProcessor,
     NotificationQueueProcessorConfig,
@@ -63,6 +66,7 @@ def notification_config():
     config.frontend_base_url = "http://frontend.test"
     config.reset_emails_without_sending = False
     config.sync_suppressed_emails = False
+    config.enable_saved_search_notification_queue = True
     return config
 
 
@@ -313,8 +317,10 @@ def test_queued_email_is_sent_by_processor(
     ses_client,
     get_sent_emails,
     sent_email_tags,
+    monkeypatch,
 ):
     """The CLI queues the email, then the queue processor sends it tagged search_updates"""
+    monkeypatch.setenv("ENABLE_SAVED_SEARCH_NOTIFICATION_QUEUE", "true")
     user = _create_user(email="saved-search@example.com")
     fake_search.results = {"query": _ids(opportunities)}
     _create_saved_search(user, "query", [])
@@ -341,3 +347,57 @@ def test_queued_email_is_sent_by_processor(
     queue_rows = _get_queue_rows(db_session)
     assert len(queue_rows) == 1
     assert queue_rows[0].status == NotificationQueueStatus.SENT
+
+
+def test_queue_flag_off_exits_without_queuing(
+    cli_runner, db_session, enable_factory_create, fake_search, opportunities, monkeypatch
+):
+    """With the queue flag off the CLI queues nothing and leaves saved searches untouched"""
+    monkeypatch.setenv("ENABLE_SAVED_SEARCH_NOTIFICATION_QUEUE", "false")
+    user = _create_user(email="saved-search@example.com")
+    fake_search.results = {"query": _ids(opportunities)}
+    saved_search = _create_saved_search(user, "query", [])
+
+    result = cli_runner.invoke(args=["task", "saved-search-notification"])
+    assert result.exit_code == 0, result.output
+
+    assert fake_search.calls == []
+    assert _get_job_contents(db_session) == []
+    assert _get_queue_rows(db_session) == []
+    db_session.refresh(saved_search)
+    assert saved_search.searched_opportunity_ids == []
+    assert saved_search.last_notified_at == LAST_NOTIFIED_AT
+
+
+@pytest.mark.parametrize(
+    "legacy_enabled,queue_enabled",
+    [(True, True), (True, False), (False, True), (False, False)],
+)
+def test_legacy_and_queue_flags_are_independent(
+    db_session,
+    search_client,
+    enable_factory_create,
+    notification_config,
+    fake_search,
+    opportunities,
+    monkeypatch,
+    legacy_enabled,
+    queue_enabled,
+):
+    """The legacy flag only controls the in-line send and the queue flag only controls the queue"""
+    legacy_task = mock.MagicMock()
+    monkeypatch.setattr(email_notification, "SearchNotificationTask", legacy_task)
+    notification_config.enable_opportunity_notifications = False
+    notification_config.enable_closing_date_notifications = False
+    notification_config.enable_org_saved_opportunity_notifications = False
+    notification_config.enable_search_notifications = legacy_enabled
+    notification_config.enable_saved_search_notification_queue = queue_enabled
+    user = _create_user(email="saved-search@example.com")
+    fake_search.results = {"query": _ids(opportunities)}
+    _create_saved_search(user, "query", [])
+
+    EmailNotificationTask(db_session, search_client, notification_config).run()
+    _run_task(db_session, search_client, notification_config)
+
+    assert legacy_task.return_value.run.called is legacy_enabled
+    assert len(_get_queue_rows(db_session)) == (1 if queue_enabled else 0)

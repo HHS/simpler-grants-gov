@@ -98,6 +98,12 @@ module "prod_config" {
     RESET_EMAILS_WITHOUT_SENDING               = "false"
     ENABLE_ORG_SAVED_OPPORTUNITY_NOTIFICATIONS = "true"
 
+    # Saved search emails: only one path may be on at a time in prod, or users get duplicate emails.
+    # Cutover: legacy "false" and queue "true" in the same deploy. Rollback: legacy "true" and queue "false".
+    # See documentation/api/tasks/notifications/email-notification-queue-cutover.md
+    ENABLE_SEARCH_NOTIFICATIONS            = "true"
+    ENABLE_SAVED_SEARCH_NOTIFICATION_QUEUE = "false"
+
     # PDF Generation - Production overrides
     DOCRAPTOR_TEST_MODE      = "false" # Override to production mode in prod
     PDF_GENERATION_USE_MOCKS = "false" # Use real service in prod
