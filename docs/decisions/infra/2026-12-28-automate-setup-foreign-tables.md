@@ -21,6 +21,17 @@ There is a second, quieter problem. Because the statement is `IF NOT EXISTS`, th
 
 The 18 foreign tables hold no data; they only describe the Oracle tables. Dropping and recreating one loses nothing.
 
+### Current state (checked 2026-12-29)
+
+The `legacy` schema was compared against the models in dev, sgg1, sgg3, staging, training, prod and grantor1. sgg2 wasn't checked because its cluster has the RDS Data API turned off.
+
+- **Every environment has the `grants` server.** Every object in `legacy` is a real foreign table (`relkind = 'f'`), and none has a comment.
+- **A new table is missing in three environments.** `v_all_applications` doesn't exist in dev, sgg3 or grantor1, two months after #12988 added it. `daily-application-submission-counts` reads it and is scheduled in sgg3, so the job can't succeed there.
+- **A changed table was never updated in prod.** In prod, `tcertificates.is_selfsigned` doesn't have the `strip_zeros` option that #12349 added in September. Every other environment has it, so the manual drop was done everywhere except prod. It hasn't caused a failure yet: loaded values are only `Y`, `N` or null, and prod logged no null-byte errors in the last 14 days. But since #12349 the load no longer skips that column, so a null byte arriving from Oracle would fail it.
+- **One table was created by hand.** In training, `v_all_applications` is owned by the RDS master user instead of `migrator`, which owns every other foreign table in every environment.
+- **Removed tables are still there.** Every environment has 13 foreign tables with no model: the 7 `_hist` tables, `tsubscription`, `tsubscription_opportunity`, `tsubscription_search`, `tuser_account`, `tuser_account_mapper` and `v_opportunity_summary`. dev also has `tcertificate`.
+- Apart from those two cases, every table's columns match its model, in name and order.
+
 Questions from the ticket:
 
 1. When should the command run: every deploy, only when the models change, by manual dispatch, or a mix?
@@ -56,9 +67,10 @@ The work has two parts:
 **Recreate tables whose definition changed.** When the table is created, store a hash of its generated DDL in a comment on it (`COMMENT ON FOREIGN TABLE`). On each run, compare the stored hash with the hash of the DDL the model generates now. If they differ, drop and recreate the table and its comment in one transaction, so readers wait briefly on the lock instead of seeing the table disappear. This catches every kind of change, because anything that changes the definition changes the DDL, and it needs no catalog comparison code.
 
 - Only real foreign tables (`relkind = 'f'`) are recreated. Locally, `IS_LOCAL_FOREIGN_TABLE=true` makes these plain Postgres tables that can hold seeded data, so they are never dropped.
+- Only a table's owner can drop it. If a table isn't owned by `migrator`, log a warning naming the table and skip recreating it instead of failing the deploy. Before rollout, hand training's `v_all_applications` to `migrator`.
 - Recreated tables keep the app user's access: the migrator owns the `legacy` schema's tables, and default privileges grant `app` access to new ones (#10301). No migration creates a view on a `legacy` table, so nothing blocks the drop.
 - Set a `lock_timeout` so a long-running load-transform query cannot hold the deploy indefinitely. On timeout, fail with the table's name; re-running the deploy is the fix.
-- No existing table has a comment yet, so the first run recreates all 18 once. That also applies any changes that were never applied by hand. Roll it out to dev and staging first and check the next load-transform run.
+- No existing table has a comment yet, so the first run recreates all 18 once. That also applies any changes that were never applied by hand, which today includes `strip_zeros` on prod's `tcertificates`. Roll it out to dev and staging first and check the next load-transform run.
 
 Keep `make release-run-setup-foreign-tables` as a manual fallback.
 
@@ -122,4 +134,6 @@ Creating or repointing the `grants` foreign server and its user mappings stays m
 
 1. Run setup-foreign-tables as part of `db-migrate`
 2. Recreate foreign tables whose definition changed
-3. Log foreign tables that no longer have a model (optional)
+3. Log foreign tables that no longer have a model, and decide whether to drop the 13 listed under Current state (optional)
+
+Until the first two tickets ship, three fixes have to be made by hand: run `setup-foreign-tables` in dev, sgg3 and grantor1; drop and recreate `legacy.tcertificates` in prod; and in training, run `ALTER FOREIGN TABLE legacy.v_all_applications OWNER TO migrator`.
