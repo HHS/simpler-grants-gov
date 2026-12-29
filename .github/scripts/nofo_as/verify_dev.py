@@ -15,26 +15,35 @@ SERVICE = "nofos-infra-dev"
 STARTED_BY = "nofo-as-verify-dev"
 
 
+class VerificationError(RuntimeError):
+    """Only fixed, operator-facing messages. Never include AWS or Terraform output."""
+
+
 def verify():
     if ecs.aws("sts", "get-caller-identity").get("Account") != ACCOUNT:
-        raise RuntimeError("Unexpected account")
-    subprocess.run(
-        ["./bin/terraform-init", ecs.MODULE, "infra-dev"],
-        capture_output=True,
-        check=True,
-        timeout=120,
-    )
-    definition = ecs.output("announcement_services_verify_task_arn")
-    if not re.fullmatch(
-        rf"arn:aws:ecs:us-east-1:{ACCOUNT}:task-definition/{SERVICE}-as-verify:[1-9][0-9]*",
-        definition,
-    ):
-        raise RuntimeError("Expected the enabled dev verification task")
-    cluster = ecs.output("service_cluster_name")
+        raise VerificationError("Unexpected account. Check the DEV workflow role.")
+    try:
+        subprocess.run(
+            ["./bin/terraform-init", ecs.MODULE, "infra-dev"],
+            capture_output=True,
+            check=True,
+            timeout=120,
+        )
+        definition = ecs.output("announcement_services_verify_task_arn")
+        if not re.fullmatch(
+            rf"arn:aws:ecs:us-east-1:{ACCOUNT}:task-definition/{SERVICE}-as-verify:[1-9][0-9]*",
+            definition,
+        ):
+            raise VerificationError("Check the deployed DEV verification task revision.")
+        cluster = ecs.output("service_cluster_name")
+    except (OSError, subprocess.SubprocessError):
+        raise VerificationError(
+            "Terraform setup or output unavailable. Check DEV state access and the approved opt-in."
+        ) from None
     service = ecs.require_stable_service(cluster, SERVICE)
     network = service["networkConfiguration"]
     if network["awsvpcConfiguration"]["assignPublicIp"] != "DISABLED":
-        raise RuntimeError("Expected private networking")
+        raise VerificationError("Expected private networking. Check the DEV service.")
     ecs.require_no_preparation(cluster, definition, started_by=STARTED_BY)
     result = ecs.aws(
         "ecs",
@@ -49,7 +58,9 @@ def verify():
     )
     tasks = result.get("tasks", [])
     if len(tasks) != 1:
-        raise RuntimeError("Task did not launch")
+        raise VerificationError(
+            "Launch unconfirmed. Check ECS task status before retrying."
+        )
     arn = tasks[0]["taskArn"]
     try:
         if result.get("failures"):
@@ -72,11 +83,25 @@ def verify():
         or task.get("stopCode") != "EssentialContainerExited"
         or exits != [0]
     ):
-        raise RuntimeError("Verification did not pass")
+        raise VerificationError(
+            "Task stopped without verified success. Check the image, role and source pin privately."
+        )
 
 
 def interrupt(*_):
     raise KeyboardInterrupt
+
+
+def main():
+    try:
+        verify()
+    except VerificationError as error:
+        sys.exit(str(error))
+    except (Exception, KeyboardInterrupt):
+        sys.exit(
+            "DEV check not verified. Confirm configuration and task status privately before retrying."
+        )
+    print("DEV test object verified. No import or submission receipt was produced.")
 
 
 if __name__ == "__main__":
@@ -88,10 +113,4 @@ if __name__ == "__main__":
     ):
         sys.exit("Only manual dispatch on main is supported.")
     signal.signal(signal.SIGTERM, interrupt)
-    try:
-        verify()
-    except (Exception, KeyboardInterrupt):
-        sys.exit(
-            "DEV check not verified. Confirm configuration and task status privately before retrying."
-        )
-    print("DEV test object verified. No import or submission receipt was produced.")
+    main()

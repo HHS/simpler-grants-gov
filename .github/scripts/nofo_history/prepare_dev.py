@@ -75,7 +75,9 @@ def aws(service, operation, **params):
 
 def output(name):
     return subprocess.check_output(
-        ["terraform", f"-chdir={MODULE}", "output", "-raw", name], text=True
+        ["terraform", f"-chdir={MODULE}", "output", "-raw", name],
+        text=True,
+        stderr=subprocess.PIPE,
     ).strip()
 
 
