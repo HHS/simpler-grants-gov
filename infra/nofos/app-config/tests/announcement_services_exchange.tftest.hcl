@@ -49,6 +49,6 @@ run "only_dev_and_prod_get_the_as_retrieval_role" {
       try(!config.announcement_services_exchange.verify_incoming_object, true) ||
       (name == "infra-dev" && try(config.announcement_services_exchange.bucket_name == null, false))
     ])
-    error_message = "Only infra-dev may opt in to single-object verification, never with full exchange permissions."
+    error_message = "Only infra-dev may opt in to sample pair verification, never with full exchange permissions."
   }
 }

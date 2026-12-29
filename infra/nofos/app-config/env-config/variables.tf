@@ -220,6 +220,6 @@ variable "announcement_services_exchange" {
       var.announcement_services_exchange.kms_key_arn == null &&
       var.announcement_services_exchange.prefix == ""
     ), true)
-    error_message = "Single-object verification is for infra-dev only, without full exchange access."
+    error_message = "Sample pair verification is for infra-dev only, without full exchange access."
   }
 }

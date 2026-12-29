@@ -76,7 +76,7 @@ def verify():
         )
         raise
     # ECS can inject a managed monitoring sidecar. Only the verifier's
-    # own exit code establishes whether the pinned read passed.
+    # own exit code establishes whether both conditional reads passed.
     exits = [c.get("exitCode") for c in task["containers"] if c["name"] == "as-verify"]
     if (
         task.get("taskDefinitionArn") != definition
@@ -84,7 +84,7 @@ def verify():
         or exits != [0]
     ):
         raise VerificationError(
-            "Task stopped without verified success. Check the image, role and source pin privately."
+            "Task stopped without verified success. Check the image, role and sample configuration privately."
         )
 
 
@@ -101,7 +101,7 @@ def main():
         sys.exit(
             "DEV check not verified. Confirm configuration and task status privately before retrying."
         )
-    print("DEV test object verified. No import or submission receipt was produced.")
+    print("Both DEV sample reads verified. No import or submission receipt was produced.")
 
 
 if __name__ == "__main__":

@@ -7,37 +7,37 @@ locals {
   as_verify_source  = "arn:aws:ssm:${local.service_config.region}:${data.aws_caller_identity.current.account_id}:parameter${local.as_verify_path}/source"
 }
 
-# The operator supplies only a non-secret test object ARN to Terraform. Reject
+# The operator supplies only a non-secret test ARN stem to Terraform. Reject
 # wildcards, IAM substitutions, and paths outside the agreed fixture grammar.
-data "aws_ssm_parameter" "as_verify_object" {
+data "aws_ssm_parameter" "as_verify_stem" {
   count           = local.as_verify_enabled ? 1 : 0
-  name            = "${local.as_verify_path}/object-arn"
+  name            = "${local.as_verify_path}/source"
   with_decryption = false
 
   lifecycle {
     postcondition {
-      condition     = self.type == "String" && can(regex("^arn:aws:s3:::[a-z0-9][a-z0-9-]{1,61}[a-z0-9]/incoming/[A-Za-z0-9][A-Za-z0-9._-]{0,127}[.]docx$", self.value))
-      error_message = "Expected a String ARN for one test Word file directly under incoming/."
+      condition     = self.type == "String" && can(regex("^arn:aws:s3:::[a-z0-9][a-z0-9-]{1,61}[a-z0-9]/incoming/[A-Za-z0-9][A-Za-z0-9._-]{0,124}$", self.value))
+      error_message = "Expected a String ARN stem for the approved Word pair directly under incoming/."
     }
   }
 }
 
 resource "aws_iam_role_policy" "as_verify_read" {
   count = local.as_verify_enabled ? 1 : 0
-  name  = "read-one-verification-object"
+  name  = "read-verification-pair"
   role  = aws_iam_role.announcement_services_retrieval[0].id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
       Action   = "s3:GetObject"
-      Resource = data.aws_ssm_parameter.as_verify_object[0].value
+      Resource = [for version in [7, 8] : "${data.aws_ssm_parameter.as_verify_stem[0].value}_v${version}.docx"]
     }]
   })
 }
 
 # Only the ECS agent needs the image and the private input. The application
-# role above cannot query Parameter Store, and Terraform never reads source.
+# role above cannot query Parameter Store, and receives no permission to list the bucket.
 resource "aws_iam_role" "as_verify_executor" {
   count              = local.as_verify_enabled ? 1 : 0
   name               = "${local.as_verify_name}-executor"

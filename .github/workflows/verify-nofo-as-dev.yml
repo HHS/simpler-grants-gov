@@ -1,4 +1,4 @@
-name: Verify one Announcement Services Word delivery - dev
+name: Verify Announcement Services Word samples - dev
 on:
   workflow_dispatch:
 permissions:

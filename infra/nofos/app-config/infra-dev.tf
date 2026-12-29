@@ -45,9 +45,8 @@ module "infra_dev_config" {
   service_override_extra_environment_variables = {}
 
   # Opt in only after provisioning /nofos/infra-dev/as-verification/ in DEV:
-  # object-arn (String, synthetic S3 object ARN, visible in Terraform state)
-  # source (SecureString, default SSM key, JSON: bucket, key, etag, sha256).
+  # source (String, synthetic S3 ARN stem for v7/v8, visible in Terraform state).
   # Leave bucket_name unset: it enables broader exchange access. After testing,
-  # set this back to false and apply before removing either parameter.
+  # set this back to false and apply before removing the parameter.
   announcement_services_exchange = { verify_incoming_object = false }
 }
