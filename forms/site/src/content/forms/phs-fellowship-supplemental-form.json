@@ -1,12 +1,979 @@
 {
   "title": "PHS Fellowship Supplemental Form",
   "slug": "phs-fellowship-supplemental-form",
-  "status": "backlog",
+  "status": "in_progress",
   "family": ["R&R"],
   "category": "Agency-Specific Supplement Forms",
   "apps_count": 16673,
   "fid_url": "https://www.grants.gov/forms/form-items-description/fid/836",
   "pdf_url": "https://apply07.grants.gov/apply/forms/readonly/PHS_Fellowship_Supplemental_8_0-V8.0_F836.pdf",
   "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS_Fellowship_Supplemental_8_0-V8.0.xsd",
-  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS_Fellowship_Supplemental_8_0-V8.0_F836.xls"
+  "dat_url": "https://apply07.grants.gov/apply/forms/sample/PHS_Fellowship_Supplemental_8_0-V8.0_F836.xls",
+  "spec_id": "phs-fellowship-supplemental-form",
+  "xsd_root": "PHS_Fellowship_Supplemental_8_0",
+  "omb_number": "0925-0001",
+  "expiration_date": "2027-12-31",
+  "children": [
+    {
+      "kind": "section",
+      "label": "Answers from other forms",
+      "children": [
+        {
+          "kind": "field",
+          "id": "application-type",
+          "label": "Application type from SF-424 (R&R)",
+          "type": "ResearchApplicationType",
+          "required": false,
+          "json_path": "application_type",
+          "constraints": "enum [\"New\",\"Resubmission\",\"Renewal\",\"Continuation\",\"Revision\"]"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Introduction",
+      "children": [
+        {
+          "kind": "field",
+          "label": "1. Introduction to Application (for Resubmission applications)",
+          "help_text": "Attach PDF formatted file. Required if you selected \"Resubmission\" or \"Revision\" for the Type of Application field on the SF424 (R&R) form. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "introduction_to_application",
+          "xml_path": "Introduction/IntroductionToApplication/attFile",
+          "dat_field": "A-1",
+          "required": "Conditional: Revision or Resubmission on SF-424 (R&R).",
+          "constraints": "format uuid",
+          "id": "introduction-to-application"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Candidate",
+      "children": [
+        {
+          "kind": "field",
+          "label": "2. Goals, Preparedness, and Potential",
+          "help_text": "Attach PDF formatted file. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "goals",
+          "xml_path": "CandidateSection/Goals/attFile",
+          "dat_field": "B-1",
+          "required": true,
+          "constraints": "format uuid",
+          "id": "goals"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Research Training Plan",
+      "children": [
+        {
+          "kind": "field",
+          "label": "3. Training Activities and Timeline",
+          "help_text": "Attach PDF formatted file. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "training_activities",
+          "xml_path": "ResearchTrainingPlan/TrainingActivities/attFile",
+          "dat_field": "C-1",
+          "required": true,
+          "constraints": "format uuid",
+          "id": "training-activities"
+        },
+        {
+          "kind": "field",
+          "label": "4. Research Training Project Specific Aims",
+          "help_text": "Attach PDF formatted file. A page limit is typically enforced for this attachment. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "research_project_aims",
+          "xml_path": "ResearchTrainingPlan/ResearchProjectAims/attFile",
+          "dat_field": "C-2",
+          "required": true,
+          "constraints": "format uuid",
+          "id": "research-project-aims"
+        },
+        {
+          "kind": "field",
+          "label": "5. Research Training Project Strategy",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "research_project_strategy",
+          "xml_path": "ResearchTrainingPlan/ResearchProjectStrategy/attFile",
+          "dat_field": "C-3",
+          "required": true,
+          "constraints": "format uuid",
+          "id": "research-project-strategy"
+        },
+        {
+          "kind": "field",
+          "label": "6. Progress Report Publication List (for Renewal applications)",
+          "help_text": "Attach PDF formatted file. Required if you selected \"Renewal\" for the Type of Application field on the SF424 (R&R) form. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "progress_report_publication_list",
+          "xml_path": "ResearchTrainingPlan/ProgressReportPublicationList/attFile",
+          "dat_field": "C-4",
+          "required": "Conditional: required for Renewal. The DAT also enables this for Resubmission.",
+          "constraints": "format uuid",
+          "id": "progress-report-publication-list"
+        },
+        {
+          "kind": "field",
+          "label": "7. Training in the Responsible Conduct of Research",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "responsible_conduct_of_research",
+          "xml_path": "ResearchTrainingPlan/TrainingInResponsibleConductOfResearch/attFile",
+          "dat_field": "C-5",
+          "required": true,
+          "constraints": "format uuid",
+          "id": "training-in-responsible-conduct-of-research"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Commitment to Candidate, Mentoring, and Training Environment",
+      "children": [
+        {
+          "kind": "field",
+          "label": "8. Sponsor(s) Commitment",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "sponsors_commitment",
+          "xml_path": "CommitmentSection/SponsorsCommitment/attFile",
+          "dat_field": "D-1",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "sponsors-commitment"
+        },
+        {
+          "kind": "field",
+          "label": "9. Letters of Support from Collaborators, Contributors, and Consultants",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Questions.Research.LettersOfSupport",
+          "json_path": "letters_of_support",
+          "xml_path": "CommitmentSection/LettersOfSupport/attFile",
+          "dat_field": "D-2",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "letters-of-support"
+        },
+        {
+          "kind": "field",
+          "label": "10. Description of Candidate's Contribution to Program Goals",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "candidates_contribution",
+          "xml_path": "CommitmentSection/CandidateContribution/attFile",
+          "dat_field": "D-3",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "candidate-contribution"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Other Research Training Plan Section",
+      "children": [
+        {
+          "kind": "section",
+          "label": "Vertebrate Animals",
+          "help_text": "The following item is taken from the Research & Related Other Project Information form and repeated here for your reference. Any change to this item must be made on the Research & Related Other Project Information form.",
+          "children": [
+            {
+              "kind": "field",
+              "label": "Are Vertebrate Animals Used?",
+              "help_text": "Pre-populated from the Research & Related Other Project Information form. Indicates whether activities involving vertebrate animals are planned at some time during the proposed project.",
+              "type": "Questions.Types.YesNo",
+              "json_path": "vertebrate_animals_used",
+              "xml_path": "OtherResearchTrainingPlan/VertebrateAnimalsUsed",
+              "dat_field": "E-0-03",
+              "required": true,
+              "constraints": "YesNoDataType",
+              "id": "vertebrate-animals-used",
+              "pre_populated": "From the animal-use answer on R&R Other Project Information. Transfer is pending in SGG."
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "label": "11. Are vertebrate animals euthanized?",
+          "help_text": "Select Yes or No.",
+          "type": "Questions.Types.YesNo",
+          "json_path": "are_animals_euthanized",
+          "xml_path": "OtherResearchTrainingPlan/AreAnimalsEuthanized",
+          "dat_field": "E-0-09",
+          "required": "Conditional: Enabled and REQUIRED, only if response E-0-04 above (VertebrateAnimalsUsed \"yes\") is checked.  Otherwise this question is disabled.",
+          "constraints": "YesNoDataType",
+          "id": "are-animals-euthanized"
+        },
+        {
+          "kind": "section",
+          "label": "If \"Yes\" to euthanasia",
+          "children": [
+            {
+              "kind": "field",
+              "label": "Is method consistent with American Veterinary Medical Association (AVMA) guidelines?",
+              "help_text": "Select Yes or No.",
+              "type": "Questions.Types.YesNo",
+              "json_path": "avma_consistent",
+              "xml_path": "OtherResearchTrainingPlan/AVMAConsistentIndicator",
+              "dat_field": "E-0-13",
+              "required": "Conditional: Enabled and REQUIRED, only if response E-0-10 above (AreAnimalsEuthanized \"yes\") is checked.  Otherwise this question is disabled.",
+              "constraints": "YesNoDataType",
+              "id": "avma-consistent"
+            },
+            {
+              "kind": "field",
+              "label": "If \"No\" to AVMA guidelines, describe method and provide scientific justification",
+              "help_text": "If you answered “No” to the question “Is method consistent with AVMA Guidelines?” describe the method of euthanasia and provide a scientific justification for its use. If you answered “Yes”, leave the section blank.",
+              "type": "string",
+              "json_path": "euthanasia_method_description",
+              "xml_path": "OtherResearchTrainingPlan/EuthanasiaMethodDescription",
+              "dat_field": "E-0-16",
+              "required": "Conditional: Enabled and REQUIRED, only if response E-0-15 above (AVMAConsistentIndicator \"no\") is checked.  Otherwise this question is disabled.",
+              "constraints": "minLength 1, maxLength 1000",
+              "id": "euthanasia-method-description"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "label": "12. Vertebrate Animals",
+          "help_text": "Attach PDF formatted file. Required if you checked \"Yes\" for the “Are Vertebrate Animals Used?” question on the R&R Other Project Information form. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "vertebrate_animals",
+          "xml_path": "OtherResearchTrainingPlan/VertebrateAnimals/attFile",
+          "dat_field": "E-0-17",
+          "required": "Conditional: vertebrate animal use on R&R Other Project Information.",
+          "constraints": "format uuid",
+          "id": "vertebrate-animals"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Other Research Training Plan Information",
+      "children": [
+        {
+          "kind": "field",
+          "label": "13. Select Agent Research",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "select_agent_research",
+          "xml_path": "OtherResearchTrainingPlan/SelectAgentResearch/attFile",
+          "dat_field": "F-9-1",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "select-agent-research"
+        },
+        {
+          "kind": "field",
+          "label": "14. Resource Sharing Plan",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "resource_sharing_plans",
+          "xml_path": "OtherResearchTrainingPlan/ResourceSharingPlan/attFile",
+          "dat_field": "F-9-2",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "resource-sharing-plans"
+        },
+        {
+          "kind": "field",
+          "label": "15. Other Plan(s)",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "other_plans",
+          "xml_path": "OtherResearchTrainingPlan/OtherPlans/attFile",
+          "dat_field": "F-9-3",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "other-plans"
+        },
+        {
+          "kind": "field",
+          "label": "16. Authentication of Key Biological and/or Chemical Resources",
+          "help_text": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "key_biological_and_or_chemical_resources",
+          "xml_path": "OtherResearchTrainingPlan/KeyBiologicalAndOrChemicalResources/attFile",
+          "dat_field": "F-9-4",
+          "required": false,
+          "constraints": "format uuid",
+          "id": "key-biological-and-or-chemical-resources"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Additional Information",
+      "children": [
+        {
+          "kind": "section",
+          "label": "17. Human Embryonic Stem Cells",
+          "children": [
+            {
+              "kind": "field",
+              "label": "Does the proposed project involve human embryonic stem cells?",
+              "help_text": "Select Yes or No.",
+              "type": "Questions.Types.YesNo",
+              "json_path": "human_stem_cells",
+              "xml_path": "AdditionalInformation/StemCells/isHumanStemCellsInvolved",
+              "dat_field": "G-1-02",
+              "required": true,
+              "constraints": "YesNoDataType",
+              "id": "human-stem-cells"
+            },
+            {
+              "kind": "section",
+              "label": "Stem cell registry",
+              "help_text": "If the project involves human embryonic stem cells, enter the numbers from the [NIH Human Embryonic Stem Cell Registry](https://grants.nih.gov/stem_cells/registry/current.htm) or indicate that the numbers are unavailable.",
+              "children": [
+                {
+                  "kind": "field",
+                  "label": "Specific stem cell line cannot be referenced at this time. One from the registry will be used.",
+                  "help_text": "Check box if you plan to use approved human embryonic stem cells, but cannot reference specific stem cell lines at time of application.",
+                  "type": "Checkbox",
+                  "json_path": "registry_number_unavailable",
+                  "xml_path": "AdditionalInformation/StemCells/StemCellsIndicator",
+                  "dat_field": "G-1-06",
+                  "required": false,
+                  "constraints": "YesNoDataType",
+                  "id": "stem-cells-indicator"
+                },
+                {
+                  "kind": "field",
+                  "label": "Registry numbers",
+                  "help_text": "Enter each four-digit number from the NIH Human Embryonic Stem Cell Registry, such as 0004. To mark the numbers unavailable, delete all rows, including blank ones.",
+                  "type": "Questions.Research.StemCellRegistryNumber[]",
+                  "json_path": "registry_numbers[]",
+                  "xml_path": "AdditionalInformation/StemCells/CellLines",
+                  "dat_field": "G-1-09",
+                  "required": "Conditional: Enter at least one registry number when the project involves stem cells and the applicant has not marked the number unavailable.",
+                  "max_items": 20,
+                  "constraints": "maxLength 4, pattern ^[0-9]{4}$",
+                  "id": "cell-lines"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "label": "18. Alternate Phone Number",
+          "help_text": "Enter an alternate phone number at which applicant may be reached.",
+          "type": "Questions.Types.PhoneNumber",
+          "json_path": "alternate_phone_number",
+          "xml_path": "AdditionalInformation/AlernatePhoneNumber",
+          "dat_field": "G-2",
+          "required": false,
+          "constraints": "minLength 1, maxLength 25",
+          "id": "alternate-phone-number"
+        },
+        {
+          "kind": "section",
+          "label": "19. Degree Sought During Proposed Award",
+          "children": [
+            {
+              "kind": "field",
+              "label": "Degree",
+              "help_text": "Select the type of degree sought during the proposed award, from the list of options provided. If the degree being sought does not appear on the list, please select the most appropriate \"other\" degree type from the list. Then enter the specific degree type in the field provided.",
+              "type": "DegreeTypeChoice",
+              "json_path": "degree_type",
+              "xml_path": "AdditionalInformation/GraduateDegreeSought/DegreeType",
+              "dat_field": "G-3-1",
+              "required": "Conditional: Required if you enter an expected completion date.",
+              "constraints": "enum [\"MA: Master of Arts\", \"MBA: Master of Business Administration\", \"MLS: Master of Library Science\", \"MPA: Master of Public Administration\", \"MPH: Master of Public Health\", \"MS: Master of Science\", \"MSN: Master of Science In Nursing\", \"DC: Doctor of Chiropractic\", \"DNSC: Doctor of Nursing Science\", \"DPH: Doctor of Public Health\", \"DRPH: Doctor of Public Health\", \"DSC: Doctor of Science\", \"EDD: Doctor of Education\", \"EGND: Foreign Doctor Engineering\", \"JD: Doctor of Juris Prudence\", \"PHD: Doctor of Philosophy\", \"SCD: Doctor of Science\", \"DDS: Doctor of Dental Surgery\", \"DMD: Doctor of Medical Dentistry\", \"DO: Doctor of Osteopathy\", \"DPM: Doctor of Podiatric Medicine\", \"DSW: Doctor of Social Work\", \"DVM: Doctor of Veterinary Medicine\", \"MB: Foreign - Bachelor of Medicine\", \"MBBS: Foreign - Bachelor of Medicine and Surgery\", \"MD: Doctor of Medicine\", \"ND: Doctor of Naturopathy\", \"OD: Doctor of Optometry\", \"PHMD: Doctor of Pharmacy\", \"PSYD: Doctor of Psychology\", \"VMD: Doctor of Veterinary Medicine\", \"MOTH: Other Masters Degree\", \"DOTH: Other Doctorate\", \"DDOT: Other Doctor of Medical Dentistry\", \"MDOT: Other Doctor of Medicine\", \"VDOT: Other Doctor of Veterinary Medicine\", \"OTH: Other\"]",
+              "id": "degree-type"
+            },
+            {
+              "kind": "field",
+              "label": "If \"other\", indicate degree type",
+              "help_text": "If you have selected \"other\" as your type of degree sought, enter your specific degree type.",
+              "type": "string",
+              "json_path": "other_degree_type_text",
+              "xml_path": "AdditionalInformation/GraduateDegreeSought/OtherDegreeTypeText",
+              "dat_field": "G-3-2",
+              "required": "Conditional: If one of the \"other\" degree types is selected under degree sought (G-3-1), then this field (G-3-2) is ENABLED and REQUIRED.",
+              "constraints": "minLength 1, maxLength 10",
+              "id": "other-degree-type-text"
+            },
+            {
+              "kind": "field",
+              "label": "Expected Completion Date (MM/YYYY)",
+              "help_text": "Enter the expected degree completion date, in month/year format (MM/YYYY).",
+              "type": "string",
+              "json_path": "degree_date",
+              "xml_path": "AdditionalInformation/GraduateDegreeSought/DegreeDate",
+              "dat_field": "G-3-3",
+              "required": "Conditional: Enabled and required when a degree is selected.",
+              "constraints": "minLength 7, maxLength 7, pattern ^(0[1-9]|1[0-2])/[0-9]{4}$",
+              "id": "degree-date"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "label": "20. Field of Training for Current Proposal",
+          "help_text": "Selection is required. Select the field of training from the list provided that best applies to the proposed award.",
+          "type": "FieldOfTrainingChoice",
+          "json_path": "field_of_training",
+          "xml_path": "AdditionalInformation/FieldOfTraining",
+          "dat_field": "G-4",
+          "required": true,
+          "constraints": "enum [\"100 Biochemistry\", \"102 Bioinformatics\", \"103 Biomedical Sciences (see also Statistics in MATHEMATICS and SOCIAL SCIENCES)\", \"104 Computational Biology\", \"105 Biophysics (also in Physics)\", \"107 Biotechnology\", \"110 Bacteriology\", \"115 Plant Genetics\", \"120 Plant Pathology/Phytopathology\", \"125 Plant Physiology\", \"129 Botany/Plant Biology\", \"130 Anatomy\", \"133 Biometrics & Biostatistics\", \"136 Cell/Cellular Biology & Histology\", \"137 Evolutionary Biology\", \"139 Ecology\", \"142 Developmental Biology/Embryology\", \"145 Endocrinology\", \"148 Entomology\", \"151 Immunology\", \"152 Marine Biology & Biological Oceanography\", \"154 Molecular Biology\", \"155 Structural Biology\", \"157 Microbiology\", \"158 Cancer Biology\", \"160 Neurosciences & Neurobiology\", \"163 Nutrition Sciences\", \"166 Parasitology\", \"167 Environmental Toxicology\", \"168 Virology\", \"169 Toxicology\", \"170 Genetics/Genomics, Human & Animal\", \"175 Pathology, Human & Animal\", \"180 Pharmacology, Human & Animal\", \"185 Physiology, Human & Animal\", \"189 Zoology\", \"198 Biology/Biomedical Sciences, General\", \"199 Biology/Biomedical Sciences, Other\", \"200 Speech-Language Pathology & Audiology\", \"207 Oral Biology/Oral Pathology\", \"210 Environmental Health\", \"212 Health Systems/Service Administration\", \"215 Public Health\", \"217 Health Policy Analysis\", \"220 Epidemiology\", \"222 Kinesiology/Exercise Physiology\", \"227 Gerontology (Also in Social Sciences)\", \"230 Nursing Science\", \"240 Medicinal/Pharmaceutical Sciences\", \"245 Rehabilitation/Therapeutic Services\", \"250 Veterinary Sciences\", \"290 Clinical and Translational Sciences\", \"298 Health Sciences, General\", \"299 Health Sciences, Other\", \"526 Organic Chemistry\", \"539 Chemistry, Other\", \"565 Biophysics (also in BIOLOGICAL SCIENCES)\", \"577 Medical Physics/Radiological Science\", \"579 Physics, Other\", \"410 Information Sciences & Systems (see also Bioinformatics in BIOLOGICAL SCIENCES)\", \"419 Computer & Information Science, Other\", \"450 Statistics (also in SOCIAL SCIENCES; see also Biometrics and Statistics in BIOLOGICAL SCIENCES)\", \"306 Bioengineering & Biomedical Engineering\", \"399 Engineering, Other\", \"600 Clinical Psychology\", \"603 Cognitive Psychology & Psycholinguistics\", \"612 Developmental & Child Psychology\", \"615 Experimental Psychology\", \"614 Health & Medical Psychology\", \"627 Neuropsychology/Physiological Psychology\", \"624 Personality Psychology\", \"633 Psychometrics & Quantitative Psychology\", \"639 Social Psychology\", \"649 Psychology, Other\", \"662 Demography/Population Studies\", \"684 Gerontology (also in HEALTH SCIENCES)\", \"690 Statistics (also in MATHEMATICS; see also Biometrics and Statistics in BIOLOGICAL SCIENCES)\", \"980 Social Work\", \"989 Other\"]",
+          "id": "field-of-training"
+        },
+        {
+          "kind": "field",
+          "label": "21. Current or Prior Kirschstein-NRSA Support? If yes, identify current and prior Kirschstein-NRSA support below",
+          "help_text": "Select Yes or No.",
+          "type": "Questions.Types.YesNo",
+          "json_path": "has_nrsa_support",
+          "xml_path": "AdditionalInformation/CurrentPriorNRSASupportIndicator",
+          "dat_field": "G-5",
+          "required": true,
+          "constraints": "YesNoDataType",
+          "id": "prior-support"
+        },
+        {
+          "kind": "field",
+          "label": "Level",
+          "help_text": "Select the level of support from the list provided.",
+          "type": "LevelChoice",
+          "json_path": "prior_support_records[].level",
+          "xml_path": "AdditionalInformation/CurrentPriorNRSASupport/Level",
+          "dat_field": "G-5-04",
+          "required": "Conditional: Required in each support record. Add at least one record if you answered Yes to current or prior support.",
+          "constraints": "enum [\"Predoctoral\", \"Postdoctoral\"]",
+          "max_items": 4,
+          "id": "prior-support-records-level"
+        },
+        {
+          "kind": "field",
+          "label": "Type",
+          "help_text": "Select the Type of support from the list provided.",
+          "type": "SupportTypeChoice",
+          "json_path": "prior_support_records[].support_type",
+          "xml_path": "AdditionalInformation/CurrentPriorNRSASupport/Type",
+          "dat_field": "G-5-05",
+          "required": "Conditional: For each occurrence of current/prior support that the applicant elects to enter (G-5-04 through G-5-08), this field is REQUIRED.",
+          "constraints": "enum [\"Individual\", \"Institutional\"]",
+          "max_items": 4,
+          "id": "prior-support-records-support-type"
+        },
+        {
+          "kind": "field",
+          "label": "Start Date (if known)",
+          "help_text": "If known, enter the start date of this support in the format MM/DD/YYYY.",
+          "type": "plainDate",
+          "json_path": "prior_support_records[].start_date",
+          "xml_path": "AdditionalInformation/CurrentPriorNRSASupport/StartDate",
+          "dat_field": "G-5-06",
+          "required": false,
+          "constraints": "format date",
+          "max_items": 4,
+          "id": "prior-support-records-start-date"
+        },
+        {
+          "kind": "field",
+          "label": "End Date (if known)",
+          "help_text": "If known, enter the end date of this support in the format MM/DD/YYYY.",
+          "type": "plainDate",
+          "json_path": "prior_support_records[].end_date",
+          "xml_path": "AdditionalInformation/CurrentPriorNRSASupport/EndDate",
+          "dat_field": "G-5-07",
+          "required": false,
+          "constraints": "format date",
+          "max_items": 4,
+          "id": "prior-support-records-end-date"
+        },
+        {
+          "kind": "field",
+          "label": "Grant Number (if known)",
+          "help_text": "If known, enter the grant number for this support.",
+          "type": "string",
+          "json_path": "prior_support_records[].grant_number",
+          "xml_path": "AdditionalInformation/CurrentPriorNRSASupport/GrantNumber",
+          "dat_field": "G-5-08",
+          "required": false,
+          "constraints": "maxLength 19",
+          "max_items": 4,
+          "id": "prior-support-records-grant-number"
+        },
+        {
+          "kind": "field",
+          "label": "22. Applications for Concurrent Support",
+          "help_text": "Select Yes if you have applied or plan to apply for other support that would overlap the period covered by this application.",
+          "type": "Questions.Types.YesNo",
+          "json_path": "concurrent_support",
+          "xml_path": "AdditionalInformation/ConcurrentSupport",
+          "dat_field": "G-6",
+          "required": true,
+          "constraints": "YesNoDataType",
+          "id": "concurrent-support"
+        },
+        {
+          "kind": "field",
+          "label": "If yes, describe in an attached file",
+          "help_text": "If you have applied or plan to apply for other concurrent support, attach a PDF formatted file describing that concurrent support. See agency-specific instructions for additional guidance.",
+          "type": "Uploaded attachment ID (UUID string)",
+          "json_path": "concurrent_support_description",
+          "xml_path": "AdditionalInformation/ConcurrentSupportDescription/attFile",
+          "dat_field": "G-6-3",
+          "required": "Conditional: If \"Yes\" is checked as the answer to \"Applications for Concurrent Support\" above (G-6-1) then this field is ENABLED and REQUIRED.  Otherwise, this field is DISABLED.",
+          "constraints": "format uuid",
+          "id": "concurrent-support-description"
+        },
+        {
+          "kind": "section",
+          "label": "23. Citizenship",
+          "children": [
+            {
+              "kind": "field",
+              "label": "U.S. Citizen or Non-Citizen National?",
+              "help_text": "Select Yes or No.",
+              "type": "Questions.Types.YesNo",
+              "json_path": "is_us_citizen_or_national",
+              "xml_path": "AdditionalInformation/USCitizen",
+              "dat_field": "G-7-2",
+              "required": true,
+              "constraints": "YesNoDataType",
+              "id": "us-citizen"
+            },
+            {
+              "kind": "field",
+              "label": "Non-U.S.Citizen",
+              "help_text": "",
+              "type": "NonUSCitizenChoice",
+              "json_path": "non_us_citizenship_status",
+              "xml_path": "AdditionalInformation/NonUSCitizen",
+              "dat_field": "G-7-3",
+              "required": "Conditional: Radio group disabled by default. Enabled and REQUIRED only when answer to USCitizen (G-7-2) is 'No'.",
+              "constraints": "enum [\"With a Permanent U.S. Resident Visa\", \"With a Temporary U.S. Visa\"]",
+              "id": "citizenship-status"
+            },
+            {
+              "kind": "field",
+              "label": "If you are a non-U.S. citizen with a temporary visa applying for an award that requires permanent residency status, and expect to be granted a permanent resident visa by the start date of the award, check here",
+              "help_text": "Check if you are a non-U.S. citizen with a temporary visa who has applied for permanent resident status and expect to hold a permanent resident visa by the earliest possible start date of the award.",
+              "type": "Checkbox",
+              "json_path": "permanent_resident_by_award",
+              "xml_path": "AdditionalInformation/PermanentResidentByAwardIndicator",
+              "dat_field": "G-7-6",
+              "required": false,
+              "constraints": "YesNoDataType",
+              "id": "permanent-resident-by-award-indicator"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "label": "24. Change of Sponsoring Institution",
+          "help_text": "Check if this application reflects a change in grantee institution from that indicated on a previous application.",
+          "type": "Checkbox",
+          "json_path": "change_of_institution",
+          "xml_path": "AdditionalInformation/ChangeOfInstitution",
+          "dat_field": "G-7-7",
+          "required": false,
+          "constraints": "YesNoDataType",
+          "id": "change-of-institution"
+        },
+        {
+          "kind": "field",
+          "label": "Name of Former Institution",
+          "help_text": "Enter the name of the former institution if this application reflects a change in grantee institution.",
+          "type": "string",
+          "json_path": "former_institution",
+          "xml_path": "AdditionalInformation/FormerInstitution",
+          "dat_field": "G-7-8",
+          "required": false,
+          "constraints": "maxLength 60",
+          "id": "former-institution"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Budget",
+      "children": [
+        {
+          "kind": "section",
+          "label": "All Fellowship Applicants",
+          "children": [
+            {
+              "kind": "field",
+              "label": "25. Tuition and Fees",
+              "type": "FundingRequest",
+              "json_path": "tuition.requested",
+              "xml_path": "Budget/TuitionAndFeesRequested",
+              "dat_field": "H-1-01",
+              "required": true,
+              "constraints": "enum [\"None Requested\", \"Funds Requested\"]",
+              "id": "tuition-and-fees-requested"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, year 1",
+              "help_text": "Enter the Tuition and Fees requested for year 1.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "tuition.year1",
+              "xml_path": "Budget/TuitionRequestedYear1",
+              "dat_field": "H-1-04",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "tuition-requested-year1"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, year 2",
+              "help_text": "Enter the Tuition and Fees requested for year 2.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "tuition.year2",
+              "xml_path": "Budget/TuitionRequestedYear2",
+              "dat_field": "H-1-05",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "tuition-requested-year2"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, year 3",
+              "help_text": "Enter the Tuition and Fees requested for year 3.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "tuition.year3",
+              "xml_path": "Budget/TuitionRequestedYear3",
+              "dat_field": "H-1-06",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "tuition-requested-year3"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, year 4",
+              "help_text": "Enter the Tuition and Fees requested for year 4.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "tuition.year4",
+              "xml_path": "Budget/TuitionRequestedYear4",
+              "dat_field": "H-1-07",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "tuition-requested-year4"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, year 5",
+              "help_text": "Enter the Tuition and Fees requested for year 5.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "tuition.year5",
+              "xml_path": "Budget/TuitionRequestedYear5",
+              "dat_field": "H-1-08",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "tuition-requested-year5"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, year 6 (when applicable)",
+              "help_text": "When applicable, enter the Tuition and Fees requested for year 6.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "tuition.year6",
+              "xml_path": "Budget/TuitionRequestedYear6",
+              "dat_field": "H-1-09",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "tuition-requested-year6"
+            },
+            {
+              "kind": "field",
+              "label": "Tuition and fees, total funds requested",
+              "help_text": "Total of all Tuition and Fees requested (auto-calculated).",
+              "type": "Questions.Types.BudgetTotalAmount",
+              "json_path": "tuition.total",
+              "xml_path": "Budget/TuitionRequestedTotal",
+              "dat_field": "H-1-10",
+              "required": false,
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "id": "tuition-requested-total"
+            },
+            {
+              "kind": "field",
+              "label": "26. Childcare Costs",
+              "type": "FundingRequest",
+              "json_path": "childcare.requested",
+              "xml_path": "Budget/ChildcareCostsRequested",
+              "dat_field": "H-1a-01",
+              "required": true,
+              "constraints": "enum [\"None Requested\", \"Funds Requested\"]",
+              "id": "childcare-costs-requested"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, year 1",
+              "help_text": "Enter the Childcare Costs requested for year 1.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "childcare.year1",
+              "xml_path": "Budget/ChildcareRequestedYear1",
+              "dat_field": "H-1a-04",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "childcare-requested-year1"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, year 2",
+              "help_text": "Enter the Childcare Costs requested for year 2.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "childcare.year2",
+              "xml_path": "Budget/ChildcareRequestedYear2",
+              "dat_field": "H-1a-05",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "childcare-requested-year2"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, year 3",
+              "help_text": "Enter the Childcare Costs requested for year 3.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "childcare.year3",
+              "xml_path": "Budget/ChildcareRequestedYear3",
+              "dat_field": "H-1a-06",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "childcare-requested-year3"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, year 4",
+              "help_text": "Enter the Childcare Costs requested for year 4.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "childcare.year4",
+              "xml_path": "Budget/ChildcareRequestedYear4",
+              "dat_field": "H-1a-07",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "childcare-requested-year4"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, year 5",
+              "help_text": "Enter the Childcare Costs requested for year 5.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "childcare.year5",
+              "xml_path": "Budget/ChildcareRequestedYear5",
+              "dat_field": "H-1a-08",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "childcare-requested-year5"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, year 6 (when applicable)",
+              "help_text": "When applicable, enter the Childcare Costs requested for year 6.",
+              "type": "Questions.Types.BudgetAmount",
+              "json_path": "childcare.year6",
+              "xml_path": "Budget/ChildcareRequestedYear6",
+              "dat_field": "H-1a-09",
+              "required": false,
+              "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+              "id": "childcare-requested-year6"
+            },
+            {
+              "kind": "field",
+              "label": "Childcare costs, total funds requested",
+              "help_text": "Total of all Childcare Costs requested (auto-calculated).",
+              "type": "Questions.Types.BudgetTotalAmount",
+              "json_path": "childcare.total",
+              "xml_path": "Budget/ChildcareRequestedTotal",
+              "dat_field": "H-1a-10",
+              "required": false,
+              "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
+              "id": "childcare-requested-total"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "label": "Senior Fellowship Applicants Only",
+          "children": [
+            {
+              "kind": "section",
+              "label": "27. Present Institutional Base Salary",
+              "children": [
+                {
+                  "kind": "field",
+                  "label": "Amount",
+                  "help_text": "Enter the dollar amount of your present institutional base salary.",
+                  "type": "Questions.Types.BudgetAmount",
+                  "json_path": "institutional_base_salary.amount",
+                  "xml_path": "Budget/InstitutionalBaseSalary/Amount",
+                  "dat_field": "H-2-2",
+                  "required": "Conditional: If any of these three fields (H-2-2 through H-2-4) is entered, all three fields are required.",
+                  "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+                  "id": "institutional-base-salary-amount"
+                },
+                {
+                  "kind": "field",
+                  "label": "Academic Period",
+                  "help_text": "Select the appropriate academic period from the list provided.",
+                  "type": "AcademicPeriodChoice",
+                  "json_path": "institutional_base_salary.academic_period",
+                  "xml_path": "Budget/InstitutionalBaseSalary/AcademicPeriod",
+                  "dat_field": "H-2-3",
+                  "required": "Conditional: If any of these three fields (H-2-2 through H-2-4) is entered, all three fields are required.",
+                  "constraints": "enum [\"6-month\", \"9-month\", \"10-month\", \"12-month\"]",
+                  "id": "institutional-base-salary-academic-period"
+                },
+                {
+                  "kind": "field",
+                  "label": "Number of Months",
+                  "help_text": "Enter number of months. Fractions of months (using two decimal places) may be expressed.",
+                  "type": "SalaryMonths",
+                  "json_path": "institutional_base_salary.number_of_months",
+                  "xml_path": "Budget/InstitutionalBaseSalary/NumberOfMonths",
+                  "dat_field": "H-2-4",
+                  "required": "Conditional: If any of these three fields (H-2-2 through H-2-4) is entered, all three fields are required.",
+                  "constraints": "pattern ^(([0-9]|1[0-9]|2[0-3])([.][0-9]{1,2})?|24([.]0{1,2})?)$",
+                  "id": "institutional-base-salary-number-of-months"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "label": "28. Stipends/Salary During First Year of Proposed Fellowship",
+              "children": [
+                {
+                  "kind": "section",
+                  "label": "a. Federal Stipend Requested",
+                  "children": [
+                    {
+                      "kind": "field",
+                      "label": "Amount",
+                      "help_text": "Enter the requested amount of Federal stipend during the first year of the proposed fellowship.",
+                      "type": "Questions.Types.BudgetAmount",
+                      "json_path": "federal_stipend_requested.amount",
+                      "xml_path": "Budget/FederalStipendRequested/Amount",
+                      "dat_field": "H-2-6-a-1",
+                      "required": "Conditional: If either of these two fields (H-2-6-a-1 or H-2-6-a-2) is entered, then both are required.",
+                      "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+                      "id": "federal-stipend-requested-amount"
+                    },
+                    {
+                      "kind": "field",
+                      "label": "Number of Months",
+                      "help_text": "Enter the number of months for the requested stipend. Fractions of months (using two decimal places) may be expressed.",
+                      "type": "StipendMonths",
+                      "json_path": "federal_stipend_requested.number_of_months",
+                      "xml_path": "Budget/FederalStipendRequested/NumberOfMonths",
+                      "dat_field": "H-2-6-a-2",
+                      "required": "Conditional: If either of these two fields (H-2-6-a-1 or H-2-6-a-2) is entered, then both are required.",
+                      "constraints": "pattern ^(([0-9]|1[01])([.][0-9]{1,2})?|12([.]0{1,2})?)$",
+                      "id": "federal-stipend-requested-number-of-months"
+                    }
+                  ]
+                },
+                {
+                  "kind": "section",
+                  "label": "b. Supplementation from Other Sources",
+                  "children": [
+                    {
+                      "kind": "field",
+                      "label": "Amount",
+                      "help_text": "Enter the anticipated amount of supplementation from other sources, during the first year of the proposed fellowship.",
+                      "type": "Questions.Types.BudgetAmount",
+                      "json_path": "supplementation_from_other_sources.amount",
+                      "xml_path": "Budget/SupplementationFromOtherSources/Amount",
+                      "dat_field": "H-2-6-b-1",
+                      "required": "Conditional: If any of these four fields (H-2-6-b-1 through H-2-6-b-4) is entered, then all four fields are required.",
+                      "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
+                      "id": "supplementation-from-other-sources-amount"
+                    },
+                    {
+                      "kind": "field",
+                      "label": "Number of Months",
+                      "help_text": "Enter the number of months for the supplementation. Fractions of months (using two decimal places) may be expressed.",
+                      "type": "StipendMonths",
+                      "json_path": "supplementation_from_other_sources.number_of_months",
+                      "xml_path": "Budget/SupplementationFromOtherSources/NumberOfMonths",
+                      "dat_field": "H-2-6-b-2",
+                      "required": "Conditional: If any of these four fields (H-2-6-b-1 through H-2-6-b-4) is entered, then all four fields are required.",
+                      "constraints": "pattern ^(([0-9]|1[01])([.][0-9]{1,2})?|12([.]0{1,2})?)$",
+                      "id": "supplementation-from-other-sources-number-of-months"
+                    },
+                    {
+                      "kind": "field",
+                      "label": "Type (e.g., sabbatical leave, salary)",
+                      "help_text": "Enter the type of supplementation (e.g., sabbatical leave, salary).",
+                      "type": "string",
+                      "json_path": "supplementation_from_other_sources.type",
+                      "xml_path": "Budget/SupplementationFromOtherSources/Type",
+                      "dat_field": "H-2-6-b-3",
+                      "required": "Conditional: If any of these four fields (H-2-6-b-1 through H-2-6-b-4) is entered, then all four fields are required.",
+                      "constraints": "minLength 1, maxLength 30",
+                      "id": "supplementation-from-other-sources-type"
+                    },
+                    {
+                      "kind": "field",
+                      "label": "Source",
+                      "help_text": "Enter the source of supplementation.",
+                      "type": "string",
+                      "json_path": "supplementation_from_other_sources.source",
+                      "xml_path": "Budget/SupplementationFromOtherSources/Source",
+                      "dat_field": "H-2-6-b-4",
+                      "required": "Conditional: If any of these four fields (H-2-6-b-1 through H-2-6-b-4) is entered, then all four fields are required.",
+                      "constraints": "minLength 1, maxLength 50",
+                      "id": "supplementation-from-other-sources-source"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Appendix",
+      "children": [
+        {
+          "kind": "field",
+          "label": "29. Appendix",
+          "help_text": "Attach up to 10 PDF formatted files. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "type": "Questions.Types.Attachment[]",
+          "json_path": "appendix[]",
+          "xml_path": "Appendix/AttachedFile",
+          "dat_field": "I-1",
+          "required": false,
+          "max_items": 10,
+          "constraints": "format uuid",
+          "id": "appendix"
+        }
+      ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "help_text": "Public reporting burden for this collection of information is estimated to average 12.5 hours per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB control number. Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to: NIH, Project Clearance Branch, 6705 Rockledge Drive, MSC 7974, Bethesda, MD 20892-7974, ATTN: PRA (0925-0001). Do not return the completed form to this address.",
+      "children": []
+    }
+  ],
+  "notes": [
+    "Applicants change the application type on SF-424 (R&R) and the animal-use answer on R&R Other Project Information. The preview cannot load either answer from another form.",
+    "When applicants answer Yes to stem cells, DAT G-1-03 requires a registry number or an indication that the number is unavailable. Applicants may enter up to 20 numbers.",
+    "Introduction and Progress Report applicability depend on the application type on the SF-424 (R&R).",
+    "The DAT allows 10 Appendix files. The XML attachment type can carry up to 100.",
+    "Grants.gov v8 spells the alternate phone XML element AlernatePhoneNumber.",
+    "The DAT limits the other funding source to 50 characters. The XSD accepts 60. The applicant field uses 50."
+  ],
+  "description": "Applicants describe their fellowship training and research, attach supporting documents, and report prior support, citizenship and requested costs.",
+  "risks": [
+    "In SGG, delete all registry rows, even blank ones, to select Unavailable. In the preview, clearing the last number is enough. With an incomplete number such as 00, Save can report no errors and Submit rejects the application without identifying the row. The preview can also miss the error.",
+    "The DAT requires each prior support end date to be on or after its start date. The definition specifies this rule, but the current API does not enforce it within each row.",
+    "The DAT says to clear the introduction and progress report when disabled. If applicants switch from Resubmission to New without reopening Fellowship, SGG excludes both files from XML and the ZIP but can still list their names in print. Switching back to Resubmission can include both saved files again."
+  ]
 }

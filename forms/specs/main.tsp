@@ -40,3 +40,5 @@ import "./forms/research-related-personal-data/index.tsp";
 import "./forms/research-and-related-other-project-information/index.tsp";
 import "./forms/sbir-sttr-information/index.tsp";
 import "./forms/nasa-other-project-information/index.tsp";
+import "./forms/phs-398-cover-page-supplement/index.tsp";
+import "./forms/phs-fellowship-supplemental-form/index.tsp";

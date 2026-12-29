@@ -134,3 +134,9 @@ scalar KeyBiologicalAndOrChemicalResources extends Questions.Types.Attachment;
 @UI.label("Appendix")
 @maxItems(10)
 model Appendix is Questions.Types.Attachment[];
+
+// Grants.gov F698 and F836 use the same four-digit NIH stem cell registry identifier.
+@Meta.question(#{ id: "research/stem-cell-registry-number" })
+@maxLength(4)
+@pattern("^[0-9]{4}$")
+scalar StemCellRegistryNumber extends string;
