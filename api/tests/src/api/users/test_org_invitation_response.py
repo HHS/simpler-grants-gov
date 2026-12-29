@@ -414,11 +414,7 @@ def test_collaborator_acceptance_queues_email_for_all_admins(
 
 <p>The user <strong>Jane Doe</strong> has accepted the invitation to join <strong>Smith &amp; Sons</strong> in SimplerGrants.</p>
 
-<p>Here's how to complete their user permissions settings:</p>
-<ol>
-<li>Go to <a href="http://localhost:3000/workspace/organizations/{organization.organization_id}/manage-users/{user.user_id}/manage-permissions" target="_blank">this user's SimplerGrants Manage Permissions page</a> and make any necessary changes to their application access, label them as external, and more.</li>
-<li>After you save the user's permission updates, the user will be automatically notified of these changes.</li>
-</ol>
+<p>Go to <a href="http://localhost:3000/workspace/organizations/{organization.organization_id}/manage-users/{user.user_id}/manage-permissions" target="_blank">this user's SimplerGrants Manage Permissions page</a> and make any necessary changes to their application access, label them as external, and more.</p>
 
 <p>The SimplerGrants Team</p>
 
