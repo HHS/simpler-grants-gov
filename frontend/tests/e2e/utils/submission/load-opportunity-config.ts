@@ -60,6 +60,11 @@ import {
   OTHER_NARRATIVE_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/other-narrative-attachment-data";
 import { OTHER_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/other-narrative-attachment-field-definitions";
+import { PHS_COVER_PAGE_SUPPLEMENT_FORMS } from "tests/e2e/apply/fixtures/phs-398-cover-page-supplement-data";
+import {
+  PHS_COVER_PAGE_SUPPLEMENT_FORM_CONFIG,
+  SF424_R_R_RENEWAL_FORM_CONFIG,
+} from "tests/e2e/apply/fixtures/phs-398-cover-page-supplement-field-definitions";
 import { PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-career-development-data";
 import { PHS_CAREER_DEVELOPMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-career-development-field-definitions";
 import { PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-plan-form-data";
@@ -197,6 +202,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   PROJECT_ABSTRACT_OPPORTUNITY_DATA,
   PROJECT_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
   ED_ABSTRACT_GENERATED_OPPORTUNITY_DATA,
+  ...PHS_COVER_PAGE_SUPPLEMENT_FORMS,
   PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA,
   PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA,
   PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA,
@@ -273,6 +279,8 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   projectAbstract: PROJECT_ABSTRACT_FORM_CONFIG,
   projectAbstractGenerated: PROJECT_ABSTRACT_FORM_CONFIG,
   edAbstractGenerated: ED_ABSTRACT_FORM_CONFIG,
+  sf424RRRenewalGenerated: SF424_R_R_RENEWAL_FORM_CONFIG,
+  phs398CoverPageSupplementGenerated: PHS_COVER_PAGE_SUPPLEMENT_FORM_CONFIG,
   phsResearchPlanGenerated: PHS_RESEARCH_PLAN_FORM_CONFIG,
   phsCareerDevelopmentGenerated: PHS_CAREER_DEVELOPMENT_FORM_CONFIG,
   phsResearchTrainingGenerated: PHS_RESEARCH_TRAINING_FORM_CONFIG,

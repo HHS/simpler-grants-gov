@@ -27,6 +27,7 @@ from src.form_schema.forms import (
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHS398CoverPageSupplementGenerated_v5_0,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
     ProjectAbstractSummary_v2_0,
@@ -391,6 +392,11 @@ def cd511_generated_v1_1():
 @pytest.fixture(scope="session")
 def nsf_suggested_reviewers_v1_1():
     return setup_resolved_form(NSFSuggestedReviewers_v1_1)
+
+
+@pytest.fixture(scope="session")
+def phs_398_cover_page_supplement_generated_v5_0():
+    return setup_resolved_form(PHS398CoverPageSupplementGenerated_v5_0)
 
 
 @pytest.fixture(scope="session")

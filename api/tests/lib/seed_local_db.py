@@ -21,6 +21,7 @@ from src.form_schema.forms import (
     init_form_registry,
 )
 from src.task.opportunities.build_automatic_opportunities import (
+    PHS_PREFILL_OPPORTUNITIES,
     PREFILL_COVER_SHEETS,
     forms_that_prefill_from,
 )
@@ -576,7 +577,7 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
     # Isolated Forms testing competitions: one per form
     sgg_agency = db_session.scalar(select(Agency).where(Agency.agency_code == "SGG"))
 
-    isolated_form_competitions = [
+    form_competitions = [
         # form names are abbreviated in opportunity number to be under the 40 char limit
         (
             "AttachmentForm_1_2_Generated",
@@ -993,13 +994,27 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
         ),
     ]
 
+    # Add each PHS questionnaire and its two source forms to one competition.
+    by_id = {form.form_id: form for form in forms.values()}
+    for prefix, questionnaire, opportunity_id in PHS_PREFILL_OPPORTUNITIES:
+        for form_id in [*(questionnaire.prefill_sources or []), questionnaire.form_id]:
+            form_competitions.append(
+                (
+                    by_id[form_id].short_form_name,
+                    prefix,
+                    f"{questionnaire.form_name} (Generated)",
+                    str(opportunity_id),
+                    str(uuid.uuid5(opportunity_id, "competition")),
+                )
+            )
+
     for (
         form_name,
         prefix,
         form_label,
         opportunity_id,
         competition_id,
-    ) in isolated_form_competitions:
+    ) in form_competitions:
         opportunity_number = f"{prefix}-ORG-IND-01"
         opportunity_title = f"E2E {form_label} ORG IND OT01"
         competition_title = f"E2E {form_label} ORG IND CT01"

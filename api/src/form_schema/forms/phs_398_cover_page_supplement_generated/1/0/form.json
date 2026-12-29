@@ -1,0 +1,17 @@
+{
+  "form_id": "6dad0948-310f-5d43-8b05-ca0aef704f43",
+  "form_name": "PHS 398 Cover Page Supplement",
+  "short_form_name": "PHS398_CoverPageSupplement_5_0_Generated",
+  "form_version": "5.0",
+  "form_renderer": "jsonforms",
+  "sgg_version": "1.0",
+  "agency_code": "SGG",
+  "omb_number": "0925-0001",
+  "expiration_date": "2027-12-31",
+  "legacy_form_id": 698,
+  "form_instruction_id": "509244f8-54ec-4274-902b-769ae0fb44e5",
+  "prefill_sources": [
+    "fb762930-fc6d-59e5-84c0-f409cc7ba24b",
+    "fd860b1c-c4e6-5713-a3ce-042d793f3952"
+  ]
+}

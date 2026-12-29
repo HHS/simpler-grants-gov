@@ -1,0 +1,528 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/application_type",
+          "label": "Application type from SF-424 (R&R)",
+          "options": {
+            "readonly": true
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/vertebrate_animals_used",
+          "label": "Vertebrate animal use from R&R Other Project Information",
+          "options": {
+            "widget": "Radio",
+            "readonly": true
+          }
+        }
+      ],
+      "label": "Answers from other forms"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/vertebrate_animals/properties/euthanized",
+          "label": "Are vertebrate animals euthanized?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/vertebrate_animals/properties/avma_consistent",
+          "label": "Is method consistent with American Veterinary Medical Association (AVMA) guidelines?",
+          "options": {
+            "widget": "Radio"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/vertebrate_animals/properties/euthanized",
+                  "schema": {
+                    "const": true
+                  }
+                },
+                {
+                  "scope": "#/properties/vertebrate_animals_used",
+                  "schema": {
+                    "const": true
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/vertebrate_animals/properties/method_and_scientific_justification",
+          "label": "If \"No\" to AVMA guidelines, describe method and provide scientific justification",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/vertebrate_animals/properties/euthanized",
+                  "schema": {
+                    "const": true
+                  }
+                },
+                {
+                  "scope": "#/properties/vertebrate_animals/properties/avma_consistent",
+                  "schema": {
+                    "const": false
+                  }
+                },
+                {
+                  "scope": "#/properties/vertebrate_animals_used",
+                  "schema": {
+                    "const": true
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "label": "1. Vertebrate Animals",
+      "rule": {
+        "effect": "ENABLE",
+        "condition": {
+          "scope": "#/properties/vertebrate_animals_used",
+          "schema": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/income_anticipated",
+          "label": "Is program income anticipated during the periods for which the grant support is requested?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/periods",
+          "label": "Income by budget period",
+          "options": {
+            "detail": {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/budget_period",
+                  "label": "Budget Period"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/anticipated_amount",
+                  "label": "Anticipated Amount ($)"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/sources",
+                  "label": "Source(s)"
+                }
+              ],
+              "label": "Program income details"
+            },
+            "widget": "FieldList"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/income_anticipated",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "2. Program Income",
+      "options": {
+        "description": "If you expect program income, enter the amount and source for each budget period. Otherwise, leave the income rows blank."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/human_stem_cells",
+          "label": "Does the proposed project involve human embryonic stem cells?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/registry_number_unavailable",
+              "label": "Specific stem cell line cannot be referenced at this time. One from the registry will be used.",
+              "options": {
+                "widget": "Checkbox"
+              },
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "type": "AND",
+                  "conditions": [
+                    {
+                      "type": "OR",
+                      "conditions": [
+                        {
+                          "scope": "#/properties/registry_number_unavailable",
+                          "schema": {
+                            "const": true
+                          }
+                        },
+                        {
+                          "scope": "#/properties/registry_numbers",
+                          "schema": {
+                            "not": {
+                              "type": "array",
+                              "minItems": 1
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "scope": "#/properties/human_stem_cells",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/registry_numbers",
+              "label": "Registry numbers",
+              "options": {
+                "widget": "FieldList"
+              },
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "type": "AND",
+                  "conditions": [
+                    {
+                      "type": "OR",
+                      "conditions": [
+                        {
+                          "type": "AND",
+                          "conditions": [
+                            {
+                              "scope": "#/properties/human_stem_cells",
+                              "schema": {
+                                "const": true
+                              }
+                            },
+                            {
+                              "scope": "#/properties/registry_number_unavailable",
+                              "schema": {
+                                "not": {
+                                  "const": true
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "scope": "#/properties/registry_numbers",
+                          "schema": {
+                            "type": "array",
+                            "minItems": 1
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "scope": "#/properties/human_stem_cells",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "label": "Stem cell registry",
+          "options": {
+            "description": "If the project involves human embryonic stem cells, enter the numbers from the [NIH Human Embryonic Stem Cell Registry](https://grants.nih.gov/stem_cells/registry/current.htm) or indicate that the numbers are unavailable."
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/human_stem_cells",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "3. Human Embryonic Stem Cells"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/human_fetal_tissue/properties/involved",
+          "label": "Does the proposed project involve human fetal tissue obtained from elective abortions?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/human_fetal_tissue/properties/compliance_assurance",
+          "label": "If \"yes\" then provide the HFT Compliance Assurance",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/human_fetal_tissue/properties/involved",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/human_fetal_tissue/properties/sample_irb_consent_form",
+          "label": "If \"yes\" then provide the HFT Sample IRB Consent Form",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/human_fetal_tissue/properties/involved",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "4. Human Fetal Tissue"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/inventions_and_patents/properties/inventions_and_patents",
+          "label": "Inventions and Patents",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/inventions_and_patents/properties/previously_reported",
+          "label": "Previously Reported",
+          "options": {
+            "widget": "Radio"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/inventions_and_patents/properties/inventions_and_patents",
+                  "schema": {
+                    "const": true
+                  }
+                },
+                {
+                  "scope": "#/properties/application_type",
+                  "schema": {
+                    "enum": [
+                      "Renewal",
+                      "Resubmission"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "label": "5. Inventions and Patents",
+      "rule": {
+        "effect": "ENABLE",
+        "condition": {
+          "scope": "#/properties/application_type",
+          "schema": {
+            "enum": [
+              "Renewal",
+              "Resubmission"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/changes/properties/investigator_changed",
+          "label": "Change of Project Director/Principal Investigator",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/changes/properties/former_investigator/properties/prefix",
+              "label": "Prefix"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/changes/properties/former_investigator/properties/first_name",
+              "label": "First Name"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/changes/properties/former_investigator/properties/middle_name",
+              "label": "Middle Name"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/changes/properties/former_investigator/properties/last_name",
+              "label": "Last Name"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/changes/properties/former_investigator/properties/suffix",
+              "label": "Suffix"
+            }
+          ],
+          "label": "Former project director/principal investigator",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/changes/properties/investigator_changed",
+                  "schema": {
+                    "const": true
+                  }
+                },
+                {
+                  "scope": "#/properties/application_type",
+                  "schema": {
+                    "enum": [
+                      "Revision",
+                      "Renewal",
+                      "Resubmission",
+                      "Continuation"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/changes/properties/recipient_changed",
+          "label": "Change of Recipient Organization",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/changes/properties/former_organization",
+          "label": "Name of former organization",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/changes/properties/recipient_changed",
+                  "schema": {
+                    "const": true
+                  }
+                },
+                {
+                  "scope": "#/properties/application_type",
+                  "schema": {
+                    "enum": [
+                      "Revision",
+                      "Renewal",
+                      "Resubmission",
+                      "Continuation"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "label": "6. Change of Investigator or Recipient",
+      "rule": {
+        "effect": "ENABLE",
+        "condition": {
+          "scope": "#/properties/application_type",
+          "schema": {
+            "enum": [
+              "Revision",
+              "Renewal",
+              "Resubmission",
+              "Continuation"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "Public reporting burden for this collection of information is estimated to average 1 hour per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB control number. Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to: NIH, Project Clearance Branch, 6705 Rockledge Drive, MSC 7974, Bethesda, MD 20892-7974, ATTN: PRA (0925-0001). Do not return the completed form to this address."
+      }
+    }
+  ],
+  "label": "PHS 398 Cover Page Supplement"
+}

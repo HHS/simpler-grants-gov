@@ -1,0 +1,360 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/PHS398_CoverPageSupplement_5_0-V5.0",
+    "N0": "http://apply.grants.gov/forms/PHS398_CoverPageSupplement_5_0-V5.0",
+    "N1": "http://apply.grants.gov/system/Attachments-V1.0",
+    "N2": "http://apply.grants.gov/system/Global-V1.0",
+    "N3": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS398_CoverPageSupplement_5_0-V5.0.xsd",
+  "root": {
+    "PHS398_CoverPageSupplement_5_0": {
+      "@N0:FormVersion": {
+        "$const": "5.0"
+      },
+      "VertebrateAnimals": {
+        "$when": {
+          "condition": {
+            "field": "vertebrate_animals_used",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "AnimalEuthanasiaIndicator": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "vertebrate_animals.euthanized"
+                }
+              }
+            },
+            "AVMAConsistentIndicator": {
+              "$when": {
+                "condition": {
+                  "field": "vertebrate_animals.euthanized",
+                  "operator": "equals",
+                  "value": true
+                },
+                "then": {
+                  "$transform": {
+                    "name": "boolean_to_yes_no",
+                    "value": {
+                      "$field": "vertebrate_animals.avma_consistent"
+                    }
+                  }
+                }
+              }
+            },
+            "EuthanasiaMethodDescription": {
+              "$when": {
+                "condition": {
+                  "all": [
+                    {
+                      "field": "vertebrate_animals.avma_consistent",
+                      "operator": "equals",
+                      "value": false
+                    },
+                    {
+                      "field": "vertebrate_animals.euthanized",
+                      "operator": "equals",
+                      "value": true
+                    }
+                  ]
+                },
+                "then": {
+                  "$field": "vertebrate_animals.method_and_scientific_justification"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ProgramIncome": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "income_anticipated"
+          }
+        }
+      },
+      "IncomeBudgetPeriod": {
+        "$when": {
+          "condition": {
+            "field": "income_anticipated",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$each": {
+              "items": {
+                "$field": "periods"
+              },
+              "map": {
+                "BudgetPeriod": {
+                  "$field": "budget_period"
+                },
+                "AnticipatedAmount": {
+                  "$field": "anticipated_amount"
+                },
+                "Source": {
+                  "$field": "sources"
+                }
+              }
+            }
+          }
+        }
+      },
+      "StemCells": {
+        "isHumanStemCellsInvolved": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "human_stem_cells"
+            }
+          }
+        },
+        "StemCellsIndicator": {
+          "$when": {
+            "condition": {
+              "field": "human_stem_cells",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$transform": {
+                "name": "boolean_to_yes_no",
+                "value": {
+                  "$field": "registry_number_unavailable"
+                }
+              }
+            }
+          }
+        },
+        "CellLines": {
+          "$when": {
+            "condition": {
+              "all": [
+                {
+                  "field": "human_stem_cells",
+                  "operator": "equals",
+                  "value": true
+                },
+                {
+                  "field": "registry_number_unavailable",
+                  "operator": "not_equals",
+                  "value": true
+                }
+              ]
+            },
+            "then": {
+              "$each": {
+                "items": {
+                  "$field": "registry_numbers"
+                },
+                "map": {
+                  "$field": "."
+                }
+              }
+            }
+          }
+        }
+      },
+      "isHumanFetalTissueInvolved": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "human_fetal_tissue.involved"
+          }
+        }
+      },
+      "ComplianceAssurance": {
+        "attFile": {
+          "$when": {
+            "condition": {
+              "field": "human_fetal_tissue.involved",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$attachment": "human_fetal_tissue.compliance_assurance"
+            }
+          }
+        }
+      },
+      "HFTIRBConsentForm": {
+        "attFile": {
+          "$when": {
+            "condition": {
+              "field": "human_fetal_tissue.involved",
+              "operator": "equals",
+              "value": true
+            },
+            "then": {
+              "$attachment": "human_fetal_tissue.sample_irb_consent_form"
+            }
+          }
+        }
+      },
+      "IsInventionsAndPatents": {
+        "$when": {
+          "condition": {
+            "field": "application_type",
+            "operator": "in",
+            "value": [
+              "Renewal",
+              "Resubmission"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "inventions_and_patents.inventions_and_patents"
+              }
+            }
+          }
+        }
+      },
+      "IsPreviouslyReported": {
+        "$when": {
+          "condition": {
+            "all": [
+              {
+                "field": "application_type",
+                "operator": "in",
+                "value": [
+                  "Renewal",
+                  "Resubmission"
+                ]
+              },
+              {
+                "field": "inventions_and_patents.inventions_and_patents",
+                "operator": "equals",
+                "value": true
+              }
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "inventions_and_patents.previously_reported"
+              }
+            }
+          }
+        }
+      },
+      "IsChangeOfPDPI": {
+        "$when": {
+          "condition": {
+            "field": "application_type",
+            "operator": "in",
+            "value": [
+              "Revision",
+              "Renewal",
+              "Resubmission",
+              "Continuation"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "changes.investigator_changed"
+              }
+            }
+          }
+        }
+      },
+      "FormerPD_Name": {
+        "$when": {
+          "condition": {
+            "all": [
+              {
+                "field": "application_type",
+                "operator": "in",
+                "value": [
+                  "Revision",
+                  "Renewal",
+                  "Resubmission",
+                  "Continuation"
+                ]
+              },
+              {
+                "field": "changes.investigator_changed",
+                "operator": "equals",
+                "value": true
+              }
+            ]
+          },
+          "then": {
+            "N3:PrefixName": {
+              "$field": "changes.former_investigator.prefix"
+            },
+            "N3:FirstName": {
+              "$field": "changes.former_investigator.first_name"
+            },
+            "N3:MiddleName": {
+              "$field": "changes.former_investigator.middle_name"
+            },
+            "N3:LastName": {
+              "$field": "changes.former_investigator.last_name"
+            },
+            "N3:SuffixName": {
+              "$field": "changes.former_investigator.suffix"
+            }
+          }
+        }
+      },
+      "IsChangeOfInstitution": {
+        "$when": {
+          "condition": {
+            "field": "application_type",
+            "operator": "in",
+            "value": [
+              "Revision",
+              "Renewal",
+              "Resubmission",
+              "Continuation"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "changes.recipient_changed"
+              }
+            }
+          }
+        }
+      },
+      "FormerInstitutionName": {
+        "$when": {
+          "condition": {
+            "all": [
+              {
+                "field": "application_type",
+                "operator": "in",
+                "value": [
+                  "Revision",
+                  "Renewal",
+                  "Resubmission",
+                  "Continuation"
+                ]
+              },
+              {
+                "field": "changes.recipient_changed",
+                "operator": "equals",
+                "value": true
+              }
+            ]
+          },
+          "then": {
+            "$field": "changes.former_organization"
+          }
+        }
+      }
+    }
+  }
+}

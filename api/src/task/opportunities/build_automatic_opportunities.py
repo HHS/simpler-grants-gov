@@ -58,6 +58,7 @@ from src.form_schema.forms import (
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHS398CoverPageSupplementGenerated_v5_0,
     PHS398ResearchPlan_v5_0,
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
@@ -112,6 +113,15 @@ PUBLIC_COMPETITION_ID_MAX_LENGTH = 40
 # A new ALL-forms opportunity is created each day, with the date after this prefix
 ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX = "SGG-ALL-Forms-"
 
+# PHS questionnaires need both R&R forms in the same application to prefill the read-only answers.
+PHS_PREFILL_OPPORTUNITIES: list[tuple[str, Form, uuid.UUID]] = [
+    (
+        "E2E-PHS398CPSG",
+        PHS398CoverPageSupplementGenerated_v5_0,
+        uuid.UUID("db630bfc-db58-4678-9cd5-1c8a023250be"),
+    ),
+]
+
 # The generated cover sheets that other forms prefill from, each with the suffix of its
 # opportunity number: E2E-PREFILL-SF424RR
 PREFILL_COVER_SHEETS: list[tuple[str, Form]] = [
@@ -144,8 +154,12 @@ def build_competition_title(opportunity_number: str, title: str) -> str:
 
 
 def forms_that_prefill_from(cover_sheet: Form, forms: list[Form]) -> list[uuid.UUID]:
-    """Return the IDs of the forms that list ``cover_sheet`` in their ``prefill_sources``."""
-    return [form.form_id for form in forms if cover_sheet.form_id in (form.prefill_sources or [])]
+    """Include dependent forms and their other sources, but not alternate cover sheets."""
+    dependents = [form for form in forms if cover_sheet.form_id in (form.prefill_sources or [])]
+    cover_ids = {form.form_id for _, form in PREFILL_COVER_SHEETS}
+    sources = {source for form in dependents for source in form.prefill_sources or []} - cover_ids
+    included = sources | {form.form_id for form in dependents}
+    return [form.form_id for form in forms if form.form_id in included]
 
 
 @dataclasses.dataclass
@@ -362,10 +376,18 @@ class BuildAutomaticOpportunitiesTask(Task):
                 ],
             )
 
-    def _create_isolated_form_opportunity(
-        self, prefix: str, form_label: str, form_id: uuid.UUID, opportunity_id: uuid.UUID
+        for prefix, form, opportunity_id in PHS_PREFILL_OPPORTUNITIES:
+            self._create_form_opportunity(
+                prefix,
+                f"{form.form_name} (Generated)",
+                [*(form.prefill_sources or []), form.form_id],
+                opportunity_id,
+            )
+
+    def _create_form_opportunity(
+        self, prefix: str, form_label: str, form_ids: list[uuid.UUID], opportunity_id: uuid.UUID
     ) -> None:
-        """Create a single-form test opportunity open to both organizations and individuals."""
+        """Create a test opportunity open to both organizations and individuals."""
         self.create_opportunity(
             OpportunityContainer(
                 opportunity_title=f"E2E {form_label} ORG IND OT01",
@@ -375,7 +397,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             competitions=[
                 CompetitionContainer(
                     competition_title=f"E2E {form_label} ORG IND CT01",
-                    required_form_ids=[form_id],
+                    required_form_ids=form_ids,
                     open_to_applicants=[
                         CompetitionOpenToApplicant.INDIVIDUAL,
                         CompetitionOpenToApplicant.ORGANIZATION,
@@ -1042,10 +1064,10 @@ class BuildAutomaticOpportunitiesTask(Task):
         ]
 
         for prefix, form_label, form_id, opportunity_id in ISOLATED_FORM_OPPORTUNITIES:
-            self._create_isolated_form_opportunity(
+            self._create_form_opportunity(
                 prefix,
                 form_label,
-                form_id,
+                [form_id],
                 uuid.UUID(opportunity_id),
             )
 

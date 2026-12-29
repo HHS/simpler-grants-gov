@@ -36,6 +36,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     other_narrative_generated,
     performance_sites_generated,
     phs_398_career_development_award_supplemental_form_generated,
+    phs_398_cover_page_supplement_generated,
     phs_398_research_plan_generated,
     phs_398_research_training_program_plan_generated,
     project_abstract,
@@ -118,6 +119,7 @@ DIFFS = [
     research_and_related_other_project_information_generated.DIFF,
     sbir_sttr_information_generated.DIFF,
     research_related_personal_data_generated.DIFF,
+    phs_398_cover_page_supplement_generated.DIFF,
 ]
 
 
