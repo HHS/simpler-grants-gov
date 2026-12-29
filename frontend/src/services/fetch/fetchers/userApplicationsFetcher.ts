@@ -46,18 +46,6 @@ const getUserIdFromSession = async (): Promise<string> => {
   return session.user_id;
 };
 
-export const getApplications = async (
-  userId: string,
-): Promise<ApplicationDetail[]> => {
-  const json = await postUserApplications(userId, 1, 5000);
-  return json.data;
-};
-
-export const fetchApplications = async (): Promise<ApplicationDetail[]> => {
-  const userId = await getUserIdFromSession();
-  return getApplications(userId);
-};
-
 // fetches a single page of the user's applications, newest first
 export const fetchApplicationsPage = async (
   page: number,
