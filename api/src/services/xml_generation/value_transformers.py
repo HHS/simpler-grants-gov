@@ -199,6 +199,14 @@ def transform_join_values(value: Any, separator: str = "", sort: bool = False) -
     return separator.join(sorted(value) if sort else value)
 
 
+def transform_month_year_to_iso(value: Any) -> str:
+    """Write an applicant's MM/YYYY answer as YYYY-MM in Grants.gov XML."""
+    if not isinstance(value, str) or not re.fullmatch(r"(0[1-9]|1[0-2])/[0-9]{4}", value):
+        raise ValueTransformationError("month_year_to_iso expects MM/YYYY")
+    month, year = value.split("/")
+    return f"{year}-{month}"
+
+
 # Registry of available transformations
 TRANSFORMATION_REGISTRY: dict[str, Callable[..., Any]] = {
     "boolean_to_yes_no": transform_boolean_to_yes_no,
@@ -207,6 +215,7 @@ TRANSFORMATION_REGISTRY: dict[str, Callable[..., Any]] = {
     "truncate_string": transform_truncate_string,
     "map_values": transform_map_values,
     "join_values": transform_join_values,
+    "month_year_to_iso": transform_month_year_to_iso,
 }
 
 

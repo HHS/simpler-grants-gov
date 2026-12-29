@@ -315,3 +315,14 @@ class TestJoinValues:
     def test_join_values_requires_a_list_of_strings(self, value):
         with pytest.raises(ValueTransformationError, match="list of strings"):
             transform_join_values(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("06/2029", "2029-06"), ("12/2029", "2029-12")])
+def test_month_year_to_iso(value, expected):
+    assert apply_value_transformation(value, {"type": "month_year_to_iso"}) == expected
+
+
+@pytest.mark.parametrize("value", ["00/2029", "13/2029", "2029-06", 2029])
+def test_month_year_to_iso_rejects_invalid_values(value):
+    with pytest.raises(ValueTransformationError, match="MM/YYYY"):
+        apply_value_transformation(value, {"type": "month_year_to_iso"})

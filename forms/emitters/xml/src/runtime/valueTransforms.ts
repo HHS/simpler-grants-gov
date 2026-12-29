@@ -22,6 +22,15 @@ export const VALUE_TRANSFORMS: Record<string, ValueTransform> = {
     throw new Error(`boolean_to_yes_no expects a boolean, got ${value}`);
   },
 
+  /** The month and year from an MM/YYYY answer, written as YYYY-MM. */
+  month_year_to_iso: (value, params) => {
+    takes("month_year_to_iso", params);
+    if (typeof value !== "string" || !/^(0[1-9]|1[0-2])\/[0-9]{4}$/.test(value))
+      throw new Error("month_year_to_iso expects MM/YYYY");
+    const [month, year] = value.split("/");
+    return `${year}-${month}`;
+  },
+
   /** A currency string with exactly two decimal places: `"1"` → `"1.00"`. */
   currency_format: (value, params) => {
     takes("currency_format", params);

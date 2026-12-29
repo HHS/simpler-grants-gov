@@ -18,6 +18,9 @@ enum Transformation {
   /** A currency string with exactly two decimal places: `"1"` → `"1.00"`. */
   currencyFormat: "currency_format",
 
+  /** A month and year entered as MM/YYYY, written as YYYY-MM. */
+  monthYearToIso: "month_year_to_iso",
+
   /** The string in upper, lower or title case: `#{ case_type: "upper" }`. */
   stringCase: "string_case",
 
