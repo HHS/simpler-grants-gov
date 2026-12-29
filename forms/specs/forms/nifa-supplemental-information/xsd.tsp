@@ -47,7 +47,11 @@ model Root {
   additionalApplicantTypes?: string;
 
   @Mapping.from(
-    Path<[F.NIFASupplementalInfo.applicant, F.NIFAApplicant.supplementalTypes]>
+    F.NIFASupplementalInfo.applicant,
+    When<Answered<Path<[
+      F.NIFASupplementalInfo.applicant,
+      F.NIFAApplicant.supplementalTypes
+    ]>>>
   )
   @name("SupplementalApplicantType")
   supplementalApplicantType?: SupplementalApplicantType;
@@ -102,79 +106,125 @@ model ProgramGroup {
 @ns(Namespaces.NIFA_Supplemental_Info_1_3)
 model SupplementalApplicantType {
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.alaskaNativeServing>
+    "Y: Yes",
+    When<Is<
+      "Alaska Native-Serving Institution",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("AlaskaNativeServingInstitution")
   alaskaNativeServingInstitution?: string;
 
   @Mapping.from(
-    Transform<
-      yesNo,
-      F.NIFASupplementalApplicantTypes.cooperativeExtensionService
-    >
+    "Y: Yes",
+    When<Is<
+      "Cooperative Extension Service",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("CooperativeExtensionService")
   cooperativeExtensionService?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.hispanicServing>
+    "Y: Yes",
+    When<Is<
+      "Hispanic-Serving Institution",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("HispanicServingInstitution")
   hispanicServingInstitution?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.historicallyBlack>
+    "Y: Yes",
+    When<Is<
+      "Historically Black College or University (other than 1890)",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("HistoricallyBlackCollegeorUniversity")
   historicallyBlackCollegeorUniversity?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.minorityServing>
+    "Y: Yes",
+    When<Is<
+      "Minority-Serving Institution",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("MinorityServingInstitution")
   minorityServingInstitution?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.nativeHawaiianServing>
+    "Y: Yes",
+    When<Is<
+      "Native Hawaiian-Serving Institution",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("NativeHawaiianServingInstitution")
   nativeHawaiianServingInstitution?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.communityCollege>
+    "Y: Yes",
+    When<Is<
+      "Public Nonprofit Junior or Community College",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("PublicNonprofitJuniororCommunityCollege")
   publicNonprofitJuniororCommunityCollege?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.publicSecondarySchool>
+    "Y: Yes",
+    When<Is<"Public Secondary School", "in", F.NIFAApplicant.supplementalTypes>>
   )
   @name("PublicSecondarySchool")
   publicSecondarySchool?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.schoolOfForestry>
+    "Y: Yes",
+    When<Is<"School of Forestry", "in", F.NIFAApplicant.supplementalTypes>>
   )
   @name("SchoolofForestry")
   schoolofForestry?: string;
 
   @Mapping.from(
-    Transform<
-      yesNo,
-      F.NIFASupplementalApplicantTypes.agriculturalExperimentStation
-    >
+    "Y: Yes",
+    When<Is<
+      "State Agricultural Experiment Station",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("StateAgriculturalExperimentStation")
   stateAgriculturalExperimentStation?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.tribalCollege>
+    "Y: Yes",
+    When<Is<
+      "Tribal College (other than 1994)",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("TribalCollege")
   tribalCollege?: string;
 
   @Mapping.from(
-    Transform<yesNo, F.NIFASupplementalApplicantTypes.veterinarySchool>
+    "Y: Yes",
+    When<Is<
+      "Veterinary School or College",
+      "in",
+      F.NIFAApplicant.supplementalTypes
+    >>
   )
   @name("VeterinarySchoolorCollege")
   veterinarySchoolorCollege?: string;

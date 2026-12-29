@@ -119,7 +119,10 @@ model Root {
 @ns(Namespaces.SupplementaryCoverSheetforNEHStateCouncils)
 model ApplicationInfoGroup {
   @Mapping.from(
-    Path<[F.NEHStateCouncilsCoverSheet.application, F.NEHApplication.type]>
+    Path<[
+      F.NEHStateCouncilsCoverSheet.application,
+      F.NEHApplication.applicationType
+    ]>
   )
   @name("TypeofApplication")
   typeofApplication: string;

@@ -33,7 +33,7 @@ model NEHInstitutionalProfile {
   // The DAT asks two checkboxes, and checks the second whenever the first is checked. One
   // choice states the same thing, and the XML mapping writes both answers from it.
   /** Indicate whether this application is the organization's first to NEH, or to this NEH program. */
-  @UI.label("6. Previous Applications: Indicate whether you have applied for NEH grants in the past.")
+  @UI.label("6. Previous Applications: Indicate whether you have applied for NEH grants in the past")
   @UI.widget(Rendering.Widget.Radio)
   previousApplications?: NEHPreviousApplications;
 }

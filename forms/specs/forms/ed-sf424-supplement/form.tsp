@@ -29,6 +29,6 @@ model EDSF424Supplement {
   identifiers?: EDIdentifiers;
   gepaAssurance: EDGepaAssurance;
   newPotentialGrantee: EDNewPotentialGrantee;
-  compliance: EDCompliance;
+  humanSubjects: EDHumanSubjects;
   babaa?: EDBabaa;
 }

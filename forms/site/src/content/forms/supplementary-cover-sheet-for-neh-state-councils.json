@@ -77,13 +77,13 @@
           "widget": "RadioWidget",
           "help_text": "Select either New or Supplement to identify the application type.",
           "constraints": "enum [\"New\", \"Supplement\"]",
-          "json_path": "application.type",
+          "json_path": "application.application_type",
           "xml_path": "SupplementaryCoverSheetforNEHStateCouncils:ApplicationInfoGroup/SupplementaryCoverSheetforNEHStateCouncils:TypeofApplication"
         },
         {
           "kind": "field",
           "id": "prior-award-number",
-          "label": "If supplement, list current grant number(s).",
+          "label": "If supplement, list current grant number(s)",
           "dat_field": "3-1c",
           "required": "Conditional (when Type of Application is Supplement)",
           "type": "Text input",

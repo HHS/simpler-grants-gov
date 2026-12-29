@@ -12,7 +12,7 @@ const newApplication: NEHStateCouncilsCoverSheet = #{
     },
   },
   applicant: #{ type: NEHStateCouncil.alabamaHumanitiesFoundation },
-  application: #{ type: NEHApplicationType.new },
+  application: #{ applicationType: NEHApplicationType.new },
   classification: #{ disciplines: #[Discipline.historyUSHistory] },
 };
 
@@ -25,7 +25,7 @@ const supplement: NEHStateCouncilsCoverSheet = #{
   },
   applicant: #{ type: NEHStateCouncil.calHumanities },
   application: #{
-    type: NEHApplicationType.supplement,
+    applicationType: NEHApplicationType.supplement,
     priorAwardNumber: "SO-123456-26",
   },
   classification: #{

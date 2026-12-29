@@ -1,19 +1,19 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { nonemptyText } from "./agency-supplements.ts";
-import { REQUIRED_NOTE_HELP } from "./common.ts";
+import { REQUIRED_NOTE_HELP, TRAILING_PERIOD } from "./common.ts";
 
-/** The primary, secondary and tertiary project fields, which the form asks as one list. */
+/** The primary, secondary, and tertiary project fields, asked as one list. */
 const ONE_LIST: Recorded = {
   category: "intentional",
   reason:
-    "The DAT asks a primary, a secondary and a tertiary project field, each enabled once the one before is answered. The form asks one list of one to three fields, and its help says the first field selected is the primary one. The XML mapping writes ProjFieldCode, ProjFieldCode2 and ProjFieldCode3 from it.",
+    "The DAT asks for a primary, secondary, and tertiary project field, and enables each one after the previous one is answered. The form asks for one list of one to three fields, and the help explains that the first one selected is the primary field. The XML mapping writes ProjFieldCode, ProjFieldCode2, and ProjFieldCode3 from that list.",
 };
 
-/** A list whose label the form stores, and whose code the XML mapping writes. */
+/** A list that saves the label and writes the numeric code to the XML. */
 const LABEL_FOR_CODE: Recorded = {
   category: "intentional",
   reason:
-    'The DAT asks the form to "only display text in form; save numeric value to xml data". The form stores the label, and the XML mapping writes the code with $match.',
+    'The DAT says to "only display text in form; save numeric value to xml data." The form saves the label, and the XML mapping converts it to the numeric code.',
 };
 
 const LIST_HELP =
@@ -24,6 +24,11 @@ export const DIFF: FormDiff = {
   xml: "xml-mapping",
   dat: {
     differingLabels: {
+      "3-1c": {
+        plan: "If supplement, list current grant number(s)",
+        source: "If supplement, list current grant number(s).",
+        ...TRAILING_PERIOD,
+      },
       "3-2": { plan: "Project Fields", source: "Primary field", ...ONE_LIST },
       "3-3": {
         plan: "Project Fields",

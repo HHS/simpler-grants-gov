@@ -15,14 +15,14 @@ export const DIFF: FormDiff = {
           "Explain why you think the suggestions are appropriate. If you contacted NIH staff, list their name(s). Entry is limited to 1000 characters.",
         category: "intentional",
         reason:
-          "The form leaves the length limit out of the label: the field states its own limit, and the help text repeats it.",
+          "The form drops the length limit from the label because the field already enforces it and the help text mentions it.",
       },
       "A-6-1": {
         plan: "Individuals who should not review your application and why",
         source: "Entry is limited to 1000 characters",
         category: "intentional",
         reason:
-          "The DAT labels the box with its length limit and puts the question in the heading above it. The form labels the field with the question, so it makes sense on its own in the error list.",
+          "The DAT labels the box with its length limit and puts the question in the heading above it. The form uses the question as the label so it still makes sense in the error list.",
       },
     },
   },

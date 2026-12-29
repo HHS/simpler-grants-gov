@@ -1,14 +1,14 @@
 import type { Pinned, Recorded } from "../harness/model.ts";
 
-/** Records the agency supplements batch (#13340) shares. */
+/** Records shared across the agency supplements batch (#13340). */
 
 const NONEMPTY_TEXT: Recorded = {
   category: "intentional",
   reason:
-    "The XSD accepts an empty string. The form requires at least one character in an answer; an applicant leaves the field blank instead, which leaves the element out of the XML.",
+    "The XSD accepts an empty string, but the form requires at least one character. If the applicant leaves the field blank, the element is left out of the XML.",
 };
 
-/** XSD paths whose `minLength` is 0, where the form requires 1. */
+/** XSD paths with a `minLength` of 0, where the form requires 1. */
 export const nonemptyText = (paths: string[]): Record<string, Pinned> =>
   Object.fromEntries(
     paths.map((path) => [

@@ -40,8 +40,8 @@ model PHSAssignmentRequestLayout {
 
   /** Do not provide names of individuals. Each entry is limited to 40 characters. */
   @UI.label("Identify scientific areas of expertise needed to review your application (optional)")
-  expertise: {
-    expertise: PHSAssignmentRequest.expertise;
+  expertiseAreas: {
+    expertiseAreas: PHSAssignmentRequest.expertiseAreas;
   };
 
   @UI.label("List individuals who should not review your application and why (optional)")

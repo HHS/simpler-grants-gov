@@ -1,18 +1,18 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { numberInSection, REQUIRED_NOTE_HELP } from "./common.ts";
 
-/** The Data Management and Sharing Plan, which depends on the SF-424 (R&R)'s answer. */
+/** The Data Management and Sharing Plan, required unless the SF-424 (R&R) is a pre-application. */
 const DATA_PLAN: Recorded = {
   category: "gap",
   reason:
-    "The plan is optional for a pre-application on the SF-424 (R&R) and required otherwise. The form requires it for every submission until follow-up #13669 reads the SF-424 (R&R)'s submission type.",
+    "The data management plan is optional for SF-424 (R&R) pre-applications and required for everything else. The form requires it for every submission until #13669 lets it check the SF-424 (R&R) submission type.",
 };
 
-/** A code whose length the XSD's pattern sets. */
+/** A code with a fixed length set by the XSD's pattern. */
 const PATTERN_LENGTH: Recorded = {
-  category: "intentional",
+  category: "gap",
   reason:
-    "The XSD limits the code with a pattern that fixes its length, and states no length of its own. The form uses the XSD's pattern alone.",
+    "The DAT and the XSD agree on the code's length, and the form enforces it with the XSD's pattern. The harness can't read a length from a pattern yet.",
 };
 
 export const DIFF: FormDiff = {
@@ -88,7 +88,7 @@ export const DIFF: FormDiff = {
         source: 1,
         category: "upstream",
         reason:
-          "The DAT counts the multi-file control once. The XSD's attachment group holds up to 100 files.",
+          "The DAT counts the multi-file upload as one field, but the XSD's attachment group allows up to 100 files.",
       },
     },
   },

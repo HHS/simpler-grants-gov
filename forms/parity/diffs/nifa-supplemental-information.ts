@@ -1,18 +1,31 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { nonemptyText } from "./agency-supplements.ts";
-import { numberInSection, REQUIRED_NOTE_HELP } from "./common.ts";
+import { numberInSection, REQUIRED_NOTE_HELP, SHARED_HELP } from "./common.ts";
 
-/** The two code lists the XSD types as free text. */
+/** Two code lists that the XSD treats as free text. */
 const CODE_LIST: Recorded = {
   category: "intentional",
   reason:
-    "The XSD types this element as free text up to its length limit. The DAT gives it a list, so the form offers that list, and each value fits the limit.",
+    "The XSD treats this element as free text with a length limit, but the DAT has a fixed list of options. The form uses the DAT's list, and every option fits within the limit.",
+};
+
+/** The supplemental applicant type checkboxes, asked as one checkbox group. */
+const SUPPLEMENTAL_TYPE: Recorded = {
+  category: "intentional",
+  reason:
+    "The DAT asks twelve separate checkboxes. The form asks them as one checkbox group and saves the checked types as a list. The XML mapping writes a Yes element for each checked type.",
 };
 
 export const DIFF: FormDiff = {
   slug: "nifa-supplemental-information",
   xml: "xml-mapping",
   dat: {
+    absentFromPlan: Object.fromEntries(
+      Array.from({ length: 12 }, (_, i) => [
+        `5-${String(i + 2).padStart(2, "0")}`,
+        SUPPLEMENTAL_TYPE,
+      ]),
+    ),
     differingLabels: {
       "7-1": numberInSection("Key Words", "7. Key Words"),
       "8-1": numberInSection(
@@ -62,7 +75,7 @@ export const DIFF: FormDiff = {
           "Enter the most relevant key words which describe the proposed project. This field is required.",
       },
       "8-1": {
-        ...REQUIRED_NOTE_HELP,
+        ...SHARED_HELP,
         plan: "Select Yes or No.",
         source: "This field is required.",
       },
@@ -78,9 +91,9 @@ export const DIFF: FormDiff = {
         plan: "Select one of the following options if the type of applicant is H: Public/State Controlled Institution of Higher Education or X: Other (specify).",
         source:
           "Select one of the following options if the type of applicant is H: Public/State Controlled Institution of Higher or X: Other (specify).",
-        category: "upstream",
+        category: "intentional",
         reason:
-          "The DAT's help leaves “Education” out of type H's name. The form uses the full name, as the type of applicant list writes it.",
+          "The DAT's help shortens type H's name and leaves out “Education.” The form uses the full name from the DAT's type of applicant list.",
       },
     },
   },

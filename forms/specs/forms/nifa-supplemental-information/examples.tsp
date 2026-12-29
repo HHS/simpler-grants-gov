@@ -13,10 +13,10 @@ const landGrant: NIFASupplementalInfo = #{
   applicant: #{
     type: Questions.Organizations.ApplicantType.H,
     additionalType: NIFAAdditionalApplicantType.LandGrant1862,
-    supplementalTypes: #{
-      agriculturalExperimentStation: true,
-      cooperativeExtensionService: true,
-    },
+    supplementalTypes: #[
+      NIFASupplementalApplicantType.agriculturalExperimentStation,
+      NIFASupplementalApplicantType.cooperativeExtensionService
+    ],
     hasAsapId: true,
     asapRecipientId: "1234567",
   },

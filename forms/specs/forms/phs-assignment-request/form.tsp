@@ -49,7 +49,7 @@ model PHSAssignmentRequest {
   /** Enter scientific area of expertise needed to review your application. */
   @UI.label("Scientific Areas of Expertise")
   @maxItems(5)
-  expertise?: ExpertiseArea[];
+  expertiseAreas?: ExpertiseArea[];
 
   /** Entry is limited to 1000 characters. */
   @UI.label("Individuals who should not review your application and why")

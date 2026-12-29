@@ -97,7 +97,7 @@ model EDGepaAssurance {
 
 model EDNewPotentialGrantee {
   // Ask N/A as a third answer to 3a, so 3a is required unless N/A is chosen, as the DAT says.
-  /** Check "Yes" if you meet the definition for new potential grantees specified in the program competition’s NIA. Check "No" if you do not. Check "N/A" if the program competition’s NIA does not include the definition. */
+  /** Check "Yes" if you meet the definition for new potential grantees specified in the program competition’s NIA and included on the attached page entitled "Definitions for U.S. Department of Education Supplemental Information for the SF-424." By checking "Yes" the applicant certifies that it meets the new potential grantee requirements. Check "No" if you do not meet the definition for new potential grantees specified in the program competition’s NIA and included on the attached page entitled "Definitions for U.S. Department of Education Supplemental Information for the SF-424." */
   @UI.label("a. Are you a new potential grantee as defined in the program competition’s NIA?")
   @UI.widget(Rendering.Widget.Radio)
   answer: EDNewPotentialGranteeAnswer;
@@ -106,33 +106,28 @@ model EDNewPotentialGrantee {
 enum EDNewPotentialGranteeAnswer {
   yes: "Yes",
   no: "No",
-  notApplicable: "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”",
+  notApplicable: "N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.” This item is not applicable when the program competition’s NIA does not include the definition.",
 }
 
 // =============================================================================
 // HUMAN SUBJECTS RESEARCH
 // =============================================================================
 
-model EDCompliance {
-  humanSubjects: EDHumanSubjects;
-}
-
 // The keys R&R's human subjects answers use, with ED's narrative attachment.
 model EDHumanSubjects {
-  /** Check "Yes" if research activities involving human subjects are planned at any time during the proposed project period, either at the applicant organization or at any other performance site or collaborating institution. Check "Yes" even if the research is exempt from the regulations for the protection of human subjects. */
+  /** Check "Yes" if research activities involving human subjects are planned at any time during the proposed project period, either at the applicant organization or at any other performance site or collaborating institution. Check "Yes" even if the research is exempt from the regulations for the protection of human subjects. (See I.B. "Exemptions" in attached page entitled "Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance Form.") Check "No" if research activities involving human subjects are not planned at any time during the proposed project period. The remaining parts of this item are then not applicable. */
   @UI.label("a. Are any research activities involving human subjects planned at any time during the proposed Project Period?")
   involved: Questions.Types.YesNo;
 
-  /** Check "Yes" if all the research activities proposed are designated to be exempt from the regulations, and check the exemption numbers that apply. Check "No" if some or all of the planned research activities are covered (not exempt). */
+  /** Check "Yes" if all the research activities proposed are designated to be exempt from the regulations. Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. "Exemptions." In addition, follow the instructions in II.A. "Exempt Research Narrative" in the attached page entitled "Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance." Attach this narrative below. Check "No" if some or all of the planned research activities are covered (not exempt). In addition, follow the instructions in II.B. "Nonexempt Research Narrative" in the attached page entitled "Definitions for U.S. Department of Education Supplemental Information for the SF-424 Application for Federal Assistance." Attach this narrative below. */
   @UI.visible(When<Is<EDHumanSubjects.involved, "eq", true>>)
   @Validation.required(When<Is<EDHumanSubjects.involved, "eq", true>>)
   @UI.label("b. Are ALL the research activities proposed designated to be exempt from the regulations?")
   exempt?: Questions.Types.YesNo;
 
-  // R&R asks the exemption numbers as one list. ED's XSD writes each as its own Y/N
-  // element, and no mapping writes one element per value a list contains, so the form asks
-  // eight checkboxes.
-  /** Check the exemption number(s) corresponding to one or more of the eight exemption categories (Regulation revised in 2018 and became effective in 2019) listed in I.B. "Exemptions." */
+  // R&R asks the exemption numbers as one list. ED's XSD has a Y/N element for each
+  // number, and a mapping can't write one element for each value in a list, so the form
+  // asks eight checkboxes.
   @UI.visible(
     When<And<[
       Is<EDHumanSubjects.involved, "eq", true>,

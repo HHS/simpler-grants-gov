@@ -40,6 +40,13 @@ export const REQUIRED_NOTE_HELP: Recorded = {
     "The form leaves out the DAT's note that the field is required. The form marks required fields, and its error message names any that are missing.",
 };
 
+/** A label without the DAT's trailing period. */
+export const TRAILING_PERIOD: Recorded = {
+  category: "intentional",
+  reason:
+    'The form drops the period at the end of the DAT label. Error messages put the label right before "is required," and the frontend only strips question marks, so the period would show up mid-sentence.',
+};
+
 /** Labels and help text taken from the question bank rather than worded after the DAT. */
 export const BANK_WORDING: Wording = { labels: BANK_LABEL, help: BANK_HELP };
 

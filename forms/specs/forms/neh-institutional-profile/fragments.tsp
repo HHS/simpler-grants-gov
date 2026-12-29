@@ -12,22 +12,22 @@ namespace Forms.NEHInstitutionalProfile;
 
 model NEHProfile {
   /** Select one option for your organization's operating budget. */
-  @UI.label("1. Operating Budget: Indicate the size of the operating budget in the most recently completed fiscal year.")
+  @UI.label("1. Operating Budget: Indicate the size of the operating budget in the most recently completed fiscal year")
   @UI.widget(Rendering.Widget.Radio)
   operatingBudget: NEHOperatingBudget;
 
   /** Select one option for your organization's number of full time staff members. */
-  @UI.label("2. Full-Time Staff: Indicate the number of full-time paid staff members.")
+  @UI.label("2. Full-Time Staff: Indicate the number of full-time paid staff members")
   @UI.widget(Rendering.Widget.Radio)
   fullTimeStaff: NEHStaffCount;
 
   /** Select one option for your organization's number of part time staff members. */
-  @UI.label("3. Part-Time Staff: Indicate the number of part-time paid staff members.")
+  @UI.label("3. Part-Time Staff: Indicate the number of part-time paid staff members")
   @UI.widget(Rendering.Widget.Radio)
   partTimeStaff: NEHStaffCount;
 
   /** Select one option for your organization's number of volunteers. */
-  @UI.label("4. Volunteers: Indicate the number of volunteers.")
+  @UI.label("4. Volunteers: Indicate the number of volunteers")
   @UI.widget(Rendering.Widget.Radio)
   volunteers: NEHStaffCount;
 
@@ -42,22 +42,22 @@ model NEHProfile {
 // =============================================================================
 
 enum NEHOperatingBudget {
-  below250k: "below $250,000",
+  below250k: "Below $250,000",
   from250kTo750k: "$250,000 - $749,999",
   from750kTo2m: "$750,000 - $2,000,000",
-  above2m: "above $2,000,000",
+  above2m: "Above $2,000,000",
 }
 
 enum NEHStaffCount {
-  upTo2: "2 or less",
+  upTo2: "2 or Less",
   from3To10: "3 - 10",
   from11To20: "11 - 20",
-  above20: "above 20",
+  above20: "Above 20",
 }
 
 enum NEHDaysOpen {
   under120: "Less than 119",
-  atLeast120: "120 or more",
+  atLeast120: "120 or More",
 }
 
 enum NEHPreviousApplications {

@@ -60,9 +60,8 @@ model EDSF424SupplementLayout {
   };
 
   @UI.label("4. Human Subjects Research")
-  @UI.field(EDSF424Supplement.compliance)
-  compliance: {
-    @UI.flatten humanSubjects: EDCompliance.humanSubjects;
+  humanSubjects: {
+    @UI.flatten humanSubjects: EDSF424Supplement.humanSubjects;
   };
 
   @UI.label("5. Infrastructure Programs and Build America, Buy America Act Applicability")

@@ -102,16 +102,24 @@ model NEHApplication {
   /** Select either New or Supplement to identify the application type. */
   @UI.label("Type of Application")
   @UI.widget(Rendering.Widget.Radio)
-  type: NEHApplicationType;
+  applicationType: NEHApplicationType;
 
   /** If this application is a supplement, enter the current grant number(s). This field is required if application is a supplement. */
   @UI.visible(
-    When<Is<NEHApplication.type, "eq", NEHApplicationType.supplement>>
+    When<Is<
+      NEHApplication.applicationType,
+      "eq",
+      NEHApplicationType.supplement
+    >>
   )
   @Validation.required(
-    When<Is<NEHApplication.type, "eq", NEHApplicationType.supplement>>
+    When<Is<
+      NEHApplication.applicationType,
+      "eq",
+      NEHApplicationType.supplement
+    >>
   )
-  @UI.label("If supplement, list current grant number(s).")
+  @UI.label("If supplement, list current grant number(s)")
   @minLength(1)
   @maxLength(50)
   priorAwardNumber?: string;

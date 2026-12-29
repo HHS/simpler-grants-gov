@@ -32,7 +32,7 @@ model NEHStateCouncilsLayout {
   @UI.label("3. Application Information")
   @UI.field(NEHStateCouncilsCoverSheet.application)
   application: {
-    type: NEHApplication.type;
+    applicationType: NEHApplication.applicationType;
     priorAwardNumber: NEHApplication.priorAwardNumber;
     @UI.flatten classification: NEHStateCouncilsCoverSheet.classification;
   };

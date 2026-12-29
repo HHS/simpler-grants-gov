@@ -16,7 +16,7 @@
   "description": "NIFA's Agriculture and Food Research Initiative asks each project director for the project type and the grant type, with a sub-type for FASE and Strengthening grants.",
   "notes": [
     "Each choice's help text from the DAT isn't shown: the form's radio groups have one help text per question, not per option.",
-    "The FASE and Strengthening sub-types and the Other description show only after their parent choice is selected, as the DAT grays them out until then. Other's description is required once shown, as the DAT asks. A sub-type left from an earlier choice still passes the XSD, so the XML keeps it.",
+    "The FASE and Strengthening sub-types and the Other description show only after their parent choice is selected, as the DAT grays them out until then. Other's description is required once shown, as the DAT asks. A sub-type left from an earlier choice still passes the XSD, so the XML writes it.",
     "The DAT gives the two sub-type groups and the Other description no label. The form labels them \"FASE Grant Type\", \"Strengthening Grant Type\" and \"Other Grant Type\".",
     "Grant Type's elements are nested under the XSD's `GrantType_Group`, so the form groups them under `grant`."
   ],

@@ -14,6 +14,37 @@ namespace XSD.NEHInstitutionalProfile10;
 
 alias xml = Mappings.Target.grantsGovXml;
 alias F = Forms.NEHInstitutionalProfile;
+alias Budget = Path<[
+  F.NEHInstitutionalProfile.profile,
+  F.NEHProfile.operatingBudget
+]>;
+alias FullTimeStaff = Path<[
+  F.NEHInstitutionalProfile.profile,
+  F.NEHProfile.fullTimeStaff
+]>;
+alias PartTimeStaff = Path<[
+  F.NEHInstitutionalProfile.profile,
+  F.NEHProfile.partTimeStaff
+]>;
+alias Volunteers = Path<[
+  F.NEHInstitutionalProfile.profile,
+  F.NEHProfile.volunteers
+]>;
+alias DaysOpen = Path<[
+  F.NEHInstitutionalProfile.profile,
+  F.NEHProfile.daysOpen
+]>;
+
+// The form shows title-case choices. The XSD's codes are lowercase, and the other choices
+// match their codes.
+const budgetCodes = #{
+  `Below $250,000`: "below $250,000",
+  `Above $2,000,000`: "above $2,000,000",
+};
+
+const staffCodes = #{ `2 or Less`: "2 or less", `Above 20`: "above 20" };
+
+const daysOpenCodes = #{ `120 or More`: "120 or more" };
 
 @nsDeclarations
 enum Namespaces {
@@ -28,33 +59,23 @@ enum Namespaces {
 @ns(Namespaces.NEHInstitutionalProfile)
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/NEHInstitutionalProfile-V1.0.xsd")
 model Root {
-  @Mapping.from(
-    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.operatingBudget]>
-  )
+  @Mapping.from(Lookup<Budget, In = budgetCodes, Else = Budget>)
   @name("OperatingBudget")
   operatingBudget: string;
 
-  @Mapping.from(
-    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.fullTimeStaff]>
-  )
+  @Mapping.from(Lookup<FullTimeStaff, In = staffCodes, Else = FullTimeStaff>)
   @name("FullTimeStaff")
   fullTimeStaff: string;
 
-  @Mapping.from(
-    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.partTimeStaff]>
-  )
+  @Mapping.from(Lookup<PartTimeStaff, In = staffCodes, Else = PartTimeStaff>)
   @name("PartTimeStaff")
   partTimeStaff: string;
 
-  @Mapping.from(
-    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.volunteers]>
-  )
+  @Mapping.from(Lookup<Volunteers, In = staffCodes, Else = Volunteers>)
   @name("Volunteers")
   volunteers: string;
 
-  @Mapping.from(
-    Path<[F.NEHInstitutionalProfile.profile, F.NEHProfile.daysOpen]>
-  )
+  @Mapping.from(Lookup<DaysOpen, In = daysOpenCodes, Else = DaysOpen>)
   @name("DaysOpen")
   daysOpen: string;
 

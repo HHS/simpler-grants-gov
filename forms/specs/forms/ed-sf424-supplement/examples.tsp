@@ -24,12 +24,10 @@ const exemptResearch: EDSF424Supplement = #{
   identifiers: #{ opeId: "00123400" },
   gepaAssurance: #{ assured: true, pageNumbers: "8-9" },
   newPotentialGrantee: #{ answer: EDNewPotentialGranteeAnswer.yes },
-  compliance: #{
-    humanSubjects: #{
-      involved: true,
-      exempt: true,
-      exemptions: #{ exemption1: true, exemption4: true },
-    },
+  humanSubjects: #{
+    involved: true,
+    exempt: true,
+    exemptions: #{ exemption1: true, exemption4: true },
   },
   babaa: #{
     applicability: EDBabaaApplicability.subject,
@@ -43,5 +41,5 @@ const minimal: EDSF424Supplement = #{
   contacts: #{ projectDirector: director },
   gepaAssurance: #{ assured: true, pageNumbers: "5" },
   newPotentialGrantee: #{ answer: EDNewPotentialGranteeAnswer.notApplicable },
-  compliance: #{ humanSubjects: #{ involved: false } },
+  humanSubjects: #{ involved: false },
 };

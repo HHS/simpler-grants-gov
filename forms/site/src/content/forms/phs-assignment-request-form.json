@@ -155,17 +155,17 @@
       "children": [
         {
           "kind": "field",
-          "id": "expertise",
+          "id": "expertise-areas",
           "label": "Scientific Areas of Expertise",
           "required": false,
           "type": "List of short text",
           "widget": "FieldListWidget",
           "help_text": "Enter scientific area of expertise needed to review your application.",
           "constraints": "minLength 1, maxLength 40",
-          "json_path": "expertise[]",
+          "json_path": "expertise_areas[]",
           "max_items": 5,
           "source_bindings": {
-            "at": "expertise",
+            "at": "expertise_areas",
             "dat": [
               {
                 "kind": "slot",

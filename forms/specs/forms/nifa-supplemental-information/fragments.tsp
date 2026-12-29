@@ -79,7 +79,10 @@ model NIFAApplicant {
   additionalType?: NIFAAdditionalApplicantType;
 
   @UI.label("5. Supplemental Applicant Types (Check all that apply)")
-  supplementalTypes?: NIFASupplementalApplicantTypes;
+  @UI.widget(Rendering.Widget.CheckboxGroup)
+  @maxItems(12)
+  @TypeSpec.JsonSchema.extension("uniqueItems", true)
+  supplementalTypes?: NIFASupplementalApplicantType[];
 
   /** If the legal applicant has an ASAP ID select yes. If it does not select no. */
   @UI.label("Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards?")
@@ -94,74 +97,28 @@ model NIFAApplicant {
   asapRecipientId?: string;
 }
 
-// Each designation is written as a Yes/No element of its own.
-model NIFASupplementalApplicantTypes {
-  /** Check to select. */
-  @UI.label("Alaska Native-Serving Institution")
-  @UI.widget(Rendering.Widget.Checkbox)
-  alaskaNativeServing?: boolean;
-
-  /** Check to select. */
-  @UI.label("Cooperative Extension Service")
-  @UI.widget(Rendering.Widget.Checkbox)
-  cooperativeExtensionService?: boolean;
-
-  /** Check to select. */
-  @UI.label("Hispanic-Serving Institution")
-  @UI.widget(Rendering.Widget.Checkbox)
-  hispanicServing?: boolean;
-
-  /** Check to select. */
-  @UI.label("Historically Black College or University (other than 1890)")
-  @UI.widget(Rendering.Widget.Checkbox)
-  historicallyBlack?: boolean;
-
-  /** Check to select. */
-  @UI.label("Minority-Serving Institution")
-  @UI.widget(Rendering.Widget.Checkbox)
-  minorityServing?: boolean;
-
-  /** Check to select. */
-  @UI.label("Native Hawaiian-Serving Institution")
-  @UI.widget(Rendering.Widget.Checkbox)
-  nativeHawaiianServing?: boolean;
-
-  /** Check to select. */
-  @UI.label("Public Nonprofit Junior or Community College")
-  @UI.widget(Rendering.Widget.Checkbox)
-  communityCollege?: boolean;
-
-  /** Check to select. */
-  @UI.label("Public Secondary School")
-  @UI.widget(Rendering.Widget.Checkbox)
-  publicSecondarySchool?: boolean;
-
-  /** Check to select. */
-  @UI.label("School of Forestry")
-  @UI.widget(Rendering.Widget.Checkbox)
-  schoolOfForestry?: boolean;
-
-  /** Check to select. */
-  @UI.label("State Agricultural Experiment Station")
-  @UI.widget(Rendering.Widget.Checkbox)
-  agriculturalExperimentStation?: boolean;
-
-  /** Check to select. */
-  @UI.label("Tribal College (other than 1994)")
-  @UI.widget(Rendering.Widget.Checkbox)
-  tribalCollege?: boolean;
-
-  /** Check to select. */
-  @UI.label("Veterinary School or College")
-  @UI.widget(Rendering.Widget.Checkbox)
-  veterinarySchool?: boolean;
+// The XSD writes each designation as a Yes/No element of its own.
+enum NIFASupplementalApplicantType {
+  alaskaNativeServing: "Alaska Native-Serving Institution",
+  cooperativeExtensionService: "Cooperative Extension Service",
+  hispanicServing: "Hispanic-Serving Institution",
+  historicallyBlack: "Historically Black College or University (other than 1890)",
+  minorityServing: "Minority-Serving Institution",
+  nativeHawaiianServing: "Native Hawaiian-Serving Institution",
+  communityCollege: "Public Nonprofit Junior or Community College",
+  publicSecondarySchool: "Public Secondary School",
+  schoolOfForestry: "School of Forestry",
+  agriculturalExperimentStation: "State Agricultural Experiment Station",
+  tribalCollege: "Tribal College (other than 1994)",
+  veterinarySchool: "Veterinary School or College",
 }
 
 // =============================================================================
 // ANSWER TYPES
 // =============================================================================
 
-// The DAT offers only the land-grant choices and Other when the type of applicant is H.
+// The DAT limits type H to the land-grant choices and Other. The form can't narrow a
+// dropdown's options from another answer yet, so it offers every choice for H and X.
 enum NIFAAdditionalApplicantType {
   USDAAgency: "USDA Agency",
   OtherFederalAgency: "Other Federal Agency",

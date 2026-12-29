@@ -12,7 +12,7 @@ namespace Forms.AFRIProjectType;
 
 // The DAT grays out each follow-up until its parent choice is selected, so the form shows
 // it only then. A follow-up left from an earlier choice still passes the XSD, so the XML
-// keeps it.
+// writes it.
 model AFRIGrant {
   @UI.label("Grant Type")
   @UI.widget(Rendering.Widget.Radio)

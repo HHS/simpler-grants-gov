@@ -7,7 +7,7 @@ const everySuggestion: PHSAssignmentRequest = #{
   awardingComponents: #["NCI", "NIGMS", "NHLBI"],
   studySections: #["AIRT", "BP10", "CAMP"],
   rationale: "The project studies antibiotic resistance in tumor-associated bacteria. Dr. Jane Smith (NCI) advised the NCI assignment.",
-  expertise: #[
+  expertiseAreas: #[
     "Microbiology",
     "Cancer biology",
     "Antimicrobial resistance",

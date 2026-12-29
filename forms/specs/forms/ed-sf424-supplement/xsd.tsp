@@ -79,7 +79,7 @@ model Root {
         F.EDNewPotentialGrantee.answer
       ]>,
       In = #{
-        `N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.”`: "Y: Yes",
+        `N/A. This item is not applicable because the program competition’s notice inviting applications (NIA) does not include a definition “New Potential Grantee.” This item is not applicable when the program competition’s NIA does not include the definition.`: "Y: Yes",
       }
     >,
     When<Is<
@@ -115,34 +115,16 @@ model Root {
   isNewGrantee?: string;
 
   @Mapping.from(
-    Transform<
-      yesNo,
-      Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
-        Human.involved
-      ]>
-    >
+    Transform<yesNo, Path<[F.EDSF424Supplement.humanSubjects, Human.involved]>>
   )
   @name("IsHumanResearch")
   isHumanResearch: string;
 
   // DAT 4-4: blank unless 4a is Yes.
   @Mapping.from(
-    Transform<
-      yesNo,
-      Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
-        Human.exempt
-      ]>
-    >,
+    Transform<yesNo, Path<[F.EDSF424Supplement.humanSubjects, Human.exempt]>>,
     When<Is<
-      Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
-        Human.involved
-      ]>,
+      Path<[F.EDSF424Supplement.humanSubjects, Human.involved]>,
       "eq",
       true
     >>
@@ -154,8 +136,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption1
       ]>
@@ -168,8 +149,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption2
       ]>
@@ -182,8 +162,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption3
       ]>
@@ -196,8 +175,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption4
       ]>
@@ -210,8 +188,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption5
       ]>
@@ -224,8 +201,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption6
       ]>
@@ -238,8 +214,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption7
       ]>
@@ -252,8 +227,7 @@ model Root {
     Transform<
       yesNo,
       Path<[
-        F.EDSF424Supplement.compliance,
-        F.EDCompliance.humanSubjects,
+        F.EDSF424Supplement.humanSubjects,
         F.EDHumanSubjects.exemptions,
         F.EDExemptions.exemption8
       ]>
@@ -263,22 +237,12 @@ model Root {
   exemptionNumber8?: string;
 
   @Mapping.from(
-    Path<[
-      F.EDSF424Supplement.compliance,
-      F.EDCompliance.humanSubjects,
-      Human.assuranceNumber
-    ]>
+    Path<[F.EDSF424Supplement.humanSubjects, Human.assuranceNumber]>
   )
   @name("AssuranceNumber")
   assuranceNumber?: string;
 
-  @Mapping.from(
-    Path<[
-      F.EDSF424Supplement.compliance,
-      F.EDCompliance.humanSubjects,
-      Human.narrative
-    ]>
-  )
+  @Mapping.from(Path<[F.EDSF424Supplement.humanSubjects, Human.narrative]>)
   @name("Attachment")
   attachment?: XSD.Att.AttachedFileDataType;
 

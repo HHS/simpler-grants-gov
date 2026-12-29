@@ -54,23 +54,23 @@ model Root {
   @name("RationaleSuggestions")
   rationaleSuggestions?: string;
 
-  @Mapping.from(Item<F.expertise, 0>)
+  @Mapping.from(Item<F.expertiseAreas, 0>)
   @name("Expertise1")
   expertise1?: string;
 
-  @Mapping.from(Item<F.expertise, 1>)
+  @Mapping.from(Item<F.expertiseAreas, 1>)
   @name("Expertise2")
   expertise2?: string;
 
-  @Mapping.from(Item<F.expertise, 2>)
+  @Mapping.from(Item<F.expertiseAreas, 2>)
   @name("Expertise3")
   expertise3?: string;
 
-  @Mapping.from(Item<F.expertise, 3>)
+  @Mapping.from(Item<F.expertiseAreas, 3>)
   @name("Expertise4")
   expertise4?: string;
 
-  @Mapping.from(Item<F.expertise, 4>)
+  @Mapping.from(Item<F.expertiseAreas, 4>)
   @name("Expertise5")
   expertise5?: string;
 
