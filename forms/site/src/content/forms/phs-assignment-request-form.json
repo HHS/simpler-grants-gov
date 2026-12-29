@@ -242,6 +242,11 @@
           "xml_path": "PHS_AssignmentRequestForm_4_0:NotReview"
         }
       ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
     }
   ]
 }

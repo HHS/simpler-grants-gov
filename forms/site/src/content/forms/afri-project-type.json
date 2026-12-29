@@ -97,6 +97,11 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
     }
   ]
 }

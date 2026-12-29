@@ -377,6 +377,11 @@
           "constraints": "format uuid"
         }
       ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
     }
   ]
 }

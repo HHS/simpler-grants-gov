@@ -56,4 +56,10 @@ model NIFASupplementalInfoLayout {
   conflictOfInterest: {
     conflictOfInterestList: NIFASupplementalInfo.conflictOfInterestList;
   };
+
+  /**
+   * Public reporting for collection of information is estimated to average 120 minutes, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information, unless it displays a current valid OMB control number. Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden to NIFA, OGFM, 2312 East Bannister Road, Mail Stop 10,000, Kansas City, MO 64131, Attention Policy Section. Do not return the completed form to this address. National Institute of Food and Agriculture US Department of Agriculture OMB No. 0524-0039 Form Approved For Use Through 12/31/2028
+   */
+  @UI.label("Burden Statement")
+  burdenStatement: {};
 }

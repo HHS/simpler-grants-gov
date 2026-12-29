@@ -104,6 +104,11 @@
           "also_writes": ["NEHInstitutionalProfile:NewToProgram"]
         }
       ]
+    },
+    {
+      "kind": "section",
+      "label": "Burden Statement",
+      "children": []
     }
   ]
 }
