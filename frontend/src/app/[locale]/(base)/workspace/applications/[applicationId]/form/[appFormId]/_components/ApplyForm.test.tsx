@@ -965,3 +965,93 @@ describe("ApplyForm", () => {
     });
   });
 });
+
+it("keeps a nested warning on the right entry after deleting a row, a period and another row", async () => {
+  const user = userEvent.setup();
+  const row = {
+    type: "object",
+    properties: { rate: { title: "Rate", type: "string" } },
+  } as const;
+  const period = {
+    type: "object",
+    properties: { costs: { type: "array", title: "Cost", items: row } },
+  } as const;
+  const schema = {
+    type: "object",
+    properties: { periods: { type: "array", title: "Period", items: period } },
+  } as const;
+  const layout = {
+    type: "VerticalLayout",
+    elements: [
+      {
+        type: "Control",
+        scope: "#/properties/periods",
+        label: "Period",
+        options: {
+          detail: {
+            type: "VerticalLayout",
+            elements: [
+              {
+                type: "Control",
+                scope: "#/properties/costs",
+                label: "Cost",
+                options: {
+                  detail: {
+                    type: "VerticalLayout",
+                    elements: [{ type: "Control", scope: "#/properties/rate" }],
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    ],
+  };
+  render(
+    <ApplyForm
+      applicationId="test"
+      formId="test"
+      formSchema={schema}
+      uiSchema={[]}
+      jsonFormsUiSchema={layout}
+      savedFormData={{
+        periods: [
+          { costs: [{ rate: "1" }] },
+          { costs: [{ rate: "2" }, { rate: "bad" }] },
+        ],
+      }}
+      validationWarnings={[
+        {
+          field: "$.periods[1].costs[1].rate",
+          htmlField: "periods[1]--costs[1]--rate",
+          message: "Invalid rate",
+          formatted: "Invalid rate",
+          value: "bad",
+          type: "pattern",
+          definition: "/properties/rate",
+        },
+      ]}
+      attachments={[]}
+      applicationStatus="in_progress"
+    />,
+  );
+  mockHandleFormAction.mockResolvedValue({
+    applicationId: "test",
+    formId: "test",
+    saved: true,
+    error: false,
+    formData: new FormData(),
+  });
+  await user.click(screen.getByTestId("apply-form-save"));
+  await screen.findByTestId("alert");
+  const remove = async (label: RegExp) =>
+    user.click(screen.getAllByRole("button", { name: label })[0]);
+  const link = () => screen.getByRole("link", { name: /Invalid rate/i });
+  expect(link()).toHaveAttribute("href", "#periods[1]--costs[1]--rate");
+  await remove(/Cost 1$/i);
+  await remove(/Period 1$/i);
+  await remove(/Cost 1$/i);
+  expect(link()).toHaveAttribute("href", "#periods[0]--costs[0]--rate");
+  expect(screen.getByTestId("periods[0]--costs[0]--rate")).toHaveValue("bad");
+});
