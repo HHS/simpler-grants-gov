@@ -1,0 +1,205 @@
+{
+  "application_type": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.application_type"
+      }
+    }
+  },
+  "introduction_to_application": {
+    "gg_validation": {
+      "rule": "attachment",
+      "when": {
+        "$is": {
+          "left": {
+            "$get": "application_type"
+          },
+          "operator": "in",
+          "right": [
+            "Resubmission",
+            "Revision"
+          ]
+        }
+      }
+    }
+  },
+  "goals": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "training_activities": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "research_project_aims": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "research_project_strategy": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "progress_report_publication_list": {
+    "gg_validation": {
+      "rule": "attachment",
+      "when": {
+        "$is": {
+          "left": {
+            "$get": "application_type"
+          },
+          "operator": "in",
+          "right": [
+            "Renewal",
+            "Resubmission"
+          ]
+        }
+      }
+    }
+  },
+  "responsible_conduct_of_research": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "sponsors_commitment": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "letters_of_support": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "candidates_contribution": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "vertebrate_animals_used": {
+    "gg_pre_population": {
+      "rule": "prefill",
+      "expression": {
+        "$get": "common.animals_used"
+      }
+    }
+  },
+  "vertebrate_animals": {
+    "gg_validation": {
+      "rule": "attachment",
+      "when": {
+        "$is": {
+          "left": {
+            "$get": "vertebrate_animals_used"
+          },
+          "operator": "eq",
+          "right": true
+        }
+      }
+    }
+  },
+  "select_agent_research": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "resource_sharing_plans": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "other_plans": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "key_biological_and_or_chemical_resources": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "concurrent_support_description": {
+    "gg_validation": {
+      "rule": "attachment",
+      "when": {
+        "$is": {
+          "left": {
+            "$get": "concurrent_support"
+          },
+          "operator": "eq",
+          "right": true
+        }
+      }
+    }
+  },
+  "tuition": {
+    "total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "tuition.year1"
+            },
+            {
+              "$get": "tuition.year2"
+            },
+            {
+              "$get": "tuition.year3"
+            },
+            {
+              "$get": "tuition.year4"
+            },
+            {
+              "$get": "tuition.year5"
+            },
+            {
+              "$get": "tuition.year6"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "childcare": {
+    "total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "childcare.year1"
+            },
+            {
+              "$get": "childcare.year2"
+            },
+            {
+              "$get": "childcare.year3"
+            },
+            {
+              "$get": "childcare.year4"
+            },
+            {
+              "$get": "childcare.year5"
+            },
+            {
+              "$get": "childcare.year6"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "appendix": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  }
+}

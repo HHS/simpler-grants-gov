@@ -61,6 +61,7 @@ from src.form_schema.forms import (
     PHS398CoverPageSupplementGenerated_v5_0,
     PHS398ResearchPlan_v5_0,
     PHSCareerDevelopmentGenerated_v6_0,
+    PHSFellowshipGenerated_v8_0,
     PHSResearchTrainingGenerated_v5_0,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
@@ -119,6 +120,11 @@ PHS_PREFILL_OPPORTUNITIES: list[tuple[str, Form, uuid.UUID]] = [
         "E2E-PHS398CPSG",
         PHS398CoverPageSupplementGenerated_v5_0,
         uuid.UUID("db630bfc-db58-4678-9cd5-1c8a023250be"),
+    ),
+    (
+        "E2E-PHSFSG",
+        PHSFellowshipGenerated_v8_0,
+        uuid.UUID("1524e3f0-78a7-4d75-9733-bfebfec4debc"),
     ),
 ]
 

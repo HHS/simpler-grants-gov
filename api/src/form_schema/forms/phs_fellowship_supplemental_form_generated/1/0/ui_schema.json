@@ -1,0 +1,994 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/application_type",
+          "label": "Application type from SF-424 (R&R)",
+          "options": {
+            "readonly": true
+          }
+        }
+      ],
+      "label": "Answers from other forms"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/introduction_to_application",
+          "label": "1. Introduction to Application (for Resubmission applications)",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/application_type",
+              "schema": {
+                "enum": [
+                  "Resubmission",
+                  "Revision"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "label": "Introduction"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/goals",
+          "label": "2. Goals, Preparedness, and Potential",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "Candidate"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/training_activities",
+          "label": "3. Training Activities and Timeline",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/research_project_aims",
+          "label": "4. Research Training Project Specific Aims",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/research_project_strategy",
+          "label": "5. Research Training Project Strategy",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/progress_report_publication_list",
+          "label": "6. Progress Report Publication List (for Renewal applications)",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/application_type",
+              "schema": {
+                "enum": [
+                  "Renewal",
+                  "Resubmission"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/responsible_conduct_of_research",
+          "label": "7. Training in the Responsible Conduct of Research",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "Research Training Plan"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/sponsors_commitment",
+          "label": "8. Sponsor(s) Commitment",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/letters_of_support",
+          "label": "9. Letters of Support from Collaborators, Contributors, and Consultants",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/candidates_contribution",
+          "label": "10. Description of Candidate's Contribution to Program Goals",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "Commitment to Candidate, Mentoring, and Training Environment"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/vertebrate_animals_used",
+              "label": "Are Vertebrate Animals Used?",
+              "options": {
+                "widget": "Radio",
+                "readonly": true
+              }
+            }
+          ],
+          "label": "Vertebrate Animals",
+          "options": {
+            "description": "The following item is taken from the Research & Related Other Project Information form and repeated here for your reference. Any change to this item must be made on the Research & Related Other Project Information form."
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/are_animals_euthanized",
+          "label": "11. Are vertebrate animals euthanized?",
+          "options": {
+            "widget": "Radio"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/vertebrate_animals_used",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/avma_consistent",
+              "label": "Is method consistent with American Veterinary Medical Association (AVMA) guidelines?",
+              "options": {
+                "widget": "Radio"
+              },
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "type": "AND",
+                  "conditions": [
+                    {
+                      "scope": "#/properties/vertebrate_animals_used",
+                      "schema": {
+                        "const": true
+                      }
+                    },
+                    {
+                      "scope": "#/properties/are_animals_euthanized",
+                      "schema": {
+                        "const": true
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/euthanasia_method_description",
+              "label": "If \"No\" to AVMA guidelines, describe method and provide scientific justification",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "type": "AND",
+                  "conditions": [
+                    {
+                      "type": "AND",
+                      "conditions": [
+                        {
+                          "scope": "#/properties/vertebrate_animals_used",
+                          "schema": {
+                            "const": true
+                          }
+                        },
+                        {
+                          "scope": "#/properties/are_animals_euthanized",
+                          "schema": {
+                            "const": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "scope": "#/properties/avma_consistent",
+                      "schema": {
+                        "const": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "label": "If \"Yes\" to euthanasia"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/vertebrate_animals",
+          "label": "12. Vertebrate Animals",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/vertebrate_animals_used",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "Other Research Training Plan Section"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/select_agent_research",
+          "label": "13. Select Agent Research",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/resource_sharing_plans",
+          "label": "14. Resource Sharing Plan",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/other_plans",
+          "label": "15. Other Plan(s)",
+          "options": {
+            "widget": "Attachment"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/key_biological_and_or_chemical_resources",
+          "label": "16. Authentication of Key Biological and/or Chemical Resources",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "Other Research Training Plan Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/human_stem_cells",
+              "label": "Does the proposed project involve human embryonic stem cells?",
+              "options": {
+                "widget": "Radio"
+              }
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/registry_number_unavailable",
+                  "label": "Specific stem cell line cannot be referenced at this time. One from the registry will be used.",
+                  "options": {
+                    "widget": "Checkbox"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "type": "AND",
+                      "conditions": [
+                        {
+                          "type": "OR",
+                          "conditions": [
+                            {
+                              "scope": "#/properties/registry_number_unavailable",
+                              "schema": {
+                                "const": true
+                              }
+                            },
+                            {
+                              "scope": "#/properties/registry_numbers",
+                              "schema": {
+                                "not": {
+                                  "type": "array",
+                                  "minItems": 1
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "scope": "#/properties/human_stem_cells",
+                          "schema": {
+                            "const": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/registry_numbers",
+                  "label": "Registry numbers",
+                  "options": {
+                    "widget": "FieldList"
+                  },
+                  "rule": {
+                    "effect": "ENABLE",
+                    "condition": {
+                      "type": "AND",
+                      "conditions": [
+                        {
+                          "type": "OR",
+                          "conditions": [
+                            {
+                              "type": "AND",
+                              "conditions": [
+                                {
+                                  "scope": "#/properties/human_stem_cells",
+                                  "schema": {
+                                    "const": true
+                                  }
+                                },
+                                {
+                                  "scope": "#/properties/registry_number_unavailable",
+                                  "schema": {
+                                    "not": {
+                                      "const": true
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "scope": "#/properties/registry_numbers",
+                              "schema": {
+                                "type": "array",
+                                "minItems": 1
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "scope": "#/properties/human_stem_cells",
+                          "schema": {
+                            "const": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "label": "Stem cell registry",
+              "options": {
+                "description": "If the project involves human embryonic stem cells, enter the numbers from the [NIH Human Embryonic Stem Cell Registry](https://grants.nih.gov/stem_cells/registry/current.htm) or indicate that the numbers are unavailable."
+              },
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/human_stem_cells",
+                  "schema": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          ],
+          "label": "17. Human Embryonic Stem Cells"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/alternate_phone_number",
+          "label": "18. Alternate Phone Number"
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/degree_type",
+              "label": "Degree",
+              "options": {
+                "widget": "Select"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/other_degree_type_text",
+              "label": "If \"other\", indicate degree type",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/degree_type",
+                  "schema": {
+                    "enum": [
+                      "MOTH: Other Masters Degree",
+                      "DOTH: Other Doctorate",
+                      "DDOT: Other Doctor of Medical Dentistry",
+                      "MDOT: Other Doctor of Medicine",
+                      "VDOT: Other Doctor of Veterinary Medicine",
+                      "OTH: Other"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/degree_date",
+              "label": "Expected Completion Date (MM/YYYY)",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/degree_type",
+                  "schema": {
+                    "type": [
+                      "null",
+                      "boolean",
+                      "object",
+                      "array",
+                      "number",
+                      "string"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "label": "19. Degree Sought During Proposed Award"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/field_of_training",
+          "label": "20. Field of Training for Current Proposal",
+          "options": {
+            "widget": "Select"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/has_nrsa_support",
+          "label": "21. Current or Prior Kirschstein-NRSA Support? If yes, identify current and prior Kirschstein-NRSA support below",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/prior_support_records",
+          "label": "Current or prior support",
+          "options": {
+            "detail": {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/level",
+                  "label": "Level",
+                  "options": {
+                    "widget": "Select"
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/support_type",
+                  "label": "Type",
+                  "options": {
+                    "widget": "Select"
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/start_date",
+                  "label": "Start Date (if known)"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/end_date",
+                  "label": "End Date (if known)"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/grant_number",
+                  "label": "Grant Number (if known)"
+                }
+              ]
+            },
+            "widget": "FieldList"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/has_nrsa_support",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/concurrent_support",
+          "label": "22. Applications for Concurrent Support",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/concurrent_support_description",
+          "label": "If yes, describe in an attached file",
+          "options": {
+            "widget": "Attachment"
+          },
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/concurrent_support",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/is_us_citizen_or_national",
+              "label": "U.S. Citizen or Non-Citizen National?",
+              "options": {
+                "widget": "Radio"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/non_us_citizenship_status",
+              "label": "Non-U.S.Citizen",
+              "options": {
+                "widget": "Radio"
+              },
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/is_us_citizen_or_national",
+                  "schema": {
+                    "const": false
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/permanent_resident_by_award",
+              "label": "If you are a non-U.S. citizen with a temporary visa applying for an award that requires permanent residency status, and expect to be granted a permanent resident visa by the start date of the award, check here",
+              "options": {
+                "widget": "Checkbox"
+              },
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "type": "AND",
+                  "conditions": [
+                    {
+                      "scope": "#/properties/is_us_citizen_or_national",
+                      "schema": {
+                        "const": false
+                      }
+                    },
+                    {
+                      "scope": "#/properties/non_us_citizenship_status",
+                      "schema": {
+                        "const": "With a Temporary U.S. Visa"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "label": "23. Citizenship"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/change_of_institution",
+          "label": "24. Change of Sponsoring Institution",
+          "options": {
+            "widget": "Checkbox"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/former_institution",
+          "label": "Name of Former Institution",
+          "rule": {
+            "effect": "ENABLE",
+            "condition": {
+              "scope": "#/properties/change_of_institution",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "Additional Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/requested",
+              "label": "25. Tuition and Fees",
+              "options": {
+                "widget": "Radio"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/year1",
+              "label": "Tuition and fees, year 1",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/tuition/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/year2",
+              "label": "Tuition and fees, year 2",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/tuition/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/year3",
+              "label": "Tuition and fees, year 3",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/tuition/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/year4",
+              "label": "Tuition and fees, year 4",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/tuition/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/year5",
+              "label": "Tuition and fees, year 5",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/tuition/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/year6",
+              "label": "Tuition and fees, year 6 (when applicable)",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/tuition/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/tuition/properties/total",
+              "label": "Tuition and fees, total funds requested",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/requested",
+              "label": "26. Childcare Costs",
+              "options": {
+                "widget": "Radio"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/year1",
+              "label": "Childcare costs, year 1",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/childcare/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/year2",
+              "label": "Childcare costs, year 2",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/childcare/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/year3",
+              "label": "Childcare costs, year 3",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/childcare/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/year4",
+              "label": "Childcare costs, year 4",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/childcare/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/year5",
+              "label": "Childcare costs, year 5",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/childcare/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/year6",
+              "label": "Childcare costs, year 6 (when applicable)",
+              "rule": {
+                "effect": "ENABLE",
+                "condition": {
+                  "scope": "#/properties/childcare/properties/requested",
+                  "schema": {
+                    "const": "Funds Requested"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/childcare/properties/total",
+              "label": "Childcare costs, total funds requested",
+              "options": {
+                "readonly": true
+              }
+            }
+          ],
+          "label": "All Fellowship Applicants"
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/institutional_base_salary/properties/amount",
+                  "label": "Amount"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/institutional_base_salary/properties/academic_period",
+                  "label": "Academic Period",
+                  "options": {
+                    "widget": "Select"
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/institutional_base_salary/properties/number_of_months",
+                  "label": "Number of Months"
+                }
+              ],
+              "label": "27. Present Institutional Base Salary"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/federal_stipend_requested/properties/amount",
+                      "label": "Amount"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/federal_stipend_requested/properties/number_of_months",
+                      "label": "Number of Months"
+                    }
+                  ],
+                  "label": "a. Federal Stipend Requested"
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/supplementation_from_other_sources/properties/amount",
+                      "label": "Amount"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/supplementation_from_other_sources/properties/number_of_months",
+                      "label": "Number of Months"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/supplementation_from_other_sources/properties/type",
+                      "label": "Type (e.g., sabbatical leave, salary)"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/supplementation_from_other_sources/properties/source",
+                      "label": "Source"
+                    }
+                  ],
+                  "label": "b. Supplementation from Other Sources"
+                }
+              ],
+              "label": "28. Stipends/Salary During First Year of Proposed Fellowship"
+            }
+          ],
+          "label": "Senior Fellowship Applicants Only"
+        }
+      ],
+      "label": "Budget"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/appendix",
+          "label": "29. Appendix",
+          "options": {
+            "widget": "AttachmentArray"
+          }
+        }
+      ],
+      "label": "Appendix"
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "Public reporting burden for this collection of information is estimated to average 12.5 hours per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB control number. Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to: NIH, Project Clearance Branch, 6705 Rockledge Drive, MSC 7974, Bethesda, MD 20892-7974, ATTN: PRA (0925-0001). Do not return the completed form to this address."
+      }
+    }
+  ]
+}

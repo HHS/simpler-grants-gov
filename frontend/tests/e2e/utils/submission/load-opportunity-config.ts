@@ -67,6 +67,8 @@ import {
 } from "tests/e2e/apply/fixtures/phs-398-cover-page-supplement-field-definitions";
 import { PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-career-development-data";
 import { PHS_CAREER_DEVELOPMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-career-development-field-definitions";
+import { PHS_FELLOWSHIP_FORMS } from "tests/e2e/apply/fixtures/phs-fellowship-supplemental-form-data";
+import { PHS_FELLOWSHIP_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-fellowship-supplemental-form-field-definitions";
 import { PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-plan-form-data";
 import { PHS_RESEARCH_PLAN_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-research-plan-form-field-definitions";
 import { PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-training-data";
@@ -206,6 +208,7 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA,
   PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA,
   PHS_RESEARCH_TRAINING_GENERATED_OPPORTUNITY_DATA,
+  ...PHS_FELLOWSHIP_FORMS,
   PROJECT_ABSTRACT_SUMMARY_GENERATED_OPPORTUNITY_DATA,
   EPA_KEY_CONTACTS_OPPORTUNITY_DATA,
   EPA_KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
@@ -284,6 +287,7 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   phsResearchPlanGenerated: PHS_RESEARCH_PLAN_FORM_CONFIG,
   phsCareerDevelopmentGenerated: PHS_CAREER_DEVELOPMENT_FORM_CONFIG,
   phsResearchTrainingGenerated: PHS_RESEARCH_TRAINING_FORM_CONFIG,
+  phsFellowshipGenerated: PHS_FELLOWSHIP_FORM_CONFIG,
   epaKeyContacts: EPA_KEY_CONTACTS_FORM_CONFIG,
   epaKeyContactsGenerated: EPA_KEY_CONTACTS_FORM_CONFIG,
   rrKeyPersonGenerated: RR_KEY_PERSON_FORM_CONFIG,
