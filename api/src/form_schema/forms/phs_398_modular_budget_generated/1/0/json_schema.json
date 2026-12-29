@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "periods": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/BudgetPeriod"
+          }
+        ],
+        "properties": {
+          "direct_total": {
+            "readOnly": true
+          },
+          "indirect_total": {
+            "readOnly": true
+          },
+          "total": {
+            "readOnly": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 5,
+      "title": "Budget Period"
+    },
+    "totals": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CumulativeTotals"
+        }
+      ],
+      "title": "1. Total Costs, Entire Project Period",
+      "properties": {
+        "direct_costs_less_consortium_fand_a": {
+          "readOnly": true
+        },
+        "consortium_fand_a": {
+          "readOnly": true
+        },
+        "direct": {
+          "readOnly": true
+        },
+        "indirect": {
+          "readOnly": true
+        },
+        "total": {
+          "readOnly": true
+        }
+      }
+    },
+    "justifications": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Justifications"
+        }
+      ],
+      "title": "2. Budget Justifications"
+    }
+  },
+  "required": [
+    "periods"
+  ],
+  "examples": [
+    {
+      "periods": [
+        {
+          "start_date": "2027-07-01",
+          "end_date": "2028-06-30",
+          "direct_costs_less_consortium_fand_a": "250000.00",
+          "consortium_fand_a": "5000.00",
+          "indirect_costs": [
+            {
+              "type": "Modified Total Direct Costs",
+              "rate": "50.00",
+              "base": "150000.00",
+              "funds_requested": "75000.00"
+            },
+            {
+              "type": "Off-site",
+              "rate": "25.00",
+              "base": "50000.00",
+              "funds_requested": "12500.00"
+            }
+          ],
+          "cognizant_agency": "Example Agency, Sam Lee, 202-555-0141",
+          "agreement_date": "2026-05-01"
+        },
+        {
+          "start_date": "2028-07-01",
+          "end_date": "2029-06-30",
+          "direct_costs_less_consortium_fand_a": "100000.00",
+          "indirect_costs": [
+            {
+              "type": "Salary & Wages",
+              "rate": "30.00",
+              "base": "60000.00",
+              "funds_requested": "18000.00"
+            }
+          ]
+        }
+      ],
+      "justifications": {
+        "personnel": "00000000-0000-4000-8000-000000004031",
+        "consortium": "00000000-0000-4000-8000-000000004032",
+        "additional_narrative": "00000000-0000-4000-8000-000000004033"
+      }
+    },
+    {
+      "periods": [
+        {
+          "direct_costs_less_consortium_fand_a": "25000.00"
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "ModularAmount": {
+      "type": "string",
+      "enum": [
+        "0.00",
+        "25000.00",
+        "50000.00",
+        "75000.00",
+        "100000.00",
+        "125000.00",
+        "150000.00",
+        "175000.00",
+        "200000.00",
+        "225000.00",
+        "250000.00"
+      ]
+    },
+    "IndirectCost": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.indirect-cost-type"
+            }
+          ],
+          "description": "Enter the type of base; e.g., Salary & Wages, Modified Total Direct Costs, Other (explain).  Also indicate if Off-site.  If more than one rate/base is involved, use separate lines for each.   If you do not have a current indirect (F&A) rate(s) approved by a Federal agency, indicate \"None--will negotiate\" and include information for a proposed rate.  Use the budget justification if additional space is needed."
+        },
+        "rate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.indirect-rate"
+            }
+          ],
+          "description": "Enter the most recent Indirect (F&A) rate(s) established with a cognizant Federal office, or in the case of for-profit organizations, the rate(s) established with the appropriate agency. If you have a cognizant/ oversight agency and are selected for an award, you must submit your indirect rate proposal to that office for approval.  If you do not have a cognizant/oversight agency, contact the awarding agency."
+        },
+        "base": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter the base amount for the indirect (F&A) type.",
+          "title": "Indirect (F&A) Base ($)"
+        },
+        "funds_requested": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter funds requested for the indirect (F&A) type.",
+          "title": "Funds Requested ($)"
+        }
+      },
+      "required": [
+        "type",
+        "funds_requested"
+      ]
+    },
+    "BudgetPeriod": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Enter your requested start date for the budget period.",
+          "title": "Start Date"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Enter your requested end date for the budget period.",
+          "title": "End Date"
+        },
+        "direct_costs_less_consortium_fand_a": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ModularAmount"
+            }
+          ],
+          "default": "0.00",
+          "description": "Enter the amount of direct costs, less any consortium indirect (F&A) costs for this budget period. This figure must be in $25,000 increments and may not exceed $250,000. This field is required.",
+          "title": "Direct Cost less Consortium Indirect (F&A)"
+        },
+        "consortium_fand_a": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-amount"
+            }
+          ],
+          "description": "Enter actual consortium indirect (F&A) costs for this budget period.\n\nIf this project does not involve a consortium costs, leave blank.",
+          "title": "Consortium Indirect (F&A)"
+        },
+        "direct_total": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Total direct costs for this budget period (auto-calculated).",
+          "title": "Total Direct Costs",
+          "readOnly": true
+        },
+        "indirect_costs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IndirectCost"
+          },
+          "maxItems": 4,
+          "title": "Indirect Cost"
+        },
+        "cognizant_agency": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Enter the agency name, Point of Contact (POC) name, and POC phone number for the cognizant Federal agency.  If no cognizant agency is known, enter \"None\".",
+          "title": "Cognizant Agency (Agency Name, POC Name and Phone Number)"
+        },
+        "agreement_date": {
+          "type": "string",
+          "format": "date",
+          "description": "If you have a negotiated rate agreement, enter the agreement date.",
+          "title": "Indirect (F&A) Rate Agreement Date"
+        },
+        "indirect_total": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Total indirect (F&A) costs for this budget period  (auto-calculated).",
+          "title": "Total Indirect (F&A) Costs",
+          "readOnly": true
+        },
+        "total": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Total direct and indirect (F&A) costs requested for this budget period (auto-calculated).",
+          "title": "Funds Requested ($)",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "direct_costs_less_consortium_fand_a"
+      ]
+    },
+    "CumulativeTotals": {
+      "type": "object",
+      "properties": {
+        "direct_costs_less_consortium_fand_a": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Auto-calculated.",
+          "title": "Section A, Total Direct Cost less Consortium Indirect (F&A) for Entire Project Period $",
+          "readOnly": true
+        },
+        "consortium_fand_a": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Auto-calculated.",
+          "title": "Section A, Total Consortium Indirect (F&A) for Entire Project Period $",
+          "readOnly": true
+        },
+        "direct": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Auto-calculated.",
+          "title": "Section A, Total Direct Costs for Entire Project Period $",
+          "readOnly": true
+        },
+        "indirect": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Auto-calculated.",
+          "title": "Section B, Total Indirect (F&A) Costs for Entire Project Period $",
+          "readOnly": true
+        },
+        "total": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.budget-total-amount"
+            }
+          ],
+          "description": "Auto-calculated.",
+          "title": "Section C, Total Direct and Indirect (F&A) Costs (A+B) for Entire Project Period $",
+          "readOnly": true
+        }
+      }
+    },
+    "Justifications": {
+      "type": "object",
+      "properties": {
+        "personnel": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "title": "Personnel Justification"
+        },
+        "consortium": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "title": "Consortium Justification"
+        },
+        "additional_narrative": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance.",
+          "title": "Additional Narrative Justification"
+        }
+      }
+    },
+    "types.indirect-cost-type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "Enter the type of indirect cost.",
+      "title": "Indirect (F&A) Type"
+    },
+    "types.indirect-rate": {
+      "type": "string",
+      "pattern": "^[0-9]{1,3}([.][0-9]{1,2})?$",
+      "title": "Indirect (F&A) Rate (%)"
+    },
+    "types.budget-amount": {
+      "type": "string",
+      "maxLength": 15,
+      "pattern": "^\\d{1,12}([.]\\d{2})?$",
+      "description": "Enter the amount in dollars, with cents if any.",
+      "title": "Amount"
+    },
+    "types.budget-total-amount": {
+      "type": "string",
+      "maxLength": 16,
+      "pattern": "^\\d{1,13}([.]\\d{2})?$",
+      "description": "Enter the total in dollars, with cents if any.",
+      "title": "Total"
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    }
+  }
+}

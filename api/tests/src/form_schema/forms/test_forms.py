@@ -3,6 +3,7 @@ from datetime import datetime
 import pytest
 
 from src.form_schema.forms import (
+    PHS398ModularBudgetGenerated_v1_2,
     PHS398ResearchPlan_v5_0,
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
@@ -216,6 +217,11 @@ EXPECTED_FORM_DATA = {
         "form_name": "NSF Suggested Reviewers",
         "omb_number": "3145-0058",
         "expiration_date": "11/30/2026",
+    },
+    403: {
+        "form_name": "PHS 398 Modular Budget",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
     },
     797: {
         "form_name": "PHS 398 Research Plan",
@@ -647,6 +653,7 @@ def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
 @pytest.mark.parametrize(
     ("form", "legacy_id"),
     [
+        (PHS398ModularBudgetGenerated_v1_2, 403),
         (PHS398ResearchPlan_v5_0, 797),
         (PHSCareerDevelopmentGenerated_v6_0, 799),
         (PHSResearchTrainingGenerated_v5_0, 798),

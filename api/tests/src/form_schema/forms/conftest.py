@@ -27,6 +27,7 @@ from src.form_schema.forms import (
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHS398ModularBudgetGenerated_v1_2,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
     ProjectAbstractSummary_v2_0,
@@ -411,3 +412,8 @@ def sbir_sttr_information_generated_v3_0():
 @pytest.fixture(scope="session")
 def nasa_other_project_information_generated_v1_0():
     return setup_resolved_form(NasaOtherProjectInformationGenerated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def phs_398_modular_budget_generated_v1_2():
+    return setup_resolved_form(PHS398ModularBudgetGenerated_v1_2)

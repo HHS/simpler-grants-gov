@@ -58,6 +58,7 @@ from src.form_schema.forms import (
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHS398ModularBudgetGenerated_v1_2,
     PHS398ResearchPlan_v5_0,
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
@@ -732,6 +733,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "ED Abstract Form",
                 EDAbstractGenerated_v1_1.form_id,
                 "ea981400-e64a-4d17-a337-5b26b15f43cd",
+            ),
+            (
+                "E2E-PHS398MBG",
+                "PHS 398 Modular Budget (Generated)",
+                PHS398ModularBudgetGenerated_v1_2.form_id,
+                "b6815c9b-d40d-5d74-b3bc-3eaf006587dc",
             ),
             (
                 "E2E-PHSRP",
