@@ -12,6 +12,10 @@ import "./examples.tsp";
 using SimplerForms;
 namespace Forms.Phs398TrainingBudget;
 
+@Sgg.sync(#{
+  instructions: "7f5756f5-dce0-49bc-b6dc-b04402bf2ef9",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "phs-398-training-budget",
   formName: "PHS 398 Training Budget",

@@ -1,0 +1,425 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/PHS398_TrainingBudget_2_0-V2.0",
+    "budget": "http://apply.grants.gov/forms/PHS398_TrainingBudget_2_0-V2.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS398_TrainingBudget_2_0-V2.0.xsd",
+  "root": {
+    "PHS398_TrainingBudget_2_0": {
+      "@budget:FormVersion": {
+        "$const": "2.0"
+      },
+      "SAMUEI": {
+        "$when": {
+          "condition": {
+            "field": "budget_type",
+            "operator": "equals",
+            "value": "Subaward/Consortium"
+          },
+          "then": {
+            "$field": "organization.subaward_uei"
+          },
+          "else": {
+            "$field": "organization.uei"
+          }
+        }
+      },
+      "BudgetType": {
+        "$field": "budget_type"
+      },
+      "OrganizationName": {
+        "$when": {
+          "condition": {
+            "any": [
+              {
+                "field": "budget_type",
+                "operator": "equals",
+                "value": "Project"
+              },
+              {
+                "field": "budget_type",
+                "operator": "equals",
+                "value": "Subaward/Consortium"
+              }
+            ]
+          },
+          "then": {
+            "$when": {
+              "condition": {
+                "field": "budget_type",
+                "operator": "equals",
+                "value": "Project"
+              },
+              "then": {
+                "$when": {
+                  "condition": {
+                    "all": [
+                      {
+                        "field": "organization.cover_name",
+                        "operator": "exists"
+                      },
+                      {
+                        "not": {
+                          "field": "organization.cover_name",
+                          "operator": "in",
+                          "value": [
+                            null,
+                            "",
+                            []
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "then": {
+                    "$field": "organization.cover_name"
+                  },
+                  "else": {
+                    "$field": "organization.name"
+                  }
+                }
+              },
+              "else": {
+                "$field": "organization.subaward_name"
+              }
+            }
+          }
+        }
+      },
+      "BudgetYear": {
+        "$each": {
+          "items": {
+            "$field": "periods"
+          },
+          "map": {
+            "PeriodStartDate": {
+              "$field": "start_date"
+            },
+            "PeriodEndDate": {
+              "$field": "end_date"
+            },
+            "UndergraduateNumFullTime": {
+              "$field": "undergraduate.full_time"
+            },
+            "UndergraduateNumShortTerm": {
+              "$field": "undergraduate.short_term"
+            },
+            "UndergraduateStipendsRequested": {
+              "$field": "undergraduate.stipends"
+            },
+            "UndergraduateTuitionAndFeesRequested": {
+              "$field": "undergraduate.tuition_and_fees"
+            },
+            "UndergraduateNumFirstYearSophomoreStipends": {
+              "$field": "undergraduate.first_year_sophomore"
+            },
+            "UndergraduateNumJuniorSeniorStipends": {
+              "$field": "undergraduate.junior_senior"
+            },
+            "PredocSingleDegreeNumFullTime": {
+              "$field": "predoc_single_degree.full_time"
+            },
+            "PredocSingleDegreeNumShortTerm": {
+              "$field": "predoc_single_degree.short_term"
+            },
+            "PredocSingleDegreeStipendsRequested": {
+              "$field": "predoc_single_degree.stipends"
+            },
+            "PredocSingleDegreeTuitionAndFeesRequested": {
+              "$field": "predoc_single_degree.tuition_and_fees"
+            },
+            "PredocDualDegreeNumFullTime": {
+              "$field": "predoc_dual_degree.full_time"
+            },
+            "PredocDualDegreeNumShortTerm": {
+              "$field": "predoc_dual_degree.short_term"
+            },
+            "PredocDualDegreeStipendsRequested": {
+              "$field": "predoc_dual_degree.stipends"
+            },
+            "PredocDualDegreeTuitionAndFeesRequested": {
+              "$field": "predoc_dual_degree.tuition_and_fees"
+            },
+            "PredocTotalNumFullTime": {
+              "$field": "predoc_total.full_time"
+            },
+            "PredocTotalNumShortTerm": {
+              "$field": "predoc_total.short_term"
+            },
+            "PredocTotalStipendsRequested": {
+              "$field": "predoc_total.stipends"
+            },
+            "PredocTotalTuitionAndFeesRequested": {
+              "$field": "predoc_total.tuition_and_fees"
+            },
+            "PostdocNumNonDegreeFullTime": {
+              "$field": "postdoc_non_degree.full_time"
+            },
+            "PostdocNumNonDegreeShortTerm": {
+              "$field": "postdoc_non_degree.short_term"
+            },
+            "PostdocNumNonDegreeStipendLevel0": {
+              "$field": "postdoc_non_degree.stipend_level0"
+            },
+            "PostdocNumNonDegreeStipendLevel1": {
+              "$field": "postdoc_non_degree.stipend_level1"
+            },
+            "PostdocNumNonDegreeStipendLevel2": {
+              "$field": "postdoc_non_degree.stipend_level2"
+            },
+            "PostdocNumNonDegreeStipendLevel3": {
+              "$field": "postdoc_non_degree.stipend_level3"
+            },
+            "PostdocNumNonDegreeStipendLevel4": {
+              "$field": "postdoc_non_degree.stipend_level4"
+            },
+            "PostdocNumNonDegreeStipendLevel5": {
+              "$field": "postdoc_non_degree.stipend_level5"
+            },
+            "PostdocNumNonDegreeStipendLevel6": {
+              "$field": "postdoc_non_degree.stipend_level6"
+            },
+            "PostdocNumNonDegreeStipendLevel7": {
+              "$field": "postdoc_non_degree.stipend_level7"
+            },
+            "PostdocNonDegreeStipendsRequested": {
+              "$field": "postdoc_non_degree.stipends"
+            },
+            "PostdocNonDegreeTuitionAndFeesRequested": {
+              "$field": "postdoc_non_degree.tuition_and_fees"
+            },
+            "PostdocNumDegreeFullTime": {
+              "$field": "postdoc_degree.full_time"
+            },
+            "PostdocNumDegreeShortTerm": {
+              "$field": "postdoc_degree.short_term"
+            },
+            "PostdocNumDegreeStipendLevel0": {
+              "$field": "postdoc_degree.stipend_level0"
+            },
+            "PostdocNumDegreeStipendLevel1": {
+              "$field": "postdoc_degree.stipend_level1"
+            },
+            "PostdocNumDegreeStipendLevel2": {
+              "$field": "postdoc_degree.stipend_level2"
+            },
+            "PostdocNumDegreeStipendLevel3": {
+              "$field": "postdoc_degree.stipend_level3"
+            },
+            "PostdocNumDegreeStipendLevel4": {
+              "$field": "postdoc_degree.stipend_level4"
+            },
+            "PostdocNumDegreeStipendLevel5": {
+              "$field": "postdoc_degree.stipend_level5"
+            },
+            "PostdocNumDegreeStipendLevel6": {
+              "$field": "postdoc_degree.stipend_level6"
+            },
+            "PostdocNumDegreeStipendLevel7": {
+              "$field": "postdoc_degree.stipend_level7"
+            },
+            "PostdocDegreeStipendsRequested": {
+              "$field": "postdoc_degree.stipends"
+            },
+            "PostdocDegreeTuitionAndFeesRequested": {
+              "$field": "postdoc_degree.tuition_and_fees"
+            },
+            "PostdocTotalFullTime": {
+              "$field": "postdoc_total.full_time"
+            },
+            "PostdocTotalShortTerm": {
+              "$field": "postdoc_total.short_term"
+            },
+            "PostdocTotalStipendLevel0": {
+              "$field": "postdoc_total.stipend_level0"
+            },
+            "PostdocTotalStipendLevel1": {
+              "$field": "postdoc_total.stipend_level1"
+            },
+            "PostdocTotalStipendLevel2": {
+              "$field": "postdoc_total.stipend_level2"
+            },
+            "PostdocTotalStipendLevel3": {
+              "$field": "postdoc_total.stipend_level3"
+            },
+            "PostdocTotalStipendLevel4": {
+              "$field": "postdoc_total.stipend_level4"
+            },
+            "PostdocTotalStipendLevel5": {
+              "$field": "postdoc_total.stipend_level5"
+            },
+            "PostdocTotalStipendLevel6": {
+              "$field": "postdoc_total.stipend_level6"
+            },
+            "PostdocTotalStipendLevel7": {
+              "$field": "postdoc_total.stipend_level7"
+            },
+            "PostdocTotalStipendsRequested": {
+              "$field": "postdoc_total.stipends"
+            },
+            "PostdocTotalTuitionAndFeesRequested": {
+              "$field": "postdoc_total.tuition_and_fees"
+            },
+            "OtherNumFullTime": {
+              "$field": "other.full_time"
+            },
+            "OtherNumShortTerm": {
+              "$field": "other.short_term"
+            },
+            "OtherStipendsRequested": {
+              "$field": "other.stipends"
+            },
+            "OtherTuitionAndFeesRequested": {
+              "$field": "other.tuition_and_fees"
+            },
+            "TotalStipendsRequested": {
+              "$field": "stipends"
+            },
+            "TotalTuitionAndFeesRequested": {
+              "$field": "tuition_and_fees"
+            },
+            "TotalStipendsAndTuitionFeesRequested": {
+              "$field": "stipends_and_tuition"
+            },
+            "TraineeTravelRequested": {
+              "$field": "other_direct_costs.trainee_travel"
+            },
+            "TrainingRelatedExpensesRequested": {
+              "$field": "other_direct_costs.training_related_expenses"
+            },
+            "ResearchDirectCostsRequested": {
+              "$field": "other_direct_costs.research_direct_costs"
+            },
+            "ConsortiumTrainingCostsRequested": {
+              "$field": "other_direct_costs.consortium_training_costs"
+            },
+            "TotalOtherDirectCostsRequested": {
+              "$field": "other_direct_costs.total"
+            },
+            "TotalDirectCostsRequested": {
+              "$field": "direct_total"
+            },
+            "IndirectCostType1": {
+              "$field": "indirect_cost1.type"
+            },
+            "IndirectCostBase1": {
+              "$field": "indirect_cost1.base"
+            },
+            "IndirectCostRate1": {
+              "$field": "indirect_cost1.rate"
+            },
+            "IndirectCostFundsRequested1": {
+              "$field": "indirect_cost1.funds_requested"
+            },
+            "IndirectCostType2": {
+              "$field": "indirect_cost2.type"
+            },
+            "IndirectCostBase2": {
+              "$field": "indirect_cost2.base"
+            },
+            "IndirectCostRate2": {
+              "$field": "indirect_cost2.rate"
+            },
+            "IndirectCostFundsRequested2": {
+              "$field": "indirect_cost2.funds_requested"
+            },
+            "TotalIndirectCostsRequested": {
+              "$field": "indirect_total"
+            },
+            "TotalDirectAndIndirectCostsRequested": {
+              "$field": "total"
+            }
+          }
+        }
+      },
+      "BudgetJustification": {
+        "$attachment": "justification"
+      },
+      "CumulativeUndergraduateStipendsRequested": {
+        "$field": "totals.undergraduate.stipends"
+      },
+      "CumulativeUndergraduateTuitionAndFeesRequested": {
+        "$field": "totals.undergraduate.tuition_and_fees"
+      },
+      "CumulativePredocSingleDegreeStipendsRequested": {
+        "$field": "totals.predoc_single_degree.stipends"
+      },
+      "CumulativePredocSingleDegreeTuitionAndFeesRequested": {
+        "$field": "totals.predoc_single_degree.tuition_and_fees"
+      },
+      "CumulativePredocDualDegreeStipendsRequested": {
+        "$field": "totals.predoc_dual_degree.stipends"
+      },
+      "CumulativePredocDualDegreeTuitionAndFeesRequested": {
+        "$field": "totals.predoc_dual_degree.tuition_and_fees"
+      },
+      "CumulativePredocTotalStipendsRequested": {
+        "$field": "totals.predoc_total.stipends"
+      },
+      "CumulativePredocTotalTuitionAndFeesRequested": {
+        "$field": "totals.predoc_total.tuition_and_fees"
+      },
+      "CumulativePostdocNonDegreeStipendsRequested": {
+        "$field": "totals.postdoc_non_degree.stipends"
+      },
+      "CumulativePostdocNonDegreeTuitionAndFeesRequested": {
+        "$field": "totals.postdoc_non_degree.tuition_and_fees"
+      },
+      "CumulativePostdocDegreeStipendsRequested": {
+        "$field": "totals.postdoc_degree.stipends"
+      },
+      "CumulativePostdocDegreeTuitionAndFeesRequested": {
+        "$field": "totals.postdoc_degree.tuition_and_fees"
+      },
+      "CumulativePostdocTotalStipendsRequested": {
+        "$field": "totals.postdoc_total.stipends"
+      },
+      "CumulativePostdocTotalTuitionAndFeesRequested": {
+        "$field": "totals.postdoc_total.tuition_and_fees"
+      },
+      "CumulativeOtherStipendsRequested": {
+        "$field": "totals.other.stipends"
+      },
+      "CumulativeOtherTuitionAndFeesRequested": {
+        "$field": "totals.other.tuition_and_fees"
+      },
+      "CumulativeTotalStipendsRequested": {
+        "$field": "totals.stipends"
+      },
+      "CumulativeTuitionAndFeesRequested": {
+        "$field": "totals.tuition_and_fees"
+      },
+      "CumulativeTotalStipendsAndTuitionFeesRequested": {
+        "$field": "totals.stipends_and_tuition"
+      },
+      "CumulativeTraineeTravelRequested": {
+        "$field": "totals.other_direct_costs.trainee_travel"
+      },
+      "CumulativeTrainingRelatedExpensesRequested": {
+        "$field": "totals.other_direct_costs.training_related_expenses"
+      },
+      "CumulativeResearchDirectCostsRequested": {
+        "$field": "totals.other_direct_costs.research_direct_costs"
+      },
+      "CumulativeConsortiumTrainingCostsRequested": {
+        "$field": "totals.other_direct_costs.consortium_training_costs"
+      },
+      "CumulativeTotalOtherDirectCostsRequested": {
+        "$field": "totals.other_direct_costs.total"
+      },
+      "CumulativeTotalDirectCostsRequested": {
+        "$field": "totals.direct"
+      },
+      "CumulativeTotalIndirectCostsRequested": {
+        "$field": "totals.indirect"
+      },
+      "CumulativeTotalDirectAndIndirectCostsRequested": {
+        "$field": "totals.total"
+      }
+    }
+  }
+}

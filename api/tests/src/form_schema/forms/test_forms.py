@@ -5,6 +5,7 @@ import pytest
 from src.form_schema.forms import (
     PHS398ModularBudgetGenerated_v1_2,
     PHS398ResearchPlan_v5_0,
+    PHS398TrainingBudgetGenerated_v2_0,
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
 )
@@ -220,6 +221,11 @@ EXPECTED_FORM_DATA = {
     },
     403: {
         "form_name": "PHS 398 Modular Budget",
+        "omb_number": "0925-0001",
+        "expiration_date": "12/31/2027",
+    },
+    740: {
+        "form_name": "PHS 398 Training Budget",
         "omb_number": "0925-0001",
         "expiration_date": "12/31/2027",
     },
@@ -654,6 +660,7 @@ def test_nsf_suggested_reviewers_v1_1(nsf_suggested_reviewers_v1_1):
     ("form", "legacy_id"),
     [
         (PHS398ModularBudgetGenerated_v1_2, 403),
+        (PHS398TrainingBudgetGenerated_v2_0, 740),
         (PHS398ResearchPlan_v5_0, 797),
         (PHSCareerDevelopmentGenerated_v6_0, 799),
         (PHSResearchTrainingGenerated_v5_0, 798),

@@ -712,6 +712,13 @@ def _build_custom_test_competitions(forms: dict[str, Form]) -> None:
             "34d01e56-e2c5-577b-9472-101ebcec8587",
         ),
         (
+            "PHS398_TrainingBudget_2_0_Generated",
+            "E2E-PHS398TBG",
+            "PHS 398 Training Budget (Generated)",
+            "385b1772-e82c-553a-a393-6d84a0d6a841",
+            "9315d32a-537f-5b77-98a9-9b409d2aab11",
+        ),
+        (
             "PHS398_ResearchPlan_5_0_Generated",
             "E2E-PHSRP",
             "PHS 398 Research Plan",

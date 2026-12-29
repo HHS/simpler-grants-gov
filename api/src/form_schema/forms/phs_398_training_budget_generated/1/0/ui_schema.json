@@ -1,0 +1,1025 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/organization/properties/uei",
+          "label": "UEI",
+          "options": {
+            "readonly": true
+          },
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/budget_type",
+              "schema": {
+                "not": {
+                  "const": "Subaward/Consortium"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/budget_type",
+          "label": "Budget Type",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/organization/properties/subaward_uei",
+          "label": "Subaward UEI",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/budget_type",
+              "schema": {
+                "const": "Subaward/Consortium"
+              }
+            }
+          }
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/organization/properties/cover_name",
+              "label": "Organization Name from Cover",
+              "options": {
+                "readonly": true
+              }
+            }
+          ],
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/budget_type",
+                  "schema": {
+                    "const": "Project"
+                  }
+                },
+                {
+                  "scope": "#/properties/organization/properties/cover_name",
+                  "schema": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "const": ""
+                        },
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        }
+                      ]
+                    }
+                  },
+                  "failWhenUndefined": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/organization/properties/name",
+          "label": "Organization Name",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "type": "AND",
+              "conditions": [
+                {
+                  "scope": "#/properties/budget_type",
+                  "schema": {
+                    "const": "Project"
+                  }
+                },
+                {
+                  "scope": "#/properties/organization/properties/cover_name",
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "not": {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "object",
+                            "array",
+                            "number",
+                            "string"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/organization/properties/subaward_name",
+          "label": "Subaward Organization Name",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/budget_type",
+              "schema": {
+                "const": "Subaward/Consortium"
+              }
+            }
+          }
+        }
+      ],
+      "label": "PHS 398 Training Budget"
+    },
+    {
+      "type": "Group",
+      "label": "Budget Period",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/periods",
+          "label": "Budget Period",
+          "options": {
+            "detail": {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/start_date",
+                  "label": "Start Date"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/end_date",
+                  "label": "End Date"
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/undergraduate/properties/full_time",
+                          "label": "Full Time"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/undergraduate/properties/short_term",
+                          "label": "Short Term"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/undergraduate/properties/stipends",
+                          "label": "Stipends Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/undergraduate/properties/tuition_and_fees",
+                          "label": "Tuition/Fees Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/undergraduate/properties/first_year_sophomore",
+                          "label": "First-Year/Soph."
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/undergraduate/properties/junior_senior",
+                          "label": "Junior/Senior"
+                        }
+                      ],
+                      "label": "Undergraduate"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_single_degree/properties/full_time",
+                          "label": "Full Time"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_single_degree/properties/short_term",
+                          "label": "Short Term"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_single_degree/properties/stipends",
+                          "label": "Stipends Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_single_degree/properties/tuition_and_fees",
+                          "label": "Tuition/Fees Requested ($)"
+                        }
+                      ],
+                      "label": "Predoctoral: Single Degree"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_dual_degree/properties/full_time",
+                          "label": "Full Time"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_dual_degree/properties/short_term",
+                          "label": "Short Term"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_dual_degree/properties/stipends",
+                          "label": "Stipends Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_dual_degree/properties/tuition_and_fees",
+                          "label": "Tuition/Fees Requested ($)"
+                        }
+                      ],
+                      "label": "Dual Degree"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_total/properties/full_time",
+                          "label": "Full Time",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_total/properties/short_term",
+                          "label": "Short Term",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_total/properties/stipends",
+                          "label": "Total Predoctoral Stipends Requested ($)",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/predoc_total/properties/tuition_and_fees",
+                          "label": "Total Predoctoral Tuition/Fees Requested ($)",
+                          "options": {
+                            "readonly": true
+                          }
+                        }
+                      ],
+                      "label": "Total Predoctoral"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/full_time",
+                          "label": "Full Time"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/short_term",
+                          "label": "Short Term"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level0",
+                          "label": "Stipend Level 0"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level1",
+                          "label": "Stipend Level 1"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level2",
+                          "label": "Stipend Level 2"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level3",
+                          "label": "Stipend Level 3"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level4",
+                          "label": "Stipend Level 4"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level5",
+                          "label": "Stipend Level 5"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level6",
+                          "label": "Stipend Level 6"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipend_level7",
+                          "label": "Stipend Level 7"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/stipends",
+                          "label": "Stipends Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_non_degree/properties/tuition_and_fees",
+                          "label": "Tuition/Fees Requested ($)"
+                        }
+                      ],
+                      "label": "Postdoctoral: Non-degree Seeking"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/full_time",
+                          "label": "Full Time"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/short_term",
+                          "label": "Short Term"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level0",
+                          "label": "Stipend Level 0"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level1",
+                          "label": "Stipend Level 1"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level2",
+                          "label": "Stipend Level 2"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level3",
+                          "label": "Stipend Level 3"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level4",
+                          "label": "Stipend Level 4"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level5",
+                          "label": "Stipend Level 5"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level6",
+                          "label": "Stipend Level 6"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipend_level7",
+                          "label": "Stipend Level 7"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/stipends",
+                          "label": "Stipends Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_degree/properties/tuition_and_fees",
+                          "label": "Tuition/Fees Requested ($)"
+                        }
+                      ],
+                      "label": "Degree Seeking"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/full_time",
+                          "label": "Full Time",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/short_term",
+                          "label": "Short Term",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level0",
+                          "label": "Stipend Level 0",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level1",
+                          "label": "Stipend Level 1",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level2",
+                          "label": "Stipend Level 2",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level3",
+                          "label": "Stipend Level 3",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level4",
+                          "label": "Stipend Level 4",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level5",
+                          "label": "Stipend Level 5",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level6",
+                          "label": "Stipend Level 6",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipend_level7",
+                          "label": "Stipend Level 7",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/stipends",
+                          "label": "Total Postdoctoral Stipends Requested ($)",
+                          "options": {
+                            "readonly": true
+                          }
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/postdoc_total/properties/tuition_and_fees",
+                          "label": "Total Postdoctoral Tuition/Fees Requested ($)",
+                          "options": {
+                            "readonly": true
+                          }
+                        }
+                      ],
+                      "label": "Total Postdoctoral"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/other/properties/full_time",
+                          "label": "Full Time"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/other/properties/short_term",
+                          "label": "Short Term"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/other/properties/stipends",
+                          "label": "Stipends Requested ($)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/other/properties/tuition_and_fees",
+                          "label": "Tuition/Fees Requested ($)"
+                        }
+                      ],
+                      "label": "Other"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/stipends",
+                      "label": "Total Stipends Requested ($)",
+                      "options": {
+                        "readonly": true
+                      }
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/tuition_and_fees",
+                      "label": "Total Tuition and Fees Requested ($)",
+                      "options": {
+                        "readonly": true
+                      }
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/stipends_and_tuition",
+                      "label": "Total Stipends + Tuition/Fees Requested",
+                      "options": {
+                        "readonly": true
+                      }
+                    }
+                  ],
+                  "label": "A. Stipends, Tuition/Fees"
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/other_direct_costs/properties/trainee_travel",
+                      "label": "Trainee Travel"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/other_direct_costs/properties/training_related_expenses",
+                      "label": "Training Related Expenses"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/other_direct_costs/properties/research_direct_costs",
+                      "label": "Total Direct Costs from R&R Budget Form (if applicable)"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/other_direct_costs/properties/consortium_training_costs",
+                      "label": "Consortium Training Costs (if applicable)"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/other_direct_costs/properties/total",
+                      "label": "Total Other Direct Costs Requested",
+                      "options": {
+                        "readonly": true
+                      }
+                    }
+                  ],
+                  "label": "B. Other Direct Costs"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/direct_total",
+                  "label": "C. Total Direct Costs Requested (A + B)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost1/properties/type",
+                          "label": "Indirect (F&A) Type"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost1/properties/rate",
+                          "label": "Indirect (F&A) Rate (%)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost1/properties/base",
+                          "label": "Indirect (F&A) Base"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost1/properties/funds_requested",
+                          "label": "Funds Requested ($)"
+                        }
+                      ],
+                      "label": "Indirect (F&A) Cost 1"
+                    },
+                    {
+                      "type": "Group",
+                      "elements": [
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost2/properties/type",
+                          "label": "Indirect (F&A) Type"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost2/properties/rate",
+                          "label": "Indirect (F&A) Rate (%)"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost2/properties/base",
+                          "label": "Indirect (F&A) Base"
+                        },
+                        {
+                          "type": "Control",
+                          "scope": "#/properties/indirect_cost2/properties/funds_requested",
+                          "label": "Funds Requested ($)"
+                        }
+                      ],
+                      "label": "Indirect (F&A) Cost 2"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/indirect_total",
+                      "label": "Total Indirect (F&A) Costs Requested",
+                      "options": {
+                        "readonly": true
+                      }
+                    }
+                  ],
+                  "label": "D. Indirect (F&A) Costs"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/total",
+                  "label": "E. Total Direct and Indirect (F&A) Costs Requested (C + D)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/justification",
+          "label": "F. Budget Justification",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "F. Budget Justification"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/undergraduate/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/undergraduate/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Undergraduate"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/predoc_single_degree/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/predoc_single_degree/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Predoctoral: Single Degree"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/predoc_dual_degree/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/predoc_dual_degree/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Dual Degree"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/predoc_total/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/predoc_total/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Total Predoctoral"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/postdoc_non_degree/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/postdoc_non_degree/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Postdoctoral: Non-degree Seeking"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/postdoc_degree/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/postdoc_degree/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Degree Seeking"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/postdoc_total/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/postdoc_total/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Total Postdoctoral"
+            },
+            {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/other/properties/stipends",
+                  "label": "Stipends Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/totals/properties/other/properties/tuition_and_fees",
+                  "label": "Tuition/Fees Requested ($)",
+                  "options": {
+                    "readonly": true
+                  }
+                }
+              ],
+              "label": "Other"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/stipends",
+              "label": "Total Stipends Requested ($)",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/tuition_and_fees",
+              "label": "Total Tuition and Fees Requested ($)",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/stipends_and_tuition",
+              "label": "Total Stipends + Tuition/Fees Requested",
+              "options": {
+                "readonly": true
+              }
+            }
+          ],
+          "label": "A. Stipends, Tuition/Fees"
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/other_direct_costs/properties/trainee_travel",
+              "label": "Trainee Travel",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/other_direct_costs/properties/training_related_expenses",
+              "label": "Training Related Expenses",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/other_direct_costs/properties/research_direct_costs",
+              "label": "Total Direct Costs from R&R Budget Form (if applicable)",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/other_direct_costs/properties/consortium_training_costs",
+              "label": "Consortium Training Costs (if applicable)",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/other_direct_costs/properties/total",
+              "label": "Total Other Direct Costs Requested",
+              "options": {
+                "readonly": true
+              }
+            }
+          ],
+          "label": "B. Other Direct Costs"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/totals/properties/direct",
+          "label": "C. Total Direct Costs Requested (A + B)",
+          "options": {
+            "readonly": true
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/totals/properties/indirect",
+          "label": "D. Total Indirect (F&A) Costs Requested",
+          "options": {
+            "readonly": true
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/totals/properties/total",
+          "label": "E. Total Direct and Indirect (F&A) Costs Requested (C + D)",
+          "options": {
+            "readonly": true
+          }
+        }
+      ],
+      "label": "PHS 398 Training Budget, Cumulative Budget"
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "Public reporting burden for this collection of information is estimated to average 2 hours per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information.  An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB control number.  Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to: NIH, Project Clearance Branch, 6705 Rockledge Drive, MSC 7974, Bethesda, MD 20892-7974, ATTN: PRA (0925-0001).  Do not return the completed form to this address."
+      }
+    }
+  ]
+}

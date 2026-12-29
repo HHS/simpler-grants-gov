@@ -62,6 +62,7 @@ Feature: Apply - Application Form Happy Path
       | Budget Narrative Attachment        |
       | Supplemental Cover Sheet NEH       |
       | PHS 398 Modular Budget             |
+      | PHS 398 Training Budget            |
       | PHS 398 Research Plan              |
       | PHS 398 Research Training Program Plan |
       | PHS 398 Career Development Award Supplemental Form |
