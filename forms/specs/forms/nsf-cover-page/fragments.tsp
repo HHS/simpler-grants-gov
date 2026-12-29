@@ -116,8 +116,8 @@ model NSFAttachments {
   @maxItems(100)
   singleCopyDocuments?: Questions.Types.Attachment[];
 
-  // Optional for a pre-application on the SF-424 (R&R). Until forms can read each other's
-  // answers (#13669), the form requires it for every submission type.
+  // Optional for a pre-application on the SF-424 (R&R). Require it for every submission type
+  // until follow-up #13669 reads the SF-424 (R&R)'s submission type.
   /** Attach PDF file for the Data Management and Sharing Plan. For more information on the Data Management and Sharing Plan, go to: https://new.nsf.gov/policies/pappg/24-1 */
   @UI.label("Data Management and Sharing Plan")
   dataManagementPlan: Questions.Types.Attachment;

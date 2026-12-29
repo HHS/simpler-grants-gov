@@ -20,7 +20,6 @@ alias yesNo = Mappings.Transforms.Transformation.booleanToYesNo;
 alias GlobLib = XSD.GlobLib;
 alias F = Forms.EDSF424Supplement;
 alias Human = Forms.EDSF424Supplement.EDHumanSubjects;
-alias Babaa = Forms.EDSF424Supplement.EDBabaaApplicability;
 
 @nsDeclarations
 enum Namespaces {

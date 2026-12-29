@@ -22,7 +22,7 @@
   "description": "NSF's cover page asks for the NSF division and program, the PI's history, other items the proposal includes, the type of proposal, the AOR's NSF ID, and the NSF-specific attachments.",
   "notes": [
     "Funding Opportunity Number is filled before the applicant opens the form (`gg_pre_population` rule `opportunity_number`), so the form shows it read-only.",
-    "The Data Management and Sharing Plan is optional for a pre-application on the SF-424 (R&R) and required otherwise. Until forms can read each other's answers (#13669), the form requires it for every submission.",
+    "The Data Management and Sharing Plan is optional for a pre-application on the SF-424 (R&R) and required otherwise. The form requires it for every submission until follow-up #13669 reads the SF-424 (R&R)'s submission type.",
     "The GOALI letter is required for a GOALI proposal, and the Program Officer Concurrence Email for a RAPID, EAGER or RAISE proposal. Tribal Impacts Attachment 1 is required, and both tribal attachments are enabled, only when Potential Impacts on Tribal Nations is checked.",
     "Each Other Information item is a checkbox written as its own Yes/No element.",
     "NSF 2.4 reaches production on 2027-01-22. Diff this version against it before the install PR."

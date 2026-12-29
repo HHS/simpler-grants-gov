@@ -18,27 +18,27 @@ namespace Forms.NIFASupplementalInfo;
 // Grants.gov fills the opportunity from the application cover sheet. The applicant enters
 // the program from the announcement.
 model NIFAOpportunity {
-  /** Pre-populated from the Application cover sheet. This field is required. */
+  /** Pre-populated from the Application cover sheet. */
   @UI.label("Funding Opportunity Name")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
   @Sgg.prePopulate(Sgg.PrePopulationRule.opportunityTitle)
   title: Questions.Opportunities.OpportunityTitle;
 
-  /** Pre-populated from the Application cover sheet. This field is required. */
+  /** Pre-populated from the Application cover sheet. */
   @UI.label("Funding Opportunity Number")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
   @Sgg.prePopulate(Sgg.PrePopulationRule.opportunityNumber)
   number: Questions.Opportunities.OpportunityNumber;
 
-  /** Enter the name of the program to which you are applying exactly as instructed in the full announcement. This field is required. */
+  /** Enter the name of the program to which you are applying exactly as instructed in the full announcement. */
   @UI.label("Program Code Name")
   @minLength(1)
   @maxLength(80)
   programName: string;
 
-  /** Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency. This field is required. */
+  /** Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency. */
   @UI.label("Program Code")
   @minLength(1)
   @maxLength(5)
@@ -81,7 +81,7 @@ model NIFAApplicant {
   @UI.label("5. Supplemental Applicant Types (Check all that apply)")
   supplementalTypes?: NIFASupplementalApplicantTypes;
 
-  /** If the legal applicant has an ASAP ID select yes. If it does not select no. This field is required. */
+  /** If the legal applicant has an ASAP ID select yes. If it does not select no. */
   @UI.label("Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards?")
   hasAsapId: Questions.Types.YesNo;
 

@@ -1,5 +1,6 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { nonemptyText } from "./agency-supplements.ts";
+import { REQUIRED_NOTE_HELP } from "./common.ts";
 
 /** The primary, secondary and tertiary project fields, which the form asks as one list. */
 const ONE_LIST: Recorded = {
@@ -36,6 +37,24 @@ export const DIFF: FormDiff = {
       },
     },
     differingHelp: {
+      "1-1": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Enter the humanities fields of study that most closely matches the Project Director's major field of study.",
+        source:
+          "Enter the humanities fields of study that most closely matches the Project Director's major field of study. This field is required.",
+      },
+      "2-1": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Select the type that best describes your institution.",
+        source:
+          "Select the type that best describes your institution. This field is required.",
+      },
+      "3-1": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Select either New or Supplement to identify the application type.",
+        source:
+          "Select either New or Supplement to identify the application type. One selection is required.",
+      },
       "3-2": {
         plan: LIST_HELP,
         source:

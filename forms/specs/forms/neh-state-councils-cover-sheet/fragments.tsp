@@ -16,7 +16,7 @@ model NEHContacts {
 }
 
 model NEHProjectDirector {
-  /** Enter the humanities fields of study that most closely matches the Project Director's major field of study. This field is required. */
+  /** Enter the humanities fields of study that most closely matches the Project Director's major field of study. */
   @UI.label("Major Field of Study")
   @UI.widget(Rendering.Widget.Select)
   fieldOfStudy: Questions.Humanities.FieldOfStudy;
@@ -27,7 +27,7 @@ model NEHProjectDirector {
 // =============================================================================
 
 model NEHApplicant {
-  /** Select the type that best describes your institution. This field is required. */
+  /** Select the type that best describes your institution. */
   @UI.label("Organization Type")
   @UI.widget(Rendering.Widget.Select)
   type: NEHStateCouncil;
@@ -99,7 +99,7 @@ enum NEHStateCouncil {
 // =============================================================================
 
 model NEHApplication {
-  /** Select either New or Supplement to identify the application type. One selection is required. */
+  /** Select either New or Supplement to identify the application type. */
   @UI.label("Type of Application")
   @UI.widget(Rendering.Widget.Radio)
   type: NEHApplicationType;

@@ -5,7 +5,7 @@ import { numberInSection, REQUIRED_NOTE_HELP } from "./common.ts";
 const DATA_PLAN: Recorded = {
   category: "gap",
   reason:
-    "The plan is optional for a pre-application on the SF-424 (R&R) and required otherwise. Forms can't read each other's answers until #13669, so the form requires it for every submission.",
+    "The plan is optional for a pre-application on the SF-424 (R&R) and required otherwise. The form requires it for every submission until follow-up #13669 reads the SF-424 (R&R)'s submission type.",
 };
 
 /** A code whose length the XSD's pattern sets. */

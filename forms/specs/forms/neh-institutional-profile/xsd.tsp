@@ -14,7 +14,6 @@ namespace XSD.NEHInstitutionalProfile10;
 
 alias xml = Mappings.Target.grantsGovXml;
 alias F = Forms.NEHInstitutionalProfile;
-alias Previous = Forms.NEHInstitutionalProfile.NEHPreviousApplications;
 
 @nsDeclarations
 enum Namespaces {

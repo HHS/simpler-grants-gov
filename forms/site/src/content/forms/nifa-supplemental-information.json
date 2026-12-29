@@ -41,7 +41,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Pre-populated from the Application cover sheet. This field is required.",
+          "help_text": "Pre-populated from the Application cover sheet.",
           "constraints": "minLength 1, maxLength 255",
           "json_path": "opportunity.title",
           "xml_path": "NIFA_Supplemental_Info_1_3:FundingOpportunity/NIFA_Supplemental_Info_1_3:FundingOpportunityTitle"
@@ -54,7 +54,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Pre-populated from the Application cover sheet. This field is required.",
+          "help_text": "Pre-populated from the Application cover sheet.",
           "constraints": "minLength 1, maxLength 40",
           "json_path": "opportunity.number",
           "xml_path": "NIFA_Supplemental_Info_1_3:FundingOpportunity/NIFA_Supplemental_Info_1_3:FundingOpportunityNumber"
@@ -73,7 +73,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the name of the program to which you are applying exactly as instructed in the full announcement. This field is required.",
+          "help_text": "Enter the name of the program to which you are applying exactly as instructed in the full announcement.",
           "constraints": "minLength 1, maxLength 80",
           "json_path": "opportunity.program_name",
           "xml_path": "NIFA_Supplemental_Info_1_3:ProgramGroup/NIFA_Supplemental_Info_1_3:ProgramCodeName"
@@ -86,7 +86,7 @@
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency. This field is required.",
+          "help_text": "Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency.",
           "constraints": "minLength 1, maxLength 5",
           "json_path": "opportunity.program_code",
           "xml_path": "NIFA_Supplemental_Info_1_3:ProgramGroup/NIFA_Supplemental_Info_1_3:ProgramCode"
@@ -301,7 +301,7 @@
           "required": true,
           "type": "Radio group (boolean; XML YesNoDataType)",
           "widget": "RadioWidget",
-          "help_text": "If the legal applicant has an ASAP ID select yes. If it does not select no. This field is required.",
+          "help_text": "If the legal applicant has an ASAP ID select yes. If it does not select no.",
           "constraints": "YesNoDataType enumeration",
           "json_path": "applicant.has_asap_id",
           "xml_path": "NIFA_Supplemental_Info_1_3:ASAP_Recipient_Info/NIFA_Supplemental_Info_1_3:ASAPID"
@@ -328,12 +328,12 @@
         {
           "kind": "field",
           "id": "keywords",
-          "label": "7. Key Words",
+          "label": "Key Words",
           "dat_field": "7-1",
           "required": true,
           "type": "Text input",
           "widget": "TextWidget",
-          "help_text": "Enter the most relevant key words which describe the proposed project. This field is required.",
+          "help_text": "Enter the most relevant key words which describe the proposed project.",
           "constraints": "minLength 1, maxLength 100",
           "json_path": "keywords",
           "xml_path": "NIFA_Supplemental_Info_1_3:KeyWords"
@@ -347,12 +347,12 @@
         {
           "kind": "field",
           "id": "research-of-concern",
-          "label": "8. Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?",
+          "label": "Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?",
           "dat_field": "8-1",
           "required": true,
           "type": "Radio group (boolean; XML YesNoDataType)",
           "widget": "RadioWidget",
-          "help_text": "This field is required.",
+          "help_text": "Select Yes or No.",
           "constraints": "YesNoDataType enumeration",
           "json_path": "research_of_concern",
           "xml_path": "NIFA_Supplemental_Info_1_3:ResearchofConcern"
@@ -366,7 +366,7 @@
         {
           "kind": "field",
           "id": "conflict-of-interest-list",
-          "label": "9. Conflict of Interest List",
+          "label": "Conflict of Interest List",
           "dat_field": "9-1",
           "required": false,
           "type": "File upload",

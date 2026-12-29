@@ -35,17 +35,16 @@ model NIFASupplementalInfo {
   opportunity: NIFAOpportunity;
   applicant: NIFAApplicant;
 
-  /** Enter the most relevant key words which describe the proposed project. This field is required. */
-  @UI.label("7. Key Words")
+  /** Enter the most relevant key words which describe the proposed project. */
+  @UI.label("Key Words")
   @minLength(1)
   @maxLength(100)
   keywords: string;
 
-  /** This field is required. */
-  @UI.label("8. Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?")
+  @UI.label("Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?")
   researchOfConcern: Questions.Types.YesNo;
 
   /** Attach a file with the conflict of interest list for each key person in this application. */
-  @UI.label("9. Conflict of Interest List")
+  @UI.label("Conflict of Interest List")
   conflictOfInterestList?: Questions.Types.Attachment;
 }

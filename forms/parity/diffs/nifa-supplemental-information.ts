@@ -1,5 +1,6 @@
 import type { FormDiff, Recorded } from "../harness/model.ts";
 import { nonemptyText } from "./agency-supplements.ts";
+import { numberInSection, REQUIRED_NOTE_HELP } from "./common.ts";
 
 /** The two code lists the XSD types as free text. */
 const CODE_LIST: Recorded = {
@@ -12,7 +13,59 @@ export const DIFF: FormDiff = {
   slug: "nifa-supplemental-information",
   xml: "xml-mapping",
   dat: {
+    differingLabels: {
+      "7-1": numberInSection("Key Words", "7. Key Words"),
+      "8-1": numberInSection(
+        "Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?",
+        "8. Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?",
+      ),
+      "9-1": numberInSection(
+        "Conflict of Interest List",
+        "9. Conflict of Interest List",
+      ),
+    },
     differingHelp: {
+      "1-2": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Pre-populated from the Application cover sheet.",
+        source:
+          "Pre-populated from the Application cover sheet. This field is required.",
+      },
+      "1-3": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Pre-populated from the Application cover sheet.",
+        source:
+          "Pre-populated from the Application cover sheet. This field is required.",
+      },
+      "2-2": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Enter the name of the program to which you are applying exactly as instructed in the full announcement.",
+        source:
+          "Enter the name of the program to which you are applying exactly as instructed in the full announcement. This field is required.",
+      },
+      "2-3": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency.",
+        source:
+          "Enter the program code to which you are applying exactly as instructed in the full announcement. This code is used to route proposals within the agency. This field is required.",
+      },
+      "6-1": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "If the legal applicant has an ASAP ID select yes. If it does not select no.",
+        source:
+          "If the legal applicant has an ASAP ID select yes. If it does not select no. This field is required.",
+      },
+      "7-1": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Enter the most relevant key words which describe the proposed project.",
+        source:
+          "Enter the most relevant key words which describe the proposed project. This field is required.",
+      },
+      "8-1": {
+        ...REQUIRED_NOTE_HELP,
+        plan: "Select Yes or No.",
+        source: "This field is required.",
+      },
       "3-1": {
         plan: "Select the type of applicant.",
         source:
