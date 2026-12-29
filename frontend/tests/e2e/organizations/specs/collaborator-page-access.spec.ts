@@ -6,7 +6,7 @@
 import { expect, test } from "@playwright/test";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
-import { skipDeployedEnvs } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { getTestOrgId, getTestUserId } from "tests/e2e/utils/auth/test-users";
 import {
   expectUnauthorized,
@@ -15,14 +15,14 @@ import {
 
 const { FULL_REGRESSION } = VALID_TAGS;
 
-const ORG_ID = getTestOrgId("e2eTestOrg");
+const ORG_ID = getTestOrgId("collaboratorOrg");
 
 test.describe("Collaborator access to organization pages", () => {
   // Given the user is logged in as a Collaborator without MANAGE_ORG_MEMBERS
-  test.beforeEach(async ({ page, context }, { project }) => {
-    skipDeployedEnvs();
-    const isMobile = /mobile/i.test(project.name);
-    await authenticateE2eUser(page, context, isMobile, "orgMember");
+  test.beforeEach(async ({ page, context }, testInfo) => {
+    skipNonChromeOnStaging(testInfo);
+    const isMobile = /mobile/i.test(testInfo.project.name);
+    await authenticateE2eUser(page, context, isMobile, "orgCollaborator");
   });
 
   /**
@@ -79,7 +79,7 @@ test.describe("Collaborator access to organization pages", () => {
       await gotoOrganizationPage(
         page,
         ORG_ID,
-        `/manage-users/${getTestUserId("orgMember")}/manage-permissions`,
+        `/manage-users/${getTestUserId("orgCollaborator")}/manage-permissions`,
       );
 
       // Then the unauthorized message is shown instead of the form

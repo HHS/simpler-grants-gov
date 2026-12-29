@@ -39,12 +39,13 @@ const LOCAL_TEST_USER_IDS: Record<TestUserKey, string> = {
   orgMemberWithAgency: "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
   // Authenticated user with no agency associations for the no-agency branch.
   noAgencyUser: "c0ffee00-1234-4e56-89ab-cdef01234567",
-  // Collaborator in the same organization as primaryOrgAdmin. Local runs of
-  // permission-changing tests use the per-worker pool in
-  // sharded-test-user-utils.ts instead; this is the first user of that pool.
-  orgCollaborator: "c01ab001-7d2e-4f3a-8b4c-5d6e7f8a9b01",
-  // Collaborator that permission-changing tests are allowed to modify. Local
-  // runs use the per-worker pool instead; this is the second pool user.
+  // Collaborator in the same organization as primaryOrgAdmin, with access to all
+  // applications. No test changes its permissions. Matches
+  // E2E_STABLE_ORG_COLLABORATOR_USER_ID in api/tests/lib/seed_e2e.py.
+  orgCollaborator: "c01ab0f0-7d2e-4f3a-8b4c-5d6e7f8a9bf0",
+  // Collaborator that permission-changing tests are allowed to modify. Local runs
+  // spread those tests over the per-worker pool in sharded-test-user-utils.ts,
+  // of which this is one user.
   orgCollaboratorPermissions: "c01ab002-7d2e-4f3a-8b4c-5d6e7f8a9b02",
 };
 

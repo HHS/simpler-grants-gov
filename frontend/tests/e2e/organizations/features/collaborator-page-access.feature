@@ -1,7 +1,8 @@
 # @featureArea Organizations
 # @specFile e2e/organizations/specs/collaborator-page-access.spec.ts
-# @debugNote Runs locally only, with the enableExternalCollaborators flag on. Uses
-#   the org-member test user, a Collaborator without MANAGE_ORG_MEMBERS.
+# @debugNote Runs locally and on staging, turning the enableExternalCollaborators
+#   flag on with the _ff query parameter. Uses the orgCollaborator test user, a
+#   Collaborator without MANAGE_ORG_MEMBERS.
 
 Feature: Collaborator access to organization pages
   As a Collaborator

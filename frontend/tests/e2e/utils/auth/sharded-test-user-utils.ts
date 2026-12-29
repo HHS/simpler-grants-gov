@@ -79,7 +79,7 @@ const PRIMARY_ORG_ADMIN_POOL_IDS: Partial<Record<SupportedEnvs, string[]>> = {
 // Collaborators in the same organization as the local primaryOrgAdmin pool, for
 // tests that change a Collaborator's permissions. Matches
 // E2E_ORG_COLLABORATOR_POOL_USER_IDS in api/tests/lib/seed_e2e.py.
-// Local only: no deployed environment has these users yet.
+// Deployed environments have one dedicated user instead (see below).
 const ORG_COLLABORATOR_POOL_IDS: Partial<Record<SupportedEnvs, string[]>> = {
   local: [
     "c01ab001-7d2e-4f3a-8b4c-5d6e7f8a9b01",
@@ -139,18 +139,17 @@ export function getShardedPrimaryOrgAdminId(): string {
 }
 
 /**
- * Returns the seeded Collaborator to use in the current worker. Throws where no
- * pool exists, because falling back to a shared user would let a test change
- * permissions that other tests rely on.
+ * Returns the Collaborator that permission-changing tests use in the current
+ * worker. Environments without a pool have one dedicated user for these tests
+ * (orgCollaboratorPermissions), which is safe because their shards run one
+ * worker each and keep a spec file's tests together.
  */
 export function getShardedOrgCollaboratorId(): string {
   const pool =
     ORG_COLLABORATOR_POOL_IDS[playwrightEnv.targetEnv as SupportedEnvs];
 
   if (!pool?.length) {
-    throw new Error(
-      `No org Collaborator test users exist for "${playwrightEnv.targetEnv}"`,
-    );
+    return getTestUserId("orgCollaboratorPermissions");
   }
 
   return pool[(getShardIndex() + getParallelIndex()) % pool.length];
