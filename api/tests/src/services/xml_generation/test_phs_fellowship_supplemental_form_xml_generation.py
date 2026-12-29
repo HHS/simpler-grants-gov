@@ -137,6 +137,17 @@ def test_full_form_matches_snapshot():
     assert _validated_xml(_FULL) == _SNAPSHOT.read_text()
 
 
+def test_unavailable_registry_numbers_omit_cell_lines():
+    answers = deepcopy(_FULL)
+    del answers["registry_numbers"]
+    answers["registry_number_unavailable"] = True
+
+    root = etree.fromstring(_validated_xml(answers).encode())
+    assert root.findtext(".//{*}StemCells/{*}isHumanStemCellsInvolved") == "Y: Yes"
+    assert root.findtext(".//{*}StemCells/{*}StemCellsIndicator") == "Y: Yes"
+    assert root.find(".//{*}CellLines") is None
+
+
 @pytest.mark.parametrize(
     ("application_type", "intro", "report"),
     [
