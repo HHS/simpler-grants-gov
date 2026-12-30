@@ -11,6 +11,7 @@ exports[`defaultRenderers draws a string control that names each widget with the
   "Budget424aSectionE": "SggWidgetControl (Budget424aSectionE)",
   "Budget424aSectionF": "SggWidgetControl (Budget424aSectionF)",
   "Checkbox": "UswdsCheckboxControl",
+  "CheckboxGroup": "SggWidgetControl (Text)",
   "CollapsibleFieldList": "SggWidgetControl (Text)",
   "FieldList": "SggWidgetControl (Text)",
   "MultiSelect": "SggWidgetControl (MultiSelect)",

@@ -149,6 +149,16 @@ export const markup = ({ container }: { container: HTMLElement }): string =>
 export const submitted = ({ container }: { container: HTMLElement }) =>
   Array.from(new FormData(container.querySelector("form") ?? undefined));
 
+/** Return the answer the save action reads from a drawn form. */
+export const saved = (
+  field: Field,
+  { container }: { container: HTMLElement },
+) =>
+  shapeFormData<{ field?: unknown }>(
+    new FormData(container.querySelector("form") ?? undefined),
+    formSchema(field) as RJSFSchema,
+  ).field;
+
 /**
  * Change the field's answer in the native control, then return the value the control gave
  * JSON Forms and the value the save action reads from the same form.
