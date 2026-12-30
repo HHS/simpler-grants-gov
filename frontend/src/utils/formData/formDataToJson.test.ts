@@ -318,3 +318,42 @@ describe("formDataToObject undefined field type reporting", () => {
     });
   });
 });
+
+describe("formDataToObject list field submitted under its own name", () => {
+  const formSchema = {
+    applicant: {
+      types: { type: "array", items: { type: "string" } },
+      codes: { type: "array", items: { type: "integer" } },
+      attachments: { type: "array", items: { type: "string" } },
+    },
+  };
+
+  it("collects each value of a repeated name into the list, in order", () => {
+    const formData = new FormData();
+    formData.append("applicant--types", "Tribal College");
+    formData.append("applicant--types", "Other");
+
+    expect(formDataToObject(formData, formSchema, undefined)).toEqual({
+      applicant: { types: ["Tribal College", "Other"] },
+    });
+  });
+
+  it("reads each value with the type of the list's items", () => {
+    const formData = new FormData();
+    formData.append("applicant--types", "1");
+    formData.append("applicant--codes", "1");
+
+    expect(formDataToObject(formData, formSchema, undefined)).toEqual({
+      applicant: { types: ["1"], codes: [1] },
+    });
+  });
+
+  it("assigns a list submitted as JSON in one input", () => {
+    const formData = new FormData();
+    formData.append("applicant--attachments", '["a1", "a2"]');
+
+    expect(formDataToObject(formData, formSchema, undefined)).toEqual({
+      applicant: { attachments: ["a1", "a2"] },
+    });
+  });
+});

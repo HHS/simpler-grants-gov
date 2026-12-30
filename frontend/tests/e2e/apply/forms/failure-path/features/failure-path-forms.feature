@@ -39,14 +39,21 @@ Feature: Apply - Application Form Failure Path
 
 		Examples:
 			| scenario slug                        | form name                                   | failure condition                                 |
+			| afri-project-type                    | AFRI Project Type (Generated)               | required fields left empty                        |
 			| budget-narrative-attachment          | Budget Narrative Attachment                 | no file uploaded for required attachment fields   |
 			| cd511                                | CD511                                       | required fields left empty                        |
+			| ed-sf424-supplement                  | ED SF424 Supplement (Generated)             | required fields left empty                        |
 			| epa-keycontacts                      | EPA Key Contacts                            | partial data entered with required fields missing |
 			| epa4700-4                            | EPA Form 4700-4                             | required fields left empty                        |
 			| grantsgov-lobbying                   | Grants.gov Lobbying                         | required fields left empty                        |
 			| key-contacts                         | Key Contacts                                | required fields left empty                        |
 			| nasa-pi-and-aor                      | NASA PI and AOR                             | required fields left empty                        |
+			| neh-institutional-profile            | NEH Institutional Profile (Generated)       | required fields left empty                        |
+			| neh-state-councils-cover-sheet       | Supplementary Cover Sheet for NEH State Councils (Generated) | required fields left empty                        |
+			| nifa-supplemental-information        | NIFA Supplemental Information (Generated)   | required fields left empty                        |
+			| nsf-cover-page                       | NSF Cover Page (Generated)                  | required fields left empty                        |
 			| other-narrative-attachment           | Other Narrative Attachments                 | no file uploaded for required attachment fields   |
+			| phs-assignment-request               | PHS Assignment Request Form (Generated)     | empty save is complete (all optional)             |
 			| phs-research-plan                    | PHS 398 Research Plan                       | Research Strategy attachment missing              |
 			| phs-research-training | PHS 398 Research Training Program Plan | required fields left empty |
 			| phs-career-development | PHS 398 Career Development Award Supplemental Form | required fields left empty |

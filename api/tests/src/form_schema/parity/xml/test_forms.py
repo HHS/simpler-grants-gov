@@ -14,12 +14,14 @@ import pytest
 
 from tests.src.form_schema.parity.discrepancy import DiscrepancyKind
 from tests.src.form_schema.parity.xml.diffs import (
+    afri_project_type_generated,
     attachment_form,
     attachments_generated,
     budget_narrative_attachment,
     budget_narrative_generated,
     cd511_generated,
     ed_abstract_form_generated,
+    ed_sf424_supplement_generated,
     epa_key_contacts,
     epa_key_contacts_generated,
     fra_f_30_generated,
@@ -29,6 +31,10 @@ from tests.src.form_schema.parity.xml.diffs import (
     labor_standards_generated,
     nasa_other_project_information_generated,
     nasa_pi_and_aor_generated,
+    neh_institutional_profile_generated,
+    neh_state_councils_cover_sheet_generated,
+    nifa_supplemental_information_generated,
+    nsf_cover_page_generated,
     nsf_deviation_authorization_generated,
     nsf_key_person_expanded_generated,
     nsf_suggested_reviewers_generated,
@@ -38,6 +44,7 @@ from tests.src.form_schema.parity.xml.diffs import (
     phs_398_career_development_award_supplemental_form_generated,
     phs_398_research_plan_generated,
     phs_398_research_training_program_plan_generated,
+    phs_assignment_request_generated,
     project_abstract,
     project_abstract_generated,
     project_abstract_summary_generated,
@@ -118,6 +125,13 @@ DIFFS = [
     research_and_related_other_project_information_generated.DIFF,
     sbir_sttr_information_generated.DIFF,
     research_related_personal_data_generated.DIFF,
+    afri_project_type_generated.DIFF,
+    phs_assignment_request_generated.DIFF,
+    neh_state_councils_cover_sheet_generated.DIFF,
+    nifa_supplemental_information_generated.DIFF,
+    nsf_cover_page_generated.DIFF,
+    neh_institutional_profile_generated.DIFF,
+    ed_sf424_supplement_generated.DIFF,
 ]
 
 

@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<NSF_CoverPage_2_3:NSF_CoverPage_2_3 xmlns:NSF_CoverPage_2_3="http://apply.grants.gov/forms/NSF_CoverPage_2_3-V2.3" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:att="http://apply.grants.gov/system/Attachments-V1.0" xmlns:glob="http://apply.grants.gov/system/Global-V1.0" NSF_CoverPage_2_3:FormVersion="2.3">
+  <NSF_CoverPage_2_3:FundingOpportunityNumber>PD-24-5678</NSF_CoverPage_2_3:FundingOpportunityNumber>
+  <NSF_CoverPage_2_3:DueDate>2027-03-01</NSF_CoverPage_2_3:DueDate>
+  <NSF_CoverPage_2_3:NSFUnitConsideration>
+    <NSF_CoverPage_2_3:DivisionCode>EAR</NSF_CoverPage_2_3:DivisionCode>
+    <NSF_CoverPage_2_3:DivisionName>Earth Sciences</NSF_CoverPage_2_3:DivisionName>
+    <NSF_CoverPage_2_3:ProgramCode>157Y00</NSF_CoverPage_2_3:ProgramCode>
+    <NSF_CoverPage_2_3:ProgramName>Geophysics</NSF_CoverPage_2_3:ProgramName>
+  </NSF_CoverPage_2_3:NSFUnitConsideration>
+  <NSF_CoverPage_2_3:PIInfo>
+    <NSF_CoverPage_2_3:isCurrentPI>Y: Yes</NSF_CoverPage_2_3:isCurrentPI>
+  </NSF_CoverPage_2_3:PIInfo>
+  <NSF_CoverPage_2_3:OtherInfo>
+    <NSF_CoverPage_2_3:isBeginInvestigator>Y: Yes</NSF_CoverPage_2_3:isBeginInvestigator>
+    <NSF_CoverPage_2_3:isPotentialLifeSciences>N: No</NSF_CoverPage_2_3:isPotentialLifeSciences>
+    <NSF_CoverPage_2_3:potentialImpacts>Y: Yes</NSF_CoverPage_2_3:potentialImpacts>
+  </NSF_CoverPage_2_3:OtherInfo>
+  <NSF_CoverPage_2_3:Single-CopyDocuments>
+    <att:AttachedFile>
+      <att:FileName>attachment_1.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="attachment_1.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">2jmj7l5rSw0yVb/vlWAYkK/YBwk=</glob:HashValue>
+    </att:AttachedFile>
+    <att:AttachedFile>
+      <att:FileName>attachment_2.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="attachment_2.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">2jmj7l5rSw0yVb/vlWAYkK/YBwk=</glob:HashValue>
+    </att:AttachedFile>
+  </NSF_CoverPage_2_3:Single-CopyDocuments>
+  <NSF_CoverPage_2_3:Data-Management-Plan>
+    <att:FileName>attachment_3.pdf</att:FileName>
+    <att:MimeType>application/pdf</att:MimeType>
+    <att:FileLocation att:href="attachment_3.pdf"/>
+    <glob:HashValue glob:hashAlgorithm="SHA-1">2jmj7l5rSw0yVb/vlWAYkK/YBwk=</glob:HashValue>
+  </NSF_CoverPage_2_3:Data-Management-Plan>
+  <NSF_CoverPage_2_3:RAISEEmail>
+    <att:FileName>attachment_4.pdf</att:FileName>
+    <att:MimeType>application/pdf</att:MimeType>
+    <att:FileLocation att:href="attachment_4.pdf"/>
+    <glob:HashValue glob:hashAlgorithm="SHA-1">2jmj7l5rSw0yVb/vlWAYkK/YBwk=</glob:HashValue>
+  </NSF_CoverPage_2_3:RAISEEmail>
+  <NSF_CoverPage_2_3:PotentialImpacts1>
+    <att:FileName>attachment_5.pdf</att:FileName>
+    <att:MimeType>application/pdf</att:MimeType>
+    <att:FileLocation att:href="attachment_5.pdf"/>
+    <glob:HashValue glob:hashAlgorithm="SHA-1">2jmj7l5rSw0yVb/vlWAYkK/YBwk=</glob:HashValue>
+  </NSF_CoverPage_2_3:PotentialImpacts1>
+  <NSF_CoverPage_2_3:FundingMechanism>EAGER</NSF_CoverPage_2_3:FundingMechanism>
+  <NSF_CoverPage_2_3:NSFID>A1B2C3D4E</NSF_CoverPage_2_3:NSFID>
+</NSF_CoverPage_2_3:NSF_CoverPage_2_3>

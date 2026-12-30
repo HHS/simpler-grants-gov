@@ -95,6 +95,13 @@ const getFieldType = (
   return formFieldDefinition?.type;
 };
 
+/**
+ * Whether a value submitted under a list field's own name is one item of the list. A widget
+ * that submits the whole list as JSON in one input gives an array, which replaces the list.
+ */
+const isListItem = (fieldType: string, parsedValue: unknown): boolean =>
+  fieldType === "array" && !Array.isArray(parsedValue);
+
 // basic functionality here was borrowed from https://github.com/ArturKot95/FormData2Json
 // handles conversion of FormData into a POJO, accounting for nested structures and arrays
 export function formDataToObject<T = NestedObject>(
@@ -165,7 +172,24 @@ export function formDataToObject<T = NestedObject>(
           }
         }
       } else {
-        if (chunkIdx === chunks.length - 1) {
+        if (
+          chunkIdx === chunks.length - 1 &&
+          isListItem(fieldType, parsedValue)
+        ) {
+          // Inputs that share a list field's name, like a checkbox group's checked boxes,
+          // each submit one item. Read each with the items' type and add it to the list.
+          const itemType = getFieldType(
+            `${currentKey}[0]`,
+            formSchema,
+            delimiter,
+            parentKey,
+          );
+          const list = current[chunkName];
+          current[chunkName] = [
+            ...(Array.isArray(list) ? (list as unknown[]) : []),
+            parseValue(value, itemType, defaultValue),
+          ];
+        } else if (chunkIdx === chunks.length - 1) {
           current[chunkName] = parsedValue as NestedObject;
         } else {
           current[chunkName] = current[chunkName] ?? {};

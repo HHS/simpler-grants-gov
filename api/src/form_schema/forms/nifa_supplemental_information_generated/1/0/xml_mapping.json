@@ -1,0 +1,237 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_3-V1.3",
+    "NIFA_Supplemental_Info_1_3": "http://apply.grants.gov/forms/NIFA_Supplemental_Info_1_3-V1.3",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/NIFA_Supplemental_Info_1_3-V1.3.xsd",
+  "root": {
+    "NIFA_Supplemental_Info_1_3": {
+      "@NIFA_Supplemental_Info_1_3:FormVersion": {
+        "$const": "1.3"
+      },
+      "FundingOpportunity": {
+        "FundingOpportunityTitle": {
+          "$field": "opportunity.title"
+        },
+        "FundingOpportunityNumber": {
+          "$field": "opportunity.number"
+        }
+      },
+      "ProgramGroup": {
+        "ProgramCodeName": {
+          "$field": "opportunity.program_name"
+        },
+        "ProgramCode": {
+          "$field": "opportunity.program_code"
+        }
+      },
+      "ApplicantTypeCode": {
+        "$field": "applicant.type"
+      },
+      "AdditionalApplicantTypes": {
+        "$field": "applicant.additional_type"
+      },
+      "SupplementalApplicantType": {
+        "$when": {
+          "condition": {
+            "all": [
+              {
+                "field": "applicant.supplemental_types",
+                "operator": "exists"
+              },
+              {
+                "not": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "in",
+                  "value": [
+                    null,
+                    "",
+                    []
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "AlaskaNativeServingInstitution": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Alaska Native-Serving Institution"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "CooperativeExtensionService": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Cooperative Extension Service"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "HispanicServingInstitution": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Hispanic-Serving Institution"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "HistoricallyBlackCollegeorUniversity": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Historically Black College or University (other than 1890)"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "MinorityServingInstitution": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Minority-Serving Institution"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "NativeHawaiianServingInstitution": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Native Hawaiian-Serving Institution"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "PublicNonprofitJuniororCommunityCollege": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Public Nonprofit Junior or Community College"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "PublicSecondarySchool": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Public Secondary School"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "SchoolofForestry": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "School of Forestry"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "StateAgriculturalExperimentStation": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "State Agricultural Experiment Station"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "TribalCollege": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Tribal College (other than 1994)"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            },
+            "VeterinarySchoolorCollege": {
+              "$when": {
+                "condition": {
+                  "field": "applicant.supplemental_types",
+                  "operator": "contains",
+                  "value": "Veterinary School or College"
+                },
+                "then": {
+                  "$const": "Y: Yes"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ASAP_Recipient_Info": {
+        "ASAPID": {
+          "$transform": {
+            "name": "boolean_to_yes_no",
+            "value": {
+              "$field": "applicant.has_asap_id"
+            }
+          }
+        },
+        "RecipientID": {
+          "$field": "applicant.asap_recipient_id"
+        }
+      },
+      "KeyWords": {
+        "$field": "keywords"
+      },
+      "ResearchofConcern": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "research_of_concern"
+          }
+        }
+      },
+      "ConflictofInterestList": {
+        "AttachedFile": {
+          "$attachment": "conflict_of_interest_list"
+        }
+      }
+    }
+  }
+}
