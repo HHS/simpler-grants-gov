@@ -123,12 +123,12 @@ export const DIFF: FormDiff = {
   },
   jsonSchemaVsXsd: {
     differingRules: {
-      "periods[].direct_costs_less_consortium_fand_a/minimum": moduleMinimum,
-      "periods[].direct_costs_less_consortium_fand_a/maximum": moduleMaximum,
+      "periods[].direct_costs_less_consortium_indirect/minimum": moduleMinimum,
+      "periods[].direct_costs_less_consortium_indirect/maximum": moduleMaximum,
       "periods[].indirect_costs[].rate/minimum": rateLimit(0),
       "periods[].indirect_costs[].rate/maximum": rateLimit(999.99),
       "periods[].cognizant_agency/minLength": agencyLength,
-      "totals.direct_costs_less_consortium_fand_a/required": calculated,
+      "totals.direct_costs_less_consortium_indirect/required": calculated,
       "totals.direct/required": calculated,
       "totals.total/required": calculated,
     },

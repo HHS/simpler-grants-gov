@@ -8,7 +8,7 @@ describe("PHS 398 Modular Budget", () => {
     form = await loadFormValidator("phs-398-modular-budget");
   });
 
-  const period = { direct_costs_less_consortium_fand_a: "25000.00" };
+  const period = { direct_costs_less_consortium_indirect: "25000.00" };
   const row = { type: "Salary & Wages", funds_requested: "0.00" };
   const withRows = (...rows: object[]) => ({
     periods: [{ ...period, indirect_costs: rows }],
@@ -31,10 +31,10 @@ describe("PHS 398 Modular Budget", () => {
 
   it("accepts all eleven module amounts, including zero", () => {
     for (let i = 0; i <= 10; i++) {
-      const direct_costs_less_consortium_fand_a = (25000 * i).toFixed(2);
+      const direct_costs_less_consortium_indirect = (25000 * i).toFixed(2);
       expect(
         form.validate({
-          periods: [{ direct_costs_less_consortium_fand_a }],
+          periods: [{ direct_costs_less_consortium_indirect }],
         }),
       ).toBe(true);
     }
@@ -43,7 +43,10 @@ describe("PHS 398 Modular Budget", () => {
   it.each([undefined, "-25000", "25001.00", "25000.01", "275000"])(
     "rejects %s in a later period",
     (amount) => {
-      const periods = [period, { direct_costs_less_consortium_fand_a: amount }];
+      const periods = [
+        period,
+        { direct_costs_less_consortium_indirect: amount },
+      ];
       expect(form.validate({ periods })).toBe(false);
       expect(form.validate.errors?.[0].instancePath).toMatch(
         /^\/periods\/1(\/|$)/,

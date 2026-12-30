@@ -83,11 +83,11 @@ model BudgetJustifications {
 @ns(Namespaces.budget)
 model EntirePeriodTotalCost {
   @name("CumulativeDirectCostLessConsortiumFandA")
-  @Mapping.from(Source.CumulativeTotals.directCostsLessConsortiumFandA)
+  @Mapping.from(Source.CumulativeTotals.directCostsLessConsortiumIndirect)
   cumulativeDirectCostLessConsortiumFandA: string;
 
   @name("CumulativeConsortiumFandA")
-  @Mapping.from(Source.CumulativeTotals.consortiumFandA)
+  @Mapping.from(Source.CumulativeTotals.consortiumIndirect)
   cumulativeConsortiumFandA?: string;
 
   @name("CumulativeTotalFundsRequestedDirectCosts")
@@ -170,11 +170,11 @@ model IndirectCostItem {
 @ns(Namespaces.budget)
 model DirectCost {
   @name("DirectCostLessConsortiumFandA")
-  @Mapping.from(Source.BudgetPeriod.directCostsLessConsortiumFandA)
+  @Mapping.from(Source.BudgetPeriod.directCostsLessConsortiumIndirect)
   directCostLessConsortiumFandA: string;
 
   @name("ConsortiumFandA")
-  @Mapping.from(Source.BudgetPeriod.consortiumFandA)
+  @Mapping.from(Source.BudgetPeriod.consortiumIndirect)
   consortiumFandA?: string;
 
   @name("TotalFundsRequestedDirectCosts")

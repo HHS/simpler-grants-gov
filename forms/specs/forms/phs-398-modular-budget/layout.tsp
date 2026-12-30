@@ -14,8 +14,8 @@ model ModularBudgetLayout {
 
     @UI.label("A. Direct Costs")
     directCosts: {
-      directCostsLessConsortiumFandA: BudgetPeriod.directCostsLessConsortiumFandA;
-      consortiumFandA: BudgetPeriod.consortiumFandA;
+      directCostsLessConsortiumIndirect: BudgetPeriod.directCostsLessConsortiumIndirect;
+      consortiumIndirect: BudgetPeriod.consortiumIndirect;
 
       /** Total direct costs for this budget period (auto-calculated). */
       @UI.label("Total Direct Costs")
@@ -60,8 +60,8 @@ model ModularBudgetLayout {
   cumulative: {
     @UI.field(Form.totals)
     totals: {
-      directCostsLessConsortiumFandA: CumulativeTotals.directCostsLessConsortiumFandA;
-      consortiumFandA: CumulativeTotals.consortiumFandA;
+      directCostsLessConsortiumIndirect: CumulativeTotals.directCostsLessConsortiumIndirect;
+      consortiumIndirect: CumulativeTotals.consortiumIndirect;
 
       /** Auto-calculated. */
       @UI.label("Section A, Total Direct Costs for Entire Project Period $")

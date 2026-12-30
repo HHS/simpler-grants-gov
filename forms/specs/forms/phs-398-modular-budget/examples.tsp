@@ -1,7 +1,7 @@
 namespace Forms.Phs398ModularBudget.Examples;
 
 const onePeriod = #{
-  periods: #[#{ directCostsLessConsortiumFandA: ModularAmount.one }],
+  periods: #[#{ directCostsLessConsortiumIndirect: ModularAmount.one }],
 };
 
 const twoPeriods = #{
@@ -9,8 +9,8 @@ const twoPeriods = #{
     #{
       startDate: plainDate.fromISO("2027-07-01"),
       endDate: plainDate.fromISO("2028-06-30"),
-      directCostsLessConsortiumFandA: ModularAmount.ten,
-      consortiumFandA: "5000.00",
+      directCostsLessConsortiumIndirect: ModularAmount.ten,
+      consortiumIndirect: "5000.00",
       indirectCosts: #[
         #{
           type: "Modified Total Direct Costs",
@@ -31,7 +31,7 @@ const twoPeriods = #{
     #{
       startDate: plainDate.fromISO("2028-07-01"),
       endDate: plainDate.fromISO("2029-06-30"),
-      directCostsLessConsortiumFandA: ModularAmount.four,
+      directCostsLessConsortiumIndirect: ModularAmount.four,
       indirectCosts: #[
         #{
           type: "Salary & Wages",

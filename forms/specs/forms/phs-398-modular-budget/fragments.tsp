@@ -38,13 +38,13 @@ model BudgetPeriod {
   /** Enter the amount of direct costs, less any consortium indirect (F&A) costs for this budget period. This figure must be in $25,000 increments and may not exceed $250,000. This field is required. */
   @UI.label("Direct Cost less Consortium Indirect (F&A)")
   @UI.widget(Rendering.Widget.Select)
-  directCostsLessConsortiumFandA: ModularAmount = ModularAmount.zero;
+  directCostsLessConsortiumIndirect: ModularAmount = ModularAmount.zero;
 
   /** Enter actual consortium indirect (F&A) costs for this budget period.
    *
    * If this project does not involve a consortium costs, leave blank. */
   @UI.label("Consortium Indirect (F&A)")
-  consortiumFandA?: BudgetAmount;
+  consortiumIndirect?: BudgetAmount;
 
   @UI.label("Indirect Cost")
   @maxItems(4)
@@ -62,8 +62,8 @@ model BudgetPeriod {
   @Populate.value(
     BudgetTotals.direct,
     Sum<[
-      BudgetPeriod.directCostsLessConsortiumFandA,
-      BudgetPeriod.consortiumFandA
+      BudgetPeriod.directCostsLessConsortiumIndirect,
+      BudgetPeriod.consortiumIndirect
     ]>
   )
   @Populate.value(
@@ -86,16 +86,16 @@ model CumulativeTotals {
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
   @Populate.value(
-    Sum<Each<Form.periods, BudgetPeriod.directCostsLessConsortiumFandA>>
+    Sum<Each<Form.periods, BudgetPeriod.directCostsLessConsortiumIndirect>>
   )
-  directCostsLessConsortiumFandA?: BudgetTotalAmount;
+  directCostsLessConsortiumIndirect?: BudgetTotalAmount;
 
   /** Auto-calculated. */
   @UI.label("Section A, Total Consortium Indirect (F&A) for Entire Project Period $")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, BudgetPeriod.consortiumFandA>>)
-  consortiumFandA?: BudgetTotalAmount;
+  @Populate.value(Sum<Each<Form.periods, BudgetPeriod.consortiumIndirect>>)
+  consortiumIndirect?: BudgetTotalAmount;
 
   ...BudgetTotals;
 }
