@@ -55,17 +55,11 @@ model Phs398TrainingBudget {
   justification: Questions.Types.Attachment;
 
   @UI.label("Cumulative Budget")
-  @Populate.value(
-    Totals.direct,
-    Sum<Each<Form.periods, Path<[Period.totals, BudgetTotals.direct]>>>
-  )
+  @Populate.value(Totals.direct, SumPeriods<Period.totals, BudgetTotals.direct>)
   @Populate.value(
     Totals.indirect,
-    Sum<Each<Form.periods, Path<[Period.totals, BudgetTotals.indirect]>>>
+    SumPeriods<Period.totals, BudgetTotals.indirect>
   )
-  @Populate.value(
-    Totals.total,
-    Sum<Each<Form.periods, Path<[Period.totals, BudgetTotals.total]>>>
-  )
+  @Populate.value(Totals.total, SumPeriods<Period.totals, BudgetTotals.total>)
   totals?: Totals;
 }
