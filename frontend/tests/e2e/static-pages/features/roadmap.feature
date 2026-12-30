@@ -9,9 +9,9 @@ Feature: Roadmap page
   Scenario: Show the page title
     Then the page title should be "Roadmap | Simpler.Grants.gov"
 
-  Scenario: Return to top link works
+  Scenario: Back to top link works
     When I scroll to the bottom of the page
-    And I click "Return to top"
+    And I click "Back to top"
     Then I should be back at the top
     And I should see "Product roadmap" heading in view
 

@@ -790,7 +790,7 @@ export const messages = {
     agencyName: "Grants.gov",
     agencyContactCenter: "Grants.gov Program Management Office",
     telephone: "1-800-518-4726",
-    returnToTop: "Return to top",
+    returnToTop: "Back to top",
     logoAlt: "Grants.gov logo",
     explore: "Explore",
     simpler: "Simpler.Grants.gov",

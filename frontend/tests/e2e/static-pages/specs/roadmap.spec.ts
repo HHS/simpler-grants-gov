@@ -2,7 +2,7 @@
  * @feature Roadmap page
  * @featureFile e2e/static-pages/features/roadmap.feature
  * @scenario Show the page title
- * @scenario Return to top link works
+ * @scenario Back to top link works
  * @scenario View all deliverables on Github
  */
 
@@ -25,10 +25,10 @@ test("has title", { tag: [FULL_REGRESSION] }, async ({ page }) => {
 });
 
 /**
- * @scenario Return to top link works
+ * @scenario Back to top link works
  */
 test(
-  "can return to top after scrolling to the bottom",
+  "can go back to top after scrolling to the bottom",
   { tag: [FULL_REGRESSION] },
   async (
     { page },
@@ -39,23 +39,23 @@ test(
     },
   ) => {
     const isMobileSafari = isMobile && defaultBrowserType === "webkit";
-    const returnToTopLink = page.getByRole("link", { name: /return to top/i });
+    const backToTopLink = page.getByRole("link", { name: /back to top/i });
 
     // When I scroll to the bottom of the page
     // https://github.com/microsoft/playwright/issues/2179
     if (!isMobileSafari) {
-      await returnToTopLink.scrollIntoViewIfNeeded();
+      await backToTopLink.scrollIntoViewIfNeeded();
     } else {
       await page.evaluate(() =>
         window.scrollTo(0, document.documentElement.scrollHeight),
       );
     }
 
-    // And I click "Return to top"
-    await returnToTopLink.click();
+    // And I click "Back to top"
+    await backToTopLink.click();
 
     // Then I should be back at the top
-    await expect(returnToTopLink).not.toBeInViewport();
+    await expect(backToTopLink).not.toBeInViewport();
 
     // And I should see "Product roadmap" heading in view
     await expect(
