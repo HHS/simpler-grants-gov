@@ -114,6 +114,14 @@ export const DIFF: FormDiff = {
   dat: {
     differingHelp: {
       ...traineeHelp("undergraduate", ["A-01-1", "A-01-2", "A-01-3", "A-01-4"]),
+      "A-01-6": groupHelp(
+        "Enter the number of stipends requested at this level.",
+        "Enter the number of undergraduate stipends being requested at the first-year/sophomore level.",
+      ),
+      "A-01-7": groupHelp(
+        "Enter the number of stipends requested at this level.",
+        "Enter the number of undergraduate stipends being requested at the junior/senior level.",
+      ),
       ...traineeHelp("predoctoral single degree", [
         "A-02-1",
         "A-02-2",

@@ -205,13 +205,8 @@ model TraineeGroup {
 model Undergraduate {
   ...TraineeGroup;
 
-  /** Enter the number of undergraduate stipends being requested at the first-year/sophomore level. */
-  @UI.label("First-Year/Soph.")
-  firstYearSophomore?: TraineeCount;
-
-  /** Enter the number of undergraduate stipends being requested at the junior/senior level. */
-  @UI.label("Junior/Senior")
-  juniorSenior?: TraineeCount;
+  @UI.label("Number Per Stipend Level")
+  stipendCounts?: UndergraduateStipendCounts;
 }
 
 model PostdocTrainees {
@@ -224,7 +219,7 @@ model PostdocTrainees {
   shortTerm?: TraineeCount;
 
   @UI.label("Number Per Stipend Level")
-  stipendLevels?: StipendLevels;
+  stipendCounts?: StipendCounts;
 
   /** Enter the dollar amount of stipends requested. */
   @UI.label("Stipends Requested ($)")
@@ -322,15 +317,15 @@ model PostdocTotal {
 
   @UI.label("Number Per Stipend Level")
   @UI.readOnly
-  @Populate.value(StipendLevelTotals.level0, SumPostdocs<StipendLevels.level0>)
-  @Populate.value(StipendLevelTotals.level1, SumPostdocs<StipendLevels.level1>)
-  @Populate.value(StipendLevelTotals.level2, SumPostdocs<StipendLevels.level2>)
-  @Populate.value(StipendLevelTotals.level3, SumPostdocs<StipendLevels.level3>)
-  @Populate.value(StipendLevelTotals.level4, SumPostdocs<StipendLevels.level4>)
-  @Populate.value(StipendLevelTotals.level5, SumPostdocs<StipendLevels.level5>)
-  @Populate.value(StipendLevelTotals.level6, SumPostdocs<StipendLevels.level6>)
-  @Populate.value(StipendLevelTotals.level7, SumPostdocs<StipendLevels.level7>)
-  stipendLevels?: StipendLevelTotals;
+  @Populate.value(StipendCountTotals.level0, SumPostdocs<StipendCounts.level0>)
+  @Populate.value(StipendCountTotals.level1, SumPostdocs<StipendCounts.level1>)
+  @Populate.value(StipendCountTotals.level2, SumPostdocs<StipendCounts.level2>)
+  @Populate.value(StipendCountTotals.level3, SumPostdocs<StipendCounts.level3>)
+  @Populate.value(StipendCountTotals.level4, SumPostdocs<StipendCounts.level4>)
+  @Populate.value(StipendCountTotals.level5, SumPostdocs<StipendCounts.level5>)
+  @Populate.value(StipendCountTotals.level6, SumPostdocs<StipendCounts.level6>)
+  @Populate.value(StipendCountTotals.level7, SumPostdocs<StipendCounts.level7>)
+  stipendCounts?: StipendCountTotals;
 
   /** Total dollar amount of postdoctoral stipends requested (automatically calculated). */
   @UI.label("Total Postdoctoral Stipends Requested ($)")
@@ -365,7 +360,17 @@ scalar TraineeTotal extends int32;
 // STIPEND LEVELS
 // =============================================================================
 
-model StipendLevelsOf<
+model UndergraduateStipendCounts {
+  /** Enter the number of stipends requested at this level. */
+  @UI.label("First-Year/Soph.")
+  firstYearSophomore?: TraineeCount;
+
+  /** Enter the number of stipends requested at this level. */
+  @UI.label("Junior/Senior")
+  juniorSenior?: TraineeCount;
+}
+
+model StipendCountsOf<
   Count extends TypeSpec.Reflection.Scalar,
   Help extends valueof string
 > {
@@ -402,19 +407,19 @@ model StipendLevelsOf<
   level7?: Count;
 }
 
-model StipendLevels is StipendLevelsOf<
+model StipendCounts is StipendCountsOf<
   TraineeCount,
   "Enter the number of stipends requested at this level."
 >;
 
-model StipendLevelTotals is StipendLevelsOf<
+model StipendCountTotals is StipendCountsOf<
   TraineeTotal,
   "Total number of stipends requested at this level (automatically calculated)."
 >;
 
 alias SumPostdocs<Level extends TypeSpec.Reflection.ModelProperty> = Sum<[
-  Path<[Period.postdocNonDegree, PostdocTrainees.stipendLevels, Level]>,
-  Path<[Period.postdocDegree, PostdocTrainees.stipendLevels, Level]>
+  Path<[Period.postdocNonDegree, PostdocTrainees.stipendCounts, Level]>,
+  Path<[Period.postdocDegree, PostdocTrainees.stipendCounts, Level]>
 ]>;
 
 // =============================================================================

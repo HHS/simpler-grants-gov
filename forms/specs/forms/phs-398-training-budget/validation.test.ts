@@ -72,7 +72,7 @@ describe("PHS 398 Training Budget", () => {
 
   it("distinguishes a trainee count from the combined count at the same level", () => {
     for (const count of [-1, 0, 1.5, 999, 1000, 9999, 10000]) {
-      const level = { stipend_levels: { level7: count } };
+      const level = { stipend_counts: { level7: count } };
       const whole = Number.isInteger(count) && count >= 0;
       expect(form.validate(withPeriod({ postdoc_degree: level }))).toBe(
         whole && count <= 999,

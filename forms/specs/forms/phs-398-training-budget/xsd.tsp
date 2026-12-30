@@ -281,12 +281,22 @@ model WireBudgetYear {
 
   @name("UndergraduateNumFirstYearSophomoreStipends")
   @Mapping.from(
-    Path<[F.Period.undergraduate, F.Undergraduate.firstYearSophomore]>
+    Path<[
+      F.Period.undergraduate,
+      F.Undergraduate.stipendCounts,
+      F.UndergraduateStipendCounts.firstYearSophomore
+    ]>
   )
   undergraduateNumFirstYearSophomoreStipends?: int32;
 
   @name("UndergraduateNumJuniorSeniorStipends")
-  @Mapping.from(Path<[F.Period.undergraduate, F.Undergraduate.juniorSenior]>)
+  @Mapping.from(
+    Path<[
+      F.Period.undergraduate,
+      F.Undergraduate.stipendCounts,
+      F.UndergraduateStipendCounts.juniorSenior
+    ]>
+  )
   undergraduateNumJuniorSeniorStipends?: int32;
 
   @name("PredocSingleDegreeNumFullTime")
@@ -353,8 +363,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level0
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level0
     ]>
   )
   postdocNumNonDegreeStipendLevel0?: int32;
@@ -363,8 +373,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level1
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level1
     ]>
   )
   postdocNumNonDegreeStipendLevel1?: int32;
@@ -373,8 +383,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level2
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level2
     ]>
   )
   postdocNumNonDegreeStipendLevel2?: int32;
@@ -383,8 +393,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level3
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level3
     ]>
   )
   postdocNumNonDegreeStipendLevel3?: int32;
@@ -393,8 +403,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level4
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level4
     ]>
   )
   postdocNumNonDegreeStipendLevel4?: int32;
@@ -403,8 +413,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level5
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level5
     ]>
   )
   postdocNumNonDegreeStipendLevel5?: int32;
@@ -413,8 +423,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level6
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level6
     ]>
   )
   postdocNumNonDegreeStipendLevel6?: int32;
@@ -423,8 +433,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocNonDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level7
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level7
     ]>
   )
   postdocNumNonDegreeStipendLevel7?: int32;
@@ -451,8 +461,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level0
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level0
     ]>
   )
   postdocNumDegreeStipendLevel0?: int32;
@@ -461,8 +471,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level1
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level1
     ]>
   )
   postdocNumDegreeStipendLevel1?: int32;
@@ -471,8 +481,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level2
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level2
     ]>
   )
   postdocNumDegreeStipendLevel2?: int32;
@@ -481,8 +491,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level3
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level3
     ]>
   )
   postdocNumDegreeStipendLevel3?: int32;
@@ -491,8 +501,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level4
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level4
     ]>
   )
   postdocNumDegreeStipendLevel4?: int32;
@@ -501,8 +511,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level5
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level5
     ]>
   )
   postdocNumDegreeStipendLevel5?: int32;
@@ -511,8 +521,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level6
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level6
     ]>
   )
   postdocNumDegreeStipendLevel6?: int32;
@@ -521,8 +531,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocDegree,
-      F.PostdocTrainees.stipendLevels,
-      F.StipendLevels.level7
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level7
     ]>
   )
   postdocNumDegreeStipendLevel7?: int32;
@@ -549,8 +559,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level0
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level0
     ]>
   )
   postdocTotalStipendLevel0?: int32;
@@ -559,8 +569,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level1
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level1
     ]>
   )
   postdocTotalStipendLevel1?: int32;
@@ -569,8 +579,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level2
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level2
     ]>
   )
   postdocTotalStipendLevel2?: int32;
@@ -579,8 +589,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level3
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level3
     ]>
   )
   postdocTotalStipendLevel3?: int32;
@@ -589,8 +599,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level4
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level4
     ]>
   )
   postdocTotalStipendLevel4?: int32;
@@ -599,8 +609,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level5
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level5
     ]>
   )
   postdocTotalStipendLevel5?: int32;
@@ -609,8 +619,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level6
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level6
     ]>
   )
   postdocTotalStipendLevel6?: int32;
@@ -619,8 +629,8 @@ model WireBudgetYear {
   @Mapping.from(
     Path<[
       F.Period.postdocTotal,
-      F.PostdocTotal.stipendLevels,
-      F.StipendLevelTotals.level7
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level7
     ]>
   )
   postdocTotalStipendLevel7?: int32;
