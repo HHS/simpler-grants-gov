@@ -60,6 +60,7 @@ from src.form_schema.forms import (
     PerformanceSitesGenerated_v4_0,
     PHS398ModularBudgetGenerated_v1_2,
     PHS398ResearchPlan_v5_0,
+    PHS398TrainingBudgetGenerated_v2_0,
     PHSCareerDevelopmentGenerated_v6_0,
     PHSResearchTrainingGenerated_v5_0,
     ProjectAbstract_v1_2,
@@ -739,6 +740,12 @@ class BuildAutomaticOpportunitiesTask(Task):
                 "PHS 398 Modular Budget (Generated)",
                 PHS398ModularBudgetGenerated_v1_2.form_id,
                 "b6815c9b-d40d-5d74-b3bc-3eaf006587dc",
+            ),
+            (
+                "E2E-PHS398TBG",
+                "PHS 398 Training Budget (Generated)",
+                PHS398TrainingBudgetGenerated_v2_0.form_id,
+                "385b1772-e82c-553a-a393-6d84a0d6a841",
             ),
             (
                 "E2E-PHSRP",

@@ -48,6 +48,7 @@ Feature: Apply - Application Form Failure Path
 			| nasa-pi-and-aor                      | NASA PI and AOR                             | required fields left empty                        |
 			| other-narrative-attachment           | Other Narrative Attachments                 | no file uploaded for required attachment fields   |
 			| phs-398-modular-budget               | PHS 398 Modular Budget                      | Required budget answers missing                   |
+			| phs-398-training-budget              | PHS 398 Training Budget                     | Required budget answers missing                   |
 			| phs-research-plan                    | PHS 398 Research Plan                       | Research Strategy attachment missing              |
 			| phs-research-training | PHS 398 Research Training Program Plan | required fields left empty |
 			| phs-career-development | PHS 398 Career Development Award Supplemental Form | required fields left empty |

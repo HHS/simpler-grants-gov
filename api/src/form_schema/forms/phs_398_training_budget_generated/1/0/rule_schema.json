@@ -1,0 +1,967 @@
+{
+  "organization": {
+    "uei": {
+      "gg_pre_population": {
+        "rule": "uei"
+      }
+    },
+    "cover_name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$if": {
+            "condition": {
+              "$and": [
+                {
+                  "$exists": {
+                    "$get": "common.applicant.organization.name"
+                  }
+                },
+                {
+                  "$not": {
+                    "$is": {
+                      "left": {
+                        "$get": "common.applicant.organization.name"
+                      },
+                      "operator": "in",
+                      "right": [
+                        null,
+                        "",
+                        []
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "then": {
+              "$get": "common.applicant.organization.name"
+            }
+          }
+        }
+      }
+    }
+  },
+  "periods": {
+    "gg_type": "array",
+    "predoc_total": {
+      "full_time": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "predoc_single_degree.full_time"
+              },
+              {
+                "$get": "predoc_dual_degree.full_time"
+              }
+            ]
+          }
+        }
+      },
+      "short_term": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "predoc_single_degree.short_term"
+              },
+              {
+                "$get": "predoc_dual_degree.short_term"
+              }
+            ]
+          }
+        }
+      },
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "predoc_single_degree.stipends"
+              },
+              {
+                "$get": "predoc_dual_degree.stipends"
+              }
+            ]
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "predoc_single_degree.tuition_and_fees"
+              },
+              {
+                "$get": "predoc_dual_degree.tuition_and_fees"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "postdoc_total": {
+      "full_time": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.full_time"
+              },
+              {
+                "$get": "postdoc_degree.full_time"
+              }
+            ]
+          }
+        }
+      },
+      "short_term": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.short_term"
+              },
+              {
+                "$get": "postdoc_degree.short_term"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level0": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level0"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level0"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level1": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level1"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level1"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level2": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level2"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level2"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level3": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level3"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level3"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level4": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level4"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level4"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level5": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level5"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level5"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level6": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level6"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level6"
+              }
+            ]
+          }
+        }
+      },
+      "stipend_level7": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "integer",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipend_level7"
+              },
+              {
+                "$get": "postdoc_degree.stipend_level7"
+              }
+            ]
+          }
+        }
+      },
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.stipends"
+              },
+              {
+                "$get": "postdoc_degree.stipends"
+              }
+            ]
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "postdoc_non_degree.tuition_and_fees"
+              },
+              {
+                "$get": "postdoc_degree.tuition_and_fees"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "stipends": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "undergraduate.stipends"
+            },
+            {
+              "$get": "predoc_total.stipends"
+            },
+            {
+              "$get": "postdoc_total.stipends"
+            },
+            {
+              "$get": "other.stipends"
+            }
+          ]
+        },
+        "order": 2
+      }
+    },
+    "tuition_and_fees": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "undergraduate.tuition_and_fees"
+            },
+            {
+              "$get": "predoc_total.tuition_and_fees"
+            },
+            {
+              "$get": "postdoc_total.tuition_and_fees"
+            },
+            {
+              "$get": "other.tuition_and_fees"
+            }
+          ]
+        },
+        "order": 2
+      }
+    },
+    "stipends_and_tuition": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "stipends"
+            },
+            {
+              "$get": "tuition_and_fees"
+            }
+          ]
+        },
+        "order": 3
+      }
+    },
+    "other_direct_costs": {
+      "total": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": [
+              {
+                "$get": "other_direct_costs.trainee_travel"
+              },
+              {
+                "$get": "other_direct_costs.training_related_expenses"
+              },
+              {
+                "$get": "other_direct_costs.research_direct_costs"
+              },
+              {
+                "$get": "other_direct_costs.consortium_training_costs"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "direct_total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "stipends_and_tuition"
+            },
+            {
+              "$get": "other_direct_costs.total"
+            }
+          ]
+        },
+        "order": 4
+      }
+    },
+    "indirect_total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "indirect_cost1.funds_requested"
+            },
+            {
+              "$get": "indirect_cost2.funds_requested"
+            }
+          ]
+        }
+      }
+    },
+    "total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "direct_total"
+            },
+            {
+              "$get": "indirect_total"
+            }
+          ]
+        },
+        "order": 5
+      }
+    }
+  },
+  "justification": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "totals": {
+    "undergraduate": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "undergraduate.stipends"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "undergraduate.tuition_and_fees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "predoc_single_degree": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "predoc_single_degree.stipends"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "predoc_single_degree.tuition_and_fees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "predoc_dual_degree": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "predoc_dual_degree.stipends"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "predoc_dual_degree.tuition_and_fees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "predoc_total": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "predoc_total.stipends"
+                }
+              }
+            }
+          },
+          "order": 2
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "predoc_total.tuition_and_fees"
+                }
+              }
+            }
+          },
+          "order": 2
+        }
+      }
+    },
+    "postdoc_non_degree": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "postdoc_non_degree.stipends"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "postdoc_non_degree.tuition_and_fees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "postdoc_degree": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "postdoc_degree.stipends"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "postdoc_degree.tuition_and_fees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "postdoc_total": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "postdoc_total.stipends"
+                }
+              }
+            }
+          },
+          "order": 2
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "postdoc_total.tuition_and_fees"
+                }
+              }
+            }
+          },
+          "order": 2
+        }
+      }
+    },
+    "other": {
+      "stipends": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other.stipends"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tuition_and_fees": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other.tuition_and_fees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stipends": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "stipends"
+              }
+            }
+          }
+        },
+        "order": 3
+      }
+    },
+    "tuition_and_fees": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "tuition_and_fees"
+              }
+            }
+          }
+        },
+        "order": 3
+      }
+    },
+    "stipends_and_tuition": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "stipends_and_tuition"
+              }
+            }
+          }
+        },
+        "order": 4
+      }
+    },
+    "other_direct_costs": {
+      "trainee_travel": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other_direct_costs.trainee_travel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "training_related_expenses": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other_direct_costs.training_related_expenses"
+                }
+              }
+            }
+          }
+        }
+      },
+      "research_direct_costs": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other_direct_costs.research_direct_costs"
+                }
+              }
+            }
+          }
+        }
+      },
+      "consortium_training_costs": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other_direct_costs.consortium_training_costs"
+                }
+              }
+            }
+          }
+        }
+      },
+      "total": {
+        "gg_pre_population": {
+          "rule": "expression",
+          "result": "money",
+          "expression": {
+            "$sum": {
+              "$each": {
+                "items": {
+                  "$get": "periods"
+                },
+                "return": {
+                  "$get": "other_direct_costs.total"
+                }
+              }
+            }
+          },
+          "order": 2
+        }
+      }
+    },
+    "direct": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "direct_total"
+              }
+            }
+          }
+        },
+        "order": 5
+      }
+    },
+    "indirect": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "indirect_total"
+              }
+            }
+          }
+        },
+        "order": 2
+      }
+    },
+    "total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "total"
+              }
+            }
+          }
+        },
+        "order": 6
+      }
+    }
+  }
+}
