@@ -336,6 +336,7 @@ NOTIFICATION_TYPE_CONFIG: LookupConfig[NotificationType] = LookupConfig(
         LookupStr(NotificationType.SEARCH_UPDATES, 2),
         LookupStr(NotificationType.OPPORTUNITY_UPDATES, 3),
         LookupStr(NotificationType.CLOSING_DATE_REMINDER, 4),
+        LookupStr(NotificationType.ORG_INVITATION_ACCEPTED, 5),
     ]
 )
 

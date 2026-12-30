@@ -1,13 +1,20 @@
+import logging
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import insert, select
 from sqlalchemy.orm import selectinload
 
 from src.adapters import db
 from src.api.route_utils import raise_flask_error
-from src.constants.lookup_constants import OrganizationAuditEvent, OrganizationInvitationStatus
+from src.constants.lookup_constants import (
+    NotificationQueueStatus,
+    NotificationType,
+    OrganizationAuditEvent,
+    OrganizationInvitationStatus,
+)
 from src.constants.static_role_values import (
     MODIFY_APPLICATIONS_ID,
+    ORG_ADMIN_ID,
     ORG_COLLABORATOR_ID,
     SUBMIT_APPLICATIONS_ID,
     VIEW_APPLICATIONS_ID,
@@ -17,9 +24,77 @@ from src.db.models.entity_models import (
     Organization,
     OrganizationInvitation,
 )
-from src.db.models.user_models import OrganizationUser, OrganizationUserRole, User
+from src.db.models.task_models import JobLog, JobStatus
+from src.db.models.user_models import (
+    NotificationJobContent,
+    NotificationQueue,
+    OrganizationUser,
+    OrganizationUserRole,
+    User,
+)
+from src.services.organizations_v1.invitation_email import build_invitation_accepted_email
 from src.services.organizations_v1.organization_audit import add_audit_event
+from src.task.notifications.config import get_email_config
 from src.util.datetime_util import utcnow
+
+logger = logging.getLogger(__name__)
+
+
+def _queue_invitation_accepted_emails(
+    db_session: db.Session, invitation: OrganizationInvitation, accepted_user: User
+) -> None:
+    """Queue an email to every admin of the organization that a Collaborator accepted
+    their invitation. The notification queue processor sends the emails.
+    """
+    admin_user_ids = (
+        db_session.execute(
+            select(OrganizationUser.user_id)
+            .join(
+                OrganizationUserRole,
+                OrganizationUserRole.organization_user_id == OrganizationUser.organization_user_id,
+            )
+            .where(OrganizationUser.organization_id == invitation.organization_id)
+            .where(OrganizationUserRole.role_id == ORG_ADMIN_ID)
+        )
+        .scalars()
+        .all()
+    )
+    log_extra = {"invitation_id": invitation.organization_invitation_id}
+
+    if not admin_user_ids:
+        logger.info("No organization admins to email about accepted invitation", extra=log_extra)
+        return
+
+    subject, content = build_invitation_accepted_email(
+        invitation, accepted_user, get_email_config()
+    )
+
+    # Queued emails are grouped under a job, so record this send as a completed job
+    job = JobLog(job_type="OrgInvitationAcceptedEmail", job_status=JobStatus.COMPLETED)
+    job_content = NotificationJobContent(
+        job=job,
+        notification_type=NotificationType.ORG_INVITATION_ACCEPTED,
+        subject=subject,
+        email_body=content,
+    )
+    db_session.add(job_content)
+    db_session.flush()
+
+    db_session.execute(
+        insert(NotificationQueue),
+        [
+            {
+                "job_content_id": job_content.notification_job_content_id,
+                "user_id": user_id,
+                "status": NotificationQueueStatus.PENDING,
+            }
+            for user_id in admin_user_ids
+        ],
+    )
+    logger.info(
+        "Queued invitation accepted emails",
+        extra=log_extra | {"job_id": job.job_id, "admin_count": len(admin_user_ids)},
+    )
 
 
 def org_invitation_response(
@@ -105,6 +180,9 @@ def org_invitation_response(
             user=user,
             audit_event=OrganizationAuditEvent.USER_ADDED,
         )
+        # Admins only need to set permissions for Collaborators, not for other Admins
+        if is_collaborator:
+            _queue_invitation_accepted_emails(db_session, invitation, user)
     if status == OrganizationInvitationStatus.REJECTED:
         # Update response time
         invitation.rejected_at = now
