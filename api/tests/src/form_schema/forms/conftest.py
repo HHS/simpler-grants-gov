@@ -11,6 +11,7 @@ from src.form_schema.forms import (
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
     CD511Generated_v1_1,
+    EDSF424SupplementGenerated_v4_1,
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
@@ -422,6 +423,11 @@ def nsf_cover_page_generated_v2_3():
 @pytest.fixture(scope="session")
 def neh_institutional_profile_generated_v1_0():
     return setup_resolved_form(NEHInstitutionalProfileGenerated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def ed_sf424_supplement_generated_v4_1():
+    return setup_resolved_form(EDSF424SupplementGenerated_v4_1)
 
 
 @pytest.fixture(scope="session")
