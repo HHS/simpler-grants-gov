@@ -57,6 +57,29 @@ describe("datFields", () => {
     ]);
   });
 
+  it("distinguishes an integer ceiling from a text length", () => {
+    const dat = datFields(
+      workbook([
+        HEADER,
+        ["A-01", "Trainees", "No", "INTEGER", 999, 1, "Field", ""],
+        ["A-02", "Name", "No", "AN", 50, 1, "Field", ""],
+      ]),
+    );
+    expect(dat.get("A-01")?.rules.maxLength).toBeUndefined();
+    expect(dat.get("A-02")?.rules.maxLength).toBe(50);
+  });
+
+  it("does not treat a decimal rate cap as a character limit", () => {
+    const dat = datFields(
+      workbook([
+        HEADER,
+        ["B-01-03", "Rate", "No", "DECIMAL(2)", 999.99, 4, "Field", ""],
+      ]),
+    );
+    expect(dat.get("B-01-03")?.rules).toEqual({ maxOccurs: 4 });
+    expect(dat.get("B-01-03")?.unstated).toContain("maxLength");
+  });
+
   it("reads no length from fixed lists", () => {
     const dat = datFields(
       workbook([HEADER, ["7-14", "State:", "No", "LIST", 55, 4, "Popup", ""]]),

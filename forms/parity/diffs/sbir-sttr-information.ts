@@ -151,15 +151,6 @@ export const DIFF: FormDiff = {
           "SGG uses a different file picker. The help explains when saving removes an earlier upload.",
       },
     },
-    differingRules: {
-      "F-01-04/maxLength": {
-        plan: null,
-        source: 999,
-        category: "gap",
-        reason:
-          "The DAT reader treats the maximum value of 999 as a character limit. The form accepts whole numbers from 1 through 999.",
-      },
-    },
   },
   xsd: {
     differingRules: {

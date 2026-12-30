@@ -93,11 +93,13 @@ export function datFields(workbook: Uint8Array): Fields {
     if (choice) continue;
     const rules: Rules = {};
     const max = Number(row[at.max]);
-    // A "$" row uses the maximum column for a dollar amount, not a character limit.
-    // The XSD comparison checks explicit numeric bounds.
-    const dollars = header(row[at.dataType]) === "$";
+    // For amounts, counts, and decimal rates the maximum column gives the highest value.
+    // The XSD comparison checks numeric bounds.
+    const type = header(row[at.dataType]);
+    const numeric =
+      type === "$" || type === "integer" || /^decimal\(\d+\)$/.test(type);
     if (
-      !dollars &&
+      !numeric &&
       String(row[at.max]).trim() &&
       !FIXED_LISTS.has(implementation)
     )
@@ -108,7 +110,7 @@ export function datFields(workbook: Uint8Array): Fields {
     // Some DATs leave the label blank and put the question's text on the Label row above.
     const text = label(String(row[at.label]));
     const unstated = [
-      ...(dollars ? (["maxLength"] as const) : []),
+      ...(numeric ? (["maxLength"] as const) : []),
       ...(text ? [] : (["label"] as const)),
     ];
     fields.set(id, {

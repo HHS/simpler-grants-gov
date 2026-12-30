@@ -6,20 +6,6 @@ const choice: Recorded = {
   reason:
     "The DAT gives each checkbox its own row. The form collects the choices in one multi-select per person and writes one XML element for each selected value.",
 };
-const raceLimit: Pinned = {
-  plan: 5,
-  source: 20,
-  category: "gap",
-  reason:
-    "The harness multiplies five race choices by four co-directors. Each person may select up to five.",
-};
-const disabilityLimit: Pinned = {
-  plan: 4,
-  source: 16,
-  category: "gap",
-  reason:
-    "The harness multiplies four disability choices by four co-directors. Each person may select up to four.",
-};
 const namedEnum = (source: string): Pinned => ({
   plan: null,
   source,
@@ -146,14 +132,6 @@ export const DIFF: FormDiff = {
         "DisablilityStatusType",
       ),
       "Co-ProjectDirector/Citizenship/enumType": namedEnum("CitizenshipType"),
-      "Co-ProjectDirector/Race/maxOccurs": raceLimit,
-      "Co-ProjectDirector/DisabilityStatus/maxOccurs": disabilityLimit,
-    },
-  },
-  jsonSchema: {
-    differingRules: {
-      "co_project_directors[].race[]/maxOccurs": raceLimit,
-      "co_project_directors[].disability_status[]/maxOccurs": disabilityLimit,
     },
   },
 };
