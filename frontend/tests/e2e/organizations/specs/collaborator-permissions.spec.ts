@@ -14,7 +14,7 @@ import {
   authenticateE2eUser,
   type E2eUserSession,
 } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
-import { skipDeployedEnvs } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import {
   expectCannotOpenApplication,
   expectCanOpenApplication,
@@ -60,10 +60,20 @@ const test = base.extend<{ admin: LoggedInUser; collaborator: LoggedInUser }>({
 });
 
 test.describe("Manage a Collaborator's permissions", () => {
-  test.beforeEach(() => {
-    skipDeployedEnvs();
+  test.beforeEach(({ page: _ }, testInfo) => {
+    skipNonChromeOnStaging(testInfo);
     // Two logins and several page loads per test
-    test.setTimeout(180_000);
+    test.setTimeout(360_000);
+  });
+
+  // Leave the Collaborator with the default permissions (all applications, not
+  // External), whatever the test did, so a failed run doesn't leave the shared
+  // user limited for whoever uses it next
+  test.afterEach(async ({ admin, collaborator }) => {
+    await setCollaboratorPermissions(
+      admin.session,
+      collaborator.session.userId,
+    );
   });
 
   /**

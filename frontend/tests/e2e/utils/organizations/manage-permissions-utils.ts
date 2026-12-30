@@ -7,17 +7,57 @@ import {
 } from "src/constants/roles";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { type E2eUserSession } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
+import { getTestOrgId } from "tests/e2e/utils/auth/test-users";
 import { gotoWithRetry } from "tests/e2e/utils/common/lifecycle-utils";
 import { buildUniqueTestId } from "tests/e2e/utils/common/unique-test-id-utils";
+import { loadOpportunityConfig } from "tests/e2e/utils/submission/load-opportunity-config";
 
 const { apiUrl } = playwrightEnv;
 
-// "Sally's Soup Emporium" (SALLY_ORG_ID in api/tests/lib/seed_e2e.py): the
-// organization the local admin and Collaborator pools both belong to.
-export const COLLABORATOR_ORG_ID = "47d95649-c70d-44d9-ae78-68bf848e32f8";
+// The organization that the admin and the Collaborators belong to
+export const COLLABORATOR_ORG_ID = getTestOrgId("collaboratorOrg");
 
-// TEST-APPLY-ORG-IND-CT01 (api/tests/lib/seed_local_db.py)
-const COMPETITION_ID = "a2b3c4d5-6e7f-8901-9bcd-2345678901bc";
+// Applications are started on this single-form opportunity, which has the same id in
+// the local and staging seeds. Competition ids are generated for each environment, so
+// the competition is looked up when first needed.
+const { opportunityId } = loadOpportunityConfig("E2E-SF424B-ORG-IND-01");
+
+let organizationCompetitionId: string | undefined;
+
+async function getOrganizationCompetitionId({
+  token,
+}: E2eUserSession): Promise<string> {
+  if (organizationCompetitionId) return organizationCompetitionId;
+
+  const response = await fetch(`${apiUrl}/v1/opportunities/${opportunityId}`, {
+    headers: { "X-SGG-Token": token },
+  });
+  if (!response.ok) {
+    throw new Error(
+      `GET opportunity ${opportunityId} failed: ${response.status} ${await response.text()}`,
+    );
+  }
+  const { data } = (await response.json()) as {
+    data: {
+      competitions: {
+        competition_id: string;
+        is_open: boolean;
+        open_to_applicants: string[];
+      }[];
+    };
+  };
+  const competition = data.competitions.find(
+    ({ is_open, open_to_applicants }) =>
+      is_open && open_to_applicants.includes("organization"),
+  );
+  if (!competition) {
+    throw new Error(
+      `Opportunity ${opportunityId} has no open competition for organizations`,
+    );
+  }
+  organizationCompetitionId = competition.competition_id;
+  return organizationCompetitionId;
+}
 
 export type TestApplication = { id: string; name: string };
 
@@ -46,7 +86,7 @@ export async function startOrganizationApplication(
 ): Promise<TestApplication> {
   const name = buildUniqueTestId("TEST-COLLABORATOR-APP");
   const { data } = (await callApi(admin, "POST", "/alpha/applications/start", {
-    competition_id: COMPETITION_ID,
+    competition_id: await getOrganizationCompetitionId(admin),
     organization_id: COLLABORATOR_ORG_ID,
     application_name: name,
   })) as { data: { application_id: string } };
@@ -95,6 +135,8 @@ export async function gotoOrganizationPage(
   );
 }
 
+const HYDRATION_TIMEOUT = 90_000;
+
 /** Opens the Manage Permissions page for a Collaborator, ready for input. */
 export async function openManagePermissions(
   page: Page,
@@ -106,14 +148,17 @@ export async function openManagePermissions(
     `/manage-users/${collaboratorId}/manage-permissions`,
   );
   const saveButton = page.getByTestId("save-permission-updates");
-  await expect(saveButton).toBeVisible();
+  // Staging can take a minute to render and hydrate this page.
+  await expect(saveButton).toBeVisible({ timeout: HYDRATION_TIMEOUT });
   // The server-rendered form accepts clicks before React hydrates, but those
   // changes never reach the form's state. React adds this key on hydration.
   await expect
-    .poll(() =>
-      saveButton.evaluate((element) =>
-        Object.keys(element).some((key) => key.startsWith("__reactProps")),
-      ),
+    .poll(
+      () =>
+        saveButton.evaluate((element) =>
+          Object.keys(element).some((key) => key.startsWith("__reactProps")),
+        ),
+      { timeout: HYDRATION_TIMEOUT },
     )
     .toBe(true);
 }
