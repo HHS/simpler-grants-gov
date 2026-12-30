@@ -40,6 +40,24 @@ export const REQUIRED_NOTE_HELP: Recorded = {
     "The form leaves out the DAT's note that the field is required. The form marks required fields, and its error message names any that are missing.",
 };
 
+/** Help that the PHS 398 budgets share, where this form's DAT words it differently. */
+export const sharedBudgetHelp = (plan: string, source: string): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason:
+    "Both PHS 398 budgets use the same help for this field. Their DATs word it differently.",
+});
+
+/** Help for the PHS 398 budgets' direct, indirect, and combined totals. */
+export const budgetTotalHelp = (plan: string, source: string): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason:
+    "Both PHS 398 budgets use the same help for a total, whether it covers one budget period or the whole project. The section heading says which one it covers.",
+});
+
 /** Labels and help text taken from the question bank rather than worded after the DAT. */
 export const BANK_WORDING: Wording = { labels: BANK_LABEL, help: BANK_HELP };
 

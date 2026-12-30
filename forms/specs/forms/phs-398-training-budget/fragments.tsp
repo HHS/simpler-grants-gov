@@ -1,4 +1,8 @@
 import "simpler-forms";
+import "simpler-forms-sgg";
+
+import "#forms/index.tsp";
+import "#questions/organization/index.tsp";
 import "#questions/types/budget.tsp";
 
 using SimplerForms;
@@ -7,13 +11,58 @@ namespace Forms.Phs398TrainingBudget;
 
 alias Form = Phs398TrainingBudget;
 
-@minValue(0)
-@maxValue(999)
-scalar TraineeCount extends int32;
+// =============================================================================
+// ORGANIZATION
+// =============================================================================
 
-@minValue(0)
-@maxValue(9999)
-scalar TraineeTotal extends int32;
+enum BudgetType {
+  Project: "Project",
+  Subaward: "Subaward/Consortium",
+}
+
+alias IsProject = Is<Form.budgetType, "eq", BudgetType.Project>;
+
+alias IsSubaward = Is<Form.budgetType, "eq", BudgetType.Subaward>;
+
+model Organization {
+  /** This field uses the Unique Entity Identifier (UEI) for the applicant on this application. */
+  @UI.label("UEI")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Sgg.prePopulate(Sgg.PrePopulationRule.uei)
+  uei?: Questions.Organizations.OrgUei;
+
+  /** Enter the subaward organization’s 12-character Unique Entity Identifier (UEI) from SAM.gov. This field is required for Subaward/Consortium. */
+  @UI.label("Subaward UEI")
+  subawardUei?: Questions.Organizations.OrgUei;
+
+  @doc(CommonModel.PrefillHelp.Locked.Applicant.name)
+  @UI.label("Organization Name from Cover")
+  @UI.readOnly
+  @Populate.value(If<Answered<CoverSheetOrgName>, CoverSheetOrgName>)
+  coverName?: Questions.Organizations.OrgName;
+
+  name?: Questions.Organizations.OrgName;
+
+  /** Enter the legal name of the applicant that will undertake the assistance activity. */
+  @UI.label("Subaward Organization Name")
+  subawardName?: Questions.Organizations.OrgName;
+}
+
+alias CoverSheetOrgName = Path<[
+  Population.Sources.common,
+  CommonModel.Proposal.applicant,
+  CommonModel.Applicant.organization,
+  CommonModel.ApplicantOrganization.name
+]>;
+
+alias CopiedName = Path<[Form.organization, Organization.coverName]>;
+
+alias HasCopiedName = Answered<CopiedName>;
+
+// =============================================================================
+// BUDGET PERIOD
+// =============================================================================
 
 model Period {
   /** Enter the budget period start date in the format MM/DD/YYYY. */
@@ -29,25 +78,25 @@ model Period {
   undergraduate?: Undergraduate;
 
   @UI.label("Predoctoral: Single Degree")
-  predocSingleDegree?: PredocSingleDegree;
+  predocSingleDegree?: TraineeGroup;
 
-  @UI.label("Dual Degree")
-  predocDualDegree?: PredocDualDegree;
+  @UI.label("Predoctoral: Dual Degree")
+  predocDualDegree?: TraineeGroup;
 
   @UI.label("Total Predoctoral")
   predocTotal?: PredocTotal;
 
   @UI.label("Postdoctoral: Non-degree Seeking")
-  postdocNonDegree?: PostdocNonDegree;
+  postdocNonDegree?: PostdocTrainees;
 
-  @UI.label("Degree Seeking")
-  postdocDegree?: PostdocDegree;
+  @UI.label("Postdoctoral: Degree Seeking")
+  postdocDegree?: PostdocTrainees;
 
   @UI.label("Total Postdoctoral")
   postdocTotal?: PostdocTotal;
 
   @UI.label("Other")
-  other?: OtherTrainees;
+  other?: TraineeGroup;
 
   /** Total dollar amount of stipends requested (automatically calculated). */
   @UI.label("Total Stipends Requested ($)")
@@ -58,7 +107,7 @@ model Period {
       Path<[Period.undergraduate, Undergraduate.stipends]>,
       Path<[Period.predocTotal, PredocTotal.stipends]>,
       Path<[Period.postdocTotal, PostdocTotal.stipends]>,
-      Path<[Period.other, OtherTrainees.stipends]>
+      Path<[Period.other, TraineeGroup.stipends]>
     ]>
   )
   stipends?: BudgetTotalAmount;
@@ -72,7 +121,7 @@ model Period {
       Path<[Period.undergraduate, Undergraduate.tuitionAndFees]>,
       Path<[Period.predocTotal, PredocTotal.tuitionAndFees]>,
       Path<[Period.postdocTotal, PostdocTotal.tuitionAndFees]>,
-      Path<[Period.other, OtherTrainees.tuitionAndFees]>
+      Path<[Period.other, TraineeGroup.tuitionAndFees]>
     ]>
   )
   tuitionAndFees?: BudgetTotalAmount;
@@ -85,70 +134,427 @@ model Period {
   stipendsAndTuition?: BudgetTotalAmount;
 
   @UI.label("B. Other Direct Costs")
+  @Populate.value(
+    OtherDirectCosts.total,
+    Sum<[
+      Path<[Period.otherDirectCosts, OtherDirectCosts.traineeTravel]>,
+      Path<[
+        Period.otherDirectCosts,
+        OtherDirectCosts.trainingRelatedExpenses
+      ]>,
+      Path<[Period.otherDirectCosts, OtherDirectCosts.researchDirectCosts]>,
+      Path<[Period.otherDirectCosts, OtherDirectCosts.consortiumTrainingCosts]>
+    ]>
+  )
   otherDirectCosts?: OtherDirectCosts;
 
-  /** Total dollar amount of direct costs requested (automatically calculated). */
-  @UI.label("C. Total Direct Costs Requested (A + B)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
+  @UI.label("Indirect (F&A) Cost 1")
+  indirectCost1?: IndirectCost;
+
+  @UI.label("Indirect (F&A) Cost 2")
+  indirectCost2?: IndirectCost;
+
   @Populate.value(
+    BudgetTotals.direct,
     Sum<[
       Period.stipendsAndTuition,
       Path<[Period.otherDirectCosts, OtherDirectCosts.total]>
     ]>
   )
-  directTotal?: BudgetTotalAmount;
+  @Populate.value(
+    BudgetTotals.indirect,
+    Sum<[
+      Path<[Period.indirectCost1, IndirectCost.fundsRequested]>,
+      Path<[Period.indirectCost2, IndirectCost.fundsRequested]>
+    ]>
+  )
+  @Populate.value(
+    BudgetTotals.total,
+    Sum<[
+      Path<[Period.totals, BudgetTotals.direct]>,
+      Path<[Period.totals, BudgetTotals.indirect]>
+    ]>
+  )
+  totals?: BudgetTotals;
+}
 
-  @UI.label("Indirect (F&A) Cost 1")
-  indirectCost1?: TrainingIndirectCost;
+// =============================================================================
+// TRAINEES
+// =============================================================================
 
-  @UI.label("Indirect (F&A) Cost 2")
-  indirectCost2?: TrainingIndirectCost;
+// Applicants enter these counts and amounts for each group in a budget period.
 
-  /** Total dollar amount of indirect costs requested (automatically calculated). */
-  @UI.label("Total Indirect (F&A) Costs Requested")
+model TraineeGroup {
+  /** Enter the number of full time trainees. */
+  @UI.label("Full Time")
+  fullTime?: TraineeCount;
+
+  /** Enter the number of short term trainees. */
+  @UI.label("Short Term")
+  shortTerm?: TraineeCount;
+
+  /** Enter the dollar amount of stipends requested. */
+  @UI.label("Stipends Requested ($)")
+  stipends?: BudgetAmount;
+
+  /** Enter the dollar amount of tuition and fees requested. */
+  @UI.label("Tuition/Fees Requested ($)")
+  tuitionAndFees?: BudgetAmount;
+}
+
+model Undergraduate {
+  ...TraineeGroup;
+
+  /** Enter the number of undergraduate stipends requested at each level. */
+  @UI.label("Number of Stipends per Level")
+  stipendCounts?: UndergraduateStipendCounts;
+}
+
+model PostdocTrainees {
+  /** Enter the number of full time trainees. */
+  @UI.label("Full Time")
+  fullTime?: TraineeCount;
+
+  /** Enter the number of short term trainees. */
+  @UI.label("Short Term")
+  shortTerm?: TraineeCount;
+
+  @UI.label("Number of Stipends per Level")
+  stipendCounts?: StipendCounts;
+
+  /** Enter the dollar amount of stipends requested. */
+  @UI.label("Stipends Requested ($)")
+  stipends?: BudgetAmount;
+
+  /** Enter the dollar amount of tuition and fees requested. */
+  @UI.label("Tuition/Fees Requested ($)")
+  tuitionAndFees?: BudgetAmount;
+}
+
+@minValue(0)
+@maxValue(999)
+scalar TraineeCount extends int32;
+
+// =============================================================================
+// TRAINEE TOTALS
+// =============================================================================
+
+// SGG calculates these for each budget period.
+
+model PredocTotal {
+  /** Total number of predoctoral full time trainees (automatically calculated). */
+  @UI.label("Full Time")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
   @Populate.value(
     Sum<[
-      Path<[Period.indirectCost1, TrainingIndirectCost.fundsRequested]>,
-      Path<[Period.indirectCost2, TrainingIndirectCost.fundsRequested]>
+      Path<[Period.predocSingleDegree, TraineeGroup.fullTime]>,
+      Path<[Period.predocDualDegree, TraineeGroup.fullTime]>
     ]>
   )
-  indirectTotal?: BudgetTotalAmount;
+  fullTime?: TraineeTotal;
 
-  /** Total dollar amount of direct and indirect costs requested (automatically calculated). */
-  @UI.label("E. Total Direct and Indirect (F&A) Costs Requested (C + D)")
+  /** Total number of predoctoral short term trainees (automatically calculated). */
+  @UI.label("Short Term")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<[Period.directTotal, Period.indirectTotal]>)
+  @Populate.value(
+    Sum<[
+      Path<[Period.predocSingleDegree, TraineeGroup.shortTerm]>,
+      Path<[Period.predocDualDegree, TraineeGroup.shortTerm]>
+    ]>
+  )
+  shortTerm?: TraineeTotal;
+
+  /** Total dollar amount of predoctoral stipends requested (automatically calculated). */
+  @UI.label("Total Predoctoral Stipends Requested ($)")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Populate.value(
+    Sum<[
+      Path<[Period.predocSingleDegree, TraineeGroup.stipends]>,
+      Path<[Period.predocDualDegree, TraineeGroup.stipends]>
+    ]>
+  )
+  stipends?: BudgetTotalAmount;
+
+  /** Total dollar amount of predoctoral tuition and fees requested (automatically calculated). */
+  @UI.label("Total Predoctoral Tuition/Fees Requested ($)")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Populate.value(
+    Sum<[
+      Path<[Period.predocSingleDegree, TraineeGroup.tuitionAndFees]>,
+      Path<[Period.predocDualDegree, TraineeGroup.tuitionAndFees]>
+    ]>
+  )
+  tuitionAndFees?: BudgetTotalAmount;
+}
+
+model PostdocTotal {
+  /** Total number of postdoctoral full time trainees (automatically calculated). */
+  @UI.label("Full Time")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Populate.value(
+    Sum<[
+      Path<[Period.postdocNonDegree, PostdocTrainees.fullTime]>,
+      Path<[Period.postdocDegree, PostdocTrainees.fullTime]>
+    ]>
+  )
+  fullTime?: TraineeTotal;
+
+  /** Total number of postdoctoral short term trainees (automatically calculated). */
+  @UI.label("Short Term")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Populate.value(
+    Sum<[
+      Path<[Period.postdocNonDegree, PostdocTrainees.shortTerm]>,
+      Path<[Period.postdocDegree, PostdocTrainees.shortTerm]>
+    ]>
+  )
+  shortTerm?: TraineeTotal;
+
+  /** Total number of postdoctoral stipends requested at each level (automatically calculated). */
+  @UI.label("Number of Stipends per Level")
+  @UI.readOnly
+  @Populate.value(StipendCountTotals.level0, SumPostdocs<StipendCounts.level0>)
+  @Populate.value(StipendCountTotals.level1, SumPostdocs<StipendCounts.level1>)
+  @Populate.value(StipendCountTotals.level2, SumPostdocs<StipendCounts.level2>)
+  @Populate.value(StipendCountTotals.level3, SumPostdocs<StipendCounts.level3>)
+  @Populate.value(StipendCountTotals.level4, SumPostdocs<StipendCounts.level4>)
+  @Populate.value(StipendCountTotals.level5, SumPostdocs<StipendCounts.level5>)
+  @Populate.value(StipendCountTotals.level6, SumPostdocs<StipendCounts.level6>)
+  @Populate.value(StipendCountTotals.level7, SumPostdocs<StipendCounts.level7>)
+  stipendCounts?: StipendCountTotals;
+
+  /** Total dollar amount of postdoctoral stipends requested (automatically calculated). */
+  @UI.label("Total Postdoctoral Stipends Requested ($)")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Populate.value(
+    Sum<[
+      Path<[Period.postdocNonDegree, PostdocTrainees.stipends]>,
+      Path<[Period.postdocDegree, PostdocTrainees.stipends]>
+    ]>
+  )
+  stipends?: BudgetTotalAmount;
+
+  /** Total dollar amount of postdoctoral tuition and fees requested (automatically calculated). */
+  @UI.label("Total Postdoctoral Tuition/Fees Requested ($)")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
+  @Populate.value(
+    Sum<[
+      Path<[Period.postdocNonDegree, PostdocTrainees.tuitionAndFees]>,
+      Path<[Period.postdocDegree, PostdocTrainees.tuitionAndFees]>
+    ]>
+  )
+  tuitionAndFees?: BudgetTotalAmount;
+}
+
+@Meta.role(ResponseRole.systemValue)
+@minValue(0)
+@maxValue(9999)
+scalar TraineeTotal extends int32;
+
+// =============================================================================
+// STIPEND LEVELS
+// =============================================================================
+
+model UndergraduateStipendCounts {
+  /** Enter the number of stipends requested at this level. */
+  @UI.label("First-Year/Soph.")
+  firstYearSophomore?: TraineeCount;
+
+  /** Enter the number of stipends requested at this level. */
+  @UI.label("Junior/Senior")
+  juniorSenior?: TraineeCount;
+}
+
+model StipendCountsOf<
+  Count extends TypeSpec.Reflection.Scalar,
+  Help extends valueof string
+> {
+  @doc(Help)
+  @UI.label("Stipend Level 0")
+  level0?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 1")
+  level1?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 2")
+  level2?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 3")
+  level3?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 4")
+  level4?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 5")
+  level5?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 6")
+  level6?: Count;
+
+  @doc(Help)
+  @UI.label("Stipend Level 7")
+  level7?: Count;
+}
+
+model StipendCounts is StipendCountsOf<
+  TraineeCount,
+  "Enter the number of stipends requested at this level."
+>;
+
+model StipendCountTotals is StipendCountsOf<
+  TraineeTotal,
+  "Total number of stipends requested at this level (automatically calculated)."
+>;
+@@UI.readOnly(StipendCountTotals.level0);
+@@UI.readOnly(StipendCountTotals.level1);
+@@UI.readOnly(StipendCountTotals.level2);
+@@UI.readOnly(StipendCountTotals.level3);
+@@UI.readOnly(StipendCountTotals.level4);
+@@UI.readOnly(StipendCountTotals.level5);
+@@UI.readOnly(StipendCountTotals.level6);
+@@UI.readOnly(StipendCountTotals.level7);
+
+alias SumPostdocs<Level extends TypeSpec.Reflection.ModelProperty> = Sum<[
+  Path<[Period.postdocNonDegree, PostdocTrainees.stipendCounts, Level]>,
+  Path<[Period.postdocDegree, PostdocTrainees.stipendCounts, Level]>
+]>;
+
+// =============================================================================
+// OTHER DIRECT COSTS
+// =============================================================================
+
+model OtherDirectCosts {
+  /** Enter the dollar amount of trainee travel requested. */
+  @UI.label("Trainee Travel")
+  traineeTravel?: BudgetAmount;
+
+  /** Enter the dollar amount of training related expenses requested. */
+  @UI.label("Training Related Expenses")
+  trainingRelatedExpenses?: BudgetAmount;
+
+  /** If applicable, enter the dollar amount of direct costs from the R&R Budget form, for this organization. */
+  @UI.label("Total Direct Costs from R&R Budget Form (if applicable)")
+  researchDirectCosts?: BudgetAmount;
+
+  /** If applicable, enter the dollar amount of consortium training costs requested. */
+  @UI.label("Consortium Training Costs (if applicable)")
+  consortiumTrainingCosts?: BudgetAmount;
+
+  /** Total dollar amount of other direct costs requested (automatically calculated). */
+  @UI.label("Total Other Direct Costs Requested")
+  @UI.readOnly
+  @Meta.role(ResponseRole.systemValue)
   total?: BudgetTotalAmount;
 }
 
+// =============================================================================
+// PROJECT TOTALS
+// =============================================================================
+
+// SGG calculates these across all budget periods.
+
 model Totals {
   @UI.label("Undergraduate")
-  undergraduate?: CumulativeUndergraduate;
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.undergraduate, Undergraduate.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.undergraduate, Undergraduate.tuitionAndFees>
+  )
+  undergraduate?: TraineeCosts;
 
   @UI.label("Predoctoral: Single Degree")
-  predocSingleDegree?: CumulativePredocSingleDegree;
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.predocSingleDegree, TraineeGroup.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.predocSingleDegree, TraineeGroup.tuitionAndFees>
+  )
+  predocSingleDegree?: TraineeCosts;
 
-  @UI.label("Dual Degree")
-  predocDualDegree?: CumulativePredocDualDegree;
+  @UI.label("Predoctoral: Dual Degree")
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.predocDualDegree, TraineeGroup.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.predocDualDegree, TraineeGroup.tuitionAndFees>
+  )
+  predocDualDegree?: TraineeCosts;
 
   @UI.label("Total Predoctoral")
-  predocTotal?: CumulativePredocTotal;
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.predocTotal, PredocTotal.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.predocTotal, PredocTotal.tuitionAndFees>
+  )
+  predocTotal?: TraineeCosts;
 
   @UI.label("Postdoctoral: Non-degree Seeking")
-  postdocNonDegree?: CumulativePostdocNonDegree;
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.postdocNonDegree, PostdocTrainees.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.postdocNonDegree, PostdocTrainees.tuitionAndFees>
+  )
+  postdocNonDegree?: TraineeCosts;
 
-  @UI.label("Degree Seeking")
-  postdocDegree?: CumulativePostdocDegree;
+  @UI.label("Postdoctoral: Degree Seeking")
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.postdocDegree, PostdocTrainees.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.postdocDegree, PostdocTrainees.tuitionAndFees>
+  )
+  postdocDegree?: TraineeCosts;
 
   @UI.label("Total Postdoctoral")
-  postdocTotal?: CumulativePostdocTotal;
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.postdocTotal, PostdocTotal.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.postdocTotal, PostdocTotal.tuitionAndFees>
+  )
+  postdocTotal?: TraineeCosts;
 
   @UI.label("Other")
-  other?: CumulativeOther;
+  @Populate.value(
+    TraineeCosts.stipends,
+    SumPeriods<Period.other, TraineeGroup.stipends>
+  )
+  @Populate.value(
+    TraineeCosts.tuitionAndFees,
+    SumPeriods<Period.other, TraineeGroup.tuitionAndFees>
+  )
+  other?: TraineeCosts;
 
   /** Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated). */
   @UI.label("Total Stipends Requested ($)")
@@ -172,707 +578,72 @@ model Totals {
   stipendsAndTuition?: BudgetTotalAmount;
 
   @UI.label("B. Other Direct Costs")
-  otherDirectCosts?: CumulativeOtherDirectCosts;
-
-  /** Cumulative dollar amount of total direct costs requested, for all budget periods (automatically calculated). */
-  @UI.label("C. Total Direct Costs Requested (A + B)")
   @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, Period.directTotal>>)
-  direct?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of total indirect costs requested, for all budget periods (automatically calculated). */
-  @UI.label("D. Total Indirect (F&A) Costs Requested")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, Period.indirectTotal>>)
-  indirect?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of total direct and indirect costs requested, for all budget periods (automatically calculated). */
-  @UI.label("E. Total Direct and Indirect (F&A) Costs Requested (C + D)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, Period.total>>)
-  total?: BudgetTotalAmount;
-}
-
-model Undergraduate {
-  /** Enter number of undergraduate, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of undergraduate, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the dollar amount of undergraduate stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of undergraduate tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
-
-  /** Enter the number of undergraduate stipends being requested at the first-year/sophomore level. */
-  @UI.label("First-Year/Soph.")
-  firstYearSophomore?: TraineeCount;
-
-  /** Enter the number of undergraduate stipends being requested at the junior/senior level. */
-  @UI.label("Junior/Senior")
-  juniorSenior?: TraineeCount;
-}
-
-model CumulativeUndergraduate {
-  /** Cumulative dollar amount of undergraduate stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
   @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.undergraduate, Undergraduate.stipends]>
-    >>
+    OtherDirectCostTotals.traineeTravel,
+    SumPeriods<Period.otherDirectCosts, OtherDirectCosts.traineeTravel>
   )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of undergraduate tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
   @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.undergraduate, Undergraduate.tuitionAndFees]>
-    >>
+    OtherDirectCostTotals.trainingRelatedExpenses,
+    SumPeriods<
+      Period.otherDirectCosts,
+      OtherDirectCosts.trainingRelatedExpenses
+    >
   )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model PredocSingleDegree {
-  /** Enter number of predoctoral single degree, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of predoctoral single degree, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the dollar amount of predoctoral single degree stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of predoctoral single degree tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
-}
-
-model CumulativePredocSingleDegree {
-  /** Cumulative dollar amount of predoctoral single degree stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
   @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.predocSingleDegree, PredocSingleDegree.stipends]>
-    >>
+    OtherDirectCostTotals.researchDirectCosts,
+    SumPeriods<Period.otherDirectCosts, OtherDirectCosts.researchDirectCosts>
   )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of predoctoral single degree tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
   @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.predocSingleDegree, PredocSingleDegree.tuitionAndFees]>
-    >>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model PredocDualDegree {
-  /** Enter number of predoctoral dual degree, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of predoctoral dual degree, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the dollar amount of predoctoral dual degree stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of predoctoral dual degree tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
-}
-
-model CumulativePredocDualDegree {
-  /** Cumulative dollar amount of predoctoral dual degree stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.predocDualDegree, PredocDualDegree.stipends]>
-    >>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of predoctoral dual degree tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.predocDualDegree, PredocDualDegree.tuitionAndFees]>
-    >>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model PredocTotal {
-  /** Total number of predoctoral full time trainees (automatically calculated). */
-  @UI.label("Full Time")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.predocSingleDegree, PredocSingleDegree.fullTime]>,
-      Path<[Period.predocDualDegree, PredocDualDegree.fullTime]>
-    ]>
-  )
-  fullTime?: TraineeTotal;
-
-  /** Total number of predoctoral short term trainees (automatically calculated). */
-  @UI.label("Short Term")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.predocSingleDegree, PredocSingleDegree.shortTerm]>,
-      Path<[Period.predocDualDegree, PredocDualDegree.shortTerm]>
-    ]>
-  )
-  shortTerm?: TraineeTotal;
-
-  /** Total dollar amount of predoctoral stipends requested (automatically calculated). */
-  @UI.label("Total Predoctoral Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.predocSingleDegree, PredocSingleDegree.stipends]>,
-      Path<[Period.predocDualDegree, PredocDualDegree.stipends]>
-    ]>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Total dollar amount of predoctoral tuition and fees requested (automatically calculated). */
-  @UI.label("Total Predoctoral Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.predocSingleDegree, PredocSingleDegree.tuitionAndFees]>,
-      Path<[Period.predocDualDegree, PredocDualDegree.tuitionAndFees]>
-    ]>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model CumulativePredocTotal {
-  /** Cumulative total dollar amount of predoctoral stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<Form.periods, Path<[Period.predocTotal, PredocTotal.stipends]>>>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative total dollar amount of predoctoral tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.predocTotal, PredocTotal.tuitionAndFees]>
-    >>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model PostdocNonDegree {
-  /** Enter number of postdoctoral, non-degree seeking, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of postdoctoral, non-degree seeking, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 0. */
-  @UI.label("Stipend Level 0")
-  stipendLevel0?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 1. */
-  @UI.label("Stipend Level 1")
-  stipendLevel1?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 2. */
-  @UI.label("Stipend Level 2")
-  stipendLevel2?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 3. */
-  @UI.label("Stipend Level 3")
-  stipendLevel3?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 4. */
-  @UI.label("Stipend Level 4")
-  stipendLevel4?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 5. */
-  @UI.label("Stipend Level 5")
-  stipendLevel5?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 6. */
-  @UI.label("Stipend Level 6")
-  stipendLevel6?: TraineeCount;
-
-  /** Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 7. */
-  @UI.label("Stipend Level 7")
-  stipendLevel7?: TraineeCount;
-
-  /** Enter the dollar amount of postdoctoral, non-degree seeking stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of postdoctoral, non-degree seeking tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
-}
-
-model CumulativePostdocNonDegree {
-  /** Cumulative dollar amount of postdoctoral, non-degree seeking stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipends]>
-    >>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of postdoctoral, non-degree seeking tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.postdocNonDegree, PostdocNonDegree.tuitionAndFees]>
-    >>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model PostdocDegree {
-  /** Enter number of postdoctoral, degree seeking, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of postdoctoral, degree seeking, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 0. */
-  @UI.label("Stipend Level 0")
-  stipendLevel0?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 1. */
-  @UI.label("Stipend Level 1")
-  stipendLevel1?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 2. */
-  @UI.label("Stipend Level 2")
-  stipendLevel2?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 3. */
-  @UI.label("Stipend Level 3")
-  stipendLevel3?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 4. */
-  @UI.label("Stipend Level 4")
-  stipendLevel4?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 5. */
-  @UI.label("Stipend Level 5")
-  stipendLevel5?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 6. */
-  @UI.label("Stipend Level 6")
-  stipendLevel6?: TraineeCount;
-
-  /** Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 7. */
-  @UI.label("Stipend Level 7")
-  stipendLevel7?: TraineeCount;
-
-  /** Enter the dollar amount of postdoctoral, degree seeking stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of postdoctoral, degree seeking tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
-}
-
-model CumulativePostdocDegree {
-  /** Cumulative dollar amount of postdoctoral, degree seeking stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.postdocDegree, PostdocDegree.stipends]>
-    >>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of postdoctoral, degree seeking tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.postdocDegree, PostdocDegree.tuitionAndFees]>
-    >>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model PostdocTotal {
-  /** Total number of postdoctoral full time trainees (automatically calculated). */
-  @UI.label("Full Time")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.fullTime]>,
-      Path<[Period.postdocDegree, PostdocDegree.fullTime]>
-    ]>
-  )
-  fullTime?: TraineeTotal;
-
-  /** Total number of postdoctoral short term trainees (automatically calculated). */
-  @UI.label("Short Term")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.shortTerm]>,
-      Path<[Period.postdocDegree, PostdocDegree.shortTerm]>
-    ]>
-  )
-  shortTerm?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 0 (automatically calculated). */
-  @UI.label("Stipend Level 0")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel0]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel0]>
-    ]>
-  )
-  stipendLevel0?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 1 (automatically calculated). */
-  @UI.label("Stipend Level 1")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel1]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel1]>
-    ]>
-  )
-  stipendLevel1?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 2 (automatically calculated). */
-  @UI.label("Stipend Level 2")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel2]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel2]>
-    ]>
-  )
-  stipendLevel2?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 3 (automatically calculated). */
-  @UI.label("Stipend Level 3")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel3]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel3]>
-    ]>
-  )
-  stipendLevel3?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 4 (automatically calculated). */
-  @UI.label("Stipend Level 4")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel4]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel4]>
-    ]>
-  )
-  stipendLevel4?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 5 (automatically calculated). */
-  @UI.label("Stipend Level 5")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel5]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel5]>
-    ]>
-  )
-  stipendLevel5?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 6 (automatically calculated). */
-  @UI.label("Stipend Level 6")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel6]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel6]>
-    ]>
-  )
-  stipendLevel6?: TraineeTotal;
-
-  /** Total number of postdoctoral stipends being requested, at stipend level 7 (automatically calculated). */
-  @UI.label("Stipend Level 7")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipendLevel7]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipendLevel7]>
-    ]>
-  )
-  stipendLevel7?: TraineeTotal;
-
-  /** Total dollar amount of postdoctoral stipends requested (automatically calculated). */
-  @UI.label("Total Postdoctoral Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.stipends]>,
-      Path<[Period.postdocDegree, PostdocDegree.stipends]>
-    ]>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Total dollar amount of postdoctoral tuition and fees requested (automatically calculated). */
-  @UI.label("Total Postdoctoral Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      Path<[Period.postdocNonDegree, PostdocNonDegree.tuitionAndFees]>,
-      Path<[Period.postdocDegree, PostdocDegree.tuitionAndFees]>
-    ]>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model CumulativePostdocTotal {
-  /** Cumulative total dollar amount of postdoctoral stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<Form.periods, Path<[Period.postdocTotal, PostdocTotal.stipends]>>>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative total dollar amount of postdoctoral tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.postdocTotal, PostdocTotal.tuitionAndFees]>
-    >>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model OtherTrainees {
-  /** Enter number of other, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of other, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the dollar amount of other stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of other tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
-}
-
-model CumulativeOther {
-  /** Cumulative dollar amount of other stipends requested, for all budget periods (automatically calculated). */
-  @UI.label("Stipends Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<Form.periods, Path<[Period.other, OtherTrainees.stipends]>>>
-  )
-  stipends?: BudgetTotalAmount;
-
-  /** Cumulative dollar amount of other tuition and fees requested, for all budget periods (automatically calculated). */
-  @UI.label("Tuition/Fees Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<Form.periods, Path<[Period.other, OtherTrainees.tuitionAndFees]>>>
-  )
-  tuitionAndFees?: BudgetTotalAmount;
-}
-
-model OtherDirectCosts {
-  /** Enter the dollar amount of trainee travel requested. */
-  @UI.label("Trainee Travel")
-  traineeTravel?: BudgetAmount;
-
-  /** Enter the dollar amount of training related expenses requested. */
-  @UI.label("Training Related Expenses")
-  trainingRelatedExpenses?: BudgetAmount;
-
-  /** If applicable, enter the dollar amount of direct costs from the R&R Budget form, for this organization. */
-  @UI.label("Total Direct Costs from R&R Budget Form (if applicable)")
-  researchDirectCosts?: BudgetAmount;
-
-  /** If applicable, enter the dollar amount of consortium training costs requested. */
-  @UI.label("Consortium Training Costs (if applicable)")
-  consortiumTrainingCosts?: BudgetAmount;
-
-  /** Total dollar amount of other direct costs requested (automatically calculated). */
-  @UI.label("Total Other Direct Costs Requested")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      OtherDirectCosts.traineeTravel,
-      OtherDirectCosts.trainingRelatedExpenses,
-      OtherDirectCosts.researchDirectCosts,
+    OtherDirectCostTotals.consortiumTrainingCosts,
+    SumPeriods<
+      Period.otherDirectCosts,
       OtherDirectCosts.consortiumTrainingCosts
-    ]>
+    >
   )
-  total?: BudgetTotalAmount;
+  @Populate.value(
+    OtherDirectCostTotals.total,
+    SumPeriods<Period.otherDirectCosts, OtherDirectCosts.total>
+  )
+  otherDirectCosts?: OtherDirectCostTotals;
+
+  ...BudgetTotals;
 }
 
-model CumulativeOtherDirectCosts {
-  /** Cumulative dollar amount of trainee travel requested, for all budget periods (automatically calculated). */
-  @UI.label("Trainee Travel")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.otherDirectCosts, OtherDirectCosts.traineeTravel]>
-    >>
-  )
-  traineeTravel?: BudgetAmount;
+model OtherDirectCostTotals is OtherDirectCosts;
+@@UI.readOnly(OtherDirectCostTotals.traineeTravel);
+@@Meta.role(OtherDirectCostTotals.traineeTravel, ResponseRole.systemValue);
+@@UI.readOnly(OtherDirectCostTotals.trainingRelatedExpenses);
+@@Meta.role(
+  OtherDirectCostTotals.trainingRelatedExpenses,
+  ResponseRole.systemValue
+);
+@@UI.readOnly(OtherDirectCostTotals.researchDirectCosts);
+@@Meta.role(
+  OtherDirectCostTotals.researchDirectCosts,
+  ResponseRole.systemValue
+);
+@@UI.readOnly(OtherDirectCostTotals.consortiumTrainingCosts);
+@@Meta.role(
+  OtherDirectCostTotals.consortiumTrainingCosts,
+  ResponseRole.systemValue
+);
 
-  /** Cumulative dollar amount of training related expenses requested, for all budget periods (automatically calculated). */
-  @UI.label("Training Related Expenses")
+model TraineeCosts {
+  /** Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated). */
+  @UI.label("Stipends Requested ($)")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.otherDirectCosts, OtherDirectCosts.trainingRelatedExpenses]>
-    >>
-  )
-  trainingRelatedExpenses?: BudgetAmount;
+  stipends?: BudgetTotalAmount;
 
-  /** Cumulative dollar amount of total direct costs from R&R budget form, for all budget periods (automatically calculated). */
-  @UI.label("Total Direct Costs from R&R Budget Form (if applicable)")
+  /** Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated). */
+  @UI.label("Tuition/Fees Requested ($)")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.otherDirectCosts, OtherDirectCosts.researchDirectCosts]>
-    >>
-  )
-  researchDirectCosts?: BudgetAmount;
-
-  /** Cumulative dollar amount of consortium training costs, for all budget periods (automatically calculated). */
-  @UI.label("Consortium Training Costs (if applicable)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.otherDirectCosts, OtherDirectCosts.consortiumTrainingCosts]>
-    >>
-  )
-  consortiumTrainingCosts?: BudgetAmount;
-
-  /** Cumulative dollar amount of other direct costs requested, for all budget periods (automatically calculated). */
-  @UI.label("Total Other Direct Costs Requested")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<Each<
-      Form.periods,
-      Path<[Period.otherDirectCosts, OtherDirectCosts.total]>
-    >>
-  )
-  total?: BudgetTotalAmount;
+  tuitionAndFees?: BudgetTotalAmount;
 }
 
-model TrainingIndirectCost {
-  type: IndirectCostType;
-
-  /** Enter the indirect cost rate, as a percentage. For example if the rate is 50 percent , enter the number 50 (not 0.5). */
-  rate?: IndirectRate;
-
-  /** Enter the dollar amount of the base, for this indirect cost type. */
-  @UI.label("Indirect (F&A) Base")
-  base?: BudgetAmount;
-
-  /** Enter funds requested for this indirect cost type. */
-  @UI.label("Funds Requested ($)")
-  fundsRequested: BudgetAmount;
-}
+alias SumPeriods<
+  Group extends TypeSpec.Reflection.ModelProperty,
+  Amount extends TypeSpec.Reflection.ModelProperty
+> = Sum<Each<Form.periods, Path<[Group, Amount]>>>;

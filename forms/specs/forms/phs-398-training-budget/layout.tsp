@@ -42,8 +42,31 @@ model TrainingBudgetLayout {
       predocSingleDegree: Period.predocSingleDegree;
       predocDualDegree: Period.predocDualDegree;
       predocTotal: Period.predocTotal;
-      postdocNonDegree: Period.postdocNonDegree;
-      postdocDegree: Period.postdocDegree;
+
+      @UI.field(Period.postdocNonDegree)
+      postdocNonDegree: {
+        fullTime: PostdocTrainees.fullTime;
+        shortTerm: PostdocTrainees.shortTerm;
+
+        /** Enter the number of postdoctoral, non-degree seeking stipends requested at each level. */
+        stipendCounts: PostdocTrainees.stipendCounts;
+
+        stipends: PostdocTrainees.stipends;
+        tuitionAndFees: PostdocTrainees.tuitionAndFees;
+      };
+
+      @UI.field(Period.postdocDegree)
+      postdocDegree: {
+        fullTime: PostdocTrainees.fullTime;
+        shortTerm: PostdocTrainees.shortTerm;
+
+        /** Enter the number of postdoctoral, degree seeking stipends requested at each level. */
+        stipendCounts: PostdocTrainees.stipendCounts;
+
+        stipends: PostdocTrainees.stipends;
+        tuitionAndFees: PostdocTrainees.tuitionAndFees;
+      };
+
       postdocTotal: Period.postdocTotal;
       other: Period.other;
       stipends: Period.stipends;
@@ -52,16 +75,21 @@ model TrainingBudgetLayout {
     };
 
     otherDirectCosts: Period.otherDirectCosts;
-    directTotal: Period.directTotal;
+
+    @UI.label("C. Total Direct Costs Requested (A + B)")
+    direct: Period.totals::type.direct;
 
     @UI.label("D. Indirect (F&A) Costs")
     indirectCosts: {
       indirectCost1: Period.indirectCost1;
       indirectCost2: Period.indirectCost2;
-      indirectTotal: Period.indirectTotal;
+
+      @UI.label("Total Indirect (F&A) Costs Requested")
+      indirect: Period.totals::type.indirect;
     };
 
-    total: Period.total;
+    @UI.label("E. Total Direct and Indirect (F&A) Costs Requested (C + D)")
+    total: Period.totals::type.total;
   };
 
   @UI.label("F. Budget Justification")
@@ -87,9 +115,31 @@ model TrainingBudgetLayout {
       stipendsAndTuition: Totals.stipendsAndTuition;
     };
 
-    otherDirectCosts: Totals.otherDirectCosts;
+    @UI.field(Totals.otherDirectCosts)
+    otherDirectCosts: {
+      /** Cumulative dollar amount of trainee travel requested, for all budget periods (automatically calculated). */
+      traineeTravel: OtherDirectCostTotals.traineeTravel;
+
+      /** Cumulative dollar amount of training related expenses requested, for all budget periods (automatically calculated). */
+      trainingRelatedExpenses: OtherDirectCostTotals.trainingRelatedExpenses;
+
+      /** Cumulative dollar amount of total direct costs from R&R budget form, for all budget periods (automatically calculated). */
+      researchDirectCosts: OtherDirectCostTotals.researchDirectCosts;
+
+      /** Cumulative dollar amount of consortium training costs, for all budget periods (automatically calculated). */
+      consortiumTrainingCosts: OtherDirectCostTotals.consortiumTrainingCosts;
+
+      /** Cumulative dollar amount of other direct costs requested, for all budget periods (automatically calculated). */
+      total: OtherDirectCostTotals.total;
+    };
+
+    @UI.label("C. Total Direct Costs Requested (A + B)")
     direct: Totals.direct;
+
+    @UI.label("D. Total Indirect (F&A) Costs Requested")
     indirect: Totals.indirect;
+
+    @UI.label("E. Total Direct and Indirect (F&A) Costs Requested (C + D)")
     total: Totals.total;
   };
 

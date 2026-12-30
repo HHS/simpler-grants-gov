@@ -1,4 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
+import { budgetTotalHelp, sharedBudgetHelp } from "./common.ts";
 
 const oncePerPeriod: Pinned = {
   plan: 5,
@@ -53,6 +54,40 @@ const agencyLength: Pinned = {
 export const DIFF: FormDiff = {
   slug: "phs-398-modular-budget",
   dat: {
+    differingHelp: {
+      "A-01-05": budgetTotalHelp(
+        "Total direct costs (automatically calculated).",
+        "Total direct costs for this budget period (auto-calculated).",
+      ),
+      "B-01-04": sharedBudgetHelp(
+        "Enter the dollar amount of the base, for this indirect cost type.",
+        "Enter the base amount for the indirect (F&A) type.",
+      ),
+      "B-01-05": sharedBudgetHelp(
+        "Enter funds requested for this indirect cost type.",
+        "Enter funds requested for the indirect (F&A) type.",
+      ),
+      "B-01-09": budgetTotalHelp(
+        "Total indirect (F&A) costs (automatically calculated).",
+        "Total indirect (F&A) costs for this budget period (auto-calculated).",
+      ),
+      "C-01-02": budgetTotalHelp(
+        "Total direct and indirect (F&A) costs (automatically calculated).",
+        "Total direct and indirect (F&A) costs requested for this budget period (auto-calculated).",
+      ),
+      "F-01-04": budgetTotalHelp(
+        "Total direct costs (automatically calculated).",
+        "Auto-calculated.",
+      ),
+      "F-01-05": budgetTotalHelp(
+        "Total indirect (F&A) costs (automatically calculated).",
+        "Auto-calculated.",
+      ),
+      "F-01-06": budgetTotalHelp(
+        "Total direct and indirect (F&A) costs (automatically calculated).",
+        "Auto-calculated.",
+      ),
+    },
     differingRules: {
       "1-5-2/maxOccurs": oncePerPeriod,
       "1-5-3/maxOccurs": oncePerPeriod,
@@ -123,12 +158,12 @@ export const DIFF: FormDiff = {
   },
   jsonSchemaVsXsd: {
     differingRules: {
-      "periods[].direct_costs_less_consortium_fand_a/minimum": moduleMinimum,
-      "periods[].direct_costs_less_consortium_fand_a/maximum": moduleMaximum,
+      "periods[].direct_costs_less_consortium_indirect/minimum": moduleMinimum,
+      "periods[].direct_costs_less_consortium_indirect/maximum": moduleMaximum,
       "periods[].indirect_costs[].rate/minimum": rateLimit(0),
       "periods[].indirect_costs[].rate/maximum": rateLimit(999.99),
       "periods[].cognizant_agency/minLength": agencyLength,
-      "totals.direct_costs_less_consortium_fand_a/required": calculated,
+      "totals.direct_costs_less_consortium_indirect/required": calculated,
       "totals.direct/required": calculated,
       "totals.total/required": calculated,
     },

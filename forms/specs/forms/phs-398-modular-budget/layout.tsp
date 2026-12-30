@@ -2,6 +2,7 @@ import "simpler-forms";
 import "./form.tsp";
 
 using SimplerForms;
+using Questions.Types;
 namespace Forms.Phs398ModularBudget;
 
 @UI.layout(Phs398ModularBudget)
@@ -13,28 +14,60 @@ model ModularBudgetLayout {
 
     @UI.label("A. Direct Costs")
     directCosts: {
-      directCostsLessConsortiumFandA: BudgetPeriod.directCostsLessConsortiumFandA;
-      consortiumFandA: BudgetPeriod.consortiumFandA;
-      directTotal: BudgetPeriod.directTotal;
+      directCostsLessConsortiumIndirect: BudgetPeriod.directCostsLessConsortiumIndirect;
+      consortiumIndirect: BudgetPeriod.consortiumIndirect;
+
+      @UI.label("Total Direct Costs")
+      direct: BudgetPeriod.totals::type.direct;
     };
 
     @UI.label("B. Indirect (F&A) Costs")
     indirect: {
-      indirectCosts: BudgetPeriod.indirectCosts;
+      @UI.field(BudgetPeriod.indirectCosts)
+      indirectCosts: {
+        /** Enter the type of base; e.g., Salary & Wages, Modified Total Direct Costs, Other (explain).  Also indicate if Off-site.  If more than one rate/base is involved, use separate lines for each.   If you do not have a current indirect (F&A) rate(s) approved by a Federal agency, indicate "None--will negotiate" and include information for a proposed rate.  Use the budget justification if additional space is needed. */
+        type: IndirectCost.type;
+
+        /** Enter the most recent Indirect (F&A) rate(s) established with a cognizant Federal office, or in the case of for-profit organizations, the rate(s) established with the appropriate agency. If you have a cognizant/ oversight agency and are selected for an award, you must submit your indirect rate proposal to that office for approval.  If you do not have a cognizant/oversight agency, contact the awarding agency. */
+        rate: IndirectCost.rate;
+
+        @UI.label("Indirect (F&A) Base ($)")
+        base: IndirectCost.base;
+
+        fundsRequested: IndirectCost.fundsRequested;
+      };
+
       cognizantAgency: BudgetPeriod.cognizantAgency;
       agreementDate: BudgetPeriod.agreementDate;
-      indirectTotal: BudgetPeriod.indirectTotal;
+
+      @UI.label("Total Indirect (F&A) Costs")
+      indirect: BudgetPeriod.totals::type.indirect;
     };
 
     @UI.label("C. Total Direct and Indirect (F&A) Costs (A + B)")
     totalCosts: {
-      total: BudgetPeriod.total;
+      @UI.label("Funds Requested ($)")
+      total: BudgetPeriod.totals::type.total;
     };
   };
 
   @UI.label("Cumulative Budget Information")
   cumulative: {
-    totals: Form.totals;
+    @UI.field(Form.totals)
+    totals: {
+      directCostsLessConsortiumIndirect: CumulativeTotals.directCostsLessConsortiumIndirect;
+      consortiumIndirect: CumulativeTotals.consortiumIndirect;
+
+      @UI.label("Section A, Total Direct Costs for Entire Project Period $")
+      direct: CumulativeTotals.direct;
+
+      @UI.label("Section B, Total Indirect (F&A) Costs for Entire Project Period $")
+      indirect: CumulativeTotals.indirect;
+
+      @UI.label("Section C, Total Direct and Indirect (F&A) Costs (A+B) for Entire Project Period $")
+      total: CumulativeTotals.total;
+    };
+
     justifications: Form.justifications;
   };
 

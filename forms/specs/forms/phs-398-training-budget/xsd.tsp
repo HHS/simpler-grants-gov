@@ -21,6 +21,10 @@ enum Namespaces {
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
 }
 
+// =============================================================================
+// ROOT ELEMENT
+// =============================================================================
+
 @ns(Namespaces.budget)
 @name("PHS398_TrainingBudget_2_0")
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_TrainingBudget_2_0-V2.0.xsd")
@@ -66,31 +70,19 @@ model Root {
 
   @name("CumulativeUndergraduateStipendsRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.undergraduate,
-      F.CumulativeUndergraduate.stipends
-    ]>
+    Path<[Form.totals, F.Totals.undergraduate, F.TraineeCosts.stipends]>
   )
   cumulativeUndergraduateStipendsRequested?: string;
 
   @name("CumulativeUndergraduateTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.undergraduate,
-      F.CumulativeUndergraduate.tuitionAndFees
-    ]>
+    Path<[Form.totals, F.Totals.undergraduate, F.TraineeCosts.tuitionAndFees]>
   )
   cumulativeUndergraduateTuitionAndFeesRequested?: string;
 
   @name("CumulativePredocSingleDegreeStipendsRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.predocSingleDegree,
-      F.CumulativePredocSingleDegree.stipends
-    ]>
+    Path<[Form.totals, F.Totals.predocSingleDegree, F.TraineeCosts.stipends]>
   )
   cumulativePredocSingleDegreeStipendsRequested?: string;
 
@@ -99,18 +91,14 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.predocSingleDegree,
-      F.CumulativePredocSingleDegree.tuitionAndFees
+      F.TraineeCosts.tuitionAndFees
     ]>
   )
   cumulativePredocSingleDegreeTuitionAndFeesRequested?: string;
 
   @name("CumulativePredocDualDegreeStipendsRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.predocDualDegree,
-      F.CumulativePredocDualDegree.stipends
-    ]>
+    Path<[Form.totals, F.Totals.predocDualDegree, F.TraineeCosts.stipends]>
   )
   cumulativePredocDualDegreeStipendsRequested?: string;
 
@@ -119,34 +107,26 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.predocDualDegree,
-      F.CumulativePredocDualDegree.tuitionAndFees
+      F.TraineeCosts.tuitionAndFees
     ]>
   )
   cumulativePredocDualDegreeTuitionAndFeesRequested?: string;
 
   @name("CumulativePredocTotalStipendsRequested")
   @Mapping.from(
-    Path<[Form.totals, F.Totals.predocTotal, F.CumulativePredocTotal.stipends]>
+    Path<[Form.totals, F.Totals.predocTotal, F.TraineeCosts.stipends]>
   )
   cumulativePredocTotalStipendsRequested?: string;
 
   @name("CumulativePredocTotalTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.predocTotal,
-      F.CumulativePredocTotal.tuitionAndFees
-    ]>
+    Path<[Form.totals, F.Totals.predocTotal, F.TraineeCosts.tuitionAndFees]>
   )
   cumulativePredocTotalTuitionAndFeesRequested?: string;
 
   @name("CumulativePostdocNonDegreeStipendsRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.postdocNonDegree,
-      F.CumulativePostdocNonDegree.stipends
-    ]>
+    Path<[Form.totals, F.Totals.postdocNonDegree, F.TraineeCosts.stipends]>
   )
   cumulativePostdocNonDegreeStipendsRequested?: string;
 
@@ -155,58 +135,42 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.postdocNonDegree,
-      F.CumulativePostdocNonDegree.tuitionAndFees
+      F.TraineeCosts.tuitionAndFees
     ]>
   )
   cumulativePostdocNonDegreeTuitionAndFeesRequested?: string;
 
   @name("CumulativePostdocDegreeStipendsRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.postdocDegree,
-      F.CumulativePostdocDegree.stipends
-    ]>
+    Path<[Form.totals, F.Totals.postdocDegree, F.TraineeCosts.stipends]>
   )
   cumulativePostdocDegreeStipendsRequested?: string;
 
   @name("CumulativePostdocDegreeTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.postdocDegree,
-      F.CumulativePostdocDegree.tuitionAndFees
-    ]>
+    Path<[Form.totals, F.Totals.postdocDegree, F.TraineeCosts.tuitionAndFees]>
   )
   cumulativePostdocDegreeTuitionAndFeesRequested?: string;
 
   @name("CumulativePostdocTotalStipendsRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.postdocTotal,
-      F.CumulativePostdocTotal.stipends
-    ]>
+    Path<[Form.totals, F.Totals.postdocTotal, F.TraineeCosts.stipends]>
   )
   cumulativePostdocTotalStipendsRequested?: string;
 
   @name("CumulativePostdocTotalTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[
-      Form.totals,
-      F.Totals.postdocTotal,
-      F.CumulativePostdocTotal.tuitionAndFees
-    ]>
+    Path<[Form.totals, F.Totals.postdocTotal, F.TraineeCosts.tuitionAndFees]>
   )
   cumulativePostdocTotalTuitionAndFeesRequested?: string;
 
   @name("CumulativeOtherStipendsRequested")
-  @Mapping.from(Path<[Form.totals, F.Totals.other, F.CumulativeOther.stipends]>)
+  @Mapping.from(Path<[Form.totals, F.Totals.other, F.TraineeCosts.stipends]>)
   cumulativeOtherStipendsRequested?: string;
 
   @name("CumulativeOtherTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[Form.totals, F.Totals.other, F.CumulativeOther.tuitionAndFees]>
+    Path<[Form.totals, F.Totals.other, F.TraineeCosts.tuitionAndFees]>
   )
   cumulativeOtherTuitionAndFeesRequested?: string;
 
@@ -227,7 +191,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.CumulativeOtherDirectCosts.traineeTravel
+      F.OtherDirectCostTotals.traineeTravel
     ]>
   )
   cumulativeTraineeTravelRequested?: string;
@@ -237,7 +201,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.CumulativeOtherDirectCosts.trainingRelatedExpenses
+      F.OtherDirectCostTotals.trainingRelatedExpenses
     ]>
   )
   cumulativeTrainingRelatedExpensesRequested?: string;
@@ -247,7 +211,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.CumulativeOtherDirectCosts.researchDirectCosts
+      F.OtherDirectCostTotals.researchDirectCosts
     ]>
   )
   cumulativeResearchDirectCostsRequested?: string;
@@ -257,7 +221,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.CumulativeOtherDirectCosts.consortiumTrainingCosts
+      F.OtherDirectCostTotals.consortiumTrainingCosts
     ]>
   )
   cumulativeConsortiumTrainingCostsRequested?: string;
@@ -267,7 +231,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.CumulativeOtherDirectCosts.total
+      F.OtherDirectCostTotals.total
     ]>
   )
   cumulativeTotalOtherDirectCostsRequested?: string;
@@ -288,6 +252,10 @@ model Root {
   @attribute
   formVersion: "2.0";
 }
+
+// =============================================================================
+// BUDGET PERIOD
+// =============================================================================
 
 @ns(Namespaces.budget)
 model WireBudgetYear {
@@ -317,53 +285,57 @@ model WireBudgetYear {
 
   @name("UndergraduateNumFirstYearSophomoreStipends")
   @Mapping.from(
-    Path<[F.Period.undergraduate, F.Undergraduate.firstYearSophomore]>
+    Path<[
+      F.Period.undergraduate,
+      F.Undergraduate.stipendCounts,
+      F.UndergraduateStipendCounts.firstYearSophomore
+    ]>
   )
   undergraduateNumFirstYearSophomoreStipends?: int32;
 
   @name("UndergraduateNumJuniorSeniorStipends")
-  @Mapping.from(Path<[F.Period.undergraduate, F.Undergraduate.juniorSenior]>)
+  @Mapping.from(
+    Path<[
+      F.Period.undergraduate,
+      F.Undergraduate.stipendCounts,
+      F.UndergraduateStipendCounts.juniorSenior
+    ]>
+  )
   undergraduateNumJuniorSeniorStipends?: int32;
 
   @name("PredocSingleDegreeNumFullTime")
-  @Mapping.from(
-    Path<[F.Period.predocSingleDegree, F.PredocSingleDegree.fullTime]>
-  )
+  @Mapping.from(Path<[F.Period.predocSingleDegree, F.TraineeGroup.fullTime]>)
   predocSingleDegreeNumFullTime?: int32;
 
   @name("PredocSingleDegreeNumShortTerm")
-  @Mapping.from(
-    Path<[F.Period.predocSingleDegree, F.PredocSingleDegree.shortTerm]>
-  )
+  @Mapping.from(Path<[F.Period.predocSingleDegree, F.TraineeGroup.shortTerm]>)
   predocSingleDegreeNumShortTerm?: int32;
 
   @name("PredocSingleDegreeStipendsRequested")
-  @Mapping.from(
-    Path<[F.Period.predocSingleDegree, F.PredocSingleDegree.stipends]>
-  )
+  @Mapping.from(Path<[F.Period.predocSingleDegree, F.TraineeGroup.stipends]>)
   predocSingleDegreeStipendsRequested?: string;
 
   @name("PredocSingleDegreeTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[F.Period.predocSingleDegree, F.PredocSingleDegree.tuitionAndFees]>
+    Path<[F.Period.predocSingleDegree, F.TraineeGroup.tuitionAndFees]>
   )
   predocSingleDegreeTuitionAndFeesRequested?: string;
 
   @name("PredocDualDegreeNumFullTime")
-  @Mapping.from(Path<[F.Period.predocDualDegree, F.PredocDualDegree.fullTime]>)
+  @Mapping.from(Path<[F.Period.predocDualDegree, F.TraineeGroup.fullTime]>)
   predocDualDegreeNumFullTime?: int32;
 
   @name("PredocDualDegreeNumShortTerm")
-  @Mapping.from(Path<[F.Period.predocDualDegree, F.PredocDualDegree.shortTerm]>)
+  @Mapping.from(Path<[F.Period.predocDualDegree, F.TraineeGroup.shortTerm]>)
   predocDualDegreeNumShortTerm?: int32;
 
   @name("PredocDualDegreeStipendsRequested")
-  @Mapping.from(Path<[F.Period.predocDualDegree, F.PredocDualDegree.stipends]>)
+  @Mapping.from(Path<[F.Period.predocDualDegree, F.TraineeGroup.stipends]>)
   predocDualDegreeStipendsRequested?: string;
 
   @name("PredocDualDegreeTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[F.Period.predocDualDegree, F.PredocDualDegree.tuitionAndFees]>
+    Path<[F.Period.predocDualDegree, F.TraineeGroup.tuitionAndFees]>
   )
   predocDualDegreeTuitionAndFeesRequested?: string;
 
@@ -384,117 +356,199 @@ model WireBudgetYear {
   predocTotalTuitionAndFeesRequested?: string;
 
   @name("PostdocNumNonDegreeFullTime")
-  @Mapping.from(Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.fullTime]>)
+  @Mapping.from(Path<[F.Period.postdocNonDegree, F.PostdocTrainees.fullTime]>)
   postdocNumNonDegreeFullTime?: int32;
 
   @name("PostdocNumNonDegreeShortTerm")
-  @Mapping.from(Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.shortTerm]>)
+  @Mapping.from(Path<[F.Period.postdocNonDegree, F.PostdocTrainees.shortTerm]>)
   postdocNumNonDegreeShortTerm?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel0")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel0]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level0
+    ]>
   )
   postdocNumNonDegreeStipendLevel0?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel1")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel1]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level1
+    ]>
   )
   postdocNumNonDegreeStipendLevel1?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel2")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel2]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level2
+    ]>
   )
   postdocNumNonDegreeStipendLevel2?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel3")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel3]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level3
+    ]>
   )
   postdocNumNonDegreeStipendLevel3?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel4")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel4]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level4
+    ]>
   )
   postdocNumNonDegreeStipendLevel4?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel5")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel5]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level5
+    ]>
   )
   postdocNumNonDegreeStipendLevel5?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel6")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel6]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level6
+    ]>
   )
   postdocNumNonDegreeStipendLevel6?: int32;
 
   @name("PostdocNumNonDegreeStipendLevel7")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipendLevel7]>
+    Path<[
+      F.Period.postdocNonDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level7
+    ]>
   )
   postdocNumNonDegreeStipendLevel7?: int32;
 
   @name("PostdocNonDegreeStipendsRequested")
-  @Mapping.from(Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.stipends]>)
+  @Mapping.from(Path<[F.Period.postdocNonDegree, F.PostdocTrainees.stipends]>)
   postdocNonDegreeStipendsRequested?: string;
 
   @name("PostdocNonDegreeTuitionAndFeesRequested")
   @Mapping.from(
-    Path<[F.Period.postdocNonDegree, F.PostdocNonDegree.tuitionAndFees]>
+    Path<[F.Period.postdocNonDegree, F.PostdocTrainees.tuitionAndFees]>
   )
   postdocNonDegreeTuitionAndFeesRequested?: string;
 
   @name("PostdocNumDegreeFullTime")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.fullTime]>)
+  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocTrainees.fullTime]>)
   postdocNumDegreeFullTime?: int32;
 
   @name("PostdocNumDegreeShortTerm")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.shortTerm]>)
+  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocTrainees.shortTerm]>)
   postdocNumDegreeShortTerm?: int32;
 
   @name("PostdocNumDegreeStipendLevel0")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel0]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level0
+    ]>
+  )
   postdocNumDegreeStipendLevel0?: int32;
 
   @name("PostdocNumDegreeStipendLevel1")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel1]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level1
+    ]>
+  )
   postdocNumDegreeStipendLevel1?: int32;
 
   @name("PostdocNumDegreeStipendLevel2")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel2]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level2
+    ]>
+  )
   postdocNumDegreeStipendLevel2?: int32;
 
   @name("PostdocNumDegreeStipendLevel3")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel3]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level3
+    ]>
+  )
   postdocNumDegreeStipendLevel3?: int32;
 
   @name("PostdocNumDegreeStipendLevel4")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel4]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level4
+    ]>
+  )
   postdocNumDegreeStipendLevel4?: int32;
 
   @name("PostdocNumDegreeStipendLevel5")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel5]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level5
+    ]>
+  )
   postdocNumDegreeStipendLevel5?: int32;
 
   @name("PostdocNumDegreeStipendLevel6")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel6]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level6
+    ]>
+  )
   postdocNumDegreeStipendLevel6?: int32;
 
   @name("PostdocNumDegreeStipendLevel7")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipendLevel7]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocDegree,
+      F.PostdocTrainees.stipendCounts,
+      F.StipendCounts.level7
+    ]>
+  )
   postdocNumDegreeStipendLevel7?: int32;
 
   @name("PostdocDegreeStipendsRequested")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.stipends]>)
+  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocTrainees.stipends]>)
   postdocDegreeStipendsRequested?: string;
 
   @name("PostdocDegreeTuitionAndFeesRequested")
-  @Mapping.from(Path<[F.Period.postdocDegree, F.PostdocDegree.tuitionAndFees]>)
+  @Mapping.from(
+    Path<[F.Period.postdocDegree, F.PostdocTrainees.tuitionAndFees]>
+  )
   postdocDegreeTuitionAndFeesRequested?: string;
 
   @name("PostdocTotalFullTime")
@@ -506,35 +560,83 @@ model WireBudgetYear {
   postdocTotalShortTerm?: int32;
 
   @name("PostdocTotalStipendLevel0")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel0]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level0
+    ]>
+  )
   postdocTotalStipendLevel0?: int32;
 
   @name("PostdocTotalStipendLevel1")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel1]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level1
+    ]>
+  )
   postdocTotalStipendLevel1?: int32;
 
   @name("PostdocTotalStipendLevel2")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel2]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level2
+    ]>
+  )
   postdocTotalStipendLevel2?: int32;
 
   @name("PostdocTotalStipendLevel3")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel3]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level3
+    ]>
+  )
   postdocTotalStipendLevel3?: int32;
 
   @name("PostdocTotalStipendLevel4")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel4]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level4
+    ]>
+  )
   postdocTotalStipendLevel4?: int32;
 
   @name("PostdocTotalStipendLevel5")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel5]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level5
+    ]>
+  )
   postdocTotalStipendLevel5?: int32;
 
   @name("PostdocTotalStipendLevel6")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel6]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level6
+    ]>
+  )
   postdocTotalStipendLevel6?: int32;
 
   @name("PostdocTotalStipendLevel7")
-  @Mapping.from(Path<[F.Period.postdocTotal, F.PostdocTotal.stipendLevel7]>)
+  @Mapping.from(
+    Path<[
+      F.Period.postdocTotal,
+      F.PostdocTotal.stipendCounts,
+      F.StipendCountTotals.level7
+    ]>
+  )
   postdocTotalStipendLevel7?: int32;
 
   @name("PostdocTotalStipendsRequested")
@@ -546,19 +648,19 @@ model WireBudgetYear {
   postdocTotalTuitionAndFeesRequested?: string;
 
   @name("OtherNumFullTime")
-  @Mapping.from(Path<[F.Period.other, F.OtherTrainees.fullTime]>)
+  @Mapping.from(Path<[F.Period.other, F.TraineeGroup.fullTime]>)
   otherNumFullTime?: int32;
 
   @name("OtherNumShortTerm")
-  @Mapping.from(Path<[F.Period.other, F.OtherTrainees.shortTerm]>)
+  @Mapping.from(Path<[F.Period.other, F.TraineeGroup.shortTerm]>)
   otherNumShortTerm?: int32;
 
   @name("OtherStipendsRequested")
-  @Mapping.from(Path<[F.Period.other, F.OtherTrainees.stipends]>)
+  @Mapping.from(Path<[F.Period.other, F.TraineeGroup.stipends]>)
   otherStipendsRequested?: string;
 
   @name("OtherTuitionAndFeesRequested")
-  @Mapping.from(Path<[F.Period.other, F.OtherTrainees.tuitionAndFees]>)
+  @Mapping.from(Path<[F.Period.other, F.TraineeGroup.tuitionAndFees]>)
   otherTuitionAndFeesRequested?: string;
 
   @name("TotalStipendsRequested")
@@ -608,50 +710,62 @@ model WireBudgetYear {
   totalOtherDirectCostsRequested?: string;
 
   @name("TotalDirectCostsRequested")
-  @Mapping.from(F.Period.directTotal)
+  @Mapping.from(Path<[F.Period.totals, Questions.Types.BudgetTotals.direct]>)
   totalDirectCostsRequested?: string;
 
   @name("IndirectCostType1")
-  @Mapping.from(Path<[F.Period.indirectCost1, F.TrainingIndirectCost.type]>)
+  @Mapping.from(
+    Path<[F.Period.indirectCost1, Questions.Types.IndirectCost.type]>
+  )
   indirectCostType1?: string;
 
   @name("IndirectCostBase1")
-  @Mapping.from(Path<[F.Period.indirectCost1, F.TrainingIndirectCost.base]>)
+  @Mapping.from(
+    Path<[F.Period.indirectCost1, Questions.Types.IndirectCost.base]>
+  )
   indirectCostBase1?: string;
 
   @name("IndirectCostRate1")
-  @Mapping.from(Path<[F.Period.indirectCost1, F.TrainingIndirectCost.rate]>)
+  @Mapping.from(
+    Path<[F.Period.indirectCost1, Questions.Types.IndirectCost.rate]>
+  )
   indirectCostRate1?: string;
 
   @name("IndirectCostFundsRequested1")
   @Mapping.from(
-    Path<[F.Period.indirectCost1, F.TrainingIndirectCost.fundsRequested]>
+    Path<[F.Period.indirectCost1, Questions.Types.IndirectCost.fundsRequested]>
   )
   indirectCostFundsRequested1?: string;
 
   @name("IndirectCostType2")
-  @Mapping.from(Path<[F.Period.indirectCost2, F.TrainingIndirectCost.type]>)
+  @Mapping.from(
+    Path<[F.Period.indirectCost2, Questions.Types.IndirectCost.type]>
+  )
   indirectCostType2?: string;
 
   @name("IndirectCostBase2")
-  @Mapping.from(Path<[F.Period.indirectCost2, F.TrainingIndirectCost.base]>)
+  @Mapping.from(
+    Path<[F.Period.indirectCost2, Questions.Types.IndirectCost.base]>
+  )
   indirectCostBase2?: string;
 
   @name("IndirectCostRate2")
-  @Mapping.from(Path<[F.Period.indirectCost2, F.TrainingIndirectCost.rate]>)
+  @Mapping.from(
+    Path<[F.Period.indirectCost2, Questions.Types.IndirectCost.rate]>
+  )
   indirectCostRate2?: string;
 
   @name("IndirectCostFundsRequested2")
   @Mapping.from(
-    Path<[F.Period.indirectCost2, F.TrainingIndirectCost.fundsRequested]>
+    Path<[F.Period.indirectCost2, Questions.Types.IndirectCost.fundsRequested]>
   )
   indirectCostFundsRequested2?: string;
 
   @name("TotalIndirectCostsRequested")
-  @Mapping.from(F.Period.indirectTotal)
+  @Mapping.from(Path<[F.Period.totals, Questions.Types.BudgetTotals.indirect]>)
   totalIndirectCostsRequested?: string;
 
   @name("TotalDirectAndIndirectCostsRequested")
-  @Mapping.from(F.Period.total)
+  @Mapping.from(Path<[F.Period.totals, Questions.Types.BudgetTotals.total]>)
   totalDirectAndIndirectCostsRequested?: string;
 }

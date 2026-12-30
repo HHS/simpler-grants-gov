@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { loadFormValidator } from "../../../parity/harness/validate.ts";
@@ -72,7 +73,7 @@ describe("PHS 398 Training Budget", () => {
 
   it("distinguishes a trainee count from the combined count at the same level", () => {
     for (const count of [-1, 0, 1.5, 999, 1000, 9999, 10000]) {
-      const level = { stipend_level7: count };
+      const level = { stipend_counts: { level7: count } };
       const whole = Number.isInteger(count) && count >= 0;
       expect(form.validate(withPeriod({ postdoc_degree: level }))).toBe(
         whole && count <= 999,
@@ -162,4 +163,31 @@ describe("PHS 398 Training Budget", () => {
       }
     },
   );
+
+  it.each([
+    "/periods/[]/totals/",
+    "/periods/[]/predoc_total/",
+    "/periods/[]/postdoc_total/",
+    "/totals/",
+  ])("marks each calculated value under %s as a system value", (group) => {
+    const index = JSON.parse(
+      readFileSync(
+        "dist/canonical/forms/phs-398-training-budget/index.json",
+        "utf8",
+      ),
+    ) as {
+      fieldOccurrences: {
+        path: string;
+        leaf: boolean;
+        responseRole?: string;
+      }[];
+    };
+    const fields = index.fieldOccurrences.filter(
+      ({ path, leaf }) => leaf && path.startsWith(group),
+    );
+    expect(fields.length).toBeGreaterThan(0);
+    expect(
+      fields.filter(({ responseRole }) => responseRole !== "systemValue"),
+    ).toEqual([]);
+  });
 });

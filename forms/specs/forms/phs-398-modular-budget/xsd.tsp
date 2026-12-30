@@ -23,6 +23,10 @@ enum Namespaces {
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
 }
 
+// =============================================================================
+// ROOT ELEMENT
+// =============================================================================
+
 @ns(Namespaces.budget)
 @name("PHS398_ModularBudget_1_2")
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_ModularBudget_1_2-V1.2.xsd")
@@ -40,6 +44,10 @@ model Root {
   @attribute
   formVersion: "1.2";
 }
+
+// =============================================================================
+// PROJECT TOTALS AND JUSTIFICATIONS
+// =============================================================================
 
 @ns(Namespaces.budget)
 model CumulativeBudgetInfo {
@@ -83,11 +91,11 @@ model BudgetJustifications {
 @ns(Namespaces.budget)
 model EntirePeriodTotalCost {
   @name("CumulativeDirectCostLessConsortiumFandA")
-  @Mapping.from(Source.CumulativeTotals.directCostsLessConsortiumFandA)
+  @Mapping.from(Source.CumulativeTotals.directCostsLessConsortiumIndirect)
   cumulativeDirectCostLessConsortiumFandA: string;
 
   @name("CumulativeConsortiumFandA")
-  @Mapping.from(Source.CumulativeTotals.consortiumFandA)
+  @Mapping.from(Source.CumulativeTotals.consortiumIndirect)
   cumulativeConsortiumFandA?: string;
 
   @name("CumulativeTotalFundsRequestedDirectCosts")
@@ -102,6 +110,10 @@ model EntirePeriodTotalCost {
   @Mapping.from(Source.CumulativeTotals.total)
   cumulativeTotalFundsRequestedDirectIndirectCosts: string;
 }
+
+// =============================================================================
+// BUDGET PERIOD
+// =============================================================================
 
 @ns(Namespaces.budget)
 model Period {
@@ -120,7 +132,9 @@ model Period {
   indirectCost?: IndirectCost;
 
   @name("TotalFundsRequestedDirectIndirectCosts")
-  @Mapping.from(Source.BudgetPeriod.total)
+  @Mapping.from(
+    Path<[Source.BudgetPeriod.totals, Questions.Types.BudgetTotals.total]>
+  )
   totalFundsRequestedDirectIndirectCosts: string;
 }
 
@@ -140,40 +154,44 @@ model IndirectCost {
   indirectCostAgreementDate?: string;
 
   @name("TotalFundsRequestedIndirectCost")
-  @Mapping.from(Source.BudgetPeriod.indirectTotal)
+  @Mapping.from(
+    Path<[Source.BudgetPeriod.totals, Questions.Types.BudgetTotals.indirect]>
+  )
   totalFundsRequestedIndirectCost?: string;
 }
 
 @ns(Namespaces.budget)
 model IndirectCostItem {
   @name("IndirectCostTypeDescription")
-  @Mapping.from(Source.IndirectCost.type)
+  @Mapping.from(Questions.Types.IndirectCost.type)
   indirectCostTypeDescription?: string;
 
   @name("IndirectCostRate")
-  @Mapping.from(Source.IndirectCost.rate)
+  @Mapping.from(Questions.Types.IndirectCost.rate)
   indirectCostRate?: string;
 
   @name("IndirectCostBase")
-  @Mapping.from(Source.IndirectCost.base)
+  @Mapping.from(Questions.Types.IndirectCost.base)
   indirectCostBase?: string;
 
   @name("IndirectCostFundsRequested")
-  @Mapping.from(Source.IndirectCost.fundsRequested)
+  @Mapping.from(Questions.Types.IndirectCost.fundsRequested)
   indirectCostFundsRequested?: string;
 }
 
 @ns(Namespaces.budget)
 model DirectCost {
   @name("DirectCostLessConsortiumFandA")
-  @Mapping.from(Source.BudgetPeriod.directCostsLessConsortiumFandA)
+  @Mapping.from(Source.BudgetPeriod.directCostsLessConsortiumIndirect)
   directCostLessConsortiumFandA: string;
 
   @name("ConsortiumFandA")
-  @Mapping.from(Source.BudgetPeriod.consortiumFandA)
+  @Mapping.from(Source.BudgetPeriod.consortiumIndirect)
   consortiumFandA?: string;
 
   @name("TotalFundsRequestedDirectCosts")
-  @Mapping.from(Source.BudgetPeriod.directTotal)
+  @Mapping.from(
+    Path<[Source.BudgetPeriod.totals, Questions.Types.BudgetTotals.direct]>
+  )
   totalFundsRequestedDirectCosts: string;
 }
