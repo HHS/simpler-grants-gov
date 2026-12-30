@@ -28,6 +28,9 @@ model ResearchCover {
 model Applicant {
   @Mapping.from(F.ResearchApplicant.organization)
   organization?: ApplicantOrganization;
+
+  @Mapping.from(Path<[F.ResearchApplicant.type, F.ResearchApplicantType.code]>)
+  type?: string;
 }
 
 model ApplicantOrganization {

@@ -28,6 +28,11 @@ model SF424Mandatory {
 model Applicant {
   @Mapping.from(F.MandatoryApplicant.organization)
   organization?: ApplicantOrganization;
+
+  @Mapping.from(
+    Path<[F.MandatoryApplicant.type, F.MandatoryApplicantType.code]>
+  )
+  type?: string;
 }
 
 model ApplicantOrganization {
