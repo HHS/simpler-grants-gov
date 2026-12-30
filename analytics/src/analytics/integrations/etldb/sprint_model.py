@@ -1,5 +1,7 @@
 """Define EtlSprintModel class to encapsulate db CRUD operations."""
 
+from datetime import datetime
+
 from pandas import Series
 from psycopg.errors import InsufficientPrivilege
 from sqlalchemy import text
@@ -100,7 +102,14 @@ class EtlSprintModel:
         sprint_id, o_name, o_start, o_end, o_duration, o_quad_id, o_project_id = (
             self._select(sprint_df["sprint_ghid"])
         )
-        old_values = (o_name, o_start, o_end, o_duration, o_quad_id, o_project_id)
+        old_values = (
+            o_name,
+            o_start.strftime(self.dbh.dateformat) if o_start is not None else None,
+            o_end.strftime(self.dbh.dateformat) if o_end is not None else None,
+            o_duration,
+            o_quad_id,
+            o_project_id,
+        )
 
         # compare
         if sprint_id is not None and new_values != old_values:
@@ -130,8 +139,8 @@ class EtlSprintModel:
     def _select(self, ghid: str) -> tuple[
         int | None,
         str | None,
-        str | None,
-        str | None,
+        datetime | None,
+        datetime | None,
         int | None,
         int | None,
         int | None,
