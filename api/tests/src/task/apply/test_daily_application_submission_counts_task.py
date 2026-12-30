@@ -37,7 +37,7 @@ def validated_nr_event(mock_emit, expected: dict, event_type: str = NR_EVENT_TYP
 
         validated_nr_event(mock_emit, {"source": "legacy", "channel": "Workspace", "count": 1})
     """
-    full_expected = {"submission_date": str(TARGET_DATE), **expected}
+    full_expected = {"submission_date": int(TARGET_DATE.strftime("%Y%m%d")), **expected}
     calls_by_channel: dict[str, tuple[str, dict]] = {
         args[1]["channel"]: (args[0], args[1]) for args, _ in mock_emit.call_args_list
     }
@@ -449,7 +449,7 @@ class TestDailyApplicationSubmissionCountsTask(BaseTestClass):
             event_type, payload = call[0]
             assert event_type == NR_EVENT_TYPE
             assert set(payload.keys()) == {"source", "channel", "count", "submission_date"}
-            assert payload["submission_date"] == str(TARGET_DATE)
+            assert payload["submission_date"] == int(TARGET_DATE.strftime("%Y%m%d"))
 
     @freeze_time("2026-11-30 10:00:00+00:00")  # 05:00 Eastern on Nov 30 — yesterday is Nov 29
     def test_default_target_date_is_yesterday_eastern(self, db_session, enable_factory_create):
