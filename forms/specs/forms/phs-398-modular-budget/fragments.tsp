@@ -10,20 +10,9 @@ namespace Forms.Phs398ModularBudget;
 
 alias Form = Phs398ModularBudget;
 
-@Meta.tag(Catalogue.Tag.money)
-enum ModularAmount {
-  zero: "0.00",
-  one: "25000.00",
-  two: "50000.00",
-  three: "75000.00",
-  four: "100000.00",
-  five: "125000.00",
-  six: "150000.00",
-  seven: "175000.00",
-  eight: "200000.00",
-  nine: "225000.00",
-  ten: "250000.00",
-}
+// =============================================================================
+// BUDGET PERIOD
+// =============================================================================
 
 model BudgetPeriod {
   /** Enter your requested start date for the budget period. */
@@ -80,6 +69,27 @@ model BudgetPeriod {
   totals?: BudgetTotals;
 }
 
+@Meta.tag(Catalogue.Tag.money)
+enum ModularAmount {
+  zero: "0.00",
+  one: "25000.00",
+  two: "50000.00",
+  three: "75000.00",
+  four: "100000.00",
+  five: "125000.00",
+  six: "150000.00",
+  seven: "175000.00",
+  eight: "200000.00",
+  nine: "225000.00",
+  ten: "250000.00",
+}
+
+// =============================================================================
+// PROJECT TOTALS
+// =============================================================================
+
+// SGG calculates these across all budget periods.
+
 model CumulativeTotals {
   /** Auto-calculated. */
   @UI.label("Section A, Total Direct Cost less Consortium Indirect (F&A) for Entire Project Period $")
@@ -99,6 +109,10 @@ model CumulativeTotals {
 
   ...BudgetTotals;
 }
+
+// =============================================================================
+// BUDGET JUSTIFICATIONS
+// =============================================================================
 
 model Justifications {
   /** Attach PDF formatted file. See funding opportunity announcement and agency-specific instructions for additional guidance. */

@@ -6,6 +6,10 @@ using SimplerForms;
 
 namespace Questions.Types;
 
+// =============================================================================
+// AMOUNTS
+// =============================================================================
+
 // `globLib:BudgetAmountDataType`: a decimal from 0 to 999999999999.99 with two decimal places.
 // Store the amount as a string, as the API's budget forms do, so no amount is rounded.
 /** Enter the amount in dollars, with cents if any. */
@@ -25,6 +29,10 @@ scalar BudgetAmount extends DecimalString;
 @pattern("^\\d{1,13}([.]\\d{2})?$")
 @maxLength(16)
 scalar BudgetTotalAmount extends DecimalString;
+
+// =============================================================================
+// INDIRECT COSTS
+// =============================================================================
 
 // Both PHS budgets require a description for each indirect cost entry.
 /** Enter the type of indirect cost. */
@@ -55,6 +63,12 @@ model IndirectCost {
   @UI.label("Funds Requested ($)")
   fundsRequested: BudgetAmount;
 }
+
+// =============================================================================
+// BUDGET TOTALS
+// =============================================================================
+
+// Each form sets the formulas on the property that uses this model.
 
 model BudgetTotals {
   /** Total direct costs (automatically calculated). */

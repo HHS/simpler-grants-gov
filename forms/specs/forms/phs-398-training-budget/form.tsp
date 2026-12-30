@@ -4,7 +4,6 @@ import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "#forms/sf424-r-r/form.tsp";
-import "#questions/organization/index.tsp";
 import "#questions/types/attachment.tsp";
 import "#questions/types/budget.tsp";
 import "./fragments.tsp";
@@ -70,44 +69,3 @@ model Phs398TrainingBudget {
   )
   totals?: Totals;
 }
-
-enum BudgetType {
-  Project: "Project",
-  Subaward: "Subaward/Consortium",
-}
-
-model Organization {
-  /** This field uses the Unique Entity Identifier (UEI) for the applicant on this application. */
-  @UI.label("UEI")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Sgg.prePopulate(Sgg.PrePopulationRule.uei)
-  uei?: Questions.Organizations.OrgUei;
-
-  /** Enter the subaward organization’s 12-character Unique Entity Identifier (UEI) from SAM.gov. This field is required for Subaward/Consortium. */
-  @UI.label("Subaward UEI")
-  subawardUei?: Questions.Organizations.OrgUei;
-
-  @doc(CommonModel.PrefillHelp.Locked.Applicant.name)
-  @UI.label("Organization Name from Cover")
-  @UI.readOnly
-  @Populate.value(If<Answered<CoverSheetOrgName>, CoverSheetOrgName>)
-  coverName?: Questions.Organizations.OrgName;
-
-  name?: Questions.Organizations.OrgName;
-
-  /** Enter the legal name of the applicant that will undertake the assistance activity. */
-  @UI.label("Subaward Organization Name")
-  subawardName?: Questions.Organizations.OrgName;
-}
-
-alias CoverSheetOrgName = Path<[
-  Population.Sources.common,
-  CommonModel.Proposal.applicant,
-  CommonModel.Applicant.organization,
-  CommonModel.ApplicantOrganization.name
-]>;
-alias IsProject = Is<Form.budgetType, "eq", BudgetType.Project>;
-alias IsSubaward = Is<Form.budgetType, "eq", BudgetType.Subaward>;
-alias CopiedName = Path<[Form.organization, Organization.coverName]>;
-alias HasCopiedName = Answered<CopiedName>;

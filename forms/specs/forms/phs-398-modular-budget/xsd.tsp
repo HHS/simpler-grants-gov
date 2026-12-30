@@ -23,6 +23,10 @@ enum Namespaces {
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
 }
 
+// =============================================================================
+// ROOT ELEMENT
+// =============================================================================
+
 @ns(Namespaces.budget)
 @name("PHS398_ModularBudget_1_2")
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_ModularBudget_1_2-V1.2.xsd")
@@ -40,6 +44,10 @@ model Root {
   @attribute
   formVersion: "1.2";
 }
+
+// =============================================================================
+// PROJECT TOTALS AND JUSTIFICATIONS
+// =============================================================================
 
 @ns(Namespaces.budget)
 model CumulativeBudgetInfo {
@@ -102,6 +110,10 @@ model EntirePeriodTotalCost {
   @Mapping.from(Source.CumulativeTotals.total)
   cumulativeTotalFundsRequestedDirectIndirectCosts: string;
 }
+
+// =============================================================================
+// BUDGET PERIOD
+// =============================================================================
 
 @ns(Namespaces.budget)
 model Period {

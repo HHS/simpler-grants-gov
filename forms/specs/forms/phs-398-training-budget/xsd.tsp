@@ -21,6 +21,10 @@ enum Namespaces {
   globLib: "http://apply.grants.gov/system/GlobalLibrary-V2.0",
 }
 
+// =============================================================================
+// ROOT ELEMENT
+// =============================================================================
+
 @ns(Namespaces.budget)
 @name("PHS398_TrainingBudget_2_0")
 @GrantsGov.xsd("https://apply07.grants.gov/apply/forms/schemas/PHS398_TrainingBudget_2_0-V2.0.xsd")
@@ -244,6 +248,10 @@ model Root {
   @attribute
   formVersion: "2.0";
 }
+
+// =============================================================================
+// BUDGET PERIOD
+// =============================================================================
 
 @ns(Namespaces.budget)
 model WireBudgetYear {
