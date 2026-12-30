@@ -57,14 +57,17 @@ model IndirectCost {
 }
 
 model BudgetTotals {
+  /** Total direct costs (automatically calculated). */
   @UI.readOnly
   @UI.label("Total Direct Costs")
   direct?: BudgetTotalAmount;
 
+  /** Total indirect (F&A) costs (automatically calculated). */
   @UI.readOnly
   @UI.label("Total Indirect (F&A) Costs")
   indirect?: BudgetTotalAmount;
 
+  /** Total direct and indirect (F&A) costs (automatically calculated). */
   @UI.readOnly
   @UI.label("Total Direct and Indirect (F&A) Costs")
   total?: BudgetTotalAmount;

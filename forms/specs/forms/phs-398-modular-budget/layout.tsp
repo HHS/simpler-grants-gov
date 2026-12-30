@@ -17,7 +17,6 @@ model ModularBudgetLayout {
       directCostsLessConsortiumIndirect: BudgetPeriod.directCostsLessConsortiumIndirect;
       consortiumIndirect: BudgetPeriod.consortiumIndirect;
 
-      /** Total direct costs for this budget period (auto-calculated). */
       @UI.label("Total Direct Costs")
       direct: BudgetPeriod.totals::type.direct;
     };
@@ -32,25 +31,21 @@ model ModularBudgetLayout {
         /** Enter the most recent Indirect (F&A) rate(s) established with a cognizant Federal office, or in the case of for-profit organizations, the rate(s) established with the appropriate agency. If you have a cognizant/ oversight agency and are selected for an award, you must submit your indirect rate proposal to that office for approval.  If you do not have a cognizant/oversight agency, contact the awarding agency. */
         rate: IndirectCost.rate;
 
-        /** Enter the base amount for the indirect (F&A) type. */
         @UI.label("Indirect (F&A) Base ($)")
         base: IndirectCost.base;
 
-        /** Enter funds requested for the indirect (F&A) type. */
         fundsRequested: IndirectCost.fundsRequested;
       };
 
       cognizantAgency: BudgetPeriod.cognizantAgency;
       agreementDate: BudgetPeriod.agreementDate;
 
-      /** Total indirect (F&A) costs for this budget period  (auto-calculated). */
       @UI.label("Total Indirect (F&A) Costs")
       indirect: BudgetPeriod.totals::type.indirect;
     };
 
     @UI.label("C. Total Direct and Indirect (F&A) Costs (A + B)")
     totalCosts: {
-      /** Total direct and indirect (F&A) costs requested for this budget period (auto-calculated). */
       @UI.label("Funds Requested ($)")
       total: BudgetPeriod.totals::type.total;
     };
@@ -63,15 +58,12 @@ model ModularBudgetLayout {
       directCostsLessConsortiumIndirect: CumulativeTotals.directCostsLessConsortiumIndirect;
       consortiumIndirect: CumulativeTotals.consortiumIndirect;
 
-      /** Auto-calculated. */
       @UI.label("Section A, Total Direct Costs for Entire Project Period $")
       direct: CumulativeTotals.direct;
 
-      /** Auto-calculated. */
       @UI.label("Section B, Total Indirect (F&A) Costs for Entire Project Period $")
       indirect: CumulativeTotals.indirect;
 
-      /** Auto-calculated. */
       @UI.label("Section C, Total Direct and Indirect (F&A) Costs (A+B) for Entire Project Period $")
       total: CumulativeTotals.total;
     };

@@ -177,7 +177,7 @@
                   "xml_path": "BudgetYear/UndergraduateNumFullTime",
                   "dat_field": "A-01-1",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of undergraduate, full time trainees."
+                  "help_text": "Enter the number of full time trainees."
                 },
                 {
                   "kind": "field",
@@ -190,7 +190,7 @@
                   "xml_path": "BudgetYear/UndergraduateNumShortTerm",
                   "dat_field": "A-01-2",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of undergraduate, short term trainees."
+                  "help_text": "Enter the number of short term trainees."
                 },
                 {
                   "kind": "field",
@@ -203,7 +203,7 @@
                   "xml_path": "BudgetYear/UndergraduateStipendsRequested",
                   "dat_field": "A-01-3",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of undergraduate stipends requested."
+                  "help_text": "Enter the dollar amount of stipends requested."
                 },
                 {
                   "kind": "field",
@@ -216,7 +216,7 @@
                   "xml_path": "BudgetYear/UndergraduateTuitionAndFeesRequested",
                   "dat_field": "A-01-4",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of undergraduate tuition and fees requested."
+                  "help_text": "Enter the dollar amount of tuition and fees requested."
                 },
                 {
                   "kind": "field",
@@ -262,7 +262,7 @@
                   "xml_path": "BudgetYear/PredocSingleDegreeNumFullTime",
                   "dat_field": "A-02-1",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of predoctoral single degree, full time trainees."
+                  "help_text": "Enter the number of full time trainees."
                 },
                 {
                   "kind": "field",
@@ -275,7 +275,7 @@
                   "xml_path": "BudgetYear/PredocSingleDegreeNumShortTerm",
                   "dat_field": "A-02-2",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of predoctoral single degree, short term trainees."
+                  "help_text": "Enter the number of short term trainees."
                 },
                 {
                   "kind": "field",
@@ -288,7 +288,7 @@
                   "xml_path": "BudgetYear/PredocSingleDegreeStipendsRequested",
                   "dat_field": "A-02-3",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of predoctoral single degree stipends requested."
+                  "help_text": "Enter the dollar amount of stipends requested."
                 },
                 {
                   "kind": "field",
@@ -301,13 +301,13 @@
                   "xml_path": "BudgetYear/PredocSingleDegreeTuitionAndFeesRequested",
                   "dat_field": "A-02-4",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of predoctoral single degree tuition and fees requested."
+                  "help_text": "Enter the dollar amount of tuition and fees requested."
                 }
               ]
             },
             {
               "kind": "section",
-              "label": "Dual Degree",
+              "label": "Predoctoral: Dual Degree",
               "widget": "FieldsetWidget",
               "children": [
                 {
@@ -321,7 +321,7 @@
                   "xml_path": "BudgetYear/PredocDualDegreeNumFullTime",
                   "dat_field": "A-03-1",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of predoctoral dual degree, full time trainees."
+                  "help_text": "Enter the number of full time trainees."
                 },
                 {
                   "kind": "field",
@@ -334,7 +334,7 @@
                   "xml_path": "BudgetYear/PredocDualDegreeNumShortTerm",
                   "dat_field": "A-03-2",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of predoctoral dual degree, short term trainees."
+                  "help_text": "Enter the number of short term trainees."
                 },
                 {
                   "kind": "field",
@@ -347,7 +347,7 @@
                   "xml_path": "BudgetYear/PredocDualDegreeStipendsRequested",
                   "dat_field": "A-03-3",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of predoctoral dual degree stipends requested."
+                  "help_text": "Enter the dollar amount of stipends requested."
                 },
                 {
                   "kind": "field",
@@ -360,7 +360,7 @@
                   "xml_path": "BudgetYear/PredocDualDegreeTuitionAndFeesRequested",
                   "dat_field": "A-03-4",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of predoctoral dual degree tuition and fees requested."
+                  "help_text": "Enter the dollar amount of tuition and fees requested."
                 }
               ]
             },
@@ -443,7 +443,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeFullTime",
                   "dat_field": "A-06-01",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of postdoctoral, non-degree seeking, full time trainees."
+                  "help_text": "Enter the number of full time trainees."
                 },
                 {
                   "kind": "field",
@@ -456,7 +456,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeShortTerm",
                   "dat_field": "A-06-02",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of postdoctoral, non-degree seeking, short term trainees."
+                  "help_text": "Enter the number of short term trainees."
                 },
                 {
                   "kind": "field",
@@ -469,7 +469,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel0",
                   "dat_field": "A-06-03",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 0."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -482,7 +482,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel1",
                   "dat_field": "A-06-04",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 1."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -495,7 +495,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel2",
                   "dat_field": "A-06-05",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 2."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -508,7 +508,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel3",
                   "dat_field": "A-06-06",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 3."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -521,7 +521,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel4",
                   "dat_field": "A-06-07",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 4."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -534,7 +534,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel5",
                   "dat_field": "A-06-08",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 5."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -547,7 +547,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel6",
                   "dat_field": "A-06-09",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 6."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -560,7 +560,7 @@
                   "xml_path": "BudgetYear/PostdocNumNonDegreeStipendLevel7",
                   "dat_field": "A-06-10",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level 7."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -573,7 +573,7 @@
                   "xml_path": "BudgetYear/PostdocNonDegreeStipendsRequested",
                   "dat_field": "A-06-11",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of postdoctoral, non-degree seeking stipends requested."
+                  "help_text": "Enter the dollar amount of stipends requested."
                 },
                 {
                   "kind": "field",
@@ -586,13 +586,13 @@
                   "xml_path": "BudgetYear/PostdocNonDegreeTuitionAndFeesRequested",
                   "dat_field": "A-06-12",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of postdoctoral, non-degree seeking tuition and fees requested."
+                  "help_text": "Enter the dollar amount of tuition and fees requested."
                 }
               ]
             },
             {
               "kind": "section",
-              "label": "Degree Seeking",
+              "label": "Postdoctoral: Degree Seeking",
               "widget": "FieldsetWidget",
               "children": [
                 {
@@ -606,7 +606,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeFullTime",
                   "dat_field": "A-07-01",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of postdoctoral, degree seeking, full time trainees."
+                  "help_text": "Enter the number of full time trainees."
                 },
                 {
                   "kind": "field",
@@ -619,7 +619,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeShortTerm",
                   "dat_field": "A-07-02",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of postdoctoral, degree seeking, short term trainees."
+                  "help_text": "Enter the number of short term trainees."
                 },
                 {
                   "kind": "field",
@@ -632,7 +632,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel0",
                   "dat_field": "A-07-03",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 0."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -645,7 +645,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel1",
                   "dat_field": "A-07-04",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 1."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -658,7 +658,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel2",
                   "dat_field": "A-07-05",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 2."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -671,7 +671,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel3",
                   "dat_field": "A-07-06",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 3."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -684,7 +684,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel4",
                   "dat_field": "A-07-07",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 4."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -697,7 +697,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel5",
                   "dat_field": "A-07-08",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 5."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -710,7 +710,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel6",
                   "dat_field": "A-07-09",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 6."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -723,7 +723,7 @@
                   "xml_path": "BudgetYear/PostdocNumDegreeStipendLevel7",
                   "dat_field": "A-07-10",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level 7."
+                  "help_text": "Enter the number of stipends requested at this level."
                 },
                 {
                   "kind": "field",
@@ -736,7 +736,7 @@
                   "xml_path": "BudgetYear/PostdocDegreeStipendsRequested",
                   "dat_field": "A-07-11",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of postdoctoral, degree seeking stipends requested."
+                  "help_text": "Enter the dollar amount of stipends requested."
                 },
                 {
                   "kind": "field",
@@ -749,7 +749,7 @@
                   "xml_path": "BudgetYear/PostdocDegreeTuitionAndFeesRequested",
                   "dat_field": "A-07-12",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of postdoctoral, degree seeking tuition and fees requested."
+                  "help_text": "Enter the dollar amount of tuition and fees requested."
                 }
               ]
             },
@@ -797,7 +797,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel0",
                   "dat_field": "A-08-03",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 0 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-03 + A-07-03."
                 },
                 {
@@ -811,7 +811,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel1",
                   "dat_field": "A-08-04",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 1 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-04 + A-07-04."
                 },
                 {
@@ -825,7 +825,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel2",
                   "dat_field": "A-08-05",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 2 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-05 + A-07-05."
                 },
                 {
@@ -839,7 +839,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel3",
                   "dat_field": "A-08-06",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 3 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-06 + A-07-06."
                 },
                 {
@@ -853,7 +853,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel4",
                   "dat_field": "A-08-07",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 4 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-07 + A-07-07."
                 },
                 {
@@ -867,7 +867,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel5",
                   "dat_field": "A-08-08",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 5 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-08 + A-07-08."
                 },
                 {
@@ -881,7 +881,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel6",
                   "dat_field": "A-08-09",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 6 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-09 + A-07-09."
                 },
                 {
@@ -895,7 +895,7 @@
                   "xml_path": "BudgetYear/PostdocTotalStipendLevel7",
                   "dat_field": "A-08-10",
                   "constraints": "minimum 0, maximum 9999",
-                  "help_text": "Total number of postdoctoral stipends being requested, at stipend level 7 (automatically calculated).",
+                  "help_text": "Total number of stipends requested at this level (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-06-10 + A-07-10."
                 }
               ]
@@ -944,7 +944,7 @@
                   "xml_path": "BudgetYear/OtherNumFullTime",
                   "dat_field": "A-09-1",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of other, full time trainees."
+                  "help_text": "Enter the number of full time trainees."
                 },
                 {
                   "kind": "field",
@@ -957,7 +957,7 @@
                   "xml_path": "BudgetYear/OtherNumShortTerm",
                   "dat_field": "A-09-2",
                   "constraints": "minimum 0, maximum 999",
-                  "help_text": "Enter number of other, short term trainees."
+                  "help_text": "Enter the number of short term trainees."
                 },
                 {
                   "kind": "field",
@@ -970,7 +970,7 @@
                   "xml_path": "BudgetYear/OtherStipendsRequested",
                   "dat_field": "A-09-3",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of other stipends requested."
+                  "help_text": "Enter the dollar amount of stipends requested."
                 },
                 {
                   "kind": "field",
@@ -983,7 +983,7 @@
                   "xml_path": "BudgetYear/OtherTuitionAndFeesRequested",
                   "dat_field": "A-09-4",
                   "constraints": "maxLength 15, pattern ^\\d{1,12}([.]\\d{2})?$",
-                  "help_text": "Enter the dollar amount of other tuition and fees requested."
+                  "help_text": "Enter the dollar amount of tuition and fees requested."
                 }
               ]
             },
@@ -1115,7 +1115,7 @@
           "xml_path": "BudgetYear/TotalDirectCostsRequested",
           "dat_field": "C-0",
           "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-          "help_text": "Total dollar amount of direct costs requested (automatically calculated).",
+          "help_text": "Total direct costs (automatically calculated).",
           "pre_populated": "Value cannot be entered by the user.  Automatically calculated = A-11 + B-5"
         },
         {
@@ -1252,7 +1252,7 @@
               "xml_path": "BudgetYear/TotalIndirectCostsRequested",
               "dat_field": "D-5",
               "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-              "help_text": "Total dollar amount of indirect costs requested (automatically calculated).",
+              "help_text": "Total indirect (F&A) costs (automatically calculated).",
               "pre_populated": "Value cannot be entered by the user.  Automatically calculated = SUM of occurrences of D-4"
             }
           ]
@@ -1268,7 +1268,7 @@
           "xml_path": "BudgetYear/TotalDirectAndIndirectCostsRequested",
           "dat_field": "E-0",
           "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-          "help_text": "Total dollar amount of direct and indirect costs requested (automatically calculated).",
+          "help_text": "Total direct and indirect (F&A) costs (automatically calculated).",
           "pre_populated": "Value cannot be entered by the user.  Automatically calculated = C-0 + D-5"
         }
       ]
@@ -1319,7 +1319,7 @@
                   "xml_path": "CumulativeUndergraduateStipendsRequested",
                   "dat_field": "H-CB-A-01-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of undergraduate stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of UndergraduateStipendsRequested (A-01-3), across all budget periods."
                 },
                 {
@@ -1333,7 +1333,7 @@
                   "xml_path": "CumulativeUndergraduateTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-01-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of undergraduate tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of UndergraduateTuitionAndFeesRequested (A-01-4), across all budget periods."
                 }
               ]
@@ -1354,7 +1354,7 @@
                   "xml_path": "CumulativePredocSingleDegreeStipendsRequested",
                   "dat_field": "H-CB-A-02-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of predoctoral single degree stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PredocSingleDegreeStipendsRequested (A-02-3), across all budget periods."
                 },
                 {
@@ -1368,14 +1368,14 @@
                   "xml_path": "CumulativePredocSingleDegreeTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-02-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of predoctoral single degree tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PredocSingleDegreeTuitionAndFeesRequested (A-02-4), across all budget periods."
                 }
               ]
             },
             {
               "kind": "section",
-              "label": "Dual Degree",
+              "label": "Predoctoral: Dual Degree",
               "widget": "FieldsetWidget",
               "children": [
                 {
@@ -1389,7 +1389,7 @@
                   "xml_path": "CumulativePredocDualDegreeStipendsRequested",
                   "dat_field": "H-CB-A-03-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of predoctoral dual degree stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PredocDualDegreeStipendsRequested (A-03-3), across all budget periods."
                 },
                 {
@@ -1403,7 +1403,7 @@
                   "xml_path": "CumulativePredocDualDegreeTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-03-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of predoctoral dual degree tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PredocDualDegreeTuitionAndFeesRequested (A-03-4), across all budget periods."
                 }
               ]
@@ -1424,7 +1424,7 @@
                   "xml_path": "CumulativePredocTotalStipendsRequested",
                   "dat_field": "H-CB-A-04-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative total dollar amount of predoctoral stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PredocTotalStipendsRequested (A-04-3), across all budget periods."
                 },
                 {
@@ -1438,7 +1438,7 @@
                   "xml_path": "CumulativePredocTotalTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-04-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative total dollar amount of predoctoral tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PredocTotalTuitionAndFeesRequested (A-04-4), across all budget periods."
                 }
               ]
@@ -1459,7 +1459,7 @@
                   "xml_path": "CumulativePostdocNonDegreeStipendsRequested",
                   "dat_field": "H-CB-A-05-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of postdoctoral, non-degree seeking stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PostdocNonDegreeStipendsRequested (A-06-11), across all budget periods."
                 },
                 {
@@ -1473,14 +1473,14 @@
                   "xml_path": "CumulativePostdocNonDegreeTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-05-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of postdoctoral, non-degree seeking tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PostdocNonDegreeTuitionAndFeesRequested (A-06-12), across all budget periods."
                 }
               ]
             },
             {
               "kind": "section",
-              "label": "Degree Seeking",
+              "label": "Postdoctoral: Degree Seeking",
               "widget": "FieldsetWidget",
               "children": [
                 {
@@ -1494,7 +1494,7 @@
                   "xml_path": "CumulativePostdocDegreeStipendsRequested",
                   "dat_field": "H-CB-A-06-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of postdoctoral, degree seeking stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PostdocDegreeStipendsRequested (A-07-11), across all budget periods."
                 },
                 {
@@ -1508,7 +1508,7 @@
                   "xml_path": "CumulativePostdocDegreeTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-06-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of postdoctoral, degree seeking tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PostdocDegreeTuitionAndFeesRequested (A-07-12), across all budget periods."
                 }
               ]
@@ -1529,7 +1529,7 @@
                   "xml_path": "CumulativePostdocTotalStipendsRequested",
                   "dat_field": "H-CB-A-07-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative total dollar amount of postdoctoral stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PostdocTotalStipendsRequested (A-08-11), across all budget periods."
                 },
                 {
@@ -1543,7 +1543,7 @@
                   "xml_path": "CumulativePostdocTotalTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-07-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative total dollar amount of postdoctoral tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of PostdocTotalTuitionAndFeesRequested (A-08-12), across all budget periods."
                 }
               ]
@@ -1564,7 +1564,7 @@
                   "xml_path": "CumulativeOtherStipendsRequested",
                   "dat_field": "H-CB-A-08-1",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of other stipends requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of OtherStipendsRequested (A-09-03), across all budget periods."
                 },
                 {
@@ -1578,7 +1578,7 @@
                   "xml_path": "CumulativeOtherTuitionAndFeesRequested",
                   "dat_field": "H-CB-A-08-2",
                   "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-                  "help_text": "Cumulative dollar amount of other tuition and fees requested, for all budget periods (automatically calculated).",
+                  "help_text": "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
                   "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of OtherTuitionAndFeesRequested (A-09-04), across all budget periods."
                 }
               ]
@@ -1715,7 +1715,7 @@
           "xml_path": "CumulativeTotalDirectCostsRequested",
           "dat_field": "H-CB-C-0",
           "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-          "help_text": "Cumulative dollar amount of total direct costs requested, for all budget periods (automatically calculated).",
+          "help_text": "Total direct costs (automatically calculated).",
           "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of TotalDirectCostsRequested (C-0), across all budget periods."
         },
         {
@@ -1729,7 +1729,7 @@
           "xml_path": "CumulativeTotalIndirectCostsRequested",
           "dat_field": "H-CB-D-0",
           "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-          "help_text": "Cumulative dollar amount of total indirect costs requested, for all budget periods (automatically calculated).",
+          "help_text": "Total indirect (F&A) costs (automatically calculated).",
           "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of TotalIndirectCostsRequested (D-5), across all budget periods."
         },
         {
@@ -1743,7 +1743,7 @@
           "xml_path": "CumulativeTotalDirectAndIndirectCostsRequested",
           "dat_field": "H-CB-E-0",
           "constraints": "maxLength 16, pattern ^\\d{1,13}([.]\\d{2})?$",
-          "help_text": "Cumulative dollar amount of total direct and indirect costs requested, for all budget periods (automatically calculated).",
+          "help_text": "Total direct and indirect (F&A) costs (automatically calculated).",
           "pre_populated": "Value cannot be entered by the user.  Automatically calculated = sum of all occurrences of TotalDirectAndIndirectCostsRequested (E-0), across all budget periods."
         }
       ]

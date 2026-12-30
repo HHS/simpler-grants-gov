@@ -1,4 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
+import { sharedBudgetHelp } from "./common.ts";
 
 const oncePerPeriod: Pinned = {
   plan: 5,
@@ -53,6 +54,40 @@ const agencyLength: Pinned = {
 export const DIFF: FormDiff = {
   slug: "phs-398-modular-budget",
   dat: {
+    differingHelp: {
+      "A-01-05": sharedBudgetHelp(
+        "Total direct costs (automatically calculated).",
+        "Total direct costs for this budget period (auto-calculated).",
+      ),
+      "B-01-04": sharedBudgetHelp(
+        "Enter the dollar amount of the base, for this indirect cost type.",
+        "Enter the base amount for the indirect (F&A) type.",
+      ),
+      "B-01-05": sharedBudgetHelp(
+        "Enter funds requested for this indirect cost type.",
+        "Enter funds requested for the indirect (F&A) type.",
+      ),
+      "B-01-09": sharedBudgetHelp(
+        "Total indirect (F&A) costs (automatically calculated).",
+        "Total indirect (F&A) costs for this budget period (auto-calculated).",
+      ),
+      "C-01-02": sharedBudgetHelp(
+        "Total direct and indirect (F&A) costs (automatically calculated).",
+        "Total direct and indirect (F&A) costs requested for this budget period (auto-calculated).",
+      ),
+      "F-01-04": sharedBudgetHelp(
+        "Total direct costs (automatically calculated).",
+        "Auto-calculated.",
+      ),
+      "F-01-05": sharedBudgetHelp(
+        "Total indirect (F&A) costs (automatically calculated).",
+        "Auto-calculated.",
+      ),
+      "F-01-06": sharedBudgetHelp(
+        "Total direct and indirect (F&A) costs (automatically calculated).",
+        "Auto-calculated.",
+      ),
+    },
     differingRules: {
       "1-5-2/maxOccurs": oncePerPeriod,
       "1-5-3/maxOccurs": oncePerPeriod,

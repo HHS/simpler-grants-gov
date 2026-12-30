@@ -1,4 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
+import { sharedBudgetHelp } from "./common.ts";
 
 const once: Pinned = {
   plan: 5,
@@ -49,10 +50,157 @@ const cost: Pinned = {
   reason:
     "A description made of spaces would leave the reviewer unable to identify the cost.",
 };
+const groupHelp = (plan: string, source: string): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason:
+    "The form uses the same help for every group of trainees. The DAT adds the group's name, which the form shows in the heading above the field.",
+});
+
+/** Records for the four fields that every group of trainees has in a budget period. */
+const traineeHelp = (
+  group: string,
+  [fullTime, shortTerm, stipends, tuition]: [string, string, string, string],
+): Record<string, Pinned> => ({
+  [fullTime]: groupHelp(
+    "Enter the number of full time trainees.",
+    `Enter number of ${group}, full time trainees.`,
+  ),
+  [shortTerm]: groupHelp(
+    "Enter the number of short term trainees.",
+    `Enter number of ${group}, short term trainees.`,
+  ),
+  [stipends]: groupHelp(
+    "Enter the dollar amount of stipends requested.",
+    `Enter the dollar amount of ${group} stipends requested.`,
+  ),
+  [tuition]: groupHelp(
+    "Enter the dollar amount of tuition and fees requested.",
+    `Enter the dollar amount of ${group} tuition and fees requested.`,
+  ),
+});
+
+/** Records for stipend levels 0 to 7, which are items 03 to 10 of each postdoctoral group. */
+const stipendLevelHelp = (
+  item: string,
+  plan: string,
+  source: (level: number) => string,
+): Record<string, Pinned> =>
+  Object.fromEntries(
+    Array.from({ length: 8 }, (_, level) => [
+      `${item}-${String(level + 3).padStart(2, "0")}`,
+      groupHelp(plan, source(level)),
+    ]),
+  );
+
+/** Records for a group's stipends and tuition in the project totals. */
+const cumulativeHelp = (
+  item: string,
+  amount: string,
+): Record<string, Pinned> => ({
+  [`${item}-1`]: groupHelp(
+    "Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated).",
+    `Cumulative ${amount} stipends requested, for all budget periods (automatically calculated).`,
+  ),
+  [`${item}-2`]: groupHelp(
+    "Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated).",
+    `Cumulative ${amount} tuition and fees requested, for all budget periods (automatically calculated).`,
+  ),
+});
+
 export const DIFF: FormDiff = {
   slug: "phs-398-training-budget",
   dat: {
     differingHelp: {
+      ...traineeHelp("undergraduate", ["A-01-1", "A-01-2", "A-01-3", "A-01-4"]),
+      ...traineeHelp("predoctoral single degree", [
+        "A-02-1",
+        "A-02-2",
+        "A-02-3",
+        "A-02-4",
+      ]),
+      ...traineeHelp("predoctoral dual degree", [
+        "A-03-1",
+        "A-03-2",
+        "A-03-3",
+        "A-03-4",
+      ]),
+      ...traineeHelp("other", ["A-09-1", "A-09-2", "A-09-3", "A-09-4"]),
+      ...traineeHelp("postdoctoral, non-degree seeking", [
+        "A-06-01",
+        "A-06-02",
+        "A-06-11",
+        "A-06-12",
+      ]),
+      ...stipendLevelHelp(
+        "A-06",
+        "Enter the number of stipends requested at this level.",
+        (level) =>
+          `Enter the number of postdoctoral, non-degree seeking stipends being requested, at stipend level ${level}.`,
+      ),
+      ...traineeHelp("postdoctoral, degree seeking", [
+        "A-07-01",
+        "A-07-02",
+        "A-07-11",
+        "A-07-12",
+      ]),
+      ...stipendLevelHelp(
+        "A-07",
+        "Enter the number of stipends requested at this level.",
+        (level) =>
+          `Enter the number of postdoctoral, degree seeking stipends being requested, at stipend level ${level}.`,
+      ),
+      ...stipendLevelHelp(
+        "A-08",
+        "Total number of stipends requested at this level (automatically calculated).",
+        (level) =>
+          `Total number of postdoctoral stipends being requested, at stipend level ${level} (automatically calculated).`,
+      ),
+      ...cumulativeHelp("H-CB-A-01", "dollar amount of undergraduate"),
+      ...cumulativeHelp(
+        "H-CB-A-02",
+        "dollar amount of predoctoral single degree",
+      ),
+      ...cumulativeHelp(
+        "H-CB-A-03",
+        "dollar amount of predoctoral dual degree",
+      ),
+      ...cumulativeHelp("H-CB-A-04", "total dollar amount of predoctoral"),
+      ...cumulativeHelp(
+        "H-CB-A-05",
+        "dollar amount of postdoctoral, non-degree seeking",
+      ),
+      ...cumulativeHelp(
+        "H-CB-A-06",
+        "dollar amount of postdoctoral, degree seeking",
+      ),
+      ...cumulativeHelp("H-CB-A-07", "total dollar amount of postdoctoral"),
+      ...cumulativeHelp("H-CB-A-08", "dollar amount of other"),
+      "C-0": sharedBudgetHelp(
+        "Total direct costs (automatically calculated).",
+        "Total dollar amount of direct costs requested (automatically calculated).",
+      ),
+      "D-5": sharedBudgetHelp(
+        "Total indirect (F&A) costs (automatically calculated).",
+        "Total dollar amount of indirect costs requested (automatically calculated).",
+      ),
+      "E-0": sharedBudgetHelp(
+        "Total direct and indirect (F&A) costs (automatically calculated).",
+        "Total dollar amount of direct and indirect costs requested (automatically calculated).",
+      ),
+      "H-CB-C-0": sharedBudgetHelp(
+        "Total direct costs (automatically calculated).",
+        "Cumulative dollar amount of total direct costs requested, for all budget periods (automatically calculated).",
+      ),
+      "H-CB-D-0": sharedBudgetHelp(
+        "Total indirect (F&A) costs (automatically calculated).",
+        "Cumulative dollar amount of total indirect costs requested, for all budget periods (automatically calculated).",
+      ),
+      "H-CB-E-0": sharedBudgetHelp(
+        "Total direct and indirect (F&A) costs (automatically calculated).",
+        "Cumulative dollar amount of total direct and indirect costs requested, for all budget periods (automatically calculated).",
+      ),
       "1-07": {
         plan: "This field uses the Unique Entity Identifier (UEI) for the applicant on this application.",
         source:

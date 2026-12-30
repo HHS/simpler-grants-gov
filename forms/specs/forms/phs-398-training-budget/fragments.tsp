@@ -31,7 +31,7 @@ model Period {
   @UI.label("Predoctoral: Single Degree")
   predocSingleDegree?: TraineeGroup;
 
-  @UI.label("Dual Degree")
+  @UI.label("Predoctoral: Dual Degree")
   predocDualDegree?: TraineeGroup;
 
   @UI.label("Total Predoctoral")
@@ -40,7 +40,7 @@ model Period {
   @UI.label("Postdoctoral: Non-degree Seeking")
   postdocNonDegree?: PostdocTrainees;
 
-  @UI.label("Degree Seeking")
+  @UI.label("Postdoctoral: Degree Seeking")
   postdocDegree?: PostdocTrainees;
 
   @UI.label("Total Postdoctoral")
@@ -152,7 +152,7 @@ model Totals {
   )
   predocSingleDegree?: TraineeCosts;
 
-  @UI.label("Dual Degree")
+  @UI.label("Predoctoral: Dual Degree")
   @Populate.value(
     TraineeCosts.stipends,
     SumPeriods<Period.predocDualDegree, TraineeGroup.stipends>
@@ -185,7 +185,7 @@ model Totals {
   )
   postdocNonDegree?: TraineeCosts;
 
-  @UI.label("Degree Seeking")
+  @UI.label("Postdoctoral: Degree Seeking")
   @Populate.value(
     TraineeCosts.stipends,
     SumPeriods<Period.postdocDegree, PostdocTrainees.stipends>
@@ -273,21 +273,7 @@ model Totals {
 }
 
 model Undergraduate {
-  /** Enter number of undergraduate, full time trainees. */
-  @UI.label("Full Time")
-  fullTime?: TraineeCount;
-
-  /** Enter number of undergraduate, short term trainees. */
-  @UI.label("Short Term")
-  shortTerm?: TraineeCount;
-
-  /** Enter the dollar amount of undergraduate stipends requested. */
-  @UI.label("Stipends Requested ($)")
-  stipends?: BudgetAmount;
-
-  /** Enter the dollar amount of undergraduate tuition and fees requested. */
-  @UI.label("Tuition/Fees Requested ($)")
-  tuitionAndFees?: BudgetAmount;
+  ...TraineeGroup;
 
   /** Enter the number of undergraduate stipends being requested at the first-year/sophomore level. */
   @UI.label("First-Year/Soph.")
@@ -299,11 +285,11 @@ model Undergraduate {
 }
 
 model TraineeGroup {
-  /** Enter number of full time trainees. */
+  /** Enter the number of full time trainees. */
   @UI.label("Full Time")
   fullTime?: TraineeCount;
 
-  /** Enter number of short term trainees. */
+  /** Enter the number of short term trainees. */
   @UI.label("Short Term")
   shortTerm?: TraineeCount;
 
@@ -367,22 +353,22 @@ model PredocTotal {
 }
 
 model PostdocTrainees {
-  /** Enter number of postdoctoral, full time trainees. */
+  /** Enter the number of full time trainees. */
   @UI.label("Full Time")
   fullTime?: TraineeCount;
 
-  /** Enter number of postdoctoral, short term trainees. */
+  /** Enter the number of short term trainees. */
   @UI.label("Short Term")
   shortTerm?: TraineeCount;
 
   @UI.label("Number Per Stipend Level")
   stipendLevels?: StipendLevels;
 
-  /** Enter the dollar amount of postdoctoral stipends requested. */
+  /** Enter the dollar amount of stipends requested. */
   @UI.label("Stipends Requested ($)")
   stipends?: BudgetAmount;
 
-  /** Enter the dollar amount of postdoctoral tuition and fees requested. */
+  /** Enter the dollar amount of tuition and fees requested. */
   @UI.label("Tuition/Fees Requested ($)")
   tuitionAndFees?: BudgetAmount;
 }
@@ -473,34 +459,51 @@ model OtherDirectCosts {
   total?: BudgetTotalAmount;
 }
 
-model StipendLevelsOf<Count extends TypeSpec.Reflection.Scalar> {
+model StipendLevelsOf<
+  Count extends TypeSpec.Reflection.Scalar,
+  Help extends valueof string
+> {
+  @doc(Help)
   @UI.label("Stipend Level 0")
   level0?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 1")
   level1?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 2")
   level2?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 3")
   level3?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 4")
   level4?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 5")
   level5?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 6")
   level6?: Count;
 
+  @doc(Help)
   @UI.label("Stipend Level 7")
   level7?: Count;
 }
 
-model StipendLevels is StipendLevelsOf<TraineeCount>;
-model StipendLevelTotals is StipendLevelsOf<TraineeTotal>;
+model StipendLevels is StipendLevelsOf<
+  TraineeCount,
+  "Enter the number of stipends requested at this level."
+>;
+model StipendLevelTotals is StipendLevelsOf<
+  TraineeTotal,
+  "Total number of stipends requested at this level (automatically calculated)."
+>;
 
 alias SumPostdocs<Level extends TypeSpec.Reflection.ModelProperty> = Sum<[
   Path<[Period.postdocNonDegree, PostdocTrainees.stipendLevels, Level]>,
@@ -508,11 +511,13 @@ alias SumPostdocs<Level extends TypeSpec.Reflection.ModelProperty> = Sum<[
 ]>;
 
 model TraineeCosts {
+  /** Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated). */
   @UI.label("Stipends Requested ($)")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
   stipends?: BudgetTotalAmount;
 
+  /** Cumulative dollar amount of tuition and fees requested, for all budget periods (automatically calculated). */
   @UI.label("Tuition/Fees Requested ($)")
   @UI.readOnly
   @Meta.role(ResponseRole.systemValue)
