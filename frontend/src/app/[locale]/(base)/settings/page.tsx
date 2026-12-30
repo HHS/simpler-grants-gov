@@ -1,11 +1,15 @@
 import { Metadata } from "next";
 import { UserProfileForm } from "src/app/[locale]/(base)/settings/_components/UserProfileForm";
+import { MissingAuthError, UnauthorizedError } from "src/errors";
 import { getSession } from "src/services/auth/session";
 import { getUserDetails } from "src/services/fetch/fetchers/userFetcher";
+import { logger } from "src/services/logger/simplerLogger";
 import { LocalizedPageProps } from "src/types/intl";
 
 import { getTranslations } from "next-intl/server";
 import { ErrorMessage, GridContainer } from "@trussworks/react-uswds";
+
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
 export async function generateMetadata({
   params,
@@ -25,14 +29,20 @@ async function Settings() {
   const session = await getSession();
   if (!session?.email) {
     // this won't happen, as email is required on sessions, and we're wrapping this in an auth gate in the layout
-    console.error("no user session, or user has no email address");
+    logger.warn("No user session, or user has no email address");
     return;
   }
   let userDetails;
   try {
     userDetails = await getUserDetails(session.user_id);
-  } catch (e) {
-    console.error("Unable to fetch user details", e);
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
+    }
+    logger.error({ err: error }, "Unable to fetch user details");
   }
 
   return (

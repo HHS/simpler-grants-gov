@@ -1,17 +1,17 @@
 """Submission XML generation."""
 
-import base64
-import hashlib
 import logging
 from datetime import date
 
-from grants_shared.util.datetime_util import utcnow
 from lxml import etree as lxml_etree
 
 from src.db.models.competition_models import Application, ApplicationSubmission
 from src.services.xml_generation.constants import FOOTER_NAMESPACES, HEADER_NAMESPACES
+from src.util.datetime_util import utcnow
 
 logger = logging.getLogger(__name__)
+
+ACTIVITY_TITLE_MAX_LENGTH = 120
 
 
 class SubmissionXMLGenerator:
@@ -22,16 +22,19 @@ class SubmissionXMLGenerator:
         self.opportunity = self.competition.opportunity
 
     def _create_root_element_with_hash(
-        self, root_name: str, nsmap: dict, global_namespace: str, hash_value: str | None
+        self, root_name: str, nsmap: dict, global_namespace: str, hash_value: str
     ) -> lxml_etree.Element:
-        """Create root element with schemaVersion and optional HashValue."""
+        """Create root element with schemaVersion and HashValue.
+
+        hash_value is the base64-encoded SHA-1 of <grant:Forms> after exclusive C14N,
+        matching the algorithm used by Legacy Grants.gov.
+        """
         root = lxml_etree.Element(root_name, nsmap=nsmap)
         root.set(f"{{{global_namespace}}}schemaVersion", "1.0")
 
-        if hash_value:
-            hash_element = lxml_etree.SubElement(root, f"{{{global_namespace}}}HashValue")
-            hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "SHA-1")
-            hash_element.text = hash_value
+        hash_element = lxml_etree.SubElement(root, f"{{{global_namespace}}}HashValue")
+        hash_element.set(f"{{{global_namespace}}}hashAlgorithm", "SHA-1")
+        hash_element.text = hash_value
 
         return root
 
@@ -46,7 +49,7 @@ class SubmissionXMLGenerator:
 
         return xml_bytes.decode("utf-8").strip()
 
-    def generate_header_xml(self, pretty_print: bool = True) -> str:
+    def generate_header_xml(self, hash_value: str, pretty_print: bool = True) -> str:
         nsmap = {
             "header": HEADER_NAMESPACES["header"],
             "glob": HEADER_NAMESPACES["glob"],
@@ -56,14 +59,17 @@ class SubmissionXMLGenerator:
             f"{{{HEADER_NAMESPACES['header']}}}GrantSubmissionHeader",
             nsmap,
             HEADER_NAMESPACES["glob"],
-            self._calculate_hash_value(),
+            hash_value,
         )
 
         # Namespace redeclarations are handled via nsmap in lxml
         # The namespaces are already declared in the nsmap and will be serialized correctly
 
+        # Fields must be added in the Header-V1.0.xsd sequence order
         header_ns = HEADER_NAMESPACES["header"]
         self._add_field(root, "AgencyName", self._get_agency_name(), header_ns)
+        self._add_field(root, "CFDANumber", self._get_cfda_number(), header_ns)
+        self._add_field(root, "ActivityTitle", self._get_activity_title(), header_ns)
         self._add_field(root, "OpportunityID", self.opportunity.opportunity_number, header_ns)
         self._add_field(root, "OpportunityTitle", self.opportunity.opportunity_title, header_ns)
         self._add_field(root, "CompetitionID", self.competition.public_competition_id, header_ns)
@@ -74,12 +80,14 @@ class SubmissionXMLGenerator:
             root, "ClosingDate", self._format_date(self.competition.closing_date), header_ns
         )
         self._add_field(root, "SubmissionTitle", self.application.application_name, header_ns)
-        self._add_field(root, "CFDANumber", self._get_cfda_number(), header_ns)
 
         return self._generate_xml_string(root, pretty_print)
 
     def generate_footer_xml(
-        self, application_submission: ApplicationSubmission, pretty_print: bool = True
+        self,
+        application_submission: ApplicationSubmission,
+        hash_value: str,
+        pretty_print: bool = True,
     ) -> str:
         nsmap = {
             None: FOOTER_NAMESPACES["footer"],
@@ -96,9 +104,7 @@ class SubmissionXMLGenerator:
             f"{{{FOOTER_NAMESPACES['footer']}}}GrantSubmissionFooter",
             nsmap,
             FOOTER_NAMESPACES["glob"],
-            self._calculate_footer_hash_value(
-                received_datetime, submitter_name, application_submission.legacy_tracking_number
-            ),
+            hash_value,
         )
 
         footer_ns = FOOTER_NAMESPACES["footer"]
@@ -124,6 +130,15 @@ class SubmissionXMLGenerator:
     def _get_cfda_number(self) -> str | None:
         if self.competition.opportunity_assistance_listing:
             return self.competition.opportunity_assistance_listing.assistance_listing_number
+        return None
+
+    def _get_activity_title(self) -> str | None:
+        """Program title of the competition's assistance listing (the CFDA title)."""
+        if self.competition.opportunity_assistance_listing:
+            program_title = self.competition.opportunity_assistance_listing.program_title
+            if program_title and program_title.strip():
+                # Header-V1.0.xsd limits ActivityTitle to 120 characters
+                return program_title[:ACTIVITY_TITLE_MAX_LENGTH]
         return None
 
     def _format_date(self, date_value: date | None) -> str | None:
@@ -157,45 +172,23 @@ class SubmissionXMLGenerator:
     def _format_tracking_number(self, tracking_number: int) -> str:
         return f"GRANT{tracking_number:08d}"
 
-    def _calculate_sha1_hash(self, *data_parts: str) -> str:
-        hash_data = "|".join(data_parts)
-        sha1_hash = hashlib.sha1(hash_data.encode("utf-8"), usedforsecurity=False)
-        return base64.b64encode(sha1_hash.digest()).decode("utf-8")
 
-    def _calculate_footer_hash_value(
-        self, received_datetime: str, submitter_name: str, tracking_number: int
-    ) -> str:
-        hash_data_parts = [
-            str(self.application.application_id) if self.application.application_id else "",
-            received_datetime,
-            submitter_name,
-            str(tracking_number),
-        ]
-
-        return self._calculate_sha1_hash(*hash_data_parts)
-
-    def _calculate_hash_value(self) -> str | None:
-        hash_data_parts = [
-            str(self.application.application_id) if self.application.application_id else "",
-            self.application.application_name or "",
-            self.opportunity.opportunity_number or "",
-            str(self.competition.competition_id) if self.competition.competition_id else "",
-        ]
-
-        return self._calculate_sha1_hash(*hash_data_parts)
-
-
-def generate_application_header_xml(application: Application, pretty_print: bool = True) -> str:
+def generate_application_header_xml(
+    application: Application, hash_value: str, pretty_print: bool = True
+) -> str:
     generator = SubmissionXMLGenerator(application)
-    return generator.generate_header_xml(pretty_print=pretty_print)
+    return generator.generate_header_xml(hash_value=hash_value, pretty_print=pretty_print)
 
 
 def generate_application_footer_xml(
     application: Application,
     application_submission: ApplicationSubmission,
+    hash_value: str,
     pretty_print: bool = True,
 ) -> str:
     generator = SubmissionXMLGenerator(application)
     return generator.generate_footer_xml(
-        application_submission=application_submission, pretty_print=pretty_print
+        application_submission=application_submission,
+        hash_value=hash_value,
+        pretty_print=pretty_print,
     )

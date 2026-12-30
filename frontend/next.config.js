@@ -105,9 +105,8 @@ const headers = [
       },
     ],
   },
-  // don't cache user specific pages: saved-opportunities, saved-search-queries
   {
-    source: "/saved/:path*",
+    source: "/print/:path*",
     headers: [
       {
         key: "Cache-Control",
@@ -115,9 +114,10 @@ const headers = [
       },
     ],
   },
-  // don't cache the user specific page for applications
+  // don't cache the post-sign-in redirect page, which can carry a signed-out
+  // user's saved destination (locales from src/i18n/config.ts)
   {
-    source: "/applications",
+    source: "/:locale(en|es)?/login",
     headers: [
       {
         key: "Cache-Control",
@@ -174,6 +174,11 @@ const nextConfig = {
     nrExternals(config);
     return config;
   },
+  // The Docker builder stage copies only `src`, so type-check the app without
+  // test files that import fixtures from `stories/` and `tests/`
+  typescript: {
+    tsconfigPath: "tsconfig.build.json",
+  },
   eslint: {
     dirs: [
       "src",
@@ -187,7 +192,15 @@ const nextConfig = {
     ],
   },
   experimental: {
-    testProxy: true,
+    // Do not enable `experimental.testProxy` here. It makes Next install the
+    // @mswjs/interceptors ClientRequest interceptor, which wraps the socket for
+    // every outbound request. Because `output: "standalone"` bakes this config
+    // into `server.js` at build time, that wrapper ships to deployed
+    // environments, where on Next >=16.3.3 it can begin a second write on an
+    // in-flight TLS socket and trip the uncatchable Node assertion
+    // `!current_write_` in TLSWrap::DoWrite, aborting the server process.
+    // Nothing here uses `next/experimental/testmode` — Playwright drives a real
+    // server via `baseUrl` (see tests/playwright.config.ts).
     proxyClientMaxBodySize: "2000mb",
     serverActions: {
       bodySizeLimit: "2000mb",
@@ -263,21 +276,6 @@ const nextConfig = {
       {
         source: "/saved-search-queries",
         destination: "/workspace/saved-search-queries",
-        permanent: false,
-      },
-      {
-        source: "/opportunity/:opportunity_id/edit",
-        destination: "/grantor/opportunity/:opportunity_id/edit",
-        permanent: false,
-      },
-      {
-        source: "/opportunities",
-        destination: "/grantor/opportunities",
-        permanent: false,
-      },
-      {
-        source: "/opportunities/create",
-        destination: "/grantor/opportunities/create",
         permanent: false,
       },
     ];

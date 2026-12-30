@@ -7,8 +7,8 @@ module "infra_training_config" {
   default_region                  = module.project_config.default_region
   environment                     = "infra-training"
   network_name                    = "infra-training"
-  domain_name                     = null  # "nofos.training.simpler.grants.gov" once DNS + certs exist in the training account
-  enable_https                    = false # No ACM cert / hosted zone in the infra-training account yet
+  domain_name                     = "nofos.training.simpler.grants.gov"
+  enable_https                    = true
   has_database                    = local.has_database
   has_incident_management_service = local.has_incident_management_service
   enable_notifications            = local.enable_notifications
@@ -19,6 +19,13 @@ module "infra_training_config" {
   database_min_capacity         = 1
   database_max_capacity         = 1
   database_instance_count       = 1
+
+  bot_protection_waf = {
+    action                   = "block"
+    page_rate_limit_per_ip   = 600
+    volume_action            = "block"
+    volume_rate_limit_per_ip = 3000
+  }
 
   service_override_extra_environment_variables = {}
 }

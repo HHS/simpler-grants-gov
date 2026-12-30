@@ -1,5 +1,6 @@
+from datetime import date
+
 import pytest
-from grants_shared.util.datetime_util import get_now_us_eastern_date
 
 from src.form_schema.rule_processing.json_rule_context import JsonRule
 from src.form_schema.rule_processing.json_rule_field_population import (
@@ -7,6 +8,7 @@ from src.form_schema.rule_processing.json_rule_field_population import (
     PRE_POPULATION_MAPPER,
     handle_field_population,
 )
+from src.util.datetime_util import get_now_us_eastern_date
 from tests.src.form_schema.rule_processing.conftest import setup_context
 
 
@@ -49,6 +51,47 @@ from tests.src.form_schema.rule_processing.conftest import setup_context
             },
             "My program title",
         ),
+        # The competition's own opportunity_assistance_listing can be null (eg. legacy
+        # migrated data) while the opportunity itself has exactly one listing - we fall
+        # back to that listing in that case.
+        (
+            {"rule": "assistance_listing_number"},
+            {
+                "has_assistance_listing_number": True,
+                "assistance_listing_number": "00.123",
+                "link_assistance_listing_to_competition": False,
+            },
+            "00.123",
+        ),
+        (
+            {"rule": "assistance_listing_program_title"},
+            {
+                "has_assistance_listing_number": True,
+                "assistance_listing_program_title": "My program title",
+                "link_assistance_listing_to_competition": False,
+            },
+            "My program title",
+        ),
+        # Competition is linked to a listing AND the opportunity has an extra listing -
+        # the linked one should win regardless of what else is on the opportunity.
+        (
+            {"rule": "assistance_listing_number"},
+            {
+                "has_assistance_listing_number": True,
+                "assistance_listing_number": "00.123",
+                "extra_opportunity_assistance_listing_count": 1,
+            },
+            "00.123",
+        ),
+        (
+            {"rule": "assistance_listing_program_title"},
+            {
+                "has_assistance_listing_number": True,
+                "assistance_listing_program_title": "My program title",
+                "extra_opportunity_assistance_listing_count": 1,
+            },
+            "My program title",
+        ),
         ({"rule": "public_competition_id"}, {"public_competition_id": "ABC123456"}, "ABC123456"),
         (
             {"rule": "competition_title"},
@@ -74,6 +117,24 @@ def test_handle_field_population_pre_population(
     [
         ({"rule": "assistance_listing_number"}, {"has_assistance_listing_number": False}),
         ({"rule": "assistance_listing_program_title"}, {"has_assistance_listing_number": False}),
+        # Competition isn't linked to a listing, and the opportunity has more than
+        # one, so which one to fall back to is ambiguous - stay null rather than guess.
+        (
+            {"rule": "assistance_listing_number"},
+            {
+                "has_assistance_listing_number": True,
+                "link_assistance_listing_to_competition": False,
+                "extra_opportunity_assistance_listing_count": 1,
+            },
+        ),
+        (
+            {"rule": "assistance_listing_program_title"},
+            {
+                "has_assistance_listing_number": True,
+                "link_assistance_listing_to_competition": False,
+                "extra_opportunity_assistance_listing_count": 1,
+            },
+        ),
         ({"rule": "public_competition_id"}, {"public_competition_id": None}),
         ({"rule": "competition_title"}, {"competition_title": None}),
     ],
@@ -91,6 +152,29 @@ def test_handle_field_population_pre_population_with_null_value(
     )
     # Because the value is null, we don't populate it, and actually remove the field by default
     assert context.json_data == {}
+
+
+# setup_context has no closing date parameter, so set it on the competition directly.
+@pytest.mark.parametrize(
+    "closing_date,expected_json",
+    [
+        (date(2027, 3, 15), {"my_field": "2027-03-15"}),
+        # A competition with no closing date leaves the field out
+        (None, {}),
+    ],
+)
+def test_handle_field_population_competition_closing_date(
+    closing_date, expected_json, enable_factory_create
+):
+    rule = {"rule": "competition_closing_date"}
+    context = setup_context({"my_field": "this-will-be-replaced"}, {"my_field": rule})
+    context.application_form.application.competition.closing_date = closing_date
+    handle_field_population(
+        context,
+        JsonRule(handler="gg_pre_population", rule=rule, path=["my_field"]),
+        PRE_POPULATION_MAPPER,
+    )
+    assert context.json_data == expected_json
 
 
 @pytest.mark.parametrize(

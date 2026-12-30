@@ -1,0 +1,1224 @@
+{
+  "$schema": "./case.schema.json",
+  "cases": [
+    {
+      "name": "sum",
+      "input": {
+        "federal": 100,
+        "nonFederal": 50
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "nonFederal"
+          }
+        ]
+      },
+      "output": 150
+    },
+    {
+      "name": "sum skips absent values",
+      "input": {
+        "federal": 100
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "nonFederal"
+          }
+        ]
+      },
+      "output": 100
+    },
+    {
+      "name": "sum of absent values",
+      "input": {},
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "nonFederal"
+          }
+        ]
+      },
+      "output": 0
+    },
+    {
+      "name": "sum over list",
+      "input": {
+        "lines": [
+          {
+            "amount": 1
+          },
+          {
+            "amount": 2
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "sum over absent list",
+      "input": {},
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "sum of decimal strings",
+      "input": {
+        "federal": "100.50",
+        "nonFederal": "50.25"
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "nonFederal"
+          }
+        ]
+      },
+      "output": 150.75
+    },
+    {
+      "name": "sum skips null value",
+      "input": {
+        "federal": 100,
+        "other": null
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "other"
+          }
+        ]
+      },
+      "output": 100
+    },
+    {
+      "name": "sum of empty string value",
+      "input": {
+        "federal": 100,
+        "nonFederal": ""
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "nonFederal"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "sum of list value",
+      "input": {
+        "federal": 100,
+        "codes": []
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "codes"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "sum of boolean value",
+      "input": {
+        "federal": 100,
+        "agrees": true
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "agrees"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "sum of value that isn't number",
+      "input": {
+        "federal": 100,
+        "nonFederal": "hello"
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "federal"
+          },
+          {
+            "$get": "nonFederal"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "sum of empty list",
+      "input": {
+        "lines": []
+      },
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "sum of value that isn't list",
+      "input": {
+        "lines": 5
+      },
+      "expression": {
+        "$sum": {
+          "$get": "lines"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "sum of empty string list",
+      "input": {
+        "lines": ""
+      },
+      "expression": {
+        "$sum": {
+          "$get": "lines"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "subtract",
+      "input": {
+        "total": 100,
+        "federal": 60,
+        "other": 10
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            },
+            {
+              "$get": "other"
+            }
+          ]
+        }
+      },
+      "output": 30
+    },
+    {
+      "name": "subtract absent value",
+      "input": {
+        "total": 100
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "output": 100
+    },
+    {
+      "name": "subtract from absent value",
+      "input": {
+        "federal": 60
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "subtract null value",
+      "input": {
+        "total": 100,
+        "federal": null
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "subtract from null value",
+      "input": {
+        "total": null,
+        "federal": 60
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "subtract skips absent value among others",
+      "input": {
+        "total": 100,
+        "other": 10
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            },
+            {
+              "$get": "other"
+            }
+          ]
+        }
+      },
+      "output": 90
+    },
+    {
+      "name": "subtract blank values",
+      "input": {
+        "total": "",
+        "federal": []
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "subtract value that isn't number",
+      "input": {
+        "total": 100,
+        "federal": "hello"
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "subtract from value that isn't number",
+      "input": {
+        "total": "hello",
+        "federal": 60
+      },
+      "expression": {
+        "$subtract": {
+          "value": {
+            "$get": "total"
+          },
+          "minus": [
+            {
+              "$get": "federal"
+            }
+          ]
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "multiply",
+      "input": {
+        "quantity": 3,
+        "price": 4
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      },
+      "output": 12
+    },
+    {
+      "name": "multiply absent value",
+      "input": {
+        "quantity": 3
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      }
+    },
+    {
+      "name": "multiply null value",
+      "input": {
+        "quantity": 3,
+        "price": null
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      },
+      "output": null
+    },
+    {
+      "name": "multiply value that isn't number",
+      "input": {
+        "quantity": 3,
+        "price": "hello"
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      },
+      "error": true
+    },
+    {
+      "name": "multiply decimal strings",
+      "input": {
+        "quantity": "3",
+        "price": "0.5"
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      },
+      "output": 1.5
+    },
+    {
+      "name": "multiply empty list",
+      "input": {
+        "lines": []
+      },
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": 1
+    },
+    {
+      "name": "multiply absent list",
+      "input": {},
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "multiply null list",
+      "input": {
+        "lines": null
+      },
+      "expression": {
+        "$multiply": {
+          "$get": "lines"
+        }
+      }
+    },
+    {
+      "name": "multiply absent value before null value",
+      "input": {
+        "price": null
+      },
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "quantity"
+          },
+          {
+            "$get": "price"
+          }
+        ]
+      }
+    },
+    {
+      "name": "multiply value that isn't list",
+      "input": {
+        "lines": 5
+      },
+      "expression": {
+        "$multiply": {
+          "$get": "lines"
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide",
+      "input": {
+        "served": 30,
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "output": 0.75
+    },
+    {
+      "name": "divide by zero",
+      "input": {
+        "served": 30,
+        "eligible": 0
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide by absent value",
+      "input": {
+        "served": 30
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide by value that isn't number",
+      "input": {
+        "served": 30,
+        "eligible": "hello"
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide absent value",
+      "input": {
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide blank value",
+      "input": {
+        "served": "",
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide by blank value",
+      "input": {
+        "served": 30,
+        "eligible": ""
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide value that isn't number",
+      "input": {
+        "served": "hello",
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide null value",
+      "input": {
+        "served": null,
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "divide by null value",
+      "input": {
+        "served": 30,
+        "eligible": null
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "divide by zero decimal string",
+      "input": {
+        "served": 30,
+        "eligible": "0.00"
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "divide boolean value",
+      "input": {
+        "served": true,
+        "eligible": 40
+      },
+      "expression": {
+        "$divide": {
+          "value": {
+            "$get": "served"
+          },
+          "by": {
+            "$get": "eligible"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round half away from zero",
+      "input": {
+        "share": 2.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "round to places",
+      "input": {
+        "share": 0.125
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 2
+        }
+      },
+      "output": 0.13
+    },
+    {
+      "name": "round absent value",
+      "input": {},
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      }
+    },
+    {
+      "name": "round negative half away from zero",
+      "input": {
+        "share": -2.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "output": -3
+    },
+    {
+      "name": "round decimal string",
+      "input": {
+        "share": "2.5"
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "output": 3
+    },
+    {
+      "name": "round decimal string half to places",
+      "input": {
+        "share": "2.675"
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 2
+        }
+      },
+      "output": 2.68
+    },
+    {
+      "name": "round null value",
+      "input": {
+        "share": null
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "round empty string value",
+      "input": {
+        "share": ""
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round non-number value",
+      "input": {
+        "share": "hello"
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round boolean value",
+      "input": {
+        "share": true
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round list value",
+      "input": {
+        "share": [2.5]
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          }
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "sum over each skips missing and null items",
+      "input": {
+        "lines": [
+          {
+            "amount": 2
+          },
+          {},
+          {
+            "amount": null
+          }
+        ]
+      },
+      "expression": {
+        "$sum": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": 2
+    },
+    {
+      "name": "multiply over each with missing item",
+      "input": {
+        "lines": [
+          {
+            "amount": 2
+          },
+          {}
+        ]
+      },
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "multiply over each with null item",
+      "input": {
+        "lines": [
+          {
+            "amount": 2
+          },
+          {
+            "amount": null
+          }
+        ]
+      },
+      "expression": {
+        "$multiply": {
+          "$each": {
+            "items": {
+              "$get": "lines"
+            },
+            "return": {
+              "$get": "amount"
+            }
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "multiply literal list with missing entry",
+      "input": {},
+      "expression": {
+        "$multiply": [
+          {
+            "$get": "a"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "name": "sum of decimal numbers is exact",
+      "input": {},
+      "expression": {
+        "$sum": [0.1, 0.2]
+      },
+      "output": 0.3
+    },
+    {
+      "name": "sum of decimal strings is exact",
+      "input": {
+        "a": "0.10",
+        "b": "0.20"
+      },
+      "expression": {
+        "$sum": [
+          {
+            "$get": "a"
+          },
+          {
+            "$get": "b"
+          }
+        ]
+      },
+      "output": 0.3
+    },
+    {
+      "name": "subtract decimal numbers is exact",
+      "input": {},
+      "expression": {
+        "$subtract": {
+          "value": 0.3,
+          "minus": [0.1]
+        }
+      },
+      "output": 0.2
+    },
+    {
+      "name": "multiply decimal numbers is exact",
+      "input": {},
+      "expression": {
+        "$multiply": [1.1, 1.1]
+      },
+      "output": 1.21
+    },
+    {
+      "name": "exact sum equals decimal string as decimal",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$sum": [0.1, 0.2]
+          },
+          "operator": "eq",
+          "right": "0.30",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "exact sum equals number",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$sum": [0.1, 0.2]
+          },
+          "operator": "eq",
+          "right": 0.3
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "divide keeps 28 significant digits",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$divide": {
+              "value": 2,
+              "by": 3
+            }
+          },
+          "operator": "eq",
+          "right": "0.6666666666666666666666666667",
+          "as": "decimal"
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "product of third and three isn't one",
+      "input": {},
+      "expression": {
+        "$is": {
+          "left": {
+            "$multiply": [
+              {
+                "$divide": {
+                  "value": 1,
+                  "by": 3
+                }
+              },
+              3
+            ]
+          },
+          "operator": "eq",
+          "right": 1
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "round third to places",
+      "input": {},
+      "expression": {
+        "$round": {
+          "value": {
+            "$divide": {
+              "value": 1,
+              "by": 3
+            }
+          },
+          "places": 2
+        }
+      },
+      "output": 0.33
+    },
+    {
+      "name": "round small number to places",
+      "input": {
+        "share": 1e-7
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 6
+        }
+      },
+      "output": 0
+    },
+    {
+      "name": "round to negative places is error",
+      "input": {
+        "share": 1234.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": -2
+        }
+      },
+      "error": true
+    },
+    {
+      "name": "round to fractional places is error",
+      "input": {
+        "share": 1234.5
+      },
+      "expression": {
+        "$round": {
+          "value": {
+            "$get": "share"
+          },
+          "places": 1.5
+        }
+      },
+      "error": true
+    }
+  ]
+}

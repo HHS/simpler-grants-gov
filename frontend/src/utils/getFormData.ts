@@ -1,20 +1,25 @@
 import { RJSFSchema } from "@rjsf/utils";
 import { ErrorObject } from "ajv";
-import { ApiRequestError, parseErrorStatus } from "src/errors";
+import { ApiRequestError, NetworkError, parseErrorStatus } from "src/errors";
 import { getSession } from "src/services/auth/session";
 import {
   getApplicationFormDetails,
   getApplicationFormDetailsForPrint,
 } from "src/services/fetch/fetchers/applicationFetcher";
+import { logger } from "src/services/logger/simplerLogger";
 import {
   ApplicationFormDetail,
   ApplicationResponseDetail,
 } from "src/types/applicationResponseTypes";
 import { FormValidationWarning, UiSchema } from "src/types/applyForm/types";
 import { Attachment } from "src/types/attachmentTypes";
-import { FormDetail } from "src/types/formResponseTypes";
+import { FormDetail, FormRenderer } from "src/types/formResponseTypes";
 
+import { JsonFormsUiSchema } from "src/components/apply-form/jsonforms";
+import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/server";
 import { processFormSchema } from "./applyForm/applyFormUtils";
+import { ConditionalValidationRules } from "./applyForm/formSchemaProcessors";
+import { unimplementedRuleKeys } from "./applyForm/unimplementedRuleKeys";
 import { validateUiSchema } from "./applyForm/validateUiSchema";
 
 // either return error or data, not both
@@ -27,8 +32,15 @@ type FormDataResult =
         applicationName: string;
         formId: string;
         formName: string;
+        ombNumber?: string | null;
+        expirationDate?: string | null;
         formSchema: RJSFSchema;
+        conditionalValidationRules: ConditionalValidationRules;
         formUiSchema: UiSchema;
+        formRenderer: FormRenderer;
+        // Present when formRenderer is "jsonforms"; formUiSchema is then its equivalent
+        // section/field tree, for warnings and navigation.
+        jsonFormsUiSchema?: JsonFormsUiSchema;
         formValidationWarnings: FormValidationWarning[] | null;
         applicationAttachments: Attachment[];
         createdAt?: string;
@@ -85,7 +97,10 @@ export default async function getFormData({
     const session = await getSession();
 
     if (!session || !session.token) {
-      console.error("No active session to access form");
+      logger.error(
+        { applicationId, appFormId },
+        "No active session to access form",
+      );
       return { error: "UnauthorizedError" };
     }
   }
@@ -98,9 +113,9 @@ export default async function getFormData({
     const response = await formDetailsPromise;
 
     if (response.status_code !== 200) {
-      console.error(
-        `Error retrieving form details for applicationID (${applicationId}), appFormId (${appFormId})`,
-        response,
+      logger.error(
+        { applicationId, appFormId, status_code: response.status_code },
+        "Error retrieving form details",
       );
       return { error: "TopLevelError" };
     }
@@ -108,52 +123,93 @@ export default async function getFormData({
     applicationFormData = response.data;
     formData = applicationFormData.form;
     if (!formData) {
-      console.error(
-        `No form data found for applicationID (${applicationId}), appFormId (${appFormId}))`,
-      );
+      logger.error({ applicationId, appFormId }, "No form data found");
       return { error: "TopLevelError" };
     }
 
-    if (applicationFormData.application_form_id !== appFormId) {
-      console.error(
-        `Application form ids do not match: ${applicationFormData.application_form_id} & ${appFormId}`,
+    const responseAppFormId: unknown = applicationFormData.application_form_id;
+    if (
+      typeof responseAppFormId !== "string" ||
+      responseAppFormId.toLowerCase() !== appFormId.toLowerCase()
+    ) {
+      logger.error(
+        {
+          applicationId,
+          appFormId,
+          responseAppFormId,
+        },
+        "Application form ids do not match",
       );
       return { error: "TopLevelError" };
     }
     formValidationWarnings =
       (response.warnings as unknown as FormValidationWarning[]) || null;
-  } catch (e) {
-    const errorStatus = parseErrorStatus(e as ApiRequestError);
+  } catch (error) {
+    const errorStatus = parseErrorStatus(error as ApiRequestError);
 
     if (errorStatus === 401) {
       return { error: "UnauthorizedError" };
     }
 
     if (errorStatus === 404) {
-      console.error(
-        `Error retrieving application details for applicationID (${applicationId}), appFormId ${appFormId}:`,
-        e,
+      logger.error(
+        { err: error, applicationId, appFormId },
+        "Error retrieving application details",
       );
       return { error: "NotFound" };
+    }
+
+    if (!(error instanceof ApiRequestError || error instanceof NetworkError)) {
+      logger.error(
+        { err: error, applicationId, appFormId },
+        "Error retrieving form details",
+      );
     }
     return { error: "TopLevelError" };
   }
 
   const applicationResponse = applicationFormData.application_response || {};
 
-  const {
-    form_id: formId,
-    form_name: formName,
-    form_json_schema,
-    form_ui_schema: formUiSchema,
-  } = formData;
+  const { form_id: formId, form_name: formName, form_json_schema } = formData;
+  const formRenderer: FormRenderer = formData.form_renderer ?? "sgg";
+
+  let formUiSchema: UiSchema;
+  let jsonFormsUiSchema: JsonFormsUiSchema | undefined;
+  if (formData.form_renderer === "jsonforms") {
+    jsonFormsUiSchema = formData.form_ui_schema;
+    try {
+      formUiSchema = prepareJsonFormsUiSchema({
+        formId,
+        formName,
+        uiSchema: jsonFormsUiSchema,
+        jsonSchema: form_json_schema,
+      });
+    } catch (e) {
+      logger.error({ err: e, formId }, "Error converting JSON Forms ui schema");
+      return { error: "TopLevelError" };
+    }
+  } else {
+    formUiSchema = formData.form_ui_schema;
+  }
+
   const schemaErrors = validateUiSchema(formUiSchema);
   if (schemaErrors) {
-    console.error(
-      `Error validating form ui schema for form id: ${formId}`,
-      summarizeUiSchemaErrors(schemaErrors),
+    logger.error(
+      { formId, schemaErrors: summarizeUiSchemaErrors(schemaErrors) },
+      "Error validating form ui schema",
     );
     return { error: "TopLevelError" };
+  }
+
+  // Rules the UI schema declares and this renderer does not act on. Logged rather than
+  // ignored silently: a conditionally disabled field renders enabled, and the applicant has
+  // no way to tell that the form asked for anything else.
+  const ignoredRules = unimplementedRuleKeys(formUiSchema);
+  if (ignoredRules.length) {
+    logger.warn(
+      { formId, formName, rules: ignoredRules },
+      "Form has UI rules the SGG renderer doesn't support yet. The fields they apply to will always be shown and enabled",
+    );
   }
 
   try {
@@ -165,15 +221,20 @@ export default async function getFormData({
         applicationName: applicationFormData.application_name,
         formId,
         formName,
+        ombNumber: formData.omb_number,
+        expirationDate: formData.expiration_date,
         formSchema: result.formSchema,
+        conditionalValidationRules: result.conditionalValidationRules,
         formUiSchema,
+        formRenderer,
+        jsonFormsUiSchema,
         formValidationWarnings,
         createdAt: applicationFormData.created_at,
         updatedAt: applicationFormData.updated_at,
       },
     };
   } catch (e) {
-    console.error(`Error parsing JSON schema for form id: ${formId}`, e);
+    logger.error({ err: e, formId }, "Error parsing JSON schema");
     return { error: "TopLevelError" };
   }
 }

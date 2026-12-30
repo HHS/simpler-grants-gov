@@ -80,6 +80,7 @@ export const fieldDefinitionsGrantsGovLobbying: FormFillFieldDefinitions = {
 export const GRANTSGOV_LOBBYING_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Grants.gov Lobbying Form",
+  omb: { ombNumber: "4040-0013", expirationDate: "06/30/2028" },
   fields: fieldDefinitionsGrantsGovLobbying,
 } as const;
 

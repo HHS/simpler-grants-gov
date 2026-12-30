@@ -30,7 +30,12 @@ from tests.src.db.models.factories import (
 
 
 def _make_soap_request(
-    soap_client_certificate, status=None, tracking_number=None, invalid_filter=None
+    soap_client_certificate,
+    status=None,
+    tracking_number=None,
+    invalid_filter=None,
+    filter_type=None,
+    filter_value=None,
 ):
     request_xml = (
         '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" '
@@ -59,6 +64,13 @@ def _make_soap_request(
             "<gran:ExpandedApplicationFilter>"
             "<gran:FilterType>XXXXXXXXXXXXXXXXXXXXXXX</gran:FilterType>"
             f"<gran:FilterValue>{invalid_filter}</gran:FilterValue>"
+            "</gran:ExpandedApplicationFilter>"
+        )
+    if filter_type and filter_value is not None:
+        request_xml += (
+            "<gran:ExpandedApplicationFilter>"
+            f"<gran:FilterType>{filter_type}</gran:FilterType>"
+            f"<gran:FilterValue>{filter_value}</gran:FilterValue>"
             "</gran:ExpandedApplicationFilter>"
         )
 
@@ -260,10 +272,28 @@ class TestGetSubmissionListResponseStatusFilter(BaseTestClass):
         assert len(set(application_status)) == 1
         assert application_status[0] == "Validated"
 
-    def test_get_submission_list_entering_invalid_status_just_ignores_status_filters_entirely(
-        self, db_session, enable_factory_create, setup_data
+    @pytest.mark.parametrize(
+        "filter_type,filter_value",
+        [
+            ("Status", "XYZ"),
+            ("GrantsGovTrackingNumber", "GRANT9999999999"),
+            ("CFDANumber", "99.999"),
+            ("FundingOpportunityNumber", "FON-DOES-NOT-EXIST"),
+            ("OpportunityID", "9999999"),
+            ("PackageID", "PKG00000000"),
+        ],
+    )
+    def test_get_submission_list_no_results_when_filter_matches_nothing(
+        self, db_session, enable_factory_create, setup_data, filter_type, filter_value
     ):
-        soap_request = _make_soap_request(setup_data["soap_client_certificate"], status="X")
+        """AC: When no applications meet the filtering criteria, return no applications.
+        This covers all supported filter types — whether the value is gibberish (e.g. Status='XYZ')
+        or simply doesn't match any data in the DB."""
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            filter_type=filter_type,
+            filter_value=filter_value,
+        )
         payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
         soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
         schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
@@ -278,7 +308,34 @@ class TestGetSubmissionListResponseStatusFilter(BaseTestClass):
             proxy_response=SOAPResponse(data="", status_code=200, headers={}),
         )
         assert result.success is True
-        assert result.available_application_number == 5
+        assert result.available_application_number == 0
+
+    def test_get_submission_list_unrecognized_status_ignored_when_other_filters_present(
+        self, db_session, enable_factory_create, setup_data
+    ):
+        """When Status is unrecognized but other filters are present, Status is ignored and the
+        other filters apply normally. Verified against the live Grants.gov training endpoint."""
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            status="XYZ",
+            tracking_number=setup_data["submission"].legacy_tracking_number,
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(data="", status_code=200, headers={}),
+        )
+        assert result.success is True
+        assert result.available_application_number == 1
+        assert result.submission_info[0].grants_gov_tracking_number == setup_data["tracking_number"]
 
     def test_get_submission_list_response_does_not_include_grants_gov_application_status_if_it_is_none(
         self, db_session, enable_factory_create, setup_data
@@ -308,3 +365,152 @@ class TestGetSubmissionListResponseStatusFilter(BaseTestClass):
         )["Envelope"]["Body"]["GetSubmissionListResponse"]
         assert result.success is True
         assert "GrantsGovApplicationStatus" not in get_submission_list_response_dict.keys()
+
+
+class TestGetSubmissionListPackageIDFilter(BaseTestClass):
+    @pytest.fixture(scope="class")
+    def setup_data(self, db_session, enable_factory_create):
+        agency = AgencyFactory.create()
+        # Submission whose competition has a known legacy_package_id
+        target_submission = ApplicationSubmissionFactory.create(
+            application__competition__opportunity__agency_code=agency.agency_code,
+            application__competition__legacy_package_id="PKG00137790",
+        )
+        # Submission whose competition has a different legacy_package_id — should NOT appear
+        ApplicationSubmissionFactory.create(
+            application__competition__opportunity__agency_code=agency.agency_code,
+            application__competition__legacy_package_id="PKG00000001",
+        )
+        _, _, soap_client_certificate, _ = setup_cert_user(agency, {Privilege.LEGACY_AGENCY_VIEWER})
+        return {
+            "agency": agency,
+            "target_submission": target_submission,
+            "soap_client_certificate": soap_client_certificate,
+        }
+
+    def test_get_submission_list_filters_by_package_id(
+        self, db_session, enable_factory_create, setup_data
+    ):
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            filter_type="PackageID",
+            filter_value="PKG00137790",
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(data="", status_code=200, headers={}),
+        )
+        assert result.success is True
+        assert result.available_application_number == 1
+        assert (
+            result.submission_info[0].grants_gov_tracking_number
+            == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
+        )
+
+    def test_get_submission_list_unrecognized_status_ignored_when_package_id_present(
+        self, db_session, enable_factory_create, setup_data
+    ):
+        """PackageID filter still applies even when Status is unrecognized.
+        Verifies that has_other_filters is set before the Status check runs."""
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            status="XYZ",
+            filter_type="PackageID",
+            filter_value="PKG00137790",
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(data="", status_code=200, headers={}),
+        )
+        assert result.success is True
+        assert result.available_application_number == 1
+        assert (
+            result.submission_info[0].grants_gov_tracking_number
+            == f"GRANT{setup_data['target_submission'].legacy_tracking_number}"
+        )
+
+
+# Fake legacy proxy response with 2 Workspace submissions,
+# reflecting what legacy returns when filtering by Web/Workspace.
+_LEGACY_WORKSPACE_PROXY_XML = (
+    b'<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"'
+    b' xmlns:ns2="http://apply.grants.gov/services/AgencyWebServices-V2.0">'
+    b"<soap:Body>"
+    b"<ns2:GetSubmissionListResponse>"
+    b"<ns2:SubmissionInfo>"
+    b"<GrantsGovTrackingNumber>GRANT9000001</GrantsGovTrackingNumber>"
+    b"<SubmissionMethod>Workspace</SubmissionMethod>"
+    b"</ns2:SubmissionInfo>"
+    b"<ns2:SubmissionInfo>"
+    b"<GrantsGovTrackingNumber>GRANT9000002</GrantsGovTrackingNumber>"
+    b"<SubmissionMethod>Workspace</SubmissionMethod>"
+    b"</ns2:SubmissionInfo>"
+    b"</ns2:GetSubmissionListResponse>"
+    b"</soap:Body>"
+    b"</soap:Envelope>"
+)
+
+
+class TestGetSubmissionListSubmissionMethodFilter(BaseTestClass):
+    @pytest.fixture(scope="class")
+    def setup_data(self, db_session, enable_factory_create):
+        agency = AgencyFactory.create()
+        for _ in range(3):
+            _setup_submission(agency)
+        _, _, soap_client_certificate, _ = setup_cert_user(agency, {Privilege.LEGACY_AGENCY_VIEWER})
+        return {
+            "agency": agency,
+            "soap_client_certificate": soap_client_certificate,
+        }
+
+    @pytest.mark.parametrize("filter_value", ["Web", "web", "WEB", "Workspace", "workspace"])
+    def test_get_submission_list_submission_method_web_or_workspace_returns_both_sources(
+        self, db_session, enable_factory_create, setup_data, filter_value
+    ):
+        """Web and Workspace both map to Simpler's web submissions.
+
+        Combined response: 3 Simpler (web) + 2 Legacy (Workspace) = 5.
+        """
+        soap_request = _make_soap_request(
+            setup_data["soap_client_certificate"],
+            filter_type="SubmissionMethod",
+            filter_value=filter_value,
+        )
+        payload = SOAPPayload(soap_payload=soap_request.data.head().decode())
+        soap_operation_dict = get_soap_operation_dict(str(payload.payload), payload.operation_name)
+        schema = grantor_schemas.GetSubmissionListRequest(**soap_operation_dict)
+        simpler_submissions = get_submission_list(
+            db_session=db_session,
+            request=schema,
+            soap_request=soap_request,
+            soap_config=_make_operation_config(),
+        )
+        result = get_submission_list_response(
+            simpler_submissions=simpler_submissions,
+            proxy_response=SOAPResponse(
+                data=_LEGACY_WORKSPACE_PROXY_XML, status_code=200, headers={}
+            ),
+        )
+        assert result.success is True
+        assert result.available_application_number == 5
+        submission_methods = [s.submission_method for s in result.submission_info]
+        assert submission_methods.count("web") == 3
+        assert submission_methods.count("Workspace") == 2

@@ -1,5 +1,8 @@
 """Assemble complete submission XML with header, forms, and footer."""
 
+import base64
+import hashlib
+import io
 import logging
 from typing import Any
 
@@ -20,6 +23,7 @@ from src.services.xml_generation.header_generator import (
 )
 from src.services.xml_generation.models import XMLGenerationRequest
 from src.services.xml_generation.service import XMLGenerationService
+from src.services.xml_generation.utils.closing_tags import write_closing_tags_for_empty_elements
 
 logger = logging.getLogger(__name__)
 
@@ -89,13 +93,9 @@ class SubmissionXMLAssembler:
             )
             return None
 
-        # Generate header XML
-        header_xml_str = generate_application_header_xml(
-            self.application, pretty_print=pretty_print
-        )
-
-        # Generate form XMLs
+        # Generate form XMLs first (hash depends on forms content)
         form_xml_elements = []
+        closing_tag_elements: list[list[str]] = []
         for app_form in supported_forms:
             form_name = app_form.form.short_form_name
             logger.info(
@@ -109,6 +109,7 @@ class SubmissionXMLAssembler:
             try:
                 form_xml = self._generate_form_xml(app_form, pretty_print)
                 form_xml_elements.append(form_xml)
+                closing_tag_elements.append(self._get_empty_elements_with_closing_tag(form_name))
             except Exception:
                 logger.exception(
                     f"Failed to generate XML for form {form_name}",
@@ -127,14 +128,29 @@ class SubmissionXMLAssembler:
             )
             return None
 
-        # Generate footer XML
+        # Compute SHA-1 hash of <grant:Forms> after exclusive C14N (matches Legacy Grants.gov)
+        forms_hash = self._compute_forms_hash(form_xml_elements)
+
+        # Generate header XML with hash
+        header_xml_str = generate_application_header_xml(
+            self.application, hash_value=forms_hash, pretty_print=pretty_print
+        )
+
+        # Generate footer XML with hash
         footer_xml_str = generate_application_footer_xml(
-            self.application, self.application_submission, pretty_print=pretty_print
+            self.application,
+            self.application_submission,
+            hash_value=forms_hash,
+            pretty_print=pretty_print,
         )
 
         # Assemble complete XML
         complete_xml = self._assemble_xml_components(
-            header_xml_str, form_xml_elements, footer_xml_str, pretty_print
+            header_xml_str,
+            form_xml_elements,
+            footer_xml_str,
+            pretty_print,
+            closing_tag_elements,
         )
 
         logger.info(
@@ -146,6 +162,40 @@ class SubmissionXMLAssembler:
         )
 
         return complete_xml
+
+    def _compute_forms_hash(self, form_xml_strings: list[str]) -> str:
+        """Compute SHA-1 hash of <grant:Forms> after exclusive C14N, base64-encoded.
+
+        This reproduces the hash algorithm used by Legacy Grants.gov. Both the header and
+        footer HashValue fields receive this same value.
+        """
+        grant_ns = Namespace.GRANT
+        nsmap = GRANTS_GOV_NAMESPACES
+
+        # Build a temporary <grant:Forms> element with the same namespace context.
+        # Use fromstring directly (not _parse_xml_string) to not alter whitespace and change the hash.
+        forms_element = lxml_etree.Element(f"{{{grant_ns}}}Forms", nsmap=nsmap)
+        for xml_str in form_xml_strings:
+            try:
+                element = lxml_etree.fromstring(xml_str.encode())
+            except Exception:
+                logger.error("Failed to parse form XML string for hash computation")
+                raise ValueError("Invalid form XML string - parsing failed") from None
+            forms_element.append(element)
+
+        # Exclusive XML canonicalization (C14N) — only includes namespaces actually used
+        buf = io.BytesIO()
+        lxml_etree.ElementTree(forms_element).write_c14n(buf, exclusive=True, with_comments=False)
+        c14n_bytes = buf.getvalue()
+
+        # SHA-1 digest → base64
+        sha1_digest = hashlib.sha1(c14n_bytes, usedforsecurity=False).digest()
+        return base64.b64encode(sha1_digest).decode("ascii")
+
+    def _get_empty_elements_with_closing_tag(self, form_name: str) -> list[str]:
+        """Elements the form wants written as <Name></Name> when empty (see its _xml_config)."""
+        xml_config = load_xml_transform_config(form_name).get("_xml_config", {})
+        return xml_config.get("empty_elements_with_closing_tag", [])
 
     def _generate_form_xml(self, app_form: Any, pretty_print: bool = False) -> str:
         """Generate XML for a single application form."""
@@ -179,12 +229,20 @@ class SubmissionXMLAssembler:
         form_xmls: list[str],
         footer_xml: str,
         pretty_print: bool,
+        closing_tag_elements: list[list[str]] | None = None,
     ) -> str:
         """Assemble header, forms, and footer into complete XML structure."""
         # Parse individual XML components
         header_element = self._parse_xml_string(header_xml)
         footer_element = self._parse_xml_string(footer_xml)
         form_elements = [self._parse_xml_string(xml) for xml in form_xmls]
+
+        # Parsing writes empty elements as <Name/> again, so put back the closing tags each
+        # form asked for, on that form's own XML only
+        for form_element, element_names in zip(
+            form_elements, closing_tag_elements or [], strict=False
+        ):
+            write_closing_tags_for_empty_elements(form_element, element_names)
 
         # Create root element with namespaces
         # Add all required namespaces per Grants.gov specification
@@ -228,10 +286,10 @@ class SubmissionXMLAssembler:
     def _get_schema_location_url(self) -> str | None:
         """Get the schema location URL for xsi:schemaLocation attribute.
 
-        Constructs the URL from competition's opportunity number and CFDA number.
-        Format: https://apply07.grants.gov/apply/opportunities/schemas/agency/oppOPP_NUMBER-cfdaCFDA_NUMBER.xsd
+        Constructs the URL from competition's opportunity number, CFDA number, and competition ID.
+        Format: https://apply07.grants.gov/apply/opportunities/schemas/agency/oppOPP_NUMBER-cfdaCFDA_NUMBER-cidCOMPETITION_ID.xsd
 
-        Example: https://trainingapply.grants.gov/apply/opportunities/schemas/agency/oppSIMP-QUAD4-FORMS-10202025-cfda00.000.xsd
+        Example: https://trainingapply.grants.gov/apply/opportunities/schemas/agency/oppSGG-NK-PNATT-PKG01-cfda10.986-cidSGGNKPNATTPKG01.xsd
 
         Returns:
             Schema location URL or None if opportunity_number is not set
@@ -274,8 +332,12 @@ class SubmissionXMLAssembler:
                 },
             )
 
-        # Construct XSD filename with 'opp' prefix + opportunity number + optional CFDA suffix
-        xsd_filename = f"opp{opportunity_number}{cfda_suffix}.xsd"
+        # Legacy Grants.gov appends the competition ID when the competition has one
+        public_competition_id = self.application.competition.public_competition_id
+        cid_suffix = f"-cid{public_competition_id}" if public_competition_id else ""
+
+        # Construct XSD filename with 'opp' prefix + opportunity number + optional CFDA and competition ID suffixes
+        xsd_filename = f"opp{opportunity_number}{cfda_suffix}{cid_suffix}.xsd"
         return f"{SCHEMA_LOCATION_BASE_URL}/{xsd_filename}"
 
     def _parse_xml_string(self, xml_string: str) -> lxml_etree.Element:

@@ -43,45 +43,6 @@ locals {
         certificate_configs = {}
       }
     }
-    training = {
-      account_name                 = "simpler-grants-gov"
-      database_subnet_group_name   = "training"
-      vpc_name                     = "training"
-      second_octet                 = 9               # The second octet our the VPC CIDR block
-      grants_gov_oracle_cidr_block = "10.207.0.0/16" # MicroHealth managed CIDR block where the training origin Oracle database for Grants.gov is located
-      domain_config = {
-        manage_dns  = false
-        hosted_zone = "training.simpler.grants.gov"
-
-        certificate_configs = {}
-      }
-    }
-    grantee1 = {
-      account_name                 = "simpler-grants-gov"
-      database_subnet_group_name   = "grantee1"
-      vpc_name                     = "grantee1"
-      second_octet                 = 30              # The second octet our the VPC CIDR block
-      grants_gov_oracle_cidr_block = "10.207.0.0/16" # MicroHealth managed CIDR block where the test1 origin Oracle database for Grants.gov is located
-      domain_config = {
-        manage_dns  = false
-        hosted_zone = null # DNS is managed externally; set once Route53 hosted zone is created
-
-        certificate_configs = {}
-      }
-    }
-    grantee2 = {
-      account_name                 = "simpler-grants-gov"
-      database_subnet_group_name   = "grantee2"
-      vpc_name                     = "grantee2"
-      second_octet                 = 31              # The second octet our the VPC CIDR block
-      grants_gov_oracle_cidr_block = "10.207.0.0/16" # MicroHealth managed CIDR block where the test1 origin Oracle database for Grants.gov is located
-      domain_config = {
-        manage_dns  = false
-        hosted_zone = null # DNS is managed externally; set once Route53 hosted zone is created
-
-        certificate_configs = {}
-      }
-    }
     grantor1 = {
       account_name                 = "simpler-grants-gov"
       database_subnet_group_name   = "grantor1"
@@ -128,7 +89,7 @@ locals {
       database_subnet_group_name   = "infra-dev-simpler-grants"
       vpc_name                     = "infra-dev-simpler-grants"
       second_octet                 = 4               # The second octet of the VPC CIDR block (10.4.0.0/20)
-      grants_gov_oracle_cidr_block = "10.220.0.0/16" # MicroHealth managed CIDR block where the dev origin Oracle database for Grants.gov is located
+      grants_gov_oracle_cidr_block = "10.201.0.0/16" # MicroHealth managed CIDR block where the test primary Oracle database for Grants.gov is located
 
       dms_transit_gateway_id = "tgw-03ae893b3141f907a" # reach the Oracle CIDR via the transit gateway instead of the VPC peering
 
@@ -167,7 +128,7 @@ locals {
       database_subnet_group_name   = "infra-staging"
       vpc_name                     = "infra-staging"
       second_octet                 = 6               # The second octet of the VPC CIDR block (10.6.0.0/20)
-      grants_gov_oracle_cidr_block = "10.220.0.0/16" # MicroHealth managed CIDR block where the dev origin Oracle database for Grants.gov is located
+      grants_gov_oracle_cidr_block = "10.201.0.0/16" # MicroHealth managed CIDR block where the test primary Oracle database for Grants.gov is located
       enable_dms                   = true            # peers with the Grants.gov Oracle DMS network, mirroring staging
 
       dms_transit_gateway_id = "tgw-03ae893b3141f907a" # reach the Oracle CIDR via the transit gateway instead of the VPC peering
@@ -185,10 +146,12 @@ locals {
       database_subnet_group_name   = "infra-training"
       vpc_name                     = "infra-training"
       second_octet                 = 7               # The second octet of the VPC CIDR block (10.7.0.0/20)
-      grants_gov_oracle_cidr_block = "10.207.0.0/16" # MicroHealth managed CIDR block where the training origin Oracle database for Grants.gov is located
+      grants_gov_oracle_cidr_block = "10.204.0.0/16" # MicroHealth managed CIDR block where the training primary Oracle database for Grants.gov is located
 
       enable_dms = true
 
+      dms_transit_gateway_id = "tgw-03ae893b3141f907a" # reach the Oracle CIDR via the transit gateway instead of the VPC peering
+
       domain_config = {
         manage_dns  = false
         hosted_zone = null # DNS is managed externally; set once a Route53 hosted zone is created
@@ -198,20 +161,18 @@ locals {
     }
 
     # ---------------------------------------------------------------------------
-    # infra-grantee1 / infra-grantee2 / infra-grantor1
+    # infra-sgg1 / infra-sgg2 / infra-sgg3
     #
     # Team environments in the "dev" AWS account (061664787759) -- the same account
-    # that hosts infra-dev. Each mirrors its counterpart in the shared account 1:1:
-    #   grantee1 -> infra-grantee1
-    #   grantee2 -> infra-grantee2
-    #   grantor1 -> infra-grantor1
+    # that hosts infra-dev. They replaced the former infra-grantor1, infra-grantee1 and
+    # infra-grantee2 respectively; none shares a name with a shared-account environment.
     #
     # ---------------------------------------------------------------------------
-    infra-grantee1 = {
+    infra-sgg2 = {
       account_name                 = "dev" # AWS account 061664787759 (see infra/accounts/dev.061664787759.s3.tfbackend)
-      database_subnet_group_name   = "infra-grantee1"
-      vpc_name                     = "infra-grantee1"
-      second_octet                 = 33              # The second octet of the VPC CIDR block (10.33.0.0/20)
+      database_subnet_group_name   = "infra-sgg2"
+      vpc_name                     = "infra-sgg2"
+      second_octet                 = 36              # The second octet of the VPC CIDR block (10.36.0.0/20)
       grants_gov_oracle_cidr_block = "10.207.0.0/16" # Unused while enable_dms = false, but still read by the api/database layer
       enable_dms                   = false           # does not peer with the Grants.gov Oracle DMS network
       domain_config = {
@@ -221,11 +182,11 @@ locals {
         certificate_configs = {}
       }
     }
-    infra-grantee2 = {
+    infra-sgg3 = {
       account_name                 = "dev" # AWS account 061664787759 (see infra/accounts/dev.061664787759.s3.tfbackend)
-      database_subnet_group_name   = "infra-grantee2"
-      vpc_name                     = "infra-grantee2"
-      second_octet                 = 34              # The second octet of the VPC CIDR block (10.34.0.0/20)
+      database_subnet_group_name   = "infra-sgg3"
+      vpc_name                     = "infra-sgg3"
+      second_octet                 = 37              # The second octet of the VPC CIDR block (10.37.0.0/20)
       grants_gov_oracle_cidr_block = "10.207.0.0/16" # Unused while enable_dms = false, but still read by the api/database layer
       enable_dms                   = false           # does not peer with the Grants.gov Oracle DMS network
       domain_config = {
@@ -235,10 +196,10 @@ locals {
         certificate_configs = {}
       }
     }
-    infra-grantor1 = {
+    infra-sgg1 = {
       account_name                 = "dev" # AWS account 061664787759 (see infra/accounts/dev.061664787759.s3.tfbackend)
-      database_subnet_group_name   = "infra-grantor1"
-      vpc_name                     = "infra-grantor1"
+      database_subnet_group_name   = "infra-sgg1"
+      vpc_name                     = "infra-sgg1"
       second_octet                 = 35              # The second octet of the VPC CIDR block (10.35.0.0/20)
       grants_gov_oracle_cidr_block = "10.207.0.0/16" # Unused while enable_dms = false, but still read by the api/database layer
       enable_dms                   = false           # does not peer with the Grants.gov Oracle DMS network

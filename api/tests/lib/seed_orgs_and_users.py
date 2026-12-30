@@ -2,20 +2,25 @@ import logging
 import uuid
 import zipfile
 
-import grants_shared.adapters.db as db
 from faker import Faker
-from grants_shared.util import file_util
 from sqlalchemy import select
 
+import src.adapters.db as db
 import tests.src.db.models.factories as factories
-from src.constants.lookup_constants import ApplicationStatus, LegacyUserStatus, OpportunityStatus
+from src.constants.lookup_constants import (
+    ApplicationStatus,
+    LegacyUserStatus,
+    OpportunityStatus,
+    Privilege,
+)
 from src.constants.static_role_values import (
     INTERNAL_S3_SCANNER_ROLE,
-    INTERNAL_WORKFLOW_USER_ROLE,
+    MODIFY_APPLICATIONS,
     NAVA_INTERNAL_ROLE,
     ORG_ADMIN,
-    ORG_MEMBER,
-    SYSTEM_WORKFLOW_USER_ROLE,
+    ORG_COLLABORATOR,
+    SUBMIT_APPLICATIONS,
+    VIEW_APPLICATIONS,
 )
 from src.db.models.competition_models import Application, Competition
 from src.db.models.entity_models import Organization
@@ -33,6 +38,8 @@ from src.services.applications.application_validation import (
     ApplicationAction,
     validate_application_form,
 )
+from src.services.applications.create_application import create_application
+from src.util import file_util
 from tests.lib.legacy_user_test_utils import create_legacy_user_with_status
 from tests.lib.seed_data_utils import CompetitionContainer, UserBuilder
 
@@ -92,41 +99,6 @@ def create_internal_users(db_session: db.Session) -> None:
 
     user_scenarios.append("admin_user - Internal NAVA admin user")
     logger.info("Internal admin user created. Key: 'admin_key'")
-
-    ###############################
-    # Workflow management user
-    ###############################
-    (
-        UserBuilder(
-            uuid.UUID("aed2ad32-8427-41bd-aee7-199310292941"),
-            db_session,
-            "Workflow Management System User",
-        )
-        .with_api_key("local-workflow-user-api-key")
-        .with_profile(first_name="System", last_name="User")
-        .with_internal_role(SYSTEM_WORKFLOW_USER_ROLE)
-        .build()
-    )
-
-    user_scenarios.append("Workflow management user - Needed for certain workflow related tasks")
-
-    ###############################
-    # Internal workflow user that can send events
-    ###############################
-    (
-        UserBuilder(
-            uuid.UUID("13f0e322-66b9-4e28-80de-9429fc1c0449"),
-            db_session,
-            "Internal workflow user that can send events",
-        )
-        .with_api_key("internal_workflow_user_key")
-        .with_internal_role(INTERNAL_WORKFLOW_USER_ROLE)
-        .build()
-    )
-
-    user_scenarios.append(
-        "Internal workflow user that can send events - capable of sending events at the workflow API"
-    )
 
     ###############################
     # Local file-scanner user
@@ -257,7 +229,7 @@ def _build_organizations_and_users(
     user_scenarios.append("two_org_user - Organization admin (both organizations)")
 
     ###############################
-    # User as organization member (not admin)
+    # User as organization collaborator (not admin)
     ###############################
 
     (
@@ -267,11 +239,39 @@ def _build_organizations_and_users(
         .with_oauth_login("org_member_user")
         .with_api_key("org_member_user_key")
         .with_jwt_auth()
-        .with_organization(org1, roles=[ORG_MEMBER])
+        .with_organization(
+            org1,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+        )
         .build()
     )
 
-    user_scenarios.append("org_member_user - Organization member (Sally's Soup Emporium)")
+    user_scenarios.append("org_member_user - Organization collaborator (Sally's Soup Emporium)")
+
+    ###############################
+    # External collaborator (not admin)
+    ###############################
+
+    (
+        UserBuilder(
+            uuid.UUID("9ea859a0-ffae-4e62-ae05-bdfa16d1ad87"),
+            db_session,
+            "user as external org member",
+        )
+        .with_oauth_login("external_member_user")
+        .with_api_key("external_member_user_key")
+        .with_jwt_auth()
+        .with_organization(
+            org1,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+            is_external=True,
+        )
+        .build()
+    )
+
+    user_scenarios.append(
+        "external_member_user - External collaborator, member of Sally's Soup Emporium"
+    )
 
     ###############################
     # User with mixed organization roles
@@ -287,11 +287,14 @@ def _build_organizations_and_users(
         .with_api_key("mixed_roles_user_key")
         .with_jwt_auth()
         .with_organization(org1, roles=[ORG_ADMIN])
-        .with_organization(org2, roles=[ORG_MEMBER])
+        .with_organization(
+            org2,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+        )
         .build()
     )
 
-    user_scenarios.append("mixed_roles_user - Admin of ORG1, Member of ORG2")
+    user_scenarios.append("mixed_roles_user - Admin of ORG1, Collaborator of ORG2")
 
     ###############################
     # User with many applications across orgs
@@ -343,6 +346,7 @@ def _build_organizations_and_users(
             competition=competition_container.competition_with_all_forms,
             app_owner=org3,
             application_name="All forms",
+            actor=many_app_user,
         )
 
         # An application for each competition that has a form
@@ -352,6 +356,7 @@ def _build_organizations_and_users(
                 competition=competition,
                 app_owner=org2,
                 application_name=f"App for {form.short_form_name}",
+                actor=many_app_user,
             )
 
         # Very long application names
@@ -372,6 +377,7 @@ def _build_organizations_and_users(
             competition=competition_container.get_comp_for_form(SF424_v4_0),
             app_owner=org3,
             application_name="My quite long organization application name that'll take up almost as much space",
+            actor=many_app_user,
         )
 
         # Applications in other statuses
@@ -388,6 +394,7 @@ def _build_organizations_and_users(
             app_owner=org2,
             application_status=ApplicationStatus.SUBMITTED,
             application_name="Submitted org app",
+            actor=many_app_user,
         )
 
         _add_application(
@@ -403,6 +410,7 @@ def _build_organizations_and_users(
             app_owner=org2,
             application_status=ApplicationStatus.ACCEPTED,
             application_name="Accepted org app",
+            actor=many_app_user,
         )
 
     ###############################
@@ -517,16 +525,16 @@ def _add_application(
     app_owner: User | Organization,
     application_status: ApplicationStatus = ApplicationStatus.IN_PROGRESS,
     static_application_id: uuid.UUID | None = None,
+    actor: User | None = None,
 ) -> Application:
     app_params: dict = {
-        "competition": competition,
-        "application_status": application_status,
         "application_name": application_name,
+        "competition_id": competition.competition_id,
     }
 
     if isinstance(app_owner, Organization):
-        app_params["organization"] = app_owner
         app_type = "organization"
+        app_params["organization_id"] = app_owner.organization_id
     else:
         app_type = "individual"
 
@@ -546,27 +554,21 @@ def _add_application(
             )
             handle_static_application_forms(existing_static_app, competition)
             return existing_static_app
-
-        # App doesn't exist
         app_params["application_id"] = static_application_id
 
     logger.info(f"Creating an {app_type} application '{application_name}'")
-    application = factories.ApplicationFactory.create(**app_params)
 
-    # To mimic how start-application behaves, only add an application
-    # owner user if it's not an organization. In the future we can
-    # make this function also let you add users to the app, but not using that much yet.
     if isinstance(app_owner, User):
-        factories.ApplicationUserFactory(application=application, user=app_owner, as_owner=True)
-
-    # This bit is mostly copied from the start application endpoint
-    # and at least sets up the application forms with prepopulation run
-    for competition_form in competition.competition_forms:
-        application_form = factories.ApplicationFormFactory.create(
-            application=application, competition_form=competition_form, application_response={}
-        )
-
-        validate_application_form(application_form, ApplicationAction.START)
+        user = app_owner
+    elif actor is not None:
+        user = actor
+    else:
+        user = factories.InternalUserRoleFactory(
+            role=factories.RoleFactory.create(privileges=[Privilege.START_APPLICATION])
+        ).user
+    application = create_application(db_session, user, json_data=app_params)
+    application.application_status = application_status
+    db_session.add(application)
 
     # If submitted, also at least fill out the post-population values
     if application_status in (ApplicationStatus.SUBMITTED, ApplicationStatus.ACCEPTED):

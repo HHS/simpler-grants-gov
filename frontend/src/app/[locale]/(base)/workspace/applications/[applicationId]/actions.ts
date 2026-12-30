@@ -2,6 +2,8 @@
 
 import { getSession } from "src/services/auth/session";
 import { updateApplicationFilingName } from "src/services/fetch/fetchers/applicationFetcher";
+import { logger } from "src/services/logger/simplerLogger";
+import { ActionErrorCode } from "src/types/generalTypes";
 
 import { revalidateTag } from "next/cache";
 
@@ -9,6 +11,7 @@ export type UpdateAppFilingNameActionState =
   | {
       success: boolean;
       error: string | null;
+      errorCode?: ActionErrorCode;
     }
   | undefined;
 
@@ -22,6 +25,7 @@ export const updateAppFilingNameAction = async (
     return {
       success: false,
       error: "Session has expired",
+      errorCode: ActionErrorCode.AUTH_REQUIRED,
     };
   }
 
@@ -41,8 +45,11 @@ export const updateAppFilingNameAction = async (
     revalidateTag(`application-${applicationId}`, "max");
 
     return { success: true, error: null };
-  } catch (error) {
-    console.error("Update failed:", error);
+  } catch (e) {
+    logger.error(
+      { err: e, applicationId },
+      "Failed to update application filing name",
+    );
     return { success: false, error: "Failed to update application name." };
   }
 };

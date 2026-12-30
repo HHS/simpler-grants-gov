@@ -1,5 +1,4 @@
-from grants_shared.adapters import db
-
+from src.adapters import db
 from src.auth.api_jwt_auth import create_jwt_for_user
 from src.constants.lookup_constants import Privilege
 from src.db.models.user_models import Role, User
@@ -84,7 +83,7 @@ def create_internal_user_with_api_key(
     )
 
     api_key = UserApiKeyFactory.create(user=user)
-    return user, api_key.key_id
+    return user, api_key.raw_key
 
 
 def create_internal_user_with_jwt_and_api_key(
@@ -106,4 +105,4 @@ def create_internal_user_with_jwt_and_api_key(
     )
 
     api_key = UserApiKeyFactory.create(user=user)
-    return user, token, api_key.key_id
+    return user, token, api_key.raw_key

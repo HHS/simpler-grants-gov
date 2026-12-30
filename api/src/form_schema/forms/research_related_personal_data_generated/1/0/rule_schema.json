@@ -1,0 +1,12 @@
+{
+  "project_director": {
+    "name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.name"
+        }
+      }
+    }
+  }
+}

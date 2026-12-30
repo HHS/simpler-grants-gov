@@ -3,19 +3,18 @@ import logging
 from collections.abc import Sequence
 from uuid import UUID
 
-import grants_shared.adapters.db as db
-import grants_shared.adapters.db.flask_db as flask_db
-import grants_shared.api.response as response
-import grants_shared.util.datetime_util as datetime_util
 from flask import Response
-from grants_shared.logs.flask_logger import add_extra_data_to_current_request_logs
-from grants_shared.util.dict_util import flatten_dict
 
+import src.adapters.db as db
+import src.adapters.db.flask_db as flask_db
 import src.adapters.search as search
 import src.adapters.search.flask_opensearch as flask_opensearch
 import src.api.opportunities_v1.opportunity_schemas as opportunity_schemas
+import src.api.response as response
+import src.util.datetime_util as datetime_util
 from src.api.opportunities_v1.opportunity_blueprint import opportunity_blueprint
 from src.auth.multi_auth import jwt_or_api_user_key_multi_auth
+from src.logs.flask_logger import add_extra_data_to_current_request_logs
 from src.services.opportunities_v1.get_opportunity import (
     get_opportunity,
     get_opportunity_by_legacy_id,
@@ -25,6 +24,7 @@ from src.services.opportunities_v1.search_opportunities import (
     search_opportunities,
     search_opportunities_csv,
 )
+from src.util.dict_util import flatten_dict
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +58,7 @@ examples = {
         "value": {
             "query": "research",
             "filters": {
-                "agency": {"one_of": ["USAID", "DOC"]},
+                "agency_code": {"one_of": ["USAID", "DOC"]},
                 "applicant_type": {
                     "one_of": ["state_governments", "county_governments", "individuals"]
                 },
@@ -185,7 +185,7 @@ csv_examples = {
             "query": "research",
             "query_operator": "OR",
             "filters": {
-                "agency": {"one_of": ["USAID", "DOC"]},
+                "agency_code": {"one_of": ["USAID", "DOC"]},
                 "opportunity_status": {"one_of": ["forecasted", "posted"]},
             },
         },

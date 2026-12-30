@@ -35,6 +35,7 @@ def get_search_request(
     applicant_type_one_of: list[ApplicantType] | None = None,
     opportunity_status_one_of: list[OpportunityStatus] | None = None,
     agency_one_of: list[str] | None = None,
+    agency_code_one_of: list[str] | None = None,
     top_level_agency_one_of: list[str] | None = None,
     assistance_listing_one_of: list[str] = None,
     is_cost_sharing_one_of: list[bool | str] | None = None,
@@ -73,6 +74,9 @@ def get_search_request(
 
     if agency_one_of is not None:
         filters["agency"] = {"one_of": agency_one_of}
+
+    if agency_code_one_of is not None:
+        filters["agency_code"] = {"one_of": agency_code_one_of}
 
     if top_level_agency_one_of is not None:
         filters["top_level_agency"] = {"one_of": top_level_agency_one_of}

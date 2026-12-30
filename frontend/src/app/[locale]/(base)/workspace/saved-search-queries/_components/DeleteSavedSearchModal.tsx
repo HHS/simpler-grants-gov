@@ -7,14 +7,13 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { RefObject, useCallback, useMemo, useRef, useState } from "react";
 import {
-  Button,
   ModalFooter,
   ModalHeading,
   ModalRef,
   ModalToggleButton,
 } from "@trussworks/react-uswds";
 
-import { LoadingButton } from "src/components/core/LoadingButton";
+import { PendingActionButton } from "src/components/core/PendingActionButton";
 import SimplerAlert from "src/components/core/SimplerAlert";
 import { SimplerModal } from "src/components/core/SimplerModal";
 import { USWDSIcon } from "src/components/core/USWDSIcon";
@@ -75,7 +74,7 @@ export function DeleteSavedSearchModal({
 
   const handleSubmit = useCallback(() => {
     setLoading(true);
-    if (!user?.token) {
+    if (!user?.isLoggedIn) {
       return;
     }
     clientFetch("/api/user/saved-searches", {
@@ -93,7 +92,7 @@ export function DeleteSavedSearchModal({
       .finally(() => {
         setLoading(false);
       });
-  }, [user?.token, savedSearchId, router, clientFetch]);
+  }, [user?.isLoggedIn, savedSearchId, router, clientFetch]);
 
   const onClose = useCallback(() => {
     setUpdated(false);
@@ -117,11 +116,11 @@ export function DeleteSavedSearchModal({
       <SimplerModal
         modalRef={modalRef}
         className="text-wrap"
-        modalId={"save-search"}
+        modalId={modalId}
         titleText={updated ? undefined : t("title")}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") handleSubmit();
-        }}
+        // The success state is a heading and a close button with nothing to
+        // describe, so it intentionally goes without a description.
+        descriptionId={updated ? undefined : `${modalId}-description`}
         onClose={onClose}
       >
         {updated ? (
@@ -132,7 +131,10 @@ export function DeleteSavedSearchModal({
           />
         ) : (
           <>
-            <p className="font-sans-2xs margin-y-4">
+            <p
+              id={`${modalId}-description`}
+              className="font-sans-2xs margin-y-4"
+            >
               {t("description")} &quot;{queryName}&quot;?
             </p>
             {apiError && (
@@ -145,30 +147,24 @@ export function DeleteSavedSearchModal({
             )}
 
             <ModalFooter>
-              {loading ? (
-                <LoadingButton
-                  id={`delete-saved-search-button-${savedSearchId}`}
-                  message={t("loading")}
-                />
-              ) : (
-                <>
-                  <Button
-                    type={"button"}
-                    onClick={handleSubmit}
-                    data-testid={`delete-saved-search-button-${savedSearchId}`}
-                  >
-                    {t("deleteText")}
-                  </Button>
-                  <ModalToggleButton
-                    modalRef={modalRef}
-                    closer
-                    unstyled
-                    onClick={onClose}
-                  >
-                    {t("cancelText")}
-                  </ModalToggleButton>
-                </>
-              )}
+              <PendingActionButton
+                isPending={!!loading}
+                pendingText={t("loading")}
+                onClick={handleSubmit}
+                testId={`delete-saved-search-button-${savedSearchId}`}
+              >
+                {t("deleteText")}
+              </PendingActionButton>
+              <ModalToggleButton
+                modalRef={modalRef}
+                closer
+                unstyled
+                onClick={onClose}
+                disabled={!!loading}
+                data-focus
+              >
+                {t("cancelText")}
+              </ModalToggleButton>
             </ModalFooter>
           </>
         )}

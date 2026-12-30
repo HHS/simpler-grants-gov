@@ -1,11 +1,11 @@
 import io
 import uuid
 
-import grants_shared.adapters.db as db
-import grants_shared.util.file_util as file_util
 import pytest
 from werkzeug.datastructures import FileStorage
 
+import src.adapters.db as db
+import src.util.file_util as file_util
 from src.db.models.competition_models import FormInstruction
 from src.form_schema.forms import SF424_v4_0
 from tests.src.db.models.factories import FormInstructionFactory
@@ -126,7 +126,7 @@ def test_form_instruction_upsert_wrong_privilege(
         f"/alpha/forms/{form_id}/form_instructions/{form_instruction_id}",
         data={"file": form_instruction_file},
         content_type="multipart/form-data",
-        headers={"X-API-Key": user_api_key.key_id},
+        headers={"X-API-Key": user_api_key.raw_key},
     )
 
     assert resp.status_code == 403

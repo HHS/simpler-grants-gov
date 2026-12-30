@@ -1,3 +1,6 @@
+"use client";
+
+import { postUserEvent } from "src/services/event/postUserEvent";
 import { OpportunityDocument } from "src/types/opportunity/opportunityResponseTypes";
 import { getConfiguredDayJs } from "src/utils/dateUtil";
 
@@ -30,13 +33,26 @@ const DocumentTable = ({
         {documents.map((document, index) => (
           <tr key={index}>
             <td data-label={t("tableColFileName")}>
-              <Link
-                target="_blank"
-                href={document.download_path}
-                id={`opportunity-document-link-${opportunityId}-${document.file_name}`}
-              >
-                {document.file_name}
-              </Link>
+              {document.download_path ? (
+                <Link
+                  target="_blank"
+                  href={document.download_path}
+                  id={`opportunity-document-link-${opportunityId}-${document.file_name}`}
+                  onClick={() => {
+                    postUserEvent({
+                      name: "click_download_opportunity_document",
+                      properties: {
+                        opportunityId,
+                        fileName: document.file_name,
+                      },
+                    });
+                  }}
+                >
+                  {document.file_name}
+                </Link>
+              ) : (
+                document.file_name
+              )}
             </td>
             <td data-label={t("tableColDescription")}>
               <div>{document.file_description}</div>
@@ -63,20 +79,20 @@ const OpportunityDocuments = ({
   return (
     <Grid
       row
-      className="margin-top-6 simpler-page-anchor-offset"
+      className="margin-top-6 simpler-page-anchor-offset flex-justify flex-align-center"
       id="opportunity-documents"
     >
-      <Grid col={8}>
+      <Grid col="auto" className="margin-right-3 margin-bottom-1">
         <h2>{t("title")}</h2>
       </Grid>
       {documents.length > 0 ? (
         <>
-          <Grid col={4} className="text-right">
+          <Grid col="auto" className="margin-bottom-2">
             <ZipDownloadButton
               opportunityId={opportunityId}
             ></ZipDownloadButton>
           </Grid>
-          <Table className="width-full overflow-wrap">
+          <Table className="width-full overflow-wrap" stackedStyle="default">
             <DocumentTable
               documents={documents}
               opportunityId={opportunityId}
@@ -84,7 +100,7 @@ const OpportunityDocuments = ({
           </Table>
         </>
       ) : (
-        <p>{t("noDocuments")}</p>
+        <p className="width-full">{t("noDocuments")}</p>
       )}
     </Grid>
   );

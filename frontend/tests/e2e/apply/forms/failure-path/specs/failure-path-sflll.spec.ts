@@ -20,13 +20,16 @@ import { createApplication } from "tests/e2e/utils/application/create-applicatio
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
 import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { saveForm } from "tests/e2e/utils/forms/save-form-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
 
-const { APPLY, APPLY_FORMS, CORE_REGRESSION } = VALID_TAGS;
+test.use(FORM_SPEC_TIMEOUTS);
+
+const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 const { testOrgLabel, targetEnv } = playwrightEnv;
 
 // Environment-specific opportunity IDs
@@ -45,12 +48,12 @@ test.beforeEach(({ page: _ }, testInfo) => {
 
 test(
   "SF-LLL - error validation on empty save",
-  { tag: [APPLY, APPLY_FORMS, CORE_REGRESSION] },
+  { tag: [APPLY_FORMS, FULL_REGRESSION] },
   async (
     { page, context }: { page: Page; context: BrowserContext },
     testInfo: TestInfo,
   ) => {
-    test.setTimeout(300_000); // 5 min timeout
+    test.setTimeout(600_000); // 10-min timeout
 
     const isMobile = testInfo.project.name.match(/[Mm]obile/);
 

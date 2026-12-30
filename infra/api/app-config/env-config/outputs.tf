@@ -98,15 +98,29 @@ output "sqs_config" {
   value = local.sqs_config
 }
 
-output "workflow_service_config" {
+output "submission_consumer_config" {
   value = {
-    enable        = var.enable_workflow_service
-    cpu           = var.workflow_service_cpu
-    memory        = var.workflow_service_memory
-    desired_count = var.workflow_service_desired_count
+    enable        = var.enable_submission_consumer
+    cpu           = var.submission_consumer_cpu
+    memory        = var.submission_consumer_memory
+    desired_count = var.submission_consumer_desired_count
+  }
+}
+
+output "processor_service_config" {
+  value = {
+    enable        = var.enable_processor_service
+    cpu           = var.processor_service_cpu
+    memory        = var.processor_service_memory
+    desired_count = var.processor_service_desired_count
+    command       = var.processor_service_command
   }
 }
 
 output "file_scan_cache_config" {
   value = local.file_scan_cache_config
+}
+
+output "monitoring_config" {
+  value = local.monitoring_config
 }

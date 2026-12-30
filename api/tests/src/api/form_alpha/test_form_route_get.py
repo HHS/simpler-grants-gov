@@ -1,9 +1,9 @@
 import uuid
 from unittest import mock
 
-from src.constants.lookup_constants import FormType
+from src.constants.lookup_constants import FormRenderer, FormType
 from src.db.models.competition_models import FormInstruction
-from src.form_schema.forms import SF424_v4_0
+from src.form_schema.forms import CD511Generated_v1_1, SF424_v4_0
 
 
 def test_form_get_200(client, user_api_key_id, enable_factory_create, seed_form_registry):
@@ -14,10 +14,23 @@ def test_form_get_200(client, user_api_key_id, enable_factory_create, seed_form_
 
     assert response_form["form_id"] == str(SF424_v4_0.form_id)
     assert response_form["form_name"] == SF424_v4_0.form_name
+    assert response_form["omb_number"] == SF424_v4_0.omb_number
+    assert response_form["expiration_date"] == SF424_v4_0.expiration_date.isoformat()
     assert response_form["form_json_schema"] == SF424_v4_0.form_json_schema
     assert response_form["form_ui_schema"] == SF424_v4_0.form_ui_schema
     assert response_form["form_instruction"] is not None  # SF424 has an instruction
     assert response_form["json_to_xml_schema"] == SF424_v4_0.json_to_xml_schema
+
+
+def test_form_get_without_omb_information(client, user_api_key_id, seed_form_registry):
+    resp = client.get(
+        f"/alpha/forms/{CD511Generated_v1_1.form_id}", headers={"X-API-Key": user_api_key_id}
+    )
+
+    assert resp.status_code == 200
+    response_form = resp.get_json()["data"]
+    assert response_form["omb_number"] is None
+    assert response_form["expiration_date"] is None
 
 
 def test_form_get_with_instructions_200(
@@ -103,7 +116,7 @@ def test_form_get_401_unauthorized(client, enable_factory_create, seed_form_regi
 def test_form_get_with_new_fields_200(
     client, user_api_key_id, enable_factory_create, seed_form_registry
 ):
-    """Test getting a form with form_type, sgg_version, and is_deprecated fields"""
+    """Test getting a form with form_type, sgg_version, is_deprecated and form_renderer fields"""
     # SF424_v4_0 has form_type=SF424, sgg_version="1.0", is_deprecated=False
     resp = client.get(f"/alpha/forms/{SF424_v4_0.form_id}", headers={"X-API-Key": user_api_key_id})
 
@@ -114,3 +127,4 @@ def test_form_get_with_new_fields_200(
     assert response_form["form_type"] == FormType.SF424.value
     assert response_form["sgg_version"] == "1.0"
     assert response_form["is_deprecated"] is False
+    assert response_form["form_renderer"] == FormRenderer.SGG.value

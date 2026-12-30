@@ -1,7 +1,14 @@
 import pytest
 
+from src.form_schema.forms import ProjectAbstractSummary_v2_0, ProjectAbstractSummaryGenerated_v2_0
 from src.form_schema.jsonschema_validator import validate_json_schema_for_form
 from tests.src.form_schema.forms.conftest import validate_required
+
+
+def test_project_abstract_summary_keeps_prefill_rules():
+    generated = ProjectAbstractSummaryGenerated_v2_0.form_rule_schema
+    for field, rule in ProjectAbstractSummary_v2_0.form_rule_schema.items():
+        assert generated.get(field) == rule
 
 
 @pytest.fixture

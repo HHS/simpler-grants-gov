@@ -2,14 +2,14 @@ import logging
 import uuid
 from enum import StrEnum
 
-import grants_shared.adapters.db as db
 import pytest
-from grants_shared.db.models.lookup import LookupConfig, LookupRegistry, LookupStr, LookupTable
 from sqlalchemy import inspect
 
+import src.adapters.db as db
 import src.db.models as db_models
 from src.constants.lookup_constants import Privilege, RoleType
-from src.constants.static_role_values import APPLICATION_CONTRIBUTOR, CORE_ROLES, ORG_MEMBER
+from src.constants.static_role_values import APPLICATION_CONTRIBUTOR, ORG_ADMIN, STATIC_ROLES
+from src.db.models.lookup import LookupConfig, LookupRegistry, LookupStr, LookupTable
 from src.db.models.lookup.sync_lookup_values import sync_lookup_values
 from src.db.models.lookup_models import LkOpportunityCategory
 from src.db.models.user_models import Role
@@ -134,33 +134,33 @@ def test_sync_roles(schema_no_lookup, caplog):
     sync_lookup_values(schema_no_lookup)
     with schema_no_lookup.get_session() as db_session:
         db_static_values = db_session.query(Role).all()
-        assert len(db_static_values) == len(CORE_ROLES)
+        assert len(db_static_values) == len(STATIC_ROLES)
 
     # Assert no changes when run again
     sync_lookup_values(schema_no_lookup)
 
-    assert caplog.text.count("No modified values for role") == len(CORE_ROLES)
+    assert caplog.text.count("No modified values for role") == len(STATIC_ROLES)
 
     # Save original static values
-    original_org_member_privs = ORG_MEMBER.privileges[:]
+    original_org_admin_privs = ORG_ADMIN.privileges[:]
     original_app_cont_types = APPLICATION_CONTRIBUTOR.role_types[:]
 
     # Make updates to static roles
-    new_org_member_privs = [Privilege.VIEW_ORG_MEMBERSHIP]
+    new_org_admin_privs = [Privilege.VIEW_ORG_MEMBERSHIP]
     new_app_cont_types = [RoleType.INTERNAL]
 
-    ORG_MEMBER.privileges = new_org_member_privs
+    ORG_ADMIN.privileges = new_org_admin_privs
     APPLICATION_CONTRIBUTOR.role_types = new_app_cont_types
 
-    assert ORG_MEMBER.privileges == new_org_member_privs
+    assert ORG_ADMIN.privileges == new_org_admin_privs
     assert APPLICATION_CONTRIBUTOR.role_types == new_app_cont_types
 
     caplog.clear()
     sync_lookup_values(schema_no_lookup)
 
-    assert "Updated role: Organization Member" in caplog.text
+    assert "Updated role: Admin" in caplog.text
     assert "Updated role: Application Contributor" in caplog.text
 
     # Restore original static values
-    ORG_MEMBER.privileges = original_org_member_privs
+    ORG_ADMIN.privileges = original_org_admin_privs
     APPLICATION_CONTRIBUTOR.role_types = original_app_cont_types

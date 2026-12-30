@@ -4,7 +4,14 @@ import { useFeatureFlags } from "src/hooks/useFeatureFlags";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Alert, Button, GridContainer, Table } from "@trussworks/react-uswds";
+import {
+  Alert,
+  AlertHeading,
+  AlertText,
+  Button,
+  GridContainer,
+  Table,
+} from "@trussworks/react-uswds";
 
 /**
  * View for managing feature flags
@@ -25,8 +32,9 @@ export default function FeatureFlagsTable() {
     <>
       {pendingChanges && (
         <GridContainer>
-          <Alert type="warning" headingLevel="h2" heading={t("heading")} noIcon>
-            {t("alertMessage")}
+          <Alert type="warning" noIcon>
+            <AlertHeading level="h2">{t("heading")}</AlertHeading>
+            <AlertText>{t("alertMessage")}</AlertText>
           </Alert>
         </GridContainer>
       )}

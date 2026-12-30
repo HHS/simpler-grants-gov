@@ -1,5 +1,5 @@
-from grants_shared.api.schemas.extension import Schema, fields
-from grants_shared.api.schemas.response_schema import AbstractResponseSchema
+from src.api.schemas.extension import Schema, fields
+from src.api.schemas.response_schema import AbstractResponseSchema
 
 
 class InternalRoleAssignmentRequestSchema(Schema):
@@ -66,6 +66,13 @@ class E2ETokenRequestSchema(Schema):
         metadata={
             "description": "The UUID of the test user to issue an auth token for",
             "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+        },
+    )
+    session_duration_seconds = fields.Integer(
+        allow_none=True,
+        metadata={
+            "description": "Shorten the token session to this many seconds (30-900)",
+            "example": 60,
         },
     )
 

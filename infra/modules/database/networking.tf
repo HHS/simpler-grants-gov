@@ -23,7 +23,10 @@ resource "aws_vpc_security_group_egress_rule" "role_manager_egress_to_db" {
   referenced_security_group_id = aws_security_group.db.id
 }
 
+# Only databases that sync with the Grants.gov Oracle database open port 1521.
 resource "aws_vpc_security_group_ingress_rule" "ingress_from_oracle" {
+  count = var.grants_gov_oracle_cidr_block != null ? 1 : 0
+
   security_group_id = aws_security_group.db.id
   description       = "Allow Orcale I/O into database"
 
@@ -34,6 +37,8 @@ resource "aws_vpc_security_group_ingress_rule" "ingress_from_oracle" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "egress_to_oracle" {
+  count = var.grants_gov_oracle_cidr_block != null ? 1 : 0
+
   security_group_id = aws_security_group.db.id
   description       = "Allow Orcale I/O into database"
 
@@ -71,4 +76,14 @@ resource "aws_vpc_security_group_ingress_rule" "vpc_endpoints_ingress_from_role_
   to_port                      = 443
   ip_protocol                  = "tcp"
   referenced_security_group_id = aws_security_group.role_manager.id
+}
+
+moved {
+  from = aws_vpc_security_group_ingress_rule.ingress_from_oracle
+  to   = aws_vpc_security_group_ingress_rule.ingress_from_oracle[0]
+}
+
+moved {
+  from = aws_vpc_security_group_egress_rule.egress_to_oracle
+  to   = aws_vpc_security_group_egress_rule.egress_to_oracle[0]
 }

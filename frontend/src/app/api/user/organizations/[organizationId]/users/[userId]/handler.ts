@@ -3,6 +3,7 @@ import {
   removeOrganizationUser,
   updateOrganizationUserRoles,
 } from "src/services/fetch/fetchers/organizationsFetcher";
+import { IndividualApplicationRoleGrant } from "src/types/organizationTypes";
 
 import { NextRequest, NextResponse } from "next/server";
 
@@ -26,15 +27,20 @@ export const updateOrganizationUserHandler = async (
   options: { params: Promise<{ organizationId: string; userId: string }> },
 ) => {
   const { organizationId, userId } = await options.params;
-  const { role_ids } = (await request.json()) as {
-    role_ids: string[];
-  };
+  const { role_ids, is_external, individual_application_roles } =
+    (await request.json()) as {
+      role_ids: string[];
+      is_external?: boolean;
+      individual_application_roles?: IndividualApplicationRoleGrant[];
+    };
 
   try {
     const updatedUser = await updateOrganizationUserRoles(
       organizationId,
       userId,
       role_ids,
+      is_external,
+      individual_application_roles,
     );
     return NextResponse.json({ data: updatedUser });
   } catch (error) {

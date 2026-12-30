@@ -17,5 +17,31 @@ module "prod_config" {
   database_max_capacity         = 1
   database_instance_count       = 1
 
-  service_override_extra_environment_variables = {}
+  # Match the frontend page limit without enabling its opportunity challenge.
+  # Volume limit is ~5x the busiest legitimate IP (561 per 10m, 30d to 2026-12-16).
+  bot_protection_waf = {
+    action                   = "block"
+    page_rate_limit_per_ip   = 600
+    volume_action            = "block"
+    volume_rate_limit_per_ip = 3000
+  }
+
+  # Production ALARM and OK receipt confirmed in run 41925215071.
+  # The WAF rules observe all checker requests, signed in or not.
+  enable_pdf_readability_monitoring               = true
+  monitoring_email_alert_recipient_parameter_name = "/nofos/prod/monitoring/alert-email"
+  pdf_readability_alarm_actions_enabled           = true
+  pdf_readability_waf = {
+    rate_limit      = 30
+    rate_action     = "block"
+    emergency_block = false
+  }
+
+  service_override_extra_environment_variables = {
+    AUTHENTICATED_PDF_READABILITY_ATTEMPT_RECORDING_ENABLED = "true"
+  }
+
+  # Machine role for automated AS Word retrieval (#13590). Bucket, prefix and
+  # KMS key are added once agreed with GrantSolutions.
+  announcement_services_exchange = {}
 }

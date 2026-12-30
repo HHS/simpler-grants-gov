@@ -8,13 +8,14 @@
  * run individually or as part of the full suite without any changes.
  *
  * Test users are chosen via a TestUserKey (see test-users.ts). Spoofing is the
- * only supported path — seeded test users have no login credentials or MFA — so
+ * only supported path - seeded test users have no login credentials or MFA - so
  * any failure throws and fails the test rather than falling back to a real login.
  */
 
 import { type BrowserContext, type Page } from "@playwright/test";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { createSpoofedSessionCookie } from "tests/e2e/utils/auth/login-utils";
+import { getShardedPrimaryOrgAdminId } from "tests/e2e/utils/auth/sharded-test-user-utils";
 import {
   getTestUserId,
   type TestUserKey,
@@ -24,7 +25,10 @@ const { baseUrl, apiUrl, testUserManagerApiKey } = playwrightEnv;
 
 // Fetches a server-side session token for a test user by calling the internal
 // e2e-token endpoint with the manager API key and the target user id.
-const fetchE2eSessionToken = async (userId: string): Promise<string> => {
+const fetchE2eSessionToken = async (
+  userId: string,
+  sessionDurationSeconds?: number,
+): Promise<string> => {
   if (!testUserManagerApiKey) {
     throw new Error(
       "Unable to spoof login: test user manager API key is not set",
@@ -36,7 +40,10 @@ const fetchE2eSessionToken = async (userId: string): Promise<string> => {
       "Content-Type": "application/json",
     },
     method: "POST",
-    body: JSON.stringify({ user_id: userId }),
+    body: JSON.stringify({
+      user_id: userId,
+      session_duration_seconds: sessionDurationSeconds,
+    }),
   });
   if (!response.ok) {
     throw new Error(`unable to fetch e2e user token: ${response.status}`);
@@ -45,15 +52,24 @@ const fetchE2eSessionToken = async (userId: string): Promise<string> => {
   return json.data.token;
 };
 
+// The user the browser session was created for and its API session token
+export type E2eUserSession = { userId: string; token: string };
+
 export async function authenticateE2eUser(
   page: Page,
   context: BrowserContext,
   isMobile: boolean,
   testUserKey: TestUserKey = "primaryOrgAdmin",
-): Promise<void> {
-  const userId = getTestUserId(testUserKey);
-  const token = await fetchE2eSessionToken(userId);
-  await createSpoofedSessionCookie(context, token);
+  { sessionDurationSeconds }: { sessionDurationSeconds?: number } = {},
+): Promise<E2eUserSession> {
+  // primaryOrgAdmin is the identity every mutating test shares, so spread it
+  // across the seeded pool per worker/shard. Every other key maps to one user.
+  const userId =
+    testUserKey === "primaryOrgAdmin"
+      ? getShardedPrimaryOrgAdminId()
+      : getTestUserId(testUserKey);
+  const token = await fetchE2eSessionToken(userId, sessionDurationSeconds);
+  await createSpoofedSessionCookie(context, token, sessionDurationSeconds);
 
   // Give the spoofed session cookie a moment to settle before navigating, then
   // let the page hydrate the authenticated state after load. Mobile needs longer
@@ -63,4 +79,7 @@ export async function authenticateE2eUser(
   await page.waitForTimeout(preNavWait);
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(postNavWait);
+
+  // Lets a test make API calls as the same user the browser is logged in as
+  return { userId, token };
 }

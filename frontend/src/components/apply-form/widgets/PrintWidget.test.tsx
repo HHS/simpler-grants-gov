@@ -169,6 +169,18 @@ describe("PrintWidget", () => {
     expect(fieldElement).toHaveAttribute("data-testid", "test-field");
   });
 
+  it("keeps line breaks in multi-line text", () => {
+    const props = { ...defaultProps, value: "First line\nSecond line" };
+
+    render(<PrintWidget {...props} />);
+
+    const fieldElement = screen.getByTestId("test-field");
+    expect(fieldElement).toHaveClass("text-pre-wrap");
+    expect(fieldElement).toHaveTextContent("First line\nSecond line", {
+      normalizeWhitespace: false,
+    });
+  });
+
   it("handles numeric values by converting to string", () => {
     const props = { ...defaultProps, value: 12345 };
 

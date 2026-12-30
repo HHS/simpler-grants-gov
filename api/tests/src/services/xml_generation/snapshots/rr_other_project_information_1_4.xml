@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<RR_OtherProjectInfo_1_4:RR_OtherProjectInfo_1_4 xmlns:RR_OtherProjectInfo_1_4="http://apply.grants.gov/forms/RR_OtherProjectInfo_1_4-V1.4" xmlns:globLib="http://apply.grants.gov/system/GlobalLibrary-V2.0" xmlns:glob="http://apply.grants.gov/system/Global-V1.0" xmlns:att="http://apply.grants.gov/system/Attachments-V1.0" RR_OtherProjectInfo_1_4:FormVersion="1.4">
+  <RR_OtherProjectInfo_1_4:HumanSubjectsIndicator>Y: Yes</RR_OtherProjectInfo_1_4:HumanSubjectsIndicator>
+  <RR_OtherProjectInfo_1_4:HumanSubjectsSupplement>
+    <RR_OtherProjectInfo_1_4:ExemptFedReg>N: No</RR_OtherProjectInfo_1_4:ExemptFedReg>
+    <RR_OtherProjectInfo_1_4:HumanSubjectIRBReviewIndicator>N: No</RR_OtherProjectInfo_1_4:HumanSubjectIRBReviewIndicator>
+    <RR_OtherProjectInfo_1_4:HumanSubjectIRBReviewDate>2026-09-16</RR_OtherProjectInfo_1_4:HumanSubjectIRBReviewDate>
+    <RR_OtherProjectInfo_1_4:HumanSubjectAssuranceNumber>00012345</RR_OtherProjectInfo_1_4:HumanSubjectAssuranceNumber>
+  </RR_OtherProjectInfo_1_4:HumanSubjectsSupplement>
+  <RR_OtherProjectInfo_1_4:VertebrateAnimalsIndicator>Y: Yes</RR_OtherProjectInfo_1_4:VertebrateAnimalsIndicator>
+  <RR_OtherProjectInfo_1_4:VertebrateAnimalsSupplement>
+    <RR_OtherProjectInfo_1_4:VertebrateAnimalsIACUCReviewIndicator>N: No</RR_OtherProjectInfo_1_4:VertebrateAnimalsIACUCReviewIndicator>
+    <RR_OtherProjectInfo_1_4:VertebrateAnimalsIACUCApprovalDateReviewDate>2026-09-17</RR_OtherProjectInfo_1_4:VertebrateAnimalsIACUCApprovalDateReviewDate>
+    <RR_OtherProjectInfo_1_4:AssuranceNumber>D12345678</RR_OtherProjectInfo_1_4:AssuranceNumber>
+  </RR_OtherProjectInfo_1_4:VertebrateAnimalsSupplement>
+  <RR_OtherProjectInfo_1_4:ProprietaryInformationIndicator>N: No</RR_OtherProjectInfo_1_4:ProprietaryInformationIndicator>
+  <RR_OtherProjectInfo_1_4:EnvironmentalImpact>
+    <RR_OtherProjectInfo_1_4:EnvironmentalImpactIndicator>Y: Yes</RR_OtherProjectInfo_1_4:EnvironmentalImpactIndicator>
+    <RR_OtherProjectInfo_1_4:EnvironmentalImpactExplanation>Field sampling at existing research sites.</RR_OtherProjectInfo_1_4:EnvironmentalImpactExplanation>
+    <RR_OtherProjectInfo_1_4:EnvironmentalExemption>
+      <RR_OtherProjectInfo_1_4:EnvironmentalExemptionIndicator>Y: Yes</RR_OtherProjectInfo_1_4:EnvironmentalExemptionIndicator>
+      <RR_OtherProjectInfo_1_4:EnvironmentalExemptionExplanation>EA completed; see applicable agency instructions.</RR_OtherProjectInfo_1_4:EnvironmentalExemptionExplanation>
+    </RR_OtherProjectInfo_1_4:EnvironmentalExemption>
+  </RR_OtherProjectInfo_1_4:EnvironmentalImpact>
+  <RR_OtherProjectInfo_1_4:HistoricDesignation>Y: Yes</RR_OtherProjectInfo_1_4:HistoricDesignation>
+  <RR_OtherProjectInfo_1_4:HistoricDesignationExplanation>Sampling near an eligible historic research building.</RR_OtherProjectInfo_1_4:HistoricDesignationExplanation>
+  <RR_OtherProjectInfo_1_4:InternationalActivities>
+    <RR_OtherProjectInfo_1_4:InternationalActivitiesIndicator>Y: Yes</RR_OtherProjectInfo_1_4:InternationalActivitiesIndicator>
+    <RR_OtherProjectInfo_1_4:ActivitiesPartnershipsCountries>Canada; United Kingdom</RR_OtherProjectInfo_1_4:ActivitiesPartnershipsCountries>
+    <RR_OtherProjectInfo_1_4:InternationalActivitiesExplanation>Collaborator field observations.</RR_OtherProjectInfo_1_4:InternationalActivitiesExplanation>
+  </RR_OtherProjectInfo_1_4:InternationalActivities>
+  <RR_OtherProjectInfo_1_4:AbstractAttachments>
+    <RR_OtherProjectInfo_1_4:AbstractAttachment>
+      <att:FileName>abstract.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="abstract.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:AbstractAttachment>
+  </RR_OtherProjectInfo_1_4:AbstractAttachments>
+  <RR_OtherProjectInfo_1_4:ProjectNarrativeAttachments>
+    <RR_OtherProjectInfo_1_4:ProjectNarrativeAttachment>
+      <att:FileName>narrative.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="narrative.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:ProjectNarrativeAttachment>
+  </RR_OtherProjectInfo_1_4:ProjectNarrativeAttachments>
+  <RR_OtherProjectInfo_1_4:BibliographyAttachments>
+    <RR_OtherProjectInfo_1_4:BibliographyAttachment>
+      <att:FileName>references.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="references.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:BibliographyAttachment>
+  </RR_OtherProjectInfo_1_4:BibliographyAttachments>
+  <RR_OtherProjectInfo_1_4:FacilitiesAttachments>
+    <RR_OtherProjectInfo_1_4:FacilitiesAttachment>
+      <att:FileName>facilities.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="facilities.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:FacilitiesAttachment>
+  </RR_OtherProjectInfo_1_4:FacilitiesAttachments>
+  <RR_OtherProjectInfo_1_4:EquipmentAttachments>
+    <RR_OtherProjectInfo_1_4:EquipmentAttachment>
+      <att:FileName>equipment.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="equipment.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:EquipmentAttachment>
+  </RR_OtherProjectInfo_1_4:EquipmentAttachments>
+  <RR_OtherProjectInfo_1_4:OtherAttachments>
+    <RR_OtherProjectInfo_1_4:OtherAttachment>
+      <att:FileName>first.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="first.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:OtherAttachment>
+    <RR_OtherProjectInfo_1_4:OtherAttachment>
+      <att:FileName>second.pdf</att:FileName>
+      <att:MimeType>application/pdf</att:MimeType>
+      <att:FileLocation att:href="second.pdf"/>
+      <glob:HashValue glob:hashAlgorithm="SHA-1">aeB1+6gdFwih51ijIRn3b8QYn24=</glob:HashValue>
+    </RR_OtherProjectInfo_1_4:OtherAttachment>
+  </RR_OtherProjectInfo_1_4:OtherAttachments>
+</RR_OtherProjectInfo_1_4:RR_OtherProjectInfo_1_4>

@@ -5,8 +5,11 @@ import { ApplicationHistoryCardProps } from "src/app/[locale]/(base)/workspace/a
 import { ApplicationDetailsCardProps } from "src/app/[locale]/(base)/workspace/applications/[applicationId]/_components/InformationCard";
 import {
   ApiRequestError,
+  ForbiddenError,
   MissingAuthError,
+  NetworkError,
   parseErrorStatus,
+  UnauthorizedError,
 } from "src/errors";
 import withFeatureFlag from "src/services/featureFlags/withFeatureFlag";
 import {
@@ -15,6 +18,7 @@ import {
   getLatestApplicationSubmission,
 } from "src/services/fetch/fetchers/applicationFetcher";
 import { getOpportunityDetails } from "src/services/fetch/fetchers/opportunityFetcher";
+import { logger } from "src/services/logger/simplerLogger";
 import { OpportunityDetail } from "src/types/opportunity/opportunityResponseTypes";
 
 import { getTranslations } from "next-intl/server";
@@ -22,6 +26,8 @@ import { notFound, redirect } from "next/navigation";
 import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
+import { UnauthorizedMessage } from "src/components/core/UnauthorizedMessage";
 
 export const dynamic = "force-dynamic";
 
@@ -48,9 +54,9 @@ async function ApplicationLandingPage({ params }: ApplicationLandingPageProps) {
     const response = await getApplicationDetails(applicationId);
 
     if (response.status_code !== 200) {
-      console.error(
-        `Error retrieving application details for (${applicationId})`,
-        response,
+      logger.error(
+        { applicationId, statusCode: response.status_code },
+        "Error retrieving application details",
       );
       // TODO #9637
       // eslint-disable-next-line react-hooks/error-boundaries
@@ -62,42 +68,58 @@ async function ApplicationLandingPage({ params }: ApplicationLandingPageProps) {
       String(opportunityId),
     );
     if (opportunityResponse.status_code !== 200) {
-      console.error(
-        `Error retrieving opportunity details for (${opportunityId})`,
-        response,
+      logger.error(
+        {
+          applicationId,
+          opportunityId,
+          statusCode: opportunityResponse.status_code,
+        },
+        "Error retrieving opportunity details",
       );
       // TODO #9637
       // eslint-disable-next-line react-hooks/error-boundaries
       return <TopLevelError />;
     }
     opportunity = opportunityResponse.data;
-  } catch (e) {
-    if (e instanceof MissingAuthError) {
-      return <TopLevelError />;
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
     }
-    if (parseErrorStatus(e as ApiRequestError) === 404) {
-      console.error(
-        `Error retrieving application details for application (${applicationId})`,
-        e,
+    if (error instanceof ForbiddenError) {
+      return <UnauthorizedMessage />;
+    }
+    if (parseErrorStatus(error as ApiRequestError) === 404) {
+      logger.error(
+        { err: error, applicationId },
+        "Error retrieving application details",
       );
       notFound();
+    }
+    if (!(error instanceof ApiRequestError || error instanceof NetworkError)) {
+      logger.error(
+        { err: error, applicationId },
+        "Error retrieving application details",
+      );
     }
     return <TopLevelError />;
   }
   try {
     const historyResponse = await getApplicationHistory(applicationId);
     if (historyResponse.status_code !== 200) {
-      console.error(
-        `Error retrieving application history details for (${applicationId})`,
-        historyResponse,
+      logger.error(
+        { applicationId, statusCode: historyResponse.status_code },
+        "Error retrieving application history details",
       );
     } else {
       historyDetails = historyResponse.data;
     }
   } catch (e) {
-    console.error(
-      `Error retrieving application history details for (${applicationId})`,
-      e,
+    logger.error(
+      { err: e, applicationId },
+      "Error retrieving application history details",
     );
   }
 

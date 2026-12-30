@@ -2,13 +2,13 @@ import logging
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from grants_shared.adapters import db
-from grants_shared.adapters.aws.ses_adapter import send_email
-from grants_shared.api.route_utils import raise_flask_error
-from grants_shared.util import datetime_util
 from sqlalchemy import desc, select
 
+from src.adapters import db
+from src.adapters.aws.ses_adapter import build_email_tags, send_email
+from src.api.route_utils import raise_flask_error
 from src.auth.endpoint_access_util import check_user_access
+from src.constants.email_constants import EmailType
 from src.constants.lookup_constants import OrganizationInvitationStatus, Privilege
 from src.db.models.entity_models import (
     LinkOrganizationInvitationToRole,
@@ -20,6 +20,7 @@ from src.services.organizations_v1.get_organization import get_organization
 from src.services.organizations_v1.invitation_email import build_invitation_email
 from src.services.organizations_v1.update_user_organization_roles import validate_roles
 from src.task.notifications.config import get_email_config
+from src.util import datetime_util
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +62,7 @@ def _send_invitation_email(
             to_address=invitee_email,
             subject=subject,
             message=content,
+            email_tags=build_email_tags(EmailType.ORG_INVITATION),
         )
         logger.info(
             "Invitation email sent successfully",
@@ -77,7 +79,7 @@ def check_duplicate_invitation(
     """Check for existing active invitations for the same email and organization.
 
     Raises 422 error if an active invitation already exists.
-    Active invitations are those with status 'pending' or 'accepted'.
+    Active invitations are those with status 'pending'.
     """
     stmt = (
         select(OrganizationInvitation)
@@ -89,10 +91,9 @@ def check_duplicate_invitation(
 
     existing_invitation = db_session.execute(stmt).scalar_one_or_none()
     if existing_invitation:
-        if existing_invitation.status in (
-            OrganizationInvitationStatus.PENDING,
-            OrganizationInvitationStatus.ACCEPTED,
-        ):
+        # Accepted invitations don't block, so a removed user can be invited again.
+        # Current members are blocked by check_user_already_member
+        if existing_invitation.status == OrganizationInvitationStatus.PENDING:
             raise_flask_error(
                 422, message=f"An active invitation already exists for {invitee_email}"
             )

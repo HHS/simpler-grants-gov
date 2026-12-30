@@ -1,0 +1,636 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "application": {
+      "$ref": "#/$defs/Application"
+    },
+    "small_business": {
+      "$ref": "#/$defs/SmallBusiness"
+    },
+    "program": {
+      "$ref": "#/$defs/Program"
+    },
+    "project": {
+      "$ref": "#/$defs/Project"
+    }
+  },
+  "required": [
+    "application",
+    "small_business",
+    "program",
+    "project"
+  ],
+  "examples": [
+    {
+      "application": {
+        "agency": "HHS",
+        "application_type": "Phase I"
+      },
+      "small_business": {
+        "sbc_control_id": "001234567",
+        "eligibility_certification": true,
+        "anticipated_personnel": 2,
+        "majority_venture_capital_owned": false,
+        "faculty_or_student_owned": false,
+        "hub_zone_located": false
+      },
+      "program": {
+        "type": "SBIR",
+        "phase_ii_awards_received": false,
+        "principal_investigator_primary_employment": false
+      },
+      "project": {
+        "federal_subcontracts": {
+          "answer": false
+        },
+        "domestic_research": {
+          "answer": true
+        },
+        "equivalent_federal_work": {
+          "answer": false
+        },
+        "disclosure_permitted": false,
+        "taba_funds_requested": false
+      }
+    }
+  ],
+  "$defs": {
+    "SbirAgency": {
+      "type": "string",
+      "enum": [
+        "DOE",
+        "HHS",
+        "USDA",
+        "Other"
+      ]
+    },
+    "SbirApplicationType": {
+      "type": "string",
+      "enum": [
+        "Phase I",
+        "Phase II",
+        "Fast-Track",
+        "Direct Phase II",
+        "Phase IIA",
+        "Phase IIB",
+        "Phase IIC",
+        "Commercialization Readiness Program"
+      ]
+    },
+    "Application": {
+      "type": "object",
+      "properties": {
+        "agency": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SbirAgency"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "Agency to which you are applying (select only one)"
+        },
+        "other_agency": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "description": "If \"Other\" is selected, enter agency name.",
+          "title": "Other Agency"
+        },
+        "application_type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SbirApplicationType"
+            }
+          ],
+          "description": "See agency-specific instructions to determine application type participation. This field is required.",
+          "title": "Application Type (select only one)"
+        },
+        "phase_i_letter_of_intent_number": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "description": "Enter Phase I Letter of Intent Number.",
+          "title": "Phase I Letter of Intent Number"
+        },
+        "agency_topic_subtopic": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "description": "Enter Agency Topic/Subtopic.",
+          "title": "Agency Topic/Subtopic"
+        },
+        "commercialization_plan": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "The following applications require a Commercialization Plan: Phase I (DOE only), Phase II (all agencies), Phase I/II Fast-Track (all agencies). Include a Commercialization Plan in accordance with the agency announcement and/or agency-specific instructions.",
+          "title": "8. Commercialization Plan"
+        }
+      },
+      "required": [
+        "agency",
+        "application_type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "application_type"
+            ],
+            "properties": {
+              "application_type": {
+                "enum": [
+                  "Phase II",
+                  "Fast-Track"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "commercialization_plan"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "agency",
+              "application_type"
+            ],
+            "properties": {
+              "agency": {
+                "const": "DOE"
+              },
+              "application_type": {
+                "const": "Phase I"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "commercialization_plan"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "agency": {
+                "const": "Other"
+              }
+            },
+            "required": [
+              "agency"
+            ]
+          },
+          "then": {
+            "required": [
+              "other_agency"
+            ],
+            "properties": {
+              "other_agency": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "agency": {
+                "const": "DOE"
+              }
+            },
+            "required": [
+              "agency"
+            ]
+          },
+          "then": {
+            "required": [
+              "agency_topic_subtopic"
+            ],
+            "properties": {
+              "agency_topic_subtopic": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SmallBusiness": {
+      "type": "object",
+      "properties": {
+        "sbc_control_id": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$",
+          "description": "Enter the SBC Control ID. This field is required. (This 9 digit code is obtained from the Small Business Administration)",
+          "title": "SBC Control ID"
+        },
+        "eligibility_certification": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "1a. Do you certify that at the time of award your organization will meet the eligibility criteria for a small business as defined in the funding opportunity announcement?"
+        },
+        "anticipated_personnel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999,
+          "description": "Enter the number of personnel anticipated to be employed by the small business at the time of award. This field is required.",
+          "title": "1b. Anticipated Number of personnel to be employed at your organization at the time of award"
+        },
+        "majority_venture_capital_owned": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "1c. Is your small business majority owned by venture capital operating companies, hedge funds, or private equity firms?"
+        },
+        "faculty_or_student_owned": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "1d. Is your small business a Faculty or Student-Owned entity?"
+        },
+        "hub_zone_located": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "To find out if your business is in a HUBZone, use the mapping utility provided by the Small Business Administration at its web site: http://www.sba.gov",
+          "title": "3. Are you located in a HUBZone?"
+        }
+      },
+      "required": [
+        "sbc_control_id",
+        "eligibility_certification",
+        "anticipated_personnel",
+        "majority_venture_capital_owned",
+        "faculty_or_student_owned",
+        "hub_zone_located"
+      ]
+    },
+    "SbirProgramType": {
+      "type": "string",
+      "enum": [
+        "SBIR",
+        "STTR",
+        "Both"
+      ]
+    },
+    "Program": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SbirProgramType"
+            }
+          ],
+          "description": "This field is required. (See agency-specific instructions to determine whether a particular agency allows a single submission for both SBIR and STTR)",
+          "title": "Program Type (select only one)"
+        },
+        "phase_ii_awards_received": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required for Program Type SBIR or Both.",
+          "title": "9. Have you received SBIR Phase II awards from the Federal Government? If yes, provide a company commercialization history in accordance with agency-specific instructions using this attachment"
+        },
+        "commercialization_history": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "If you have answered \"Yes\" to question 9 above, please prepare a commercialization history in accordance with agency specific instructions, in a separate file. Saving the form removes this file if you select STTR only or answer No to question 9.",
+          "title": "SBIR commercialization history"
+        },
+        "principal_investigator_primary_employment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required for Program Type SBIR or Both.",
+          "title": "10. Will the Project Director/Principal Investigator have his/her primary employment with the small business at the time of award?"
+        },
+        "appointment_and_minimum_effort_certified": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required for Program Type STTR or Both.",
+          "title": "11. Please indicate whether the answer to BOTH of the following questions is TRUE: (1) Does the Project Director/Principal Investigator have a formal appointment or commitment either with the small business directly (as an employee or a contractor) OR as an employee of the Research Institution, which in turn has made a commitment to the small business through the STTR application process; AND (2) Will the Project Director/Principal Investigator devote at least 10% effort to the proposed project?"
+        },
+        "small_business_and_institution_work_shares_certified": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required for Program Type STTR or Both.",
+          "title": "12. In the joint research and development proposed in this project, does the small business perform at least 40% of the work and the research institution named in the application perform at least 30% of the work?"
+        },
+        "research_partner_uei": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/organization.uei"
+            }
+          ],
+          "description": "Enter the UEI of the non-profit research partner for STTR. This field is required for Program Type STTR or Both.",
+          "title": "13. Provide UEI of non-profit research partner for STTR"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type",
+              "phase_ii_awards_received"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "SBIR",
+                  "Both"
+                ]
+              },
+              "phase_ii_awards_received": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "commercialization_history"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "SBIR",
+                  "Both"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase_ii_awards_received",
+              "principal_investigator_primary_employment"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "STTR",
+                  "Both"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "appointment_and_minimum_effort_certified",
+              "small_business_and_institution_work_shares_certified",
+              "research_partner_uei"
+            ]
+          }
+        }
+      ]
+    },
+    "FederalSubcontracts": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "2. Does this application include subcontracts with Federal laboratories or any other Federal Government agencies?"
+        },
+        "laboratory_or_agency_names": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250,
+          "description": "If you have answered \"yes\" to the question above, then please indicate the names of the applicable Federal laboratories or agencies, in the space provided.",
+          "title": "If yes, insert the names of the Federal laboratories/agencies"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "answer": {
+                "const": true
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          },
+          "then": {
+            "required": [
+              "laboratory_or_agency_names"
+            ],
+            "properties": {
+              "laboratory_or_agency_names": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DomesticResearch": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "4. Will all research and development on the project be performed in its entirety in the United States?"
+        },
+        "explanation": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.attachment"
+            }
+          ],
+          "description": "If you have answered \"no\" to question 4 above, please prepare an explanation of the research and development that is being performed outside the United States, in a separate file. If you change your answer to question 4 to Yes, saving the form removes this file.",
+          "title": "Explanation for work outside the United States"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "answer": {
+                "const": false
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          },
+          "then": {
+            "required": [
+              "explanation"
+            ]
+          }
+        }
+      ]
+    },
+    "EquivalentFederalWork": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "5. Has the applicant and/or Program Director/Principal Investigator submitted proposals for essentially equivalent work under other Federal program solicitations or received other Federal awards for essentially equivalent work?"
+        },
+        "agencies": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250,
+          "description": "If you have answered \"yes\" to question 5 above, then please indicate the names of the applicable Federal agencies, in the space provided.",
+          "title": "If yes, insert the names of the other Federal agencies"
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "answer": {
+                "const": true
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          },
+          "then": {
+            "required": [
+              "agencies"
+            ],
+            "properties": {
+              "agencies": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "federal_subcontracts": {
+          "$ref": "#/$defs/FederalSubcontracts"
+        },
+        "domestic_research": {
+          "$ref": "#/$defs/DomesticResearch"
+        },
+        "equivalent_federal_work": {
+          "$ref": "#/$defs/EquivalentFederalWork"
+        },
+        "disclosure_permitted": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "6. Disclosure Permission Statement: If this application does not result in an award, is the Government permitted to disclose the title of your proposed project, and the name, address, telephone number and email address of the official signing for the applicant organization to state-level economic development organizations that may be interested in contacting you for further information (e.g., possible collaborations, investment)?"
+        },
+        "taba_funds_requested": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/types.yes-no"
+            }
+          ],
+          "description": "This field is required.",
+          "title": "7. Does the application include a request of SBIR or STTR funds for Technical and Business Assistance (TABA)? If yes, please follow the agency specific instructions to provide the budget request and justification. (Please answer no if you plan to use the agency TABA vendor, which does not require you to include a request for TABA funds in your application.)"
+        }
+      },
+      "required": [
+        "federal_subcontracts",
+        "domestic_research",
+        "equivalent_federal_work",
+        "disclosure_permitted",
+        "taba_funds_requested"
+      ]
+    },
+    "types.attachment": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Attach a file.",
+      "title": "Attachment"
+    },
+    "types.yes-no": {
+      "type": "boolean",
+      "description": "Select Yes or No.",
+      "title": "Yes or No"
+    },
+    "organization.uei": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 12,
+      "description": "Enter the organization's Unique Entity Identifier (UEI) from SAM.gov.",
+      "title": "Organization UEI"
+    }
+  }
+}

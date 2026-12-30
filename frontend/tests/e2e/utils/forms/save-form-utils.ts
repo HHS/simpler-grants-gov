@@ -28,7 +28,20 @@ export async function clickSaveButton(
  * @param expectErrors When true, expect validation errors instead of success
  */
 export async function saveForm(page: Page, expectErrors = false) {
+  // On a repeat save the previous alert stays on screen until the new save
+  // finishes, so wait for this save's response before checking the alert.
+  const saveResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      "next-action" in response.request().headers(),
+    { timeout: SAVE_TIMEOUT },
+  );
   await clickSaveButton(page);
+  await saveResponse;
+  await expect(page.getByTestId(FORM_DEFAULTS.saveButtonTestId)).not.toHaveText(
+    /saving/i,
+    { timeout: SAVE_TIMEOUT },
+  );
 
   // Always check for form saved message, which appears for both validation
   // and successful saves. Use a generous timeout on staging — the save API

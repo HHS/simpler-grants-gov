@@ -24,10 +24,7 @@ import {
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
-import {
-  skipNonChromeOnStaging,
-  skipWebkit,
-} from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
 import {
   createMultipleNumberedUploadFiles,
   fileNameOf,
@@ -37,6 +34,7 @@ import {
 } from "tests/e2e/utils/forms/attachment-test-utils";
 import { verifyVirusScanPassedAndUploaded } from "tests/e2e/utils/forms/file-upload-status-utils";
 import { openForm } from "tests/e2e/utils/forms/form-navigation-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillFormPartial } from "tests/e2e/utils/forms/general-forms-filling";
 import { clickSaveButton } from "tests/e2e/utils/forms/save-form-utils";
 import {
@@ -57,8 +55,10 @@ import {
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
 
-const { APPLY, APPLY_FORMS, CORE_REGRESSION, SMOKE, GRANTEE } = VALID_TAGS;
-const TAGS = [SMOKE, GRANTEE, APPLY, APPLY_FORMS, CORE_REGRESSION];
+test.use(FORM_SPEC_TIMEOUTS);
+
+const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
+const TAGS = [APPLY_FORMS, FULL_REGRESSION];
 
 const OPPORTUNITY_NUMBER = "E2E-SF424-ORG-IND-01";
 const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
@@ -68,7 +68,6 @@ const UPLOAD_SOURCE_FILE = SF424_TEST_UPLOAD_FILE;
 
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
-  skipWebkit(testInfo);
 });
 
 for (const { scenarioName, orgLabel } of SF424_APPLICANT_SCENARIOS) {
@@ -79,7 +78,7 @@ for (const { scenarioName, orgLabel } of SF424_APPLICANT_SCENARIOS) {
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000); // 5-min timeout
+      test.setTimeout(600_000); // 10-min timeout
 
       const isMobile = testInfo.project.name.match(/[Mm]obile/);
       await authenticateE2eUser(page, context, !!isMobile);
@@ -208,7 +207,7 @@ for (const { scenarioName, orgLabel } of SF424_APPLICANT_SCENARIOS) {
       const filledForms: FilledFormEntry[] = [
         {
           formKey: sf424Form.formKey,
-          formName: SF424_FORM_CONFIG.formName,
+          formConfig: SF424_FORM_CONFIG,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: sf424Form.expectedPrepopulatedFields,

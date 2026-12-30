@@ -121,5 +121,6 @@ export const fieldDefinitionsSuppCoverSheetNEH: FormFillFieldDefinitions = {
 export const SUPP_COVER_SHEET_NEH_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Supplementary Cover Sheet for NEH Grant Programs",
+  omb: { ombNumber: "3136-0134", expirationDate: "10/31/2027" },
   fields: fieldDefinitionsSuppCoverSheetNEH,
 } as const;

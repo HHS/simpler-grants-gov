@@ -4,10 +4,11 @@ import { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
 
 export const KEY_CONTACTS_FORM_MATCHER = /KEY\s+CONTACTS/i;
 
-// Fills only the first Key Contact entry (index 0). key_contacts has
-// minItems: 1, maxItems: 4 - filling one instance satisfies the required
-// minimum, matching the PPSL precedent of filling only the primary/first
-// instance of a repeatable group and skipping the rest.
+// Field definitions for the Key Contacts form.
+//
+// key_contacts is a FieldList widget with minItems: 1, maxItems: 4.
+// Definitions are provided for all 4 possible entries (indices 0-3) to support
+// tests that fill multiple entries via the "Add another entry" button.
 //
 // testIds sourced from rendered DOM: key_contacts[{index}]--{field} for flat
 // fields, key_contacts[{index}]--{group}--{field} for nested (name, address).
@@ -153,11 +154,387 @@ export const fieldDefinitionsKeyContacts: FormFillFieldDefinitions = {
     section: "Key Contacts",
     field: "Email",
   },
+  // ********* Key Contact 2 (index 1) *********
+  "key_contacts[1]--project_role": {
+    testId: "key_contacts[1]--project_role",
+    type: "text",
+    maxLength: 45,
+    section: "Key Contacts",
+    field: "Project Role",
+  },
+  "key_contacts[1]--name--prefix": {
+    testId: "key_contacts[1]--name--prefix",
+    type: "text",
+    maxLength: 10,
+    section: "Key Contacts",
+    field: "Prefix",
+  },
+  "key_contacts[1]--name--first_name": {
+    testId: "key_contacts[1]--name--first_name",
+    type: "text",
+    maxLength: 35,
+    section: "Key Contacts",
+    field: "First Name",
+  },
+  "key_contacts[1]--name--middle_name": {
+    testId: "key_contacts[1]--name--middle_name",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Middle Name",
+  },
+  "key_contacts[1]--name--last_name": {
+    testId: "key_contacts[1]--name--last_name",
+    type: "text",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Last Name",
+  },
+  "key_contacts[1]--name--suffix": {
+    testId: "key_contacts[1]--name--suffix",
+    type: "text",
+    maxLength: 10,
+    section: "Key Contacts",
+    field: "Suffix",
+  },
+  "key_contacts[1]--title": {
+    testId: "key_contacts[1]--title",
+    type: "text",
+    maxLength: 45,
+    section: "Key Contacts",
+    field: "Title",
+  },
+  "key_contacts[1]--organizational_affiliation": {
+    testId: "key_contacts[1]--organizational_affiliation",
+    type: "text",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Organizational Affiliation",
+  },
+  "key_contacts[1]--address--street1": {
+    testId: "key_contacts[1]--address--street1",
+    type: "text",
+    maxLength: 55,
+    section: "Key Contacts",
+    field: "Street 1",
+  },
+  "key_contacts[1]--address--street2": {
+    testId: "key_contacts[1]--address--street2",
+    type: "text",
+    maxLength: 55,
+    section: "Key Contacts",
+    field: "Street 2",
+  },
+  "key_contacts[1]--address--city": {
+    testId: "key_contacts[1]--address--city",
+    type: "text",
+    maxLength: 35,
+    section: "Key Contacts",
+    field: "City",
+  },
+  "key_contacts[1]--address--county": {
+    testId: "key_contacts[1]--address--county",
+    type: "text",
+    maxLength: 30,
+    section: "Key Contacts",
+    field: "County/Parish",
+  },
+  "key_contacts[1]--address--state": {
+    selector: 'select[name="key_contacts[1]--address--state"]',
+    type: "dropdown",
+    section: "Key Contacts",
+    field: "State",
+  },
+  "key_contacts[1]--address--country": {
+    selector: 'select[name="key_contacts[1]--address--country"]',
+    type: "dropdown",
+    section: "Key Contacts",
+    field: "Country",
+  },
+  "key_contacts[1]--address--zip_code": {
+    testId: "key_contacts[1]--address--zip_code",
+    type: "text",
+    maxLength: 30,
+    section: "Key Contacts",
+    field: "Zip / Postal Code",
+  },
+  "key_contacts[1]--phone": {
+    testId: "key_contacts[1]--phone",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Telephone Number",
+  },
+  "key_contacts[1]--fax": {
+    testId: "key_contacts[1]--fax",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Fax Number",
+  },
+  "key_contacts[1]--email": {
+    testId: "key_contacts[1]--email",
+    type: "email",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Email",
+  },
+  // ********* Key Contact 3 (index 2) *********
+  "key_contacts[2]--project_role": {
+    testId: "key_contacts[2]--project_role",
+    type: "text",
+    maxLength: 45,
+    section: "Key Contacts",
+    field: "Project Role",
+  },
+  "key_contacts[2]--name--prefix": {
+    testId: "key_contacts[2]--name--prefix",
+    type: "text",
+    maxLength: 10,
+    section: "Key Contacts",
+    field: "Prefix",
+  },
+  "key_contacts[2]--name--first_name": {
+    testId: "key_contacts[2]--name--first_name",
+    type: "text",
+    maxLength: 35,
+    section: "Key Contacts",
+    field: "First Name",
+  },
+  "key_contacts[2]--name--middle_name": {
+    testId: "key_contacts[2]--name--middle_name",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Middle Name",
+  },
+  "key_contacts[2]--name--last_name": {
+    testId: "key_contacts[2]--name--last_name",
+    type: "text",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Last Name",
+  },
+  "key_contacts[2]--name--suffix": {
+    testId: "key_contacts[2]--name--suffix",
+    type: "text",
+    maxLength: 10,
+    section: "Key Contacts",
+    field: "Suffix",
+  },
+  "key_contacts[2]--title": {
+    testId: "key_contacts[2]--title",
+    type: "text",
+    maxLength: 45,
+    section: "Key Contacts",
+    field: "Title",
+  },
+  "key_contacts[2]--organizational_affiliation": {
+    testId: "key_contacts[2]--organizational_affiliation",
+    type: "text",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Organizational Affiliation",
+  },
+  "key_contacts[2]--address--street1": {
+    testId: "key_contacts[2]--address--street1",
+    type: "text",
+    maxLength: 55,
+    section: "Key Contacts",
+    field: "Street 1",
+  },
+  "key_contacts[2]--address--street2": {
+    testId: "key_contacts[2]--address--street2",
+    type: "text",
+    maxLength: 55,
+    section: "Key Contacts",
+    field: "Street 2",
+  },
+  "key_contacts[2]--address--city": {
+    testId: "key_contacts[2]--address--city",
+    type: "text",
+    maxLength: 35,
+    section: "Key Contacts",
+    field: "City",
+  },
+  "key_contacts[2]--address--county": {
+    testId: "key_contacts[2]--address--county",
+    type: "text",
+    maxLength: 30,
+    section: "Key Contacts",
+    field: "County/Parish",
+  },
+  "key_contacts[2]--address--state": {
+    selector: 'select[name="key_contacts[2]--address--state"]',
+    type: "dropdown",
+    section: "Key Contacts",
+    field: "State",
+  },
+  "key_contacts[2]--address--country": {
+    selector: 'select[name="key_contacts[2]--address--country"]',
+    type: "dropdown",
+    section: "Key Contacts",
+    field: "Country",
+  },
+  "key_contacts[2]--address--zip_code": {
+    testId: "key_contacts[2]--address--zip_code",
+    type: "text",
+    maxLength: 30,
+    section: "Key Contacts",
+    field: "Zip / Postal Code",
+  },
+  "key_contacts[2]--phone": {
+    testId: "key_contacts[2]--phone",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Telephone Number",
+  },
+  "key_contacts[2]--fax": {
+    testId: "key_contacts[2]--fax",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Fax Number",
+  },
+  "key_contacts[2]--email": {
+    testId: "key_contacts[2]--email",
+    type: "email",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Email",
+  },
+  // ********* Key Contact 4 (index 3) *********
+  "key_contacts[3]--project_role": {
+    testId: "key_contacts[3]--project_role",
+    type: "text",
+    maxLength: 45,
+    section: "Key Contacts",
+    field: "Project Role",
+  },
+  "key_contacts[3]--name--prefix": {
+    testId: "key_contacts[3]--name--prefix",
+    type: "text",
+    maxLength: 10,
+    section: "Key Contacts",
+    field: "Prefix",
+  },
+  "key_contacts[3]--name--first_name": {
+    testId: "key_contacts[3]--name--first_name",
+    type: "text",
+    maxLength: 35,
+    section: "Key Contacts",
+    field: "First Name",
+  },
+  "key_contacts[3]--name--middle_name": {
+    testId: "key_contacts[3]--name--middle_name",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Middle Name",
+  },
+  "key_contacts[3]--name--last_name": {
+    testId: "key_contacts[3]--name--last_name",
+    type: "text",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Last Name",
+  },
+  "key_contacts[3]--name--suffix": {
+    testId: "key_contacts[3]--name--suffix",
+    type: "text",
+    maxLength: 10,
+    section: "Key Contacts",
+    field: "Suffix",
+  },
+  "key_contacts[3]--title": {
+    testId: "key_contacts[3]--title",
+    type: "text",
+    maxLength: 45,
+    section: "Key Contacts",
+    field: "Title",
+  },
+  "key_contacts[3]--organizational_affiliation": {
+    testId: "key_contacts[3]--organizational_affiliation",
+    type: "text",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Organizational Affiliation",
+  },
+  "key_contacts[3]--address--street1": {
+    testId: "key_contacts[3]--address--street1",
+    type: "text",
+    maxLength: 55,
+    section: "Key Contacts",
+    field: "Street 1",
+  },
+  "key_contacts[3]--address--street2": {
+    testId: "key_contacts[3]--address--street2",
+    type: "text",
+    maxLength: 55,
+    section: "Key Contacts",
+    field: "Street 2",
+  },
+  "key_contacts[3]--address--city": {
+    testId: "key_contacts[3]--address--city",
+    type: "text",
+    maxLength: 35,
+    section: "Key Contacts",
+    field: "City",
+  },
+  "key_contacts[3]--address--county": {
+    testId: "key_contacts[3]--address--county",
+    type: "text",
+    maxLength: 30,
+    section: "Key Contacts",
+    field: "County/Parish",
+  },
+  "key_contacts[3]--address--state": {
+    selector: 'select[name="key_contacts[3]--address--state"]',
+    type: "dropdown",
+    section: "Key Contacts",
+    field: "State",
+  },
+  "key_contacts[3]--address--country": {
+    selector: 'select[name="key_contacts[3]--address--country"]',
+    type: "dropdown",
+    section: "Key Contacts",
+    field: "Country",
+  },
+  "key_contacts[3]--address--zip_code": {
+    testId: "key_contacts[3]--address--zip_code",
+    type: "text",
+    maxLength: 30,
+    section: "Key Contacts",
+    field: "Zip / Postal Code",
+  },
+  "key_contacts[3]--phone": {
+    testId: "key_contacts[3]--phone",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Telephone Number",
+  },
+  "key_contacts[3]--fax": {
+    testId: "key_contacts[3]--fax",
+    type: "text",
+    maxLength: 25,
+    section: "Key Contacts",
+    field: "Fax Number",
+  },
+  "key_contacts[3]--email": {
+    testId: "key_contacts[3]--email",
+    type: "email",
+    maxLength: 60,
+    section: "Key Contacts",
+    field: "Email",
+  },
 };
 
 export const KEY_CONTACTS_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "KEY CONTACTS",
+  omb: { ombNumber: "4040-0010", expirationDate: "08/31/2029" },
   fields: fieldDefinitionsKeyContacts,
 } as const;
 
@@ -167,8 +544,7 @@ export const KEY_CONTACTS_FORM_CONFIG = {
 // error message conventions used by other forms sharing the same refs
 // (person_name -> "First/Last Name is required", address -> "Street 1/City/
 // Country is required", phone_number -> "Telephone Number is required").
-// NOT verified against an actual failed-validation run for this form -
-// confirm before relying on these in CI.
+// failure-path-key-contacts.spec.ts checks them against an empty save.
 export const KEY_CONTACTS_REQUIRED_FIELD_ERRORS: FieldError[] = [
   {
     fieldId: "applicant_organization_name",
@@ -207,3 +583,24 @@ export const KEY_CONTACTS_REQUIRED_FIELD_ERRORS: FieldError[] = [
     message: "Email is required",
   },
 ];
+
+// The generated form titles the phone field "Phone Number".
+export const KEY_CONTACTS_GENERATED_REQUIRED_FIELD_ERRORS: FieldError[] =
+  KEY_CONTACTS_REQUIRED_FIELD_ERRORS.map((error) =>
+    error.fieldId === "key_contacts[0]--phone"
+      ? { ...error, message: "Phone Number is required" }
+      : error,
+  );
+
+/**
+ * The alert names the entry for each error in the key contacts list, e.g.
+ * "First Name in Key Contact, Entry 1 is required", while the inline error
+ * reads "First Name is required".
+ */
+export const toKeyContactsAlertErrors = (errors: FieldError[]): FieldError[] =>
+  errors.map(({ fieldId, message }) => ({
+    fieldId,
+    message: fieldId.startsWith("key_contacts[0]--")
+      ? message.replace(/ is required$/, " in Key Contact, Entry 1 is required")
+      : message,
+  }));

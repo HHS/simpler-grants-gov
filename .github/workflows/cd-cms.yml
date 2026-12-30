@@ -1,0 +1,37 @@
+name: Deploy CMS
+run-name: Deploy ${{ inputs.version }} to CMS ${{ inputs.environment }}
+
+# Manual for now. Each deploy builds and publishes the image to the
+# environment's build repository, runs cms/bin/db-migrate as a one-off task
+# (installing Drupal from config/sync on the first deploy, then `drush deploy`),
+# and updates the service.
+#
+# The first deploy to an environment needs the service to exist, so apply
+# infra/cms/service by hand once (see documentation/infra/cms-vpn.md for the
+# certificates it needs). After that, add a push trigger here so merges to
+# main deploy infra-staging. See https://github.com/HHS/simpler-grants-gov/issues/12867
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy to
+        required: true
+        default: "infra-staging"
+        type: choice
+        options:
+          - infra-staging
+          - prod
+      version:
+        description: "git reference to deploy (e.g., a branch, tag, or commit SHA)"
+        required: true
+        default: "main"
+        type: string
+
+jobs:
+  deploy:
+    name: Deploy
+    uses: ./.github/workflows/deploy.yml
+    with:
+      app_name: cms
+      environment: ${{ inputs.environment }}
+      version: ${{ inputs.version }}

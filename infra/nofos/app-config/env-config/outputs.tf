@@ -25,13 +25,25 @@ output "service_config" {
     cpu                      = var.service_cpu
     memory                   = var.service_memory
     desired_instance_count   = var.service_desired_instance_count
+    scaling_max_capacity     = var.service_scaling_max_capacity
     enable_command_execution = var.enable_command_execution
     extra_environment_variables = merge(
       local.default_extra_environment_variables,
       var.service_override_extra_environment_variables
     )
 
+    enable_pdf_readability_monitoring               = var.enable_pdf_readability_monitoring
+    monitoring_email_alert_recipients               = var.monitoring_email_alert_recipients
+    monitoring_email_alert_recipient_parameter_name = var.monitoring_email_alert_recipient_parameter_name
+    pdf_readability_alarm_actions_enabled           = var.pdf_readability_alarm_actions_enabled
+
     secrets = local.secrets
+
+    pdf_readability_waf = var.pdf_readability_waf
+    bot_protection_waf = var.bot_protection_waf == null ? null : merge(var.bot_protection_waf, {
+      enable_opportunity_surge = false
+      sample_page_requests     = false
+    })
 
     file_upload_jobs = {
       for job_name, job_config in local.file_upload_jobs :
@@ -54,4 +66,8 @@ output "storage_config" {
     # Include project name in bucket name since buckets need to be globally unique across AWS
     bucket_name = local.bucket_name
   }
+}
+
+output "announcement_services_exchange" {
+  value = var.announcement_services_exchange
 }

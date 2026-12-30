@@ -1,7 +1,6 @@
-from grants_shared.api.schemas.extension import Schema, fields, validators
-from grants_shared.api.schemas.response_schema import AbstractResponseSchema
-
 from src.api.form_alpha.form_schema import FormAlphaSchema
+from src.api.schemas.extension import Schema, fields, validators
+from src.api.schemas.response_schema import AbstractResponseSchema
 from src.api.schemas.shared_schema import OpportunityAssistanceListingV1Schema
 from src.constants.lookup_constants import CompetitionOpenToApplicant
 
@@ -118,7 +117,21 @@ class CompetitionAlphaSchema(Schema):
     )
 
     is_open = fields.Boolean(
-        metadata={"description": "Whether the competition is open and accepting applications"}
+        metadata={
+            "description": "Whether the competition is open and accepting applications on Simpler.Grants.gov"
+        }
+    )
+
+    has_open_date = fields.Boolean(
+        metadata={
+            "description": "Whether today in US Eastern time is within the competition's application window, from the opening date through the closing date plus any grace period, regardless of whether the competition is enabled on Simpler.Grants.gov"
+        }
+    )
+
+    is_legacy_package = fields.Boolean(
+        metadata={
+            "description": "Whether the competition is an application package from Grants.gov"
+        }
     )
 
     is_simpler_grants_enabled = fields.Boolean(

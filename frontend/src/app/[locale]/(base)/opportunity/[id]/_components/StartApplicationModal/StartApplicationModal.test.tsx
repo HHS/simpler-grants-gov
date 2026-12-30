@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { fakeUserOrganization } from "src/utils/testing/fixtures";
 
 import { createRef } from "react";
+import { ModalRef } from "@trussworks/react-uswds";
 
 import { StartApplicationModal } from "./StartApplicationModal";
 
@@ -29,15 +30,60 @@ describe("StartApplicationModal", () => {
     jest.resetAllMocks();
   });
 
+  it("sends a view_start_application_modal user event beacon when it becomes visible", async () => {
+    const sendBeaconMock = jest.fn();
+    Object.defineProperty(navigator, "sendBeacon", {
+      value: sendBeaconMock,
+      writable: true,
+    });
+    const modalRef = createRef<ModalRef>();
+
+    render(
+      <StartApplicationModal
+        competitionId="1"
+        opportunityId="opp-1"
+        opportunityTitle="blessed opportunity"
+        modalRef={modalRef}
+        applicantTypes={["individual"]}
+        organizations={[]}
+        isLoggedIn={true}
+        loading={false}
+      />,
+    );
+
+    expect(sendBeaconMock).not.toHaveBeenCalled();
+
+    act(() => {
+      modalRef.current?.toggleModal(undefined, true);
+    });
+
+    await waitFor(() => {
+      expect(sendBeaconMock).toHaveBeenCalledTimes(1);
+    });
+    const [url, blob] = sendBeaconMock.mock.calls[0] as [string, Blob];
+    expect(url).toBe("/api/events");
+    const blobText = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(new Error("failed to read blob"));
+      reader.readAsText(blob);
+    });
+    expect(JSON.parse(blobText)).toEqual({
+      name: "view_start_application_modal",
+      properties: { competitionId: "1", opportunityId: "opp-1" },
+    });
+  });
+
   it("displays validation error if submitted without a name", async () => {
     render(
       <StartApplicationModal
         competitionId="1"
+        opportunityId="opp-1"
         opportunityTitle="blessed opportunity"
         modalRef={createRef()}
         applicantTypes={["individual"]}
         organizations={[]}
-        token={"a token"}
+        isLoggedIn={true}
         loading={false}
       />,
     );
@@ -60,11 +106,12 @@ describe("StartApplicationModal", () => {
     render(
       <StartApplicationModal
         competitionId="1"
+        opportunityId="opp-1"
         opportunityTitle="blessed opportunity"
         modalRef={createRef()}
         applicantTypes={["organization"]}
         organizations={[fakeUserOrganization]}
-        token={"a token"}
+        isLoggedIn={true}
         loading={false}
       />,
     );
@@ -88,11 +135,12 @@ describe("StartApplicationModal", () => {
     render(
       <StartApplicationModal
         competitionId="1"
+        opportunityId="opp-1"
         opportunityTitle="blessed opportunity"
         modalRef={createRef()}
         applicantTypes={["individual"]}
         organizations={[]}
-        token={"a token"}
+        isLoggedIn={true}
         loading={false}
       />,
     );
@@ -106,39 +154,52 @@ describe("StartApplicationModal", () => {
       expect(screen.getByText("error")).toBeInTheDocument();
     });
   });
-  it("displays an login error if API 401", async () => {
-    clientFetchMock.mockRejectedValue(new Error("401 error", { cause: "401" }));
-    render(
-      <StartApplicationModal
-        competitionId="1"
-        opportunityTitle="blessed opportunity"
-        modalRef={createRef()}
-        applicantTypes={["individual"]}
-        organizations={[]}
-        token={"a token"}
-        loading={false}
-      />,
-    );
+  it.each([
+    [401, "loggedOut", "error"],
+    [500, "error", "loggedOut"],
+  ])(
+    "displays the matching message when the start request fails with status %i",
+    async (status, expectedMessage, unexpectedMessage) => {
+      clientFetchMock.mockRejectedValue(
+        new Error(`Error starting application: ${status}`, {
+          cause: { status, body: { message: "request failed" } },
+        }),
+      );
+      render(
+        <StartApplicationModal
+          competitionId="1"
+          opportunityId="opp-1"
+          opportunityTitle="blessed opportunity"
+          modalRef={createRef()}
+          applicantTypes={["individual"]}
+          organizations={[]}
+          isLoggedIn={true}
+          loading={false}
+        />,
+      );
 
-    const saveButton = await screen.findByTestId("application-start-save");
-    const input = await screen.findByTestId("textInput");
-    await userEvent.type(input, "new application");
-    await userEvent.click(saveButton);
+      const saveButton = await screen.findByTestId("application-start-save");
+      const input = await screen.findByTestId("textInput");
+      await userEvent.type(input, "new application");
+      await userEvent.click(saveButton);
 
-    await waitFor(() => {
-      expect(screen.getByText("loggedOut")).toBeInTheDocument();
-    });
-  });
+      await waitFor(() => {
+        expect(screen.getByText(expectedMessage)).toBeInTheDocument();
+      });
+      expect(screen.queryByText(unexpectedMessage)).not.toBeInTheDocument();
+    },
+  );
   it("re-routes on successful save", async () => {
     clientFetchMock.mockResolvedValue({ applicationId: "999" });
     render(
       <StartApplicationModal
         competitionId="1"
+        opportunityId="opp-1"
         opportunityTitle="blessed opportunity"
         modalRef={createRef()}
         applicantTypes={["organization"]}
         organizations={[fakeUserOrganization]}
-        token={"a token"}
+        isLoggedIn={true}
         loading={false}
       />,
     );
@@ -170,11 +231,12 @@ describe("StartApplicationModal", () => {
     render(
       <StartApplicationModal
         competitionId="1"
+        opportunityId="opp-1"
         opportunityTitle="blessed opportunity"
         modalRef={createRef()}
         applicantTypes={["organization"]}
         organizations={[]}
-        token={"a token"}
+        isLoggedIn={true}
         loading={false}
       />,
     );
@@ -213,11 +275,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["individual", "organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -246,11 +309,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["individual", "organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -280,11 +344,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["individual", "organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -296,11 +361,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -312,11 +378,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -328,11 +395,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["individual", "organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -346,11 +414,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -362,11 +431,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -379,11 +449,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
           organizationsError={true}
         />,
@@ -397,11 +468,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
           organizationsError={false}
         />,
@@ -415,11 +487,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[fakeUserOrganization]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
         />,
       );
@@ -432,11 +505,12 @@ describe("StartApplicationModal", () => {
       render(
         <StartApplicationModal
           competitionId="1"
+          opportunityId="opp-1"
           opportunityTitle="blessed opportunity"
           modalRef={createRef()}
           applicantTypes={["organization"]}
           organizations={[]}
-          token={"a token"}
+          isLoggedIn={true}
           loading={false}
           organizationsError={true}
         />,

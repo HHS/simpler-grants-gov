@@ -1,5 +1,10 @@
 import { Organization } from "src/types/applicationResponseTypes";
-import { OrganizationInviteRecord } from "src/types/organizationTypes";
+import {
+  IndividualApplicationRoleGrant,
+  OrganizationApplicationListItem,
+  OrganizationInviteRecord,
+  OrganizationUserRoles,
+} from "src/types/organizationTypes";
 import {
   OrganizationInvitationStatus,
   OrganizationLegacyUser,
@@ -66,6 +71,29 @@ export const getOrganizationRoles = async (
   return json.data;
 };
 
+export const getOrganizationApplications = async (
+  organizationId: string,
+): Promise<OrganizationApplicationListItem[]> => {
+  const resp = await fetchOrganizationWithMethod("POST")({
+    subPath: `${organizationId}/applications/list`,
+  });
+  const json = (await resp.json()) as {
+    data: OrganizationApplicationListItem[];
+  };
+  return json.data;
+};
+
+export const getOrganizationUserRoles = async (
+  organizationId: string,
+  userId: string,
+): Promise<OrganizationUserRoles> => {
+  const resp = await fetchOrganizationWithMethod("GET")({
+    subPath: `${organizationId}/users/${userId}`,
+  });
+  const json = (await resp.json()) as { data: OrganizationUserRoles };
+  return json.data;
+};
+
 export const inviteUserToOrganization = async (requestData: {
   organizationId: string;
   roleId: string[];
@@ -117,10 +145,20 @@ export const updateOrganizationUserRoles = async (
   organizationId: string,
   userId: string,
   roleIds: string[],
+  isExternal?: boolean,
+  individualApplicationRoles?: IndividualApplicationRoleGrant[],
 ): Promise<UserDetail> => {
   const resp = await fetchOrganizationWithMethod("PUT")({
     subPath: `${organizationId}/users/${userId}`,
-    body: { role_ids: roleIds },
+    // is_external is left out when it isn't changing. The API replaces the
+    // per-application roles with an empty list when they're left out.
+    body: {
+      role_ids: roleIds,
+      ...(isExternal !== undefined && { is_external: isExternal }),
+      ...(individualApplicationRoles !== undefined && {
+        individual_application_roles: individualApplicationRoles,
+      }),
+    },
   });
 
   if (!resp.ok) {

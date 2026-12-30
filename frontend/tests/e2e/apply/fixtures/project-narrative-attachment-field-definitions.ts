@@ -9,7 +9,7 @@ export const PROJECT_NARRATIVE_ATTACHMENT_FORM_MATCHER =
 export const fieldDefinitionsProjectNarrativeAttachment: FormFillFieldDefinitions =
   {
     attachments: {
-      testId: "file-input-input",
+      selector: 'input[name="attachments-visible"][type="file"]',
       type: "file",
       field: "Project Narrative Files",
     },
@@ -18,6 +18,7 @@ export const fieldDefinitionsProjectNarrativeAttachment: FormFillFieldDefinition
 export const PROJECT_NARRATIVE_ATTACHMENT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Project Narrative Attachment",
+  omb: { ombNumber: null, expirationDate: null },
   fields: fieldDefinitionsProjectNarrativeAttachment,
 } as const;
 

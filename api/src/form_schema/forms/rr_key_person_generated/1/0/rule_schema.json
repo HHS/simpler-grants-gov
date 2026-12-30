@@ -1,0 +1,114 @@
+{
+  "principal_investigator": {
+    "name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.name"
+        }
+      }
+    },
+    "title": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.title"
+        }
+      }
+    },
+    "department": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.department"
+        }
+      }
+    },
+    "organization_name": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.name"
+        }
+      }
+    },
+    "division": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.organization.division"
+        }
+      }
+    },
+    "address": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.address"
+        }
+      }
+    },
+    "phone": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.phone"
+        }
+      }
+    },
+    "fax": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.fax"
+        }
+      }
+    },
+    "email": {
+      "gg_pre_population": {
+        "rule": "prefill",
+        "expression": {
+          "$get": "common.contacts.project_director.email"
+        }
+      }
+    },
+    "biographical_sketch": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "current_pending_support": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    }
+  },
+  "senior_key_persons": {
+    "gg_type": "array",
+    "biographical_sketch": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "current_pending_support": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    }
+  },
+  "additional_profiles": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "additional_biographical_sketches": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  },
+  "additional_current_pending_support": {
+    "gg_validation": {
+      "rule": "attachment"
+    }
+  }
+}

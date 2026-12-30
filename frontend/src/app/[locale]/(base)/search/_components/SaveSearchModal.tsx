@@ -51,6 +51,7 @@ function SaveSearchInput({
           })}
           id="saved-search-input"
           name="save-search"
+          data-focus
           defaultValue={""}
           onChange={(e) => updateSavedSearchName(e.target?.value)}
           type="text"
@@ -114,6 +115,7 @@ export function SaveSearchModal({ onSave }: { onSave: (id: string) => void }) {
     "Error posting saved search",
   );
   const handleSubmit = useCallback(() => {
+    if (loading) return;
     if (validationError) {
       setValidationError(undefined);
     }
@@ -121,7 +123,7 @@ export function SaveSearchModal({ onSave }: { onSave: (id: string) => void }) {
       setValidationError(t("emptyNameError"));
       return;
     }
-    if (!user?.token) {
+    if (!user?.isLoggedIn) {
       return;
     }
     // send up a filtered set of params, converted to an object
@@ -151,12 +153,13 @@ export function SaveSearchModal({ onSave }: { onSave: (id: string) => void }) {
       });
   }, [
     savedSearchName,
-    user?.token,
+    user?.isLoggedIn,
     searchParams,
     t,
     validationError,
     onSave,
     clientFetch,
+    loading,
   ]);
 
   const onClose = useCallback(() => {
@@ -192,7 +195,8 @@ export function SaveSearchModal({ onSave }: { onSave: (id: string) => void }) {
         modalId={"save-search"}
         titleText={saved ? undefined : t("title")}
         onKeyDown={(e) => {
-          if (e.key === "Enter") handleSubmit();
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+            handleSubmit();
         }}
         onClose={onClose}
       >

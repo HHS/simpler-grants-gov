@@ -2,12 +2,10 @@
 import uuid
 from datetime import date, timedelta
 
-import grants_shared.util.file_util as file_util
 import pytest
-from grants_shared.util import datetime_util
-from grants_shared.util.datetime_util import get_now_us_eastern_date
 from sqlalchemy import select
 
+import src.util.file_util as file_util
 from src.auth.api_jwt_auth import create_jwt_for_user
 from src.auth.internal_jwt_auth import create_jwt_for_internal_token
 from src.constants.lookup_constants import (
@@ -16,8 +14,16 @@ from src.constants.lookup_constants import (
     CompetitionOpenToApplicant,
     Privilege,
 )
+from src.constants.static_role_values import (
+    MODIFY_APPLICATIONS_ID,
+    ORG_COLLABORATOR_ID,
+    SUBMIT_APPLICATIONS_ID,
+    VIEW_APPLICATIONS_ID,
+)
 from src.db.models.competition_models import Application, ApplicationForm, ApplicationStatus
-from src.db.models.user_models import ApplicationUser
+from src.db.models.user_models import ApplicationUser, Role
+from src.util import datetime_util
+from src.util.datetime_util import get_now_us_eastern_date
 from src.validation.validation_constants import ValidationErrorType
 from tests.lib.application_test_utils import create_user_in_app
 from tests.lib.organization_test_utils import create_user_in_org
@@ -147,10 +153,46 @@ def test_application_start_logging_enhancement(
             or hasattr(record, "opportunity_id")
             or hasattr(record, "agency_code")
         ):
+            if hasattr(record, "competition_id"):
+                assert record.competition_id is not None
             found_metadata = True
             break
 
     assert found_metadata, "Application metadata should be added to logs for New Relic dashboards"
+
+
+def test_application_start_audit_log_includes_application_id(
+    client, enable_factory_create, db_session, user, user_auth_token, caplog
+):
+    """The application_created audit log from the start endpoint carries the new application_id
+
+    This is the join key for the Apply funnel dashboards - it previously logged as null
+    because the audit record's foreign keys are not populated until flush.
+    """
+    today = get_now_us_eastern_date()
+    future_date = today + timedelta(days=10)
+    competition = CompetitionFactory.create(opening_date=today, closing_date=future_date)
+
+    caplog.set_level(logging.INFO)
+
+    response = client.post(
+        "/alpha/applications/start",
+        json={"competition_id": str(competition.competition_id)},
+        headers={"X-SGG-Token": user_auth_token},
+    )
+
+    assert response.status_code == 200
+    application_id = response.json["data"]["application_id"]
+
+    created_records = [
+        record
+        for record in caplog.records
+        if record.message == "Added application audit event"
+        and record.application_audit_event == ApplicationAuditEvent.APPLICATION_CREATED
+    ]
+    assert len(created_records) == 1
+    assert str(created_records[0].application_id) == application_id
+    assert created_records[0].user_id == user.user_id
 
 
 def test_application_start_null_opening_date(
@@ -492,6 +534,7 @@ def test_application_form_update_success_update(
     enable_factory_create,
     db_session,
     create_test_form,
+    caplog,
 ):
     """Test successful update of an existing application form response"""
     # Create application
@@ -511,6 +554,8 @@ def test_application_form_update_success_update(
     )
 
     request_data = {"application_response": {"name": "Updated Name"}}
+
+    caplog.set_level(logging.INFO)
 
     response = client.put(
         f"/alpha/applications/{application.application_id}/forms/{form.form_id}",
@@ -537,6 +582,16 @@ def test_application_form_update_success_update(
         application.application_audits[0].target_application_form_id
         == existing_form.application_form_id
     )
+
+    # Verify form_updated log includes warning_count, application_form_status, is_required
+    form_updated_records = [
+        record for record in caplog.records if "Updated application" in record.message
+    ]
+    assert len(form_updated_records) == 1
+    record = form_updated_records[0]
+    assert record.warning_count == 0
+    assert hasattr(record, "application_form_status")
+    assert record.is_required == competition_form.is_required
 
 
 @pytest.mark.parametrize(
@@ -1251,6 +1306,10 @@ def test_application_form_get_success(
     )
     # Verify application_status field is included and has the expected value
     assert response.json["data"]["application_status"] == ApplicationStatus.IN_PROGRESS
+    response_form = response.json["data"]["form"]
+    assert response_form["form_renderer"] == application_form.form.form_renderer
+    assert response_form["omb_number"] == application_form.form.omb_number
+    assert response_form["expiration_date"] == application_form.form.expiration_date.isoformat()
 
 
 def test_application_form_get_application_not_found(
@@ -1916,7 +1975,9 @@ def test_application_submit_success(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     response = client.post(
@@ -1977,7 +2038,9 @@ def test_application_submit_logging_enhancement(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Set log level to capture INFO messages
@@ -2048,7 +2111,9 @@ def test_application_submit_validation_issues(
 
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     response = client.post(
@@ -2125,7 +2190,9 @@ def test_application_submit_rule_validation_issue(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     response = client.post(
@@ -2190,7 +2257,9 @@ def test_application_submit_invalid_required_form(
 
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Setup an application form without any answers yet
@@ -2274,7 +2343,9 @@ def test_application_submit_forbidden_not_in_progress(
     """Test submission fails if application is not in IN_PROGRESS status"""
     # Create an application with a status other than IN_PROGRESS
     user, application, token = create_user_in_app(
-        db_session, privileges=[Privilege.SUBMIT_APPLICATION], status=initial_status
+        db_session,
+        privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION],
+        status=initial_status,
     )
     application_id = str(application.application_id)
 
@@ -2601,7 +2672,9 @@ def test_application_submit_success_when_associated(
     # Create ApplicationUser association
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
     response = client.post(
         f"/alpha/applications/{application.application_id}/submit",
@@ -2614,6 +2687,60 @@ def test_application_submit_success_when_associated(
     # Verify application status was updated
     db_session.refresh(application)
     assert application.application_status == ApplicationStatus.SUBMITTED
+
+
+def test_application_submit_blocked_without_view_on_application(
+    client, enable_factory_create, db_session, user, user_auth_token
+):
+    """A Collaborator with org-wide Submit access but View/Modify access limited to
+    Application A should not be able to submit Application B in the same org (#13921)."""
+    organization = OrganizationFactory.create()
+    competition = CompetitionFactory.create(competition_forms=[])
+    application_a = ApplicationFactory.create(
+        application_status=ApplicationStatus.IN_PROGRESS,
+        competition=competition,
+        organization=organization,
+    )
+    application_b = ApplicationFactory.create(
+        application_status=ApplicationStatus.IN_PROGRESS,
+        competition=competition,
+        organization=organization,
+    )
+
+    org_user = OrganizationUserFactory.create(user=user, organization=organization)
+    OrganizationUserRoleFactory.create(
+        organization_user=org_user, role=db_session.get(Role, ORG_COLLABORATOR_ID)
+    )
+    OrganizationUserRoleFactory.create(
+        organization_user=org_user, role=db_session.get(Role, SUBMIT_APPLICATIONS_ID)
+    )
+
+    # Per-application View/Modify access limited to Application A only
+    app_user_a = ApplicationUserFactory.create(user=user, application=application_a)
+    ApplicationUserRoleFactory.create(
+        application_user=app_user_a, role=db_session.get(Role, VIEW_APPLICATIONS_ID)
+    )
+    ApplicationUserRoleFactory.create(
+        application_user=app_user_a, role=db_session.get(Role, MODIFY_APPLICATIONS_ID)
+    )
+
+    # Submitting Application A succeeds - View is granted there
+    response_a = client.post(
+        f"/alpha/applications/{application_a.application_id}/submit",
+        headers={"X-SGG-Token": user_auth_token},
+    )
+    assert response_a.status_code == 200
+
+    # Submitting Application B is blocked - org-wide Submit alone isn't enough
+    # without View access on B specifically
+    response_b = client.post(
+        f"/alpha/applications/{application_b.application_id}/submit",
+        headers={"X-SGG-Token": user_auth_token},
+    )
+    assert response_b.status_code == 403
+
+    db_session.refresh(application_b)
+    assert application_b.application_status == ApplicationStatus.IN_PROGRESS
 
 
 def test_application_get_includes_application_name_and_users(
@@ -4354,6 +4481,52 @@ def test_add_organization_no_start_application_privilege(
     assert "Forbidden" in response.json["message"]
 
 
+def test_add_organization_logging_enhancement(
+    client, enable_factory_create, db_session, user, user_auth_token, caplog
+):
+    """Test that the add-organization endpoint adds opportunity_id and agency_code to request logs"""
+    competition = CompetitionFactory.create(
+        open_to_applicants={
+            CompetitionOpenToApplicant.INDIVIDUAL,
+            CompetitionOpenToApplicant.ORGANIZATION,
+        },
+        opportunity=OpportunityFactory.create(agency_code="TEST"),
+    )
+    application = ApplicationFactory.create(
+        application_status=ApplicationStatus.IN_PROGRESS,
+        competition=competition,
+        organization_id=None,
+    )
+    ApplicationUserRoleFactory.create(
+        application_user=ApplicationUserFactory.create(user=user, application=application),
+        role=RoleFactory.create(privileges=[Privilege.MODIFY_APPLICATION]),
+    )
+    organization = OrganizationFactory.create()
+    OrganizationUserRoleFactory.create(
+        organization_user=OrganizationUserFactory.create(user=user, organization=organization),
+        role=RoleFactory.create(privileges=[Privilege.START_APPLICATION]),
+    )
+
+    caplog.set_level(logging.INFO)
+
+    response = client.put(
+        f"/alpha/applications/{application.application_id}/organizations/{organization.organization_id}",
+        headers={"X-SGG-Token": user_auth_token},
+    )
+
+    assert response.status_code == 200
+
+    found_metadata = False
+    for record in caplog.records:
+        if hasattr(record, "opportunity_id") or hasattr(record, "agency_code"):
+            found_metadata = True
+            break
+
+    assert (
+        found_metadata
+    ), "opportunity_id and agency_code should be added to request logs once application is loaded"
+
+
 def test_application_get_shows_expired_org_warning(client, enable_factory_create, db_session):
     """Test that GET application shows warning when organization has expired SAM.gov entity"""
     today = get_now_us_eastern_date()
@@ -4414,7 +4587,11 @@ def test_application_submit_fails_with_expired_org(
     )
     user, organization, token = create_user_in_org(
         db_session=db_session,
-        privileges=[Privilege.START_APPLICATION, Privilege.SUBMIT_APPLICATION],
+        privileges=[
+            Privilege.START_APPLICATION,
+            Privilege.SUBMIT_APPLICATION,
+            Privilege.VIEW_APPLICATION,
+        ],
         sam_gov_entity=sam_gov_entity,
     )
 
@@ -4435,7 +4612,9 @@ def test_application_submit_fails_with_expired_org(
     # Associate user with application
     ApplicationUserRoleFactory.create(
         application_user=ApplicationUserFactory.create(user=user, application=application),
-        role=RoleFactory.create(privileges=[Privilege.SUBMIT_APPLICATION]),
+        role=RoleFactory.create(
+            privileges=[Privilege.SUBMIT_APPLICATION, Privilege.VIEW_APPLICATION]
+        ),
     )
 
     # Add a valid form response

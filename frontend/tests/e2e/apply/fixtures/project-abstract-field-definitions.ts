@@ -16,6 +16,7 @@ export const fieldDefinitionsProjectAbstract: FormFillFieldDefinitions = {
 export const PROJECT_ABSTRACT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: PROJECT_ABSTRACT_FORM_MATCHER, // regex exact match — won't match "Project Abstract Summary"
+  omb: { ombNumber: "4040-0010", expirationDate: "08/31/2029" },
   fields: fieldDefinitionsProjectAbstract,
 } as const;
 

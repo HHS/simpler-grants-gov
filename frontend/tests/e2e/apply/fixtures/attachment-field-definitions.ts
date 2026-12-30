@@ -21,5 +21,17 @@ export const fieldDefinitionsAttachment: FormFillFieldDefinitions = {
 export const ATTACHMENT_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "Attachment Form",
+  omb: { ombNumber: null, expirationDate: null },
   fields: fieldDefinitionsAttachment,
+} as const;
+
+export const ATTACHMENT_GENERATED_FORM_CONFIG = {
+  ...ATTACHMENT_FORM_CONFIG,
+  formName: "Attachments",
+  fields: {
+    att1: {
+      ...ATTACHMENT_FORM_CONFIG.fields.att1,
+      field: "1) Please attach Attachment 1",
+    },
+  },
 } as const;

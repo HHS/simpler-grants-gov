@@ -1,9 +1,8 @@
 import logging
 
-import grants_shared.adapters.db as db
 from flask import request
-from grants_shared.logs.flask_logger import add_extra_data_to_current_request_logs
 
+import src.adapters.db as db
 from src.legacy_soap_api.legacy_soap_api_auth import (
     ENABLE_SIMPLER_ROUTE_KEY,
     MTLS_CERT_HEADER_KEY,
@@ -39,6 +38,7 @@ from src.legacy_soap_api.legacy_soap_api_utils import (
     write_debug_data_to_s3,
 )
 from src.legacy_soap_api.soap_payload_handler import get_soap_operation_name
+from src.logs.flask_logger import add_extra_data_to_current_request_logs
 
 logger = logging.getLogger(__name__)
 
@@ -221,6 +221,7 @@ def process_simpler_request(
             in [
                 SimplerRequests.GET_SUBMISSION_LIST_EXPANDED_REQUEST,
                 SimplerRequests.GET_SUBMISSION_LIST_REQUEST,
+                SimplerRequests.GET_APPLICATION_LIST_EXPANDED_REQUEST,
             ]
             and api_name == SimplerSoapAPI.GRANTORS
         ):
@@ -246,6 +247,20 @@ def process_simpler_request(
         write_debug_data_to_s3(soap_request, error_response)
         return error_response.to_flask_response()
     if auth and auth.certificate.legacy_certificate:
+        # If legacy rejected the request (and we're not on the alternate path),
+        # surface that rejection immediately without consuming the Simpler streaming
+        # response body. Calling get_simpler_soap_response first would exhaust the
+        # iter_content() iterator, leaving an empty body paired with a non-zero
+        # Content-Length and causing the client to hang.
+        if soap_legacy_response.status_code != 200 and not is_alternate_response:
+            logger.info(
+                msg="simpler_soap_api: override simpler response with legacy response",
+                extra={
+                    "legacy_status_code": soap_legacy_response.status_code,
+                },
+            )
+            write_debug_data_to_s3(soap_request, soap_legacy_response)
+            return soap_legacy_response.to_flask_response()
         try:
             logger.info(
                 msg="simpler_soap_api: getting simpler response",
@@ -253,26 +268,8 @@ def process_simpler_request(
             simpler_soap_response = get_simpler_soap_response(
                 soap_request, soap_legacy_response, db_session
             )
-            # In the event where there's a successful simpler response
-            # but the legacy response failed (and not just skipped
-            # with the alternate response) then surface the legacy response
-            if (
-                simpler_soap_response.status_code == 200
-                and soap_legacy_response.status_code != 200
-                and not is_alternate_response
-            ):
-                logger.info(
-                    msg="simpler_soap_api: override simpler response with legacy response",
-                    extra={
-                        "simpler_status_code": simpler_soap_response.status_code,
-                        "legacy_status_code": soap_legacy_response.status_code,
-                    },
-                )
-                write_debug_data_to_s3(soap_request, soap_legacy_response)
-                return soap_legacy_response.to_flask_response()
-            else:
-                write_debug_data_to_s3(soap_request, simpler_soap_response)
-                return simpler_soap_response.to_flask_response()
+            write_debug_data_to_s3(soap_request, simpler_soap_response)
+            return simpler_soap_response.to_flask_response()
         except SOAPClientUserDoesNotHavePermission:
             msg = "soap_client_certificate: User did not have permission to access this application"
             logger.info(

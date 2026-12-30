@@ -6,16 +6,16 @@ The `user_api_key` table stores API keys that allow users to authenticate with t
 
 ## Table Structure
 
-| Column     | Type      | Constraints              | Description |
-| ---------- | --------- | ------------------------ | ----------- |
-| api_key_id | UUID      | PRIMARY KEY              | Unique identifier for the API key record |
-| key_name   | TEXT      | NOT NULL                 | Human-readable name for the API key (e.g., "Production Key", "Development Key") |
-| key_id     | TEXT      | NOT NULL                 | AWS API Gateway key identifier |
-| user_id    | UUID      | NOT NULL, FK → user.user_id | Reference to the user who owns this API key |
-| last_used  | TIMESTAMP | NULLABLE                 | Timestamp of when this API key was last used for authentication |
-| is_active  | BOOLEAN   | NOT NULL, DEFAULT TRUE   | Whether this API key is currently active and can be used |
-| created_at | TIMESTAMP | NOT NULL, DEFAULT NOW()  | When this record was created |
-| updated_at | TIMESTAMP | NOT NULL, DEFAULT NOW()  | When this record was last updated |
+| Column      | Type      | Constraints                 | Description                                                                                                                |
+| ----------- | --------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| api_key_id  | UUID      | PRIMARY KEY                 | Unique identifier for the API key record                                                                                   |
+| key_name    | TEXT      | NOT NULL                    | Human-readable name for the API key (e.g., "Production Key", "Development Key")                                            |
+| key_id_hash | TEXT      | NOT NULL, UNIQUE            | HMAC-SHA256 hash of the raw API key, keyed with the API key pepper. The raw key itself is never stored                     |
+| user_id     | UUID      | NOT NULL, FK → user.user_id | Reference to the user who owns this API key                                                                                |
+| last_used   | TIMESTAMP | NULLABLE                    | Timestamp of when this API key was last used for authentication                                                            |
+| is_active   | BOOLEAN   | NOT NULL, DEFAULT TRUE      | Whether this API key is currently active and can be used                                                                   |
+| created_at  | TIMESTAMP | NOT NULL, DEFAULT NOW()     | When this record was created                                                                                               |
+| updated_at  | TIMESTAMP | NOT NULL, DEFAULT NOW()     | When this record was last updated                                                                                          |
 
 ## Relationships
 
@@ -27,6 +27,7 @@ The `user_api_key` table stores API keys that allow users to authenticate with t
 ## Indexes
 
 - `user_api_key_user_id_idx`: Index on `user_id` for efficient lookups of all API keys for a given user
+- `user_api_key_key_id_hash_idx`: Unique index on `key_id_hash`, used to look up a key by the hash of the raw key
 
 ## Database Model
 
@@ -40,7 +41,11 @@ class UserApiKey(ApiSchemaTable, TimestampMixin):
 
     api_key_id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     key_name: Mapped[str]
-    key_id: Mapped[str] = mapped_column(comment="AWS API Gateway key identifier")
+    key_id_hash: Mapped[str] = mapped_column(
+        unique=True,
+        index=True,
+        comment="HMAC-SHA256 hash of key_id, keyed with the API key pepper",
+    )
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("api.user.user_id"), index=True)
     last_used: Mapped[datetime | None]
     is_active: Mapped[bool] = mapped_column(default=True)
@@ -52,22 +57,23 @@ class UserApiKey(ApiSchemaTable, TimestampMixin):
 
 The table is created via Alembic migration: `2025_08_06_add_user_api_key_table.py`
 
+`key_id_hash` was added as a nullable column in `2026_09_30_add_key_id_hash_to_user_api_key.py`. `2026_10_05_backfill_key_id_hash_and_finalize_.py` hashes every pre-existing row, then adds the unique index and makes the column NOT NULL.
+
+The plaintext `key_id` column was dropped in `2026_11_06_drop_key_id_from_user_api_key.py`. The raw key is returned to the user once when the key is created and imported into AWS API Gateway; only its hash is kept.
+
 ## Usage Examples
 
 ### Creating an API Key
+
 ```python
-# Create an API key for a user
-api_key = UserApiKey(
-    key_name="Production API Key",
-    key_id="aws-api-gateway-key-abc123",
-    user_id=user.user_id,
-    is_active=True
-)
-db_session.add(api_key)
+# Create an API key for a user. Returns the record and the raw key; the raw key
+# is only available here, so it has to be shown to the user now.
+api_key, raw_key = create_api_key(db_session, user.user_id, {"key_name": "Production API Key"})
 db_session.commit()
 ```
 
 ### Finding User's API Keys
+
 ```python
 # Get all active API keys for a user
 active_keys = db_session.query(UserApiKey).filter(
@@ -77,6 +83,7 @@ active_keys = db_session.query(UserApiKey).filter(
 ```
 
 ### Updating Last Used Timestamp
+
 ```python
 # Update when an API key was last used
 api_key.last_used = datetime.utcnow()
@@ -84,6 +91,7 @@ db_session.commit()
 ```
 
 ### Deactivating an API Key
+
 ```python
 # Deactivate an API key instead of deleting it
 api_key.is_active = False

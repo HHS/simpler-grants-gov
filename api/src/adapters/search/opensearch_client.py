@@ -4,11 +4,11 @@ from typing import Any
 
 import boto3
 import opensearchpy
-from grants_shared.logs.flask_logger import add_extra_data_to_current_request_logs
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_fixed
 
 from src.adapters.search.opensearch_config import OpensearchConfig, get_opensearch_config
 from src.adapters.search.opensearch_response import SearchResponse
+from src.logs.flask_logger import add_extra_data_to_current_request_logs
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,14 @@ DEFAULT_INDEX_ANALYSIS = {
             "filter": ["lowercase", "custom_stemmer"],
             "tokenizer": "standard",
         }
+    },
+    "normalizer": {
+        # Configure a normalizer for fields that need a specific mapping for sorting; without case-
+        # and ASCII-folding, a field will sort [A1, Z1, a2, z2, Á3, á4] where we want all variations
+        # on a letter to sort equivalently: [A1, a2, Á3, á4, Z1, z2]
+        "sortable": {
+            "filter": ["lowercase", "asciifolding"],
+        },
     },
     # Change the default stemming to use snowball which handles plural
     # queries better than the default

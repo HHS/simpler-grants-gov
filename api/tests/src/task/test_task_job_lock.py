@@ -3,10 +3,10 @@ import uuid
 from datetime import timedelta
 from unittest import mock
 
-import grants_shared.util.datetime_util as datetime_util
 import pytest
 from sqlalchemy import delete, select
 
+import src.util.datetime_util as datetime_util
 from src.constants.lookup_constants import JobType
 from src.db.models.task_models import JobLock
 from src.task.task_job_lock import (
@@ -146,9 +146,7 @@ def test_verify_job_lock_raises_when_locked_by_does_not_match(
     caplog, db_session, enable_factory_create
 ):
     caplog.set_level(logging.INFO)
-    job_lock = JobLockFactory.create(
-        job_type=JobType.SETUP_LOWER_ENV_AGENCIES, locked_by=uuid.uuid4()
-    )
+    job_lock = JobLockFactory.create(job_type=JobType.SAM_EXTRACTS, locked_by=uuid.uuid4())
 
     task_job_lock = TaskJobLock(db_session, job_type=JobType.CREATE_ANALYTICS_DB_CSVS)
 

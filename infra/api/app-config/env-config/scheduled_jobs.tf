@@ -45,16 +45,6 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    training = [
-      "flask",
-      "data-migration",
-      "load-transform",
-      "--load",
-      "--transform",
-      "--set-current",
-      "--store-version"
-    ],
-    # Mirrors training.
     "infra-training" = [
       "flask",
       "data-migration",
@@ -64,7 +54,7 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    grantee1 = [
+    "infra-sgg2" = [
       "flask",
       "data-migration",
       "load-transform",
@@ -73,8 +63,8 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    # Mirrors grantee1.
-    "infra-grantee1" = [
+    # Mirrors infra-sgg2.
+    "infra-sgg3" = [
       "flask",
       "data-migration",
       "load-transform",
@@ -83,25 +73,7 @@ locals {
       "--set-current",
       "--store-version"
     ],
-    grantee2 = [
-      "flask",
-      "data-migration",
-      "load-transform",
-      "--load",
-      "--transform",
-      "--set-current",
-      "--store-version"
-    ],
-    # Mirrors grantee2.
-    "infra-grantee2" = [
-      "flask",
-      "data-migration",
-      "load-transform",
-      "--load",
-      "--transform",
-      "--set-current",
-      "--store-version"
-    ],
+    # Mirrors infra-sgg3.
     grantor1 = [
       "flask",
       "data-migration",
@@ -112,7 +84,7 @@ locals {
       "--store-version"
     ],
     # Mirrors grantor1.
-    "infra-grantor1" = [
+    "infra-sgg1" = [
       "flask",
       "data-migration",
       "load-transform",
@@ -134,20 +106,6 @@ locals {
 
   # Below is the config for overriding the defaults for the step functions.
   scheduled_jobs_config = {
-    training = {
-      cpu = 1024
-      mem = 4096
-      # To configure environment variables uncomment the below section
-      /*
-      environment_vars = [
-        {
-          "Name" : "test",
-          "Value" : "test-value"
-        }
-      ]
-      */
-    }
-
     "infra-training" = {
       cpu = 1024
       mem = 4096
@@ -163,44 +121,23 @@ locals {
     "infra-dev"      = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
     staging          = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
     "infra-staging"  = ["flask", "task", "sam-extracts", "--no-fetch-extracts", "--setup-lower-env"]
-    training         = ["flask", "task", "sam-extracts"]
     "infra-training" = ["flask", "task", "sam-extracts"]
-    grantee1         = ["flask", "task", "sam-extracts"]
-    "infra-grantee1" = ["flask", "task", "sam-extracts"]
-    grantee2         = ["flask", "task", "sam-extracts"]
-    "infra-grantee2" = ["flask", "task", "sam-extracts"]
+    "infra-sgg2"     = ["flask", "task", "sam-extracts"]
+    "infra-sgg3"     = ["flask", "task", "sam-extracts"]
     grantor1         = ["flask", "task", "sam-extracts"]
-    "infra-grantor1" = ["flask", "task", "sam-extracts"]
+    "infra-sgg1"     = ["flask", "task", "sam-extracts"]
     prod             = ["flask", "task", "sam-extracts"]
-  }
-  setup-lower-env-agencies-state = {
-    dev              = "ENABLED"
-    "infra-dev"      = "ENABLED"
-    staging          = "ENABLED"
-    "infra-staging"  = "ENABLED"
-    training         = "DISABLED"
-    "infra-training" = "DISABLED"
-    grantee1         = "DISABLED"
-    "infra-grantee1" = "DISABLED"
-    grantee2         = "DISABLED"
-    "infra-grantee2" = "DISABLED"
-    grantor1         = "DISABLED"
-    "infra-grantor1" = "DISABLED"
-    prod             = "DISABLED"
   }
   build-automatic-opportunities-state = {
     dev              = "ENABLED"
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "DISABLED"
-    "infra-grantee1" = "DISABLED"
-    grantee2         = "DISABLED"
-    "infra-grantee2" = "DISABLED"
+    "infra-sgg2"     = "DISABLED"
+    "infra-sgg3"     = "DISABLED"
     grantor1         = "DISABLED"
-    "infra-grantor1" = "DISABLED"
+    "infra-sgg1"     = "DISABLED"
     prod             = "DISABLED"
   }
   load-transform-state = {
@@ -208,14 +145,11 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "ENABLED"
-    "infra-grantee1" = "ENABLED"
-    grantee2         = "ENABLED"
-    "infra-grantee2" = "ENABLED"
+    "infra-sgg2"     = "ENABLED"
+    "infra-sgg3"     = "ENABLED"
     grantor1         = "ENABLED"
-    "infra-grantor1" = "ENABLED"
+    "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
   }
   sam-extracts-state = {
@@ -223,14 +157,11 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "ENABLED"
-    "infra-grantee1" = "ENABLED"
-    grantee2         = "ENABLED"
-    "infra-grantee2" = "ENABLED"
+    "infra-sgg2"     = "ENABLED"
+    "infra-sgg3"     = "ENABLED"
     grantor1         = "ENABLED"
-    "infra-grantor1" = "ENABLED"
+    "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
   }
   create-analytics-db-csvs-state = {
@@ -238,14 +169,11 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "ENABLED"
-    "infra-grantee1" = "ENABLED"
-    grantee2         = "ENABLED"
-    "infra-grantee2" = "ENABLED"
+    "infra-sgg2"     = "ENABLED"
+    "infra-sgg3"     = "ENABLED"
     grantor1         = "ENABLED"
-    "infra-grantor1" = "ENABLED"
+    "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
   }
   email-notification-opportunity-state = {
@@ -253,33 +181,59 @@ locals {
     "infra-dev"      = "ENABLED"
     staging          = "ENABLED"
     "infra-staging"  = "ENABLED"
-    training         = "ENABLED"
     "infra-training" = "ENABLED"
-    grantee1         = "DISABLED"
-    "infra-grantee1" = "DISABLED"
-    grantee2         = "DISABLED"
-    "infra-grantee2" = "DISABLED"
+    "infra-sgg2"     = "DISABLED"
+    "infra-sgg3"     = "DISABLED"
     grantor1         = "DISABLED"
-    "infra-grantor1" = "DISABLED"
+    "infra-sgg1"     = "DISABLED"
+    prod             = "ENABLED"
+  }
+  new-opportunity-notification-state = {
+    dev              = "ENABLED"
+    "infra-dev"      = "ENABLED"
+    staging          = "ENABLED"
+    "infra-staging"  = "ENABLED"
+    "infra-training" = "ENABLED"
+    "infra-sgg2"     = "DISABLED"
+    "infra-sgg3"     = "DISABLED"
+    grantee2         = "DISABLED"
+    grantor1         = "DISABLED"
+    "infra-sgg1"     = "ENABLED"
+    prod             = "ENABLED"
+  }
+  daily-application-submission-counts-state = {
+    dev              = "DISABLED"
+    "infra-dev"      = "DISABLED"
+    staging          = "ENABLED"
+    "infra-staging"  = "ENABLED"
+    "infra-training" = "ENABLED"
+    "infra-sgg2"     = "ENABLED"
+    "infra-sgg3"     = "ENABLED"
+    grantee2         = "DISABLED"
+    grantor1         = "DISABLED"
+    "infra-sgg1"     = "ENABLED"
     prod             = "ENABLED"
   }
   scheduled_jobs = {
     load-transform = {
       task_command = local.load-transform-args[var.environment]
-      # Every hour at the top of the hour
-      schedule_expression = "cron(0 * * * ? *)"
+      # Every 15 minutes starting at 1:00 AM through 11:45 PM
+      schedule_expression = "cron(0/15 1-23 * * ? *)"
       state               = local.load-transform-state[var.environment]
       cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+      # load-transform now syncs to OpenSearch (incremental) after SetCurrentOpportunitiesTask,
+      # which requires write access beyond the default app_service role's read-only query policy.
+      role_override = "opensearch-write"
     }
     load-user-tables = {
       # The user tables only need daily freshness, so they load here instead of in the
       # hourly load-transform cycle.
       #
-      # Load only. Transform, set-current, and store-version are all opportunity steps that
-      # have no bearing on the user tables, and store-version in particular must stay off:
-      # it writes opportunity_version off the opportunity_change_audit queue, and this job
+      # Load only. Transform, set-current, store-version, and sync-to-index are all opportunity
+      # steps that have no bearing on the user tables, and store-version in particular must stay
+      # off: it writes opportunity_version off the opportunity_change_audit queue, and this job
       # can overlap the hourly cycle (which runs every hour, with the job lock disabled here),
       # so it would risk versioning opportunities midway through the hourly transform.
       task_command = [
@@ -290,6 +244,7 @@ locals {
         "--no-transform",
         "--no-set-current",
         "--no-store-version",
+        "--no-sync-to-index",
         "-t",
         "vuser_account",
         "-t",
@@ -316,9 +271,10 @@ locals {
       )
     }
     load-search-opportunity-data = {
-      task_command = ["flask", "load-search-data", "load-opportunity-data"]
-      # Every hour at the half hour
-      schedule_expression = "cron(30 * * * ? *)"
+      task_command = ["flask", "load-search-data", "load-opportunity-data", "--full-refresh"]
+      # Once a day at 00:30, after the agency data hourly job at 00:00.
+      # Incremental sync now runs every load-transform cycle
+      schedule_expression = "cron(30 0 * * ? *)"
       state               = "ENABLED"
       cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
@@ -371,15 +327,6 @@ locals {
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
     }
-    create-application-submission = {
-      task_command = ["flask", "task", "create-application-submission"]
-      # Every hour at minute 15 (offset to avoid collision with other hourly jobs)
-      schedule_expression = "cron(15 * * * ? *)"
-      state               = "ENABLED"
-      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
-      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
-      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
-    }
     build-automatic-opportunities = {
       task_command = ["flask", "task", "build-automatic-opportunities"]
       # Every day at 7:15am Eastern Time during DST. 8:15am during non-DST.
@@ -391,22 +338,39 @@ locals {
       mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
     }
-    setup-lower-env-agencies = {
-      task_command = ["flask", "task", "setup-lower-env-agencies"]
-      # Every day at 7:45am Eastern Time during DST. 8:45am during non-DST.
-      # Runs just before the agency search load job that runs at the top of the hour.
-      schedule_expression = "cron(45 12 * * ? *)"
-      # Only enable in dev/staging, do not run in training/prod
-      state            = local.setup-lower-env-agencies-state[var.environment]
-      cpu              = try(local.scheduled_jobs_config[var.environment].cpu, null)
-      mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
-      environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
-    }
     check-xsd-drift = {
       task_command = ["flask", "task", "check-xsd-drift"]
       # Every day at 1am Eastern Time during DST. 2am during non-DST.
       schedule_expression = "cron(0 6 * * ? *)"
       state               = "ENABLED"
+      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    new-opportunity-notification = {
+      task_command = ["flask", "task", "new-opportunity-notification"]
+      # Every day at 4am Eastern Time during DST. 5am during non-DST.
+      schedule_expression = "cron(0 9 * * ? *)"
+      # Enabled in dev/staging/training/prod and infra-sgg1
+      state            = local.new-opportunity-notification-state[var.environment]
+      cpu              = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem              = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    count-submitted-applications-state = {
+      task_command = ["flask", "task", "count-submitted-applications-state"]
+      # Every 10 min.
+      schedule_expression = "cron(0/10 * * * ? *)"
+      state               = local.new-opportunity-notification-state[var.environment]
+      cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
+      mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
+      environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)
+    }
+    daily-application-submission-counts = {
+      task_command = ["flask", "task", "daily-application-submission-counts"]
+      # Every day at 2am Eastern Time during DST. 1am during non-DST.
+      schedule_expression = "cron(0 6 * * ? *)"
+      state               = local.daily-application-submission-counts-state[var.environment]
       cpu                 = try(local.scheduled_jobs_config[var.environment].cpu, null)
       mem                 = try(local.scheduled_jobs_config[var.environment].mem, null)
       environment_vars    = try(local.scheduled_jobs_config[var.environment].environment_vars, null)

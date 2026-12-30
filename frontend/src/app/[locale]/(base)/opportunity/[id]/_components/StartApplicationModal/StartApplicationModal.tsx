@@ -1,4 +1,5 @@
 import { useClientFetch } from "src/hooks/useClientFetch";
+import { postUserEvent } from "src/services/event/postUserEvent";
 import { ApplicantTypes } from "src/types/competitionsResponseTypes";
 import { UserOrganization } from "src/types/userTypes";
 
@@ -7,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { RefObject, useCallback, useState } from "react";
 import {
   Alert,
+  AlertText,
   Button,
   ErrorMessage,
   FormGroup,
@@ -26,20 +28,22 @@ import {
 } from "./StartApplicationInputs";
 
 export const StartApplicationModal = ({
+  opportunityId,
   opportunityTitle,
   modalRef,
   applicantTypes,
   organizations,
-  token,
+  isLoggedIn,
   loading,
   organizationsError,
   competitionId,
 }: {
+  opportunityId: string;
   opportunityTitle: string;
   modalRef: RefObject<ModalRef | null>;
   applicantTypes: ApplicantTypes[];
   organizations: UserOrganization[];
-  token: string | null;
+  isLoggedIn: boolean;
   loading: boolean;
   organizationsError?: boolean;
   competitionId: string;
@@ -58,25 +62,32 @@ export const StartApplicationModal = ({
   const [updating, setUpdating] = useState<boolean>(false);
 
   const validateSubmission = useCallback((): boolean => {
-    let isValidToken = Boolean(token);
+    let isValidSubmission = isLoggedIn;
 
     setNameValidationError("");
     setOrgValidationError("");
 
     if (!savedApplicationName) {
       setNameValidationError(t("fields.name.validationError"));
-      isValidToken = false;
+      isValidSubmission = false;
     }
 
     if (applicantTypes.includes("organization") && !selectedOrganization) {
       setOrgValidationError(t("fields.organizationSelect.validationError"));
-      isValidToken = false;
+      isValidSubmission = false;
     }
 
-    return isValidToken;
-  }, [applicantTypes, savedApplicationName, selectedOrganization, t, token]);
+    return isValidSubmission;
+  }, [
+    applicantTypes,
+    isLoggedIn,
+    savedApplicationName,
+    selectedOrganization,
+    t,
+  ]);
 
   const handleSubmit = useCallback(() => {
+    if (updating) return;
     const isValidSubmission = validateSubmission();
     if (!isValidSubmission) {
       return;
@@ -94,7 +105,7 @@ export const StartApplicationModal = ({
       organizationToSend = selectedOrganization; // Organization applications
     }
 
-    clientFetch("/api/applications/start", {
+    void clientFetch("/api/applications/start", {
       method: "POST",
       body: JSON.stringify({
         applicationName: savedApplicationName,
@@ -104,11 +115,16 @@ export const StartApplicationModal = ({
     })
       .then((data) => {
         const { applicationId } = data;
-        router.push(`/workspace/applications/${applicationId}`);
+        return router.push(`/workspace/applications/${applicationId}`);
       })
-      .catch((error) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        if (error.cause === "401") {
+      .catch((error: unknown) => {
+        const cause = error instanceof Error ? error.cause : undefined;
+        if (
+          typeof cause === "object" &&
+          cause !== null &&
+          "status" in cause &&
+          cause.status === 401
+        ) {
           setError(t("loggedOut"));
         } else {
           setError(t("error"));
@@ -126,6 +142,7 @@ export const StartApplicationModal = ({
     selectedOrganization,
     validateSubmission,
     clientFetch,
+    updating,
   ]);
 
   const onClose = useCallback(() => {
@@ -136,6 +153,13 @@ export const StartApplicationModal = ({
     setSavedApplicationName("");
     setSelectedOrganization("");
   }, []);
+
+  const onOpen = useCallback(() => {
+    postUserEvent({
+      name: "view_start_application_modal",
+      properties: { competitionId, opportunityId },
+    });
+  }, [competitionId, opportunityId]);
 
   const onNameChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSavedApplicationName(e.target.value);
@@ -154,26 +178,34 @@ export const StartApplicationModal = ({
       className="text-wrap maxw-tablet-lg font-sans-xs"
       modalId={"start-application"}
       onKeyDown={(e) => {
-        if (e.key === "Enter") handleSubmit();
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement)
+          handleSubmit();
       }}
       onClose={onClose}
+      onOpen={onOpen}
     >
       {organizationsError ? (
         <Alert
           type="error"
-          headingLevel="h4"
           noIcon={true}
           slim={true}
           className="margin-bottom-2"
         >
-          {t.rich("organizationLoadError", {
-            telephone: (chunk) => <a href="tel:18005184726">{chunk}</a>,
-            email: (chunk) => <a href="mailto:simpler@grants.gov">{chunk}</a>,
-            br: () => <br />,
-          })}
+          <AlertText>
+            {t.rich("organizationLoadError", {
+              telephone: (chunk) => <a href="tel:18005184726">{chunk}</a>,
+              email: (chunk) => <a href="mailto:simpler@grants.gov">{chunk}</a>,
+              br: () => <br />,
+            })}
+          </AlertText>
         </Alert>
       ) : null}
-      <h1 className="usa-modal__heading" id="start-application-heading">
+      <h1
+        className="usa-modal__heading"
+        id="start-application-heading"
+        tabIndex={-1}
+        data-focus
+      >
         {t("title")}
       </h1>
       <StartApplicationDescription

@@ -19,7 +19,7 @@ RUN npm ci --no-audit \
 FROM base AS dev
 WORKDIR /frontend
 
-COPY tsconfig.json .
+COPY tsconfig.json tsconfig.build.json ./
 COPY *.config.js .
 COPY *.d.ts .
 COPY src ./src
@@ -39,7 +39,7 @@ CMD ["npm", "run", "dev"]
 FROM base AS builder
 WORKDIR /frontend
 
-COPY tsconfig.json .
+COPY tsconfig.json tsconfig.build.json ./
 COPY *.config.js .
 COPY *.d.ts .
 COPY src ./src
@@ -61,15 +61,33 @@ WORKDIR /frontend
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
   dpkg=1.21.23 \
-  libc-bin=2.36-9+deb12u14 \
-  libc6=2.36-9+deb12u14 \
+  libc-bin=2.36-9+deb12u15 \
+  libc6=2.36-9+deb12u15 \
   libgcrypt20=1.10.1-3+deb12u1 \
   libgnutls30=3.7.9-2+deb12u7 \
+  libpam-modules=1.5.2-6+deb12u3 \
+  libpam-modules-bin=1.5.2-6+deb12u3 \
+  libpam-runtime=1.5.2-6+deb12u3 \
+  libpam0g=1.5.2-6+deb12u3 \
+  libpcre2-8-0=10.42-1+deb12u2 \
+  perl-base=5.36.0-7+deb12u4 \
   libsystemd0=252.39-1~deb12u2 \
   libudev1=252.39-1~deb12u2 \
   libcap2=1:2.66-4+deb12u3+b1 \
   sed=4.9-1+deb12u1 \
   wget=1.21.3-1+deb12u1 \
+  libzstd1=1.5.4+dfsg2-5+deb12u1 \
+  zlib1g=1:1.2.13.dfsg-1+deb12u1 \
+  bsdutils=1:2.38.1-5+deb12u4 \
+  libblkid1=2.38.1-5+deb12u4 \
+  libmount1=2.38.1-5+deb12u4 \
+  libsmartcols1=2.38.1-5+deb12u4 \
+  libuuid1=2.38.1-5+deb12u4 \
+  mount=2.38.1-5+deb12u4 \
+  util-linux=2.38.1-5+deb12u4 \
+  util-linux-extra=2.38.1-5+deb12u4 \
+  login=1:4.13.1+dfsg1-0+deb12u1 \
+  passwd=1:4.13.1+dfsg1-0+deb12u1 \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 

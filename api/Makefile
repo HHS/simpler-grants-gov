@@ -262,16 +262,24 @@ init-mailpit: start-mailpit
 start-mailpit:
 	docker compose up --detach mailpit
 
+preview-new-opportunity-email: start-mailpit ## Send the new opportunity email to Mailpit, read it at http://localhost:8025
+	$(PY_RUN_CMD) python3 -m tool.preview_emails.preview_new_opportunity_email
+
 ##################################################
 # Testing
 ##################################################
 
-test: ## Run all tests
-	$(PY_RUN_CMD) pytest $(args)
+test: ## Run all tests except the audit logging ones, which need their own process
+	$(PY_RUN_CMD) pytest -m "not audit" $(args)
+
+test-audit: ## Run the audit logging tests, which install a process-wide audit hook
+	$(PY_RUN_CMD) pytest -m "audit" $(args)
 
 
 test-coverage: ## Run tests and generate coverage report
-	$(PY_RUN_CMD) coverage run --branch --source=src -m pytest $(args)
+	$(PY_RUN_CMD) coverage run --branch --source=src -m pytest -m "not audit" $(args)
+	$(PY_RUN_CMD) coverage run --data-file=.coverage.audit --branch --source=src -m pytest -m "audit" $(args)
+	$(PY_RUN_CMD) coverage combine --data-file=.coverage --append
 	$(PY_RUN_CMD) coverage report
 
 test-coverage-report: ## Open HTML test coverage report
@@ -350,18 +358,31 @@ populate-search-opportunities: ## Load opportunities from the DB into the search
 populate-search-agencies: ## Load agencies from the DB into the search index, run "make db-seed-local" first to populate your database
 	$(FLASK_CMD) load-search-data load-agency-data $(args)
 
-run-workflow-service: ## Run the workflow service
-	$(FLASK_CMD) workflow workflow-main
+run-submission-consumer: ## Run the application submission consumer
+	$(FLASK_CMD) submission-consumer run
 
 # This doesn't use our usual pre-defined prefix command since this only works
 # when run with docker as we use it to run the code async. Outside docker that
 # isn't something we have a simple way to support that.
-run-workflow-service-async: ## Run the workflow service without blocking
-	docker compose run --detach --rm grants-api flask workflow workflow-main
+run-submission-consumer-async: ## Run the application submission consumer without blocking
+	docker compose run --detach --rm grants-api flask submission-consumer run
 
 run-email-notifications: ## Send email notifications
 	$(FLASK_CMD) task email-notifications $(args)
 
+run-new-opportunity-notification: ## Queue the daily new opportunity email for opted-in users
+	$(FLASK_CMD) task new-opportunity-notification $(args)
+
+run-saved-search-notification: ## Queue saved search emails for users whose saved searches have new matches
+	$(FLASK_CMD) task saved-search-notification $(args)
+
+seed-new-opportunity-notification: ## Subscribe local users and create opportunities for the next new opportunity email
+	$(PY_RUN_CMD) python3 -m tests.lib.seed_new_opportunity_notification $(args)
+
+# The processor runs until stopped unless batches is set, then it exits after that many batches.
+# Send the emails queued in notification_queue, pass batches=N to stop after N batches.
+start-notification-processor:
+	$(PY_RUN_CMD) $(if $(batches),env NOTIFICATION_PROCESSOR_MAXIMUM_BATCH_COUNT=$(batches)) flask task process-notification-queue $(args)
 
 setup-api-data: db-seed-local populate-search-opportunities populate-search-agencies  ## Load all the data, especially useful for inital setup
 
@@ -425,12 +446,5 @@ validate-simpler-endpoints:
 # XML Generation CLI
 ####################
 
-generate-xml: ## Generate XML from JSON (usage: make generate-xml json='{"field": "value"}' form=SF424_4_0)
-	$(PY_RUN_CMD) flask task generate-xml --json '$(json)' --form $(or $(form),SF424_4_0)
-
-#####################
-# Workflow State Machine
-#####################
-
-create-workflow-diagrams: ## Create diagrams of all of our defined workflows
-	$(PY_RUN_CMD) create-workflow-diagrams
+generate-xml: ## Generate XML from JSON (usage: make generate-xml json='{"field": "value"}' form=SF424_4_0 [attachments='{"uuid": {...}}'])
+	$(PY_RUN_CMD) flask task generate-xml --json '$(json)' --form $(or $(form),SF424_4_0) $(if $(attachments),--attachments '$(attachments)')

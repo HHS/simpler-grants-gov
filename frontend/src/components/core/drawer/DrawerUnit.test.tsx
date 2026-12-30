@@ -16,7 +16,7 @@ describe("DrawerUnit", () => {
       </DrawerUnit>,
     );
     const content = screen.getByText("drawer content");
-    const modal = screen.getByRole("dialog");
+    const modal = screen.getByRole("dialog", { hidden: true });
 
     expect(content).toBeInTheDocument();
     expect(modal).toHaveClass("is-hidden");

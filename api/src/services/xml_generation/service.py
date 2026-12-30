@@ -6,10 +6,12 @@ from typing import Any
 
 from lxml import etree as lxml_etree
 
+from .mapping import generate_xml_from_mapping, is_xml_mapping
 from .models import XMLGenerationRequest, XMLGenerationResponse
 from .transformers.attachment_transformer import AttachmentTransformer
 from .transformers.base_transformer import RecursiveXMLTransformer
 from .utils.attachment_mapping import AttachmentInfo
+from .utils.closing_tags import write_closing_tags_for_empty_elements
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +40,17 @@ class XMLGenerationService:
             XML generation response with generated XML or error information
         """
         try:
+            # A form whose configuration is a mapping shaped like the XML opts into its own
+            # generator. Every other form takes the path below, unchanged.
+            if is_xml_mapping(request.transform_config):
+                xml_string = generate_xml_from_mapping(
+                    request.transform_config,
+                    request.application_data,
+                    request.attachment_mapping,
+                    request.pretty_print,
+                )
+                return XMLGenerationResponse(success=True, xml_data=xml_string)
+
             # An empty application_data dict is valid (a form with only optional elements)
             # and is intentionally not rejected here.
             transformer = RecursiveXMLTransformer(request.transform_config)
@@ -215,6 +228,10 @@ class XMLGenerationService:
         # Flush attachments not placed in sequence order (forms with no ordering entry).
         if attachment_transformer is not None and original_data is not None:
             attachment_transformer.add_attachment_elements(root, original_data, nsmap)
+
+        write_closing_tags_for_empty_elements(
+            root, xml_config.get("empty_elements_with_closing_tag", [])
+        )
 
         # Generate XML string
         if pretty_print:

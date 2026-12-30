@@ -5,11 +5,14 @@ import {
   deleteSavedOpportunityForOrganization,
   saveOpportunityForOrganization,
 } from "src/services/fetch/fetchers/organizationSavedOpportunitiesFetcher";
+import { logger } from "src/services/logger/simplerLogger";
+import { ActionErrorCode } from "src/types/generalTypes";
 
 export type SaveOpportunityForOrganizationActionState =
   | {
       success: boolean;
       error: string | null;
+      errorCode?: ActionErrorCode;
     }
   | undefined;
 
@@ -17,6 +20,7 @@ export type DeleteSavedOpportunityForOrganizationActionState =
   | {
       success: boolean;
       error: string | null;
+      errorCode?: ActionErrorCode;
     }
   | undefined;
 
@@ -48,6 +52,7 @@ export const saveOpportunityForOrganizationAction = async ({
     return {
       success: false,
       error: "Session has expired",
+      errorCode: ActionErrorCode.AUTH_REQUIRED,
     };
   }
 
@@ -70,8 +75,11 @@ export const saveOpportunityForOrganizationAction = async ({
       success: true,
       error: null,
     };
-  } catch (error) {
-    console.error("Save opportunity for organization failed:", error);
+  } catch (e) {
+    logger.error(
+      { err: e, organizationId, opportunityId },
+      "Save opportunity for organization failed",
+    );
     return {
       success: false,
       error: "Failed to save opportunity for organization.",
@@ -89,6 +97,7 @@ export const deleteSavedOpportunityForOrganizationAction = async ({
     return {
       success: false,
       error: "Session has expired",
+      errorCode: ActionErrorCode.AUTH_REQUIRED,
     };
   }
 
@@ -111,8 +120,11 @@ export const deleteSavedOpportunityForOrganizationAction = async ({
       success: true,
       error: null,
     };
-  } catch (error) {
-    console.error("Delete saved opportunity for organization failed:", error);
+  } catch (e) {
+    logger.error(
+      { err: e, organizationId, opportunityId },
+      "Delete saved opportunity for organization failed",
+    );
     return {
       success: false,
       error: "Failed to delete saved opportunity for organization.",

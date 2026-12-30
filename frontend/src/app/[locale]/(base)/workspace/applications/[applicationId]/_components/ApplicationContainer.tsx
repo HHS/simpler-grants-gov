@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import {
   Alert,
+  AlertHeading,
   SummaryBox,
   SummaryBoxContent,
   SummaryBoxHeading,
@@ -48,7 +49,7 @@ const ApplicationContainer = ({
   const applicationDetailsObject = applicationDetails;
 
   const { user } = useUser();
-  const token = user?.token || null;
+  const isLoggedIn = Boolean(user?.isLoggedIn);
   const t = useTranslations("Application");
   const router = useRouter();
 
@@ -69,7 +70,7 @@ const ApplicationContainer = ({
     : "";
 
   const handleSubmit = useCallback(() => {
-    if (!token) {
+    if (!isLoggedIn) {
       return;
     }
 
@@ -94,7 +95,7 @@ const ApplicationContainer = ({
       .finally(() => {
         setLoading(false);
       });
-  }, [applicationId, token, router]);
+  }, [applicationId, isLoggedIn, router]);
 
   return (
     <>
@@ -131,12 +132,8 @@ const ApplicationContainer = ({
         </SummaryBox>
       )}
       {error && (
-        <Alert
-          heading={t("submissionError.title")}
-          headingLevel="h3"
-          type="error"
-          validation
-        >
+        <Alert type="error" validation>
+          <AlertHeading level="h3">{t("submissionError.title")}</AlertHeading>
           {t.rich("submissionError.description", {
             "email-link": (content) => (
               <a href="mailto:simpler@grants.gov">{content}</a>

@@ -1,9 +1,15 @@
 import { Metadata } from "next";
 import TopLevelError from "src/app/[locale]/(base)/error/page";
 import ApplyForm from "src/app/[locale]/(base)/workspace/applications/[applicationId]/form/[appFormId]/_components/ApplyForm";
-import { ApiRequestError } from "src/errors";
+import {
+  ApiRequestError,
+  MissingAuthError,
+  parseErrorStatus,
+  UnauthorizedError,
+} from "src/errors";
 import withFeatureFlag from "src/services/featureFlags/withFeatureFlag";
 import { getApplicationDetails } from "src/services/fetch/fetchers/applicationFetcher";
+import { logger } from "src/services/logger/simplerLogger";
 import {
   buildWarningTree,
   pointerToFieldName,
@@ -15,6 +21,7 @@ import { notFound, redirect } from "next/navigation";
 import { GridContainer } from "@trussworks/react-uswds";
 
 import Breadcrumbs from "src/components/core/Breadcrumbs";
+import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +56,8 @@ async function FormPage({ params }: formPageProps) {
   const { data, error } = await getFormData({ applicationId, appFormId });
   const t = await getTranslations("Application");
 
+  if (error === "UnauthorizedError") return <UnauthenticatedMessage />;
+
   let response;
   try {
     response = await getApplicationDetails(applicationId);
@@ -60,10 +69,19 @@ async function FormPage({ params }: formPageProps) {
         response.status_code,
       );
     }
-  } catch (e) {
-    console.error(
-      `Error retrieving application details for (${applicationId})`,
-      e,
+  } catch (error) {
+    if (
+      error instanceof MissingAuthError ||
+      error instanceof UnauthorizedError
+    ) {
+      return <UnauthenticatedMessage />;
+    }
+    if (error instanceof ApiRequestError && parseErrorStatus(error) === 404) {
+      notFound();
+    }
+    logger.error(
+      { err: error, applicationId },
+      "Error retrieving application details",
     );
     return <TopLevelError />;
   }
@@ -71,7 +89,6 @@ async function FormPage({ params }: formPageProps) {
   const { application_status } = response.data;
 
   if (error || !data) {
-    if (error === "UnauthorizedError") return redirect("/unauthenticated");
     if (error === "NotFound") notFound();
     return <TopLevelError />;
   }
@@ -83,7 +100,9 @@ async function FormPage({ params }: formPageProps) {
     formId,
     formName,
     formSchema,
+    conditionalValidationRules,
     formUiSchema,
+    jsonFormsUiSchema,
     formValidationWarnings,
     createdAt,
     updatedAt,
@@ -98,7 +117,16 @@ async function FormPage({ params }: formPageProps) {
         field: pointerToFieldName(warning.field),
       }))
     : formValidationWarnings
-      ? buildWarningTree(formUiSchema, null, formValidationWarnings, formSchema)
+      ? buildWarningTree(
+          formUiSchema,
+          null,
+          formValidationWarnings,
+          formSchema,
+          {
+            conditionalValidationRules,
+            formData: applicationResponse,
+          },
+        )
       : [];
 
   return (
@@ -130,7 +158,10 @@ async function FormPage({ params }: formPageProps) {
           savedFormData={applicationResponse}
           formSchema={formSchema}
           uiSchema={formUiSchema}
+          jsonFormsUiSchema={jsonFormsUiSchema}
           formId={formId}
+          ombNumber={data.ombNumber}
+          expirationDate={data.expirationDate}
           attachments={applicationAttachments}
           isBudgetForm={isBudgetForm}
           applicationStatus={application_status}

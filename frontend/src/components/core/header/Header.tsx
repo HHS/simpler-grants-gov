@@ -2,10 +2,11 @@
 
 import clsx from "clsx";
 import GrantsLogo from "public/img/grants-logo.svg";
-import { applicationTestUserId, LOGIN_URL } from "src/constants/auth";
+import { LOGIN_URL } from "src/constants/auth";
 import { ExternalRoutes } from "src/constants/routes";
 import { useSnackbar } from "src/hooks/useSnackbar";
 import { useUser } from "src/services/auth/useUser";
+import { postUserEvent } from "src/services/event/postUserEvent";
 import { IndexType } from "src/types/generalTypes";
 import { TestUser } from "src/types/userTypes";
 import { isCurrentPath, isExternalLink } from "src/utils/generalUtils";
@@ -145,7 +146,7 @@ const NavLinks = ({
         ],
       },
     ];
-    if (!user?.token) {
+    if (!user?.isLoggedIn) {
       return anonymousNavLinks;
     }
 
@@ -276,7 +277,7 @@ const NavLinks = ({
     });
 
     // add user account nav depending on login status
-    if (!user?.token) {
+    if (!user?.isLoggedIn) {
       items.push(
         <a
           href={LOGIN_URL}
@@ -287,6 +288,10 @@ const NavLinks = ({
           })}
           onClick={() => {
             storeCurrentPage(location.pathname, location.search);
+            postUserEvent({
+              name: "authentication_initiated",
+              properties: { pivRequired: false },
+            });
             closeDropdownAndMobileNav();
           }}
         >
@@ -295,8 +300,6 @@ const NavLinks = ({
       );
     } else {
       const accountIndex = navLinkList.length;
-      const isApplicationTestUser =
-        localDev && user?.user_id === applicationTestUserId;
       items.push(
         <NavDropdown
           key="account"
@@ -317,8 +320,11 @@ const NavLinks = ({
               onClick={closeDropdownAndMobileNav}
               text={t("notifications")}
             />,
-            isApplicationTestUser && <TestApplicationLink />,
-            <SignOutNavLink key="logout" onClick={closeDropdownAndMobileNav} />,
+            localDev && <TestApplicationLink key="test-application" />,
+            <SignOutNavLink
+              key="logout"
+              closeDropdownAndMobileNav={closeDropdownAndMobileNav}
+            />,
           ]}
           setActiveNavDropdownIndex={setActiveNavDropdownIndex}
         />,
@@ -333,8 +339,7 @@ const NavLinks = ({
     navLinkList,
     setActiveNavDropdownIndex,
     t,
-    user?.token,
-    user?.user_id,
+    user?.isLoggedIn,
     localDev,
   ]);
 

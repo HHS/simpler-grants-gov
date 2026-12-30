@@ -99,17 +99,23 @@ module "prod_config" {
     ENABLE_ORG_SAVED_OPPORTUNITY_NOTIFICATIONS = "true"
 
     # PDF Generation - Production overrides
-    FRONTEND_URL             = "https://simpler.grants.gov"
     DOCRAPTOR_TEST_MODE      = "false" # Override to production mode in prod
     PDF_GENERATION_USE_MOCKS = "false" # Use real service in prod
 
     # Virus scanning endpoints
     ENABLE_FILE_UPLOAD_ENDPOINTS = 1
+
+    # Job lock — enabled in prod alongside incremental search sync wired into load-transform
+    ENABLE_JOB_LOCK = "true"
   }
   instance_cpu    = 2048
   instance_memory = 4096
 
+  enable_submission_consumer = true
+
   scanner_provisioned_concurrency = 1
+
+  enable_processor_service = true
 
   # Enables ECS Exec access for debugging or jump access.
   # Defaults to `false`. Uncomment the next line to enable.

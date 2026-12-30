@@ -1,6 +1,8 @@
 /**
  * @feature Apply - Happy Path - Grants.gov Lobbying Form Submission and Print View Workflow
  * @scenario Complete the Grants.gov Lobbying Form Submission and Print View workflow for an <user type> user
+ *
+ * Runs once for the hand-written form and once for the one generated from forms/specs.
  */
 
 import {
@@ -10,20 +12,19 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { GRANTSGOV_LOBBYING_OPPORTUNITIES } from "tests/e2e/apply/fixtures/grantsgov-lobbying-data";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { VALID_TAGS } from "tests/e2e/tags";
 import { createApplication } from "tests/e2e/utils/application/create-application-utils";
 import { authenticateE2eUser } from "tests/e2e/utils/auth/authenticate-e2e-user-utils";
-import {
-  skipNonChromeOnStaging,
-  skipWebkit,
-} from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { skipNonChromeOnStaging } from "tests/e2e/utils/auth/skip-non-chrome-staging-utils";
+import { FORM_SPEC_TIMEOUTS } from "tests/e2e/utils/forms/form-spec-timeouts";
 import { fillForm } from "tests/e2e/utils/forms/general-forms-filling";
+import { verifyFormOmb } from "tests/e2e/utils/forms/verify-form-omb-utils";
 import {
   verifyFormStatusAfterSave,
   verifyFormStatusOnApplication,
 } from "tests/e2e/utils/forms/verify-form-status-utils";
-import { loadOpportunityConfig } from "tests/e2e/utils/submission/load-opportunity-config";
 import type { FilledFormEntry } from "tests/e2e/utils/submission/opportunity-print-view.types";
 import {
   assertPrintViewIsReadOnly,
@@ -32,54 +33,68 @@ import {
   navigateToPrintView,
   validateAllPrintViews,
 } from "tests/e2e/utils/submission/print-view-utils";
+import { scenariosForEachForm } from "tests/e2e/utils/submission/scenarios-for-each-form";
 import {
   submitApplicationAndVerify,
   verifySubmissionConfirmation,
 } from "tests/e2e/utils/submission/submit-application-utils";
 
-const { APPLY, APPLY_FORMS, CORE_REGRESSION, SMOKE, GRANTEE } = VALID_TAGS;
+test.use(FORM_SPEC_TIMEOUTS);
+
+const { APPLY_FORMS, FULL_REGRESSION } = VALID_TAGS;
 
 const { testOrgLabel } = playwrightEnv;
 
-// Only the opportunity number is declared here.
-// All opportunity/form details are resolved from the per-form data files via load-opportunity-config.ts.
-// Unified opportunity for both local and staging environments.
-const OPPORTUNITY_NUMBER = "E2E-GGLOB-ORG-IND-01";
-const opportunityConfig = loadOpportunityConfig(OPPORTUNITY_NUMBER);
+// grantsgov-lobbying-data.ts lists the opportunities; load-opportunity-config.ts resolves each one.
+const applicantScenarios = scenariosForEachForm(
+  GRANTSGOV_LOBBYING_OPPORTUNITIES,
+  [
+    {
+      testName: `Complete the Grants.gov Lobbying Form Submission and Print View workflow for an Organization user`,
+      orgLabel: testOrgLabel,
+    },
+    {
+      testName: `Complete the Grants.gov Lobbying Form Submission and Print View workflow for an Individual user`,
+      orgLabel: undefined,
+    },
+  ] as const,
+);
 
-const applicantScenarios = [
-  {
-    testName: `Complete the Grants.gov Lobbying Form Submission and Print View workflow for an Organization user`,
-    orgLabel: testOrgLabel,
-  },
-  {
-    testName: `Complete the Grants.gov Lobbying Form Submission and Print View workflow for an Individual user`,
-    orgLabel: undefined,
-  },
-] as const;
+// The test IDs of the fields Grants.gov fills on submission, by form key.
+const POST_POPULATED_TEST_IDS = new Map<string, readonly string[]>(
+  GRANTSGOV_LOBBYING_OPPORTUNITIES.map(({ formKey, postPopulatedTestIds }) => [
+    formKey,
+    postPopulatedTestIds,
+  ]),
+);
 
 // Skip non-Chrome browsers in staging to avoid MFA OTP rate-limiting.
 test.beforeEach(({ page: _ }, testInfo) => {
   skipNonChromeOnStaging(testInfo);
-  skipWebkit(testInfo);
 });
 
-for (const { testName, orgLabel } of applicantScenarios) {
+for (const {
+  testName,
+  orgLabel,
+  opportunityConfig,
+  form: formUnderTest,
+} of applicantScenarios) {
   test(
     testName,
-    { tag: [SMOKE, GRANTEE, APPLY, APPLY_FORMS, CORE_REGRESSION] },
+    { tag: [APPLY_FORMS, FULL_REGRESSION] },
     async (
       { page, context }: { page: Page; context: BrowserContext },
       testInfo: TestInfo,
     ) => {
-      test.setTimeout(300_000); // 5-min timeout
+      test.setTimeout(600_000); // 10-min timeout
 
-      const isMobile = testInfo.project.use.isMobile ?? false;
+      const isMobile = testInfo.project.name.match(/[Mm]obile/);
+
       const baseSuffix = Date.now();
 
       // --- Login ---
       // Given the user is logged in
-      await authenticateE2eUser(page, context, isMobile);
+      await authenticateE2eUser(page, context, !!isMobile);
 
       // --- Navigate to Opportunity page and start a new application ---
       // And the user launches the URL for an opportunity with an open Grants.gov Lobbying Form competition
@@ -88,7 +103,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
       const applicationUrl = page.url();
 
       // --- Fill required forms and collect print URLs ---
-      // This opportunity contains a single form (Grants.gov Lobbying Form).
+      // Each opportunity contains a single form (Grants.gov Lobbying Form).
       // The loop follows the shared pattern across all print view specs
       // to maintain consistency, even though only one iteration is expected here.
       const filledForms: FilledFormEntry[] = [];
@@ -100,6 +115,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
 
         // Verify save succeeded while still on the form page
         await verifyFormStatusAfterSave(page, "complete");
+        await verifyFormOmb(page, form.formConfig.omb);
 
         // Capture the form URL now - verifyFormStatusOnApplication navigates away
         const formUrl = page.url();
@@ -113,7 +129,7 @@ for (const { testName, orgLabel } of applicantScenarios) {
 
         filledForms.push({
           formKey: form.formKey,
-          formName: form.formConfig.formName,
+          formConfig: form.formConfig,
           testData,
           printUrl: buildPrintUrl(formUrl),
           expectedPrepopulatedFields: form.expectedPrepopulatedFields,
@@ -144,15 +160,12 @@ for (const { testName, orgLabel } of applicantScenarios) {
         await assertPrintViewIsReadOnly(page);
 
         // Now verify the post-populated field values exist and are populated
-        await expect(
-          page.getByTestId("authorized_representative_signature"),
-        ).toBeVisible();
-        await expect(
-          page.getByTestId("authorized_representative_signature"),
-        ).not.toBeEmpty();
-
-        await expect(page.getByTestId("submitted_date")).toBeVisible();
-        await expect(page.getByTestId("submitted_date")).not.toBeEmpty();
+        for (const testId of POST_POPULATED_TEST_IDS.get(
+          formUnderTest.formKey,
+        ) ?? []) {
+          await expect(page.getByTestId(testId)).toBeVisible();
+          await expect(page.getByTestId(testId)).not.toBeEmpty();
+        }
       }
     },
   );

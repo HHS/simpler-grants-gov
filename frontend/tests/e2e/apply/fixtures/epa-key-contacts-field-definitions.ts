@@ -367,6 +367,7 @@ export const fieldDefinitionsEPAKeyContacts: FormFillFieldDefinitions = {
 export const EPA_KEY_CONTACTS_FORM_CONFIG = {
   ...FORM_DEFAULTS,
   formName: "EPA KEY CONTACTS FORM",
+  omb: { ombNumber: "2030-0020", expirationDate: "02/28/2029" },
   fields: fieldDefinitionsEPAKeyContacts,
 } as const;
 

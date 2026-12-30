@@ -1,4 +1,5 @@
 import { Organization } from "./applicationResponseTypes";
+import { ActionErrorCode } from "./generalTypes";
 
 export interface UserOrganization extends Organization {
   is_organization_owner: boolean;
@@ -80,6 +81,7 @@ export interface UserDetailProfile {
 export interface UserDetail extends UserDetailProfile {
   user_id: string;
   email: string;
+  is_external?: boolean;
 }
 
 export interface UserDetailWithProfile {
@@ -92,6 +94,7 @@ export interface UserDetailWithProfile {
 export interface UserProfileResponse {
   validationErrors?: UserProfileValidationErrors;
   errorMessage?: string;
+  errorCode?: ActionErrorCode;
   data?: UserDetailProfile;
   success?: boolean;
 }
@@ -153,7 +156,6 @@ export interface OrganizationLegacyUser {
 
 export interface TestUser extends UserDetailProfile {
   oauth_id: string;
-  user_api_key: string;
   user_id: string;
   user_jwt: string;
 }

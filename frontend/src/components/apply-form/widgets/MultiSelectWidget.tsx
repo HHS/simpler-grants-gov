@@ -162,42 +162,45 @@ export default function MultiSelect<
         <input
           key={`${id}-hidden-${v}`}
           type="hidden"
+          disabled={disabled}
           name={`${id}[${i}]`}
           value={v}
         />
       ))}
-      {/* ComboBox widget changes the id which breaks handling of idFor and anchor links */}
-      <span id={id}></span>
-      <ComboBox
-        ref={comboRef}
-        id={`${id}__combobox`}
-        name={""}
-        options={availableOptions}
-        disabled={disabled || readOnly || atMaxSelection}
-        onChange={(val?: string) => {
-          if (!val) return;
-          addByLabelOrValue(val);
-        }}
-        inputProps={{
-          autoFocus: autofocus,
-          "aria-describedby": describedBy,
-          placeholder: atMaxSelection
-            ? `Maximum ${maxSelections} selected`
-            : "Type to search and press Enter to add",
-          onKeyDown: (e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
+      {/* ComboBox widget changes the id which breaks handling of idFor and anchor links.
+          The error summary link focuses the combobox input inside this wrapper. */}
+      <div id={id}>
+        <ComboBox
+          ref={comboRef}
+          id={`${id}__combobox`}
+          name={""}
+          options={availableOptions}
+          disabled={disabled || readOnly || atMaxSelection}
+          onChange={(val?: string) => {
+            if (!val) return;
+            addByLabelOrValue(val);
+          }}
+          inputProps={{
+            autoFocus: autofocus,
+            "aria-describedby": describedBy,
+            placeholder: atMaxSelection
+              ? `Maximum ${maxSelections} selected`
+              : "Type to search and press Enter to add",
+            onKeyDown: (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addByLabelOrValue(e.currentTarget.value);
+              }
+            },
+            onBlur: (e) => {
+              // Commit exact match on blur, then bubble RJSF blur
               addByLabelOrValue(e.currentTarget.value);
-            }
-          },
-          onBlur: (e) => {
-            // Commit exact match on blur, then bubble RJSF blur
-            addByLabelOrValue(e.currentTarget.value);
-            onBlur(id, selected);
-          },
-          onFocus: () => onFocus(id, selected),
-        }}
-      />
+              onBlur(id, selected);
+            },
+            onFocus: () => onFocus(id, selected),
+          }}
+        />
+      </div>
 
       {/* Selected pills */}
       {selected.length > 0 && (

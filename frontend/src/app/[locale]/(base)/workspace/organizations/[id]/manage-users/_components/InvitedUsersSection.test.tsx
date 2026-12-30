@@ -69,7 +69,7 @@ describe("InvitedUsersSection", () => {
     expect(await screen.findByText("invitedUsersFetchError")).toBeVisible();
   });
 
-  it("renders a table with formatted name, email, and roles when pending invitations exist", async () => {
+  it("renders a table with email and roles, and no name, when pending invitations exist", async () => {
     const pending: OrganizationPendingInvitation[] = [
       {
         organization_invitation_id: "inv-1",
@@ -111,15 +111,13 @@ describe("InvitedUsersSection", () => {
     };
 
     expect(tableProps.headerContent.map((h) => h.cellData)).toEqual([
-      "usersTable.nameHeading",
       "usersTable.emailHeading",
       "usersTable.roleHeading",
     ]);
 
-    const row = tableProps.tableRowData[0];
-
-    expect(row[0].cellData).toBe("Ada Lovelace");
-    expect(row[1].cellData).toBe("ada@example.com");
-    expect(row[2].cellData).toBe("Admin");
+    expect(tableProps.tableRowData[0].map((cell) => cell.cellData)).toEqual([
+      "ada@example.com",
+      "Admin",
+    ]);
   });
 });

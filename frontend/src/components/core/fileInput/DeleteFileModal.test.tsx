@@ -1,5 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
+import { createRef } from "react";
+import { ModalRef } from "@trussworks/react-uswds";
 
 import { DeleteFileModal } from "./DeleteFileModal";
 
@@ -11,15 +14,26 @@ const defaultProps = {
   pendingDeleteName: undefined,
 };
 
+const openModal = (modalRef: { current: ModalRef | null }) =>
+  act(() => {
+    modalRef.current?.toggleModal(undefined, true);
+  });
+
 describe("DeleteFileModal", () => {
   afterEach(() => {
     jest.resetAllMocks();
   });
   it("calls handleDeleteFile when clicking the delete button", async () => {
     const handleDeleteFile = jest.fn();
+    const modalRef = createRef<ModalRef>();
     render(
-      <DeleteFileModal {...defaultProps} handleDeleteFile={handleDeleteFile} />,
+      <DeleteFileModal
+        {...defaultProps}
+        modalRef={modalRef}
+        handleDeleteFile={handleDeleteFile}
+      />,
     );
+    openModal(modalRef);
 
     const deleteButton = screen.getByRole("button", { name: "deleteFileCta" });
     expect(deleteButton).toBeInTheDocument();
@@ -28,7 +42,15 @@ describe("DeleteFileModal", () => {
     expect(handleDeleteFile).toHaveBeenCalledTimes(1);
   });
   it("disables the delete button when delete is pending", () => {
-    render(<DeleteFileModal {...defaultProps} deletePending={true} />);
+    const modalRef = createRef<ModalRef>();
+    render(
+      <DeleteFileModal
+        {...defaultProps}
+        modalRef={modalRef}
+        deletePending={true}
+      />,
+    );
+    openModal(modalRef);
 
     const deleteButton = screen.getByRole("button", { name: "deleting" });
     expect(deleteButton).toBeDisabled();

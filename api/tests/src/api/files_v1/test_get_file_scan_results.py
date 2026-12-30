@@ -3,9 +3,9 @@ import uuid
 
 import boto3
 import pytest
-from grants_shared.adapters.aws.dynamodb_adapter import DynamoDBClient
 
 import tests.src.db.models.factories as factories
+from src.adapters.aws.dynamodb_adapter import DynamoDBClient
 from src.constants.lookup_constants import FileScanStatus
 
 SCANNED_FILE_BODY = b"scanned file contents"
@@ -374,7 +374,7 @@ class TestGetFileScanResults403:
 
         resp = client.get(
             _build_url(pending_file_id),
-            headers={"X-API-Key": user_api_key.key_id},
+            headers={"X-API-Key": user_api_key.raw_key},
         )
 
         assert resp.status_code == 403

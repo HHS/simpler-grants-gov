@@ -1,0 +1,279 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/SBIR_STTR_Information_3_0-V3.0",
+    "sbir": "http://apply.grants.gov/forms/SBIR_STTR_Information_3_0-V3.0",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/SBIR_STTR_Information_3_0-V3.0.xsd",
+  "root": {
+    "SBIR_STTR_Information_3_0": {
+      "@sbir:FormVersion": {
+        "$const": "3.0"
+      },
+      "Agency": {
+        "$field": "application.agency"
+      },
+      "OtherAgency": {
+        "$when": {
+          "condition": {
+            "field": "application.agency",
+            "operator": "equals",
+            "value": "Other"
+          },
+          "then": {
+            "$field": "application.other_agency"
+          }
+        }
+      },
+      "SBCControlID": {
+        "$field": "small_business.sbc_control_id"
+      },
+      "ProgramType": {
+        "$field": "program.type"
+      },
+      "ApplicationType": {
+        "$field": "application.application_type"
+      },
+      "PhaseILetterofIntentNumber": {
+        "$field": "application.phase_i_letter_of_intent_number"
+      },
+      "AgencyTopicSubtopic": {
+        "$field": "application.agency_topic_subtopic"
+      },
+      "SmallBusinessEligibility": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "small_business.eligibility_certification"
+          }
+        }
+      },
+      "NumberOfEmployees": {
+        "$field": "small_business.anticipated_personnel"
+      },
+      "VCOC": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "small_business.majority_venture_capital_owned"
+          }
+        }
+      },
+      "FacultyStudentOwned": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "small_business.faculty_or_student_owned"
+          }
+        }
+      },
+      "SubcontractsIncluded": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "project.federal_subcontracts.answer"
+          }
+        }
+      },
+      "SubcontractorNames": {
+        "$when": {
+          "condition": {
+            "field": "project.federal_subcontracts.answer",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$field": "project.federal_subcontracts.laboratory_or_agency_names"
+          }
+        }
+      },
+      "LocatedInHUBZone": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "small_business.hub_zone_located"
+          }
+        }
+      },
+      "DomesticPerformance": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "project.domestic_research.answer"
+          }
+        }
+      },
+      "NonDomesticPerformanceExplanation": {
+        "$when": {
+          "condition": {
+            "field": "project.domestic_research.answer",
+            "operator": "equals",
+            "value": false
+          },
+          "then": {
+            "$attachment": "project.domestic_research.explanation"
+          }
+        }
+      },
+      "EquivalentProposalsSubmitted": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "project.equivalent_federal_work.answer"
+          }
+        }
+      },
+      "EquivalentProposalRecipients": {
+        "$when": {
+          "condition": {
+            "field": "project.equivalent_federal_work.answer",
+            "operator": "equals",
+            "value": true
+          },
+          "then": {
+            "$field": "project.equivalent_federal_work.agencies"
+          }
+        }
+      },
+      "DisclosurePermission": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "project.disclosure_permitted"
+          }
+        }
+      },
+      "TABARequest": {
+        "$transform": {
+          "name": "boolean_to_yes_no",
+          "value": {
+            "$field": "project.taba_funds_requested"
+          }
+        }
+      },
+      "CommercializationPlan": {
+        "$attachment": "application.commercialization_plan"
+      },
+      "SBIR_PhaseIIAwardsReceived": {
+        "$when": {
+          "condition": {
+            "field": "program.type",
+            "operator": "in",
+            "value": [
+              "SBIR",
+              "Both"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "program.phase_ii_awards_received"
+              }
+            }
+          }
+        }
+      },
+      "SBIR_CommercializationHistory": {
+        "$when": {
+          "condition": {
+            "all": [
+              {
+                "field": "program.phase_ii_awards_received",
+                "operator": "equals",
+                "value": true
+              },
+              {
+                "field": "program.type",
+                "operator": "in",
+                "value": [
+                  "SBIR",
+                  "Both"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "$attachment": "program.commercialization_history"
+          }
+        }
+      },
+      "SBIR_PDPIPrimarilyEmployed": {
+        "$when": {
+          "condition": {
+            "field": "program.type",
+            "operator": "in",
+            "value": [
+              "SBIR",
+              "Both"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "program.principal_investigator_primary_employment"
+              }
+            }
+          }
+        }
+      },
+      "STTR_PDPICommitment": {
+        "$when": {
+          "condition": {
+            "field": "program.type",
+            "operator": "in",
+            "value": [
+              "STTR",
+              "Both"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "program.appointment_and_minimum_effort_certified"
+              }
+            }
+          }
+        }
+      },
+      "STTR_JointPerformancePercentage": {
+        "$when": {
+          "condition": {
+            "field": "program.type",
+            "operator": "in",
+            "value": [
+              "STTR",
+              "Both"
+            ]
+          },
+          "then": {
+            "$transform": {
+              "name": "boolean_to_yes_no",
+              "value": {
+                "$field": "program.small_business_and_institution_work_shares_certified"
+              }
+            }
+          }
+        }
+      },
+      "SAMUEI": {
+        "$when": {
+          "condition": {
+            "field": "program.type",
+            "operator": "in",
+            "value": [
+              "STTR",
+              "Both"
+            ]
+          },
+          "then": {
+            "$field": "program.research_partner_uei"
+          }
+        }
+      }
+    }
+  }
+}

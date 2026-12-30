@@ -81,12 +81,17 @@ variable "project_name" {
 
 variable "service_cpu" {
   type    = number
-  default = 1024
+  default = 2048
 }
 
 variable "service_desired_instance_count" {
   type    = number
   default = 1
+}
+
+variable "service_scaling_max_capacity" {
+  type    = number
+  default = 2
 }
 
 variable "service_memory" {
@@ -133,4 +138,76 @@ variable "database_newrelic_entity_guid" {
   type        = string
   description = "New Relic entity GUID for the RDS cluster, used to correlate logs with the infrastructure entity in New Relic."
   default     = null
+}
+
+variable "enable_pdf_readability_monitoring" {
+  type        = bool
+  default     = false
+  description = "Opt in to the NOFO pilot dashboard and alarms for this environment."
+}
+
+variable "monitoring_email_alert_recipients" {
+  type        = set(string)
+  default     = []
+  description = "Explicit operational alert recipients; SNS email subscriptions require recipient confirmation."
+}
+
+variable "monitoring_email_alert_recipient_parameter_name" {
+  type        = string
+  default     = null
+  description = "Optional SecureString SSM parameter for a private monitoring email recipient; no address is committed to the repository."
+}
+
+variable "pdf_readability_alarm_actions_enabled" {
+  type        = bool
+  default     = false
+  description = "Enable pilot notifications after agreement on recipients and delivery verification."
+}
+
+variable "bot_protection_waf" {
+  description = "Per-IP page limit over 60s and optional all-request limit over 10m. Null disables. Blocking requires an explicit opt-in."
+  type = object({
+    action                   = optional(string, "count")
+    page_rate_limit_per_ip   = number
+    volume_action            = optional(string, "count")
+    volume_rate_limit_per_ip = optional(number)
+  })
+  default = null
+
+  validation {
+    condition = var.bot_protection_waf == null ? true : alltrue([
+      contains(["count", "block"], var.bot_protection_waf.action),
+      contains(["count", "block"], var.bot_protection_waf.volume_action),
+    ])
+    error_message = "The page and volume rate actions must be count or block."
+  }
+}
+
+variable "pdf_readability_waf" {
+  description = "Opt-in NOFO PDF pilot controls. Null preserves existing WAF rules; Count observes without blocking."
+  type = object({
+    rate_limit      = optional(number, 10)
+    rate_action     = optional(string, "count")
+    emergency_block = optional(bool, false)
+  })
+  default = null
+}
+
+variable "announcement_services_exchange" {
+  description = <<-EOT
+    Opt-in machine role for NOFO Builder's automated Word retrieval from the
+    Announcement Services (AS) exchange bucket, which GrantSolutions owns in its
+    own AWS account. Null creates no role. An empty object creates the role with
+    no S3 access, so its ARN can be shared for GrantSolutions' bucket approval
+    before the bucket details are agreed. Setting bucket_name grants access to
+    the exchange folders under prefix: list and read incoming/, write processed/
+    and failed/, and delete from incoming/. Set kms_key_arn if the bucket uses
+    SSE-KMS.
+  EOT
+  type = object({
+    bucket_name = optional(string)
+    prefix      = optional(string, "")
+    kms_key_arn = optional(string)
+  })
+  default = null
 }

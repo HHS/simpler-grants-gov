@@ -1,8 +1,7 @@
 import copy
 from dataclasses import dataclass
 
-from grants_shared.api.response import ValidationErrorDetail
-
+from src.api.response import ValidationErrorDetail
 from src.db.models.competition_models import ApplicationForm
 from src.db.models.opportunity_models import Opportunity
 from src.form_schema.rule_processing.json_rule_util import build_path_str
@@ -50,6 +49,9 @@ class JsonRuleContext:
         self.attachment_ids: set[str] = set()
 
         self.rules: list[JsonRule] = []
+
+        # Prefill sources, built once by the first prefill rule
+        self.sources: dict | None = None
 
     @property
     def opportunity(self) -> Opportunity:
