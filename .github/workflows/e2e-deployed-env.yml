@@ -19,6 +19,10 @@ on:
         description: "pipe separated list of @tags denoting groups of tests to run (e.g. @smoke|@full-regression). Leave blank to run all tests"
         required: false
         type: string
+      stop_on_first_failure:
+        description: "stop every shard after the first test fails all its retries"
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       version:
@@ -66,7 +70,7 @@ jobs:
     # seconds while the Chrome shards carry everything.
     strategy:
       # A scheduled regression run wants results for every shard, not an early exit.
-      fail-fast: false
+      fail-fast: ${{ inputs.stop_on_first_failure == true }}
       matrix:
         include:
           - { projects: "Chrome", shard: 1, total_shards: 6, label: chrome-1 }
@@ -114,6 +118,7 @@ jobs:
           playwright_projects: ${{ matrix.projects }}
           shard_label: ${{ matrix.label }}
           workers: 1
+          max_failures: ${{ inputs.stop_on_first_failure && '1' || '0' }}
           playwright_tags: ${{ env.test_group_tags }}
           staging_test_user_email: ${{ secrets.STAGING_TEST_USER_EMAIL }}
           staging_test_user_password: ${{ secrets.STAGING_TEST_USER_PASSWORD }}

@@ -76,6 +76,9 @@ inputs:
   playwright_projects:
     description: "comma separated list of Playwright project (browser) names to run (e.g. Chrome). Leave blank to run every project defined for the target"
     default: ""
+  max_failures:
+    description: "stop the shard after this many tests fail every retry. 0 runs every test"
+    default: "0"
   shard_label:
     description: "unique name for this shard's blob report, used when a run shards more than one project and shard numbers would otherwise collide (e.g. chrome-1). Defaults to current_shard"
     default: ""
@@ -182,6 +185,7 @@ runs:
         PLAYWRIGHT_BASE_URL: ${{ env.base_url }}
         PLAYWRIGHT_API_URL: ${{ env.api_url }}
         PLAYWRIGHT_WORKERS: ${{ inputs.workers }}
+        PLAYWRIGHT_MAX_FAILURES: ${{ inputs.max_failures }}
         STAGING_TEST_USER_EMAIL: ${{ inputs.staging_test_user_email }}
         STAGING_TEST_USER_PASSWORD: ${{ inputs.staging_test_user_password }}
         STAGING_TEST_USER_MFA_KEY: ${{ inputs.staging_test_user_mfa_key }}
@@ -205,6 +209,7 @@ runs:
         PLAYWRIGHT_BASE_URL: ${{ env.base_url }}
         PLAYWRIGHT_API_URL: ${{ env.api_url }}
         PLAYWRIGHT_WORKERS: ${{ inputs.workers }}
+        PLAYWRIGHT_MAX_FAILURES: ${{ inputs.max_failures }}
         STAGING_TEST_USER_EMAIL: ${{ inputs.staging_test_user_email }}
         STAGING_TEST_USER_PASSWORD: ${{ inputs.staging_test_user_password }}
         STAGING_TEST_USER_MFA_KEY: ${{ inputs.staging_test_user_mfa_key }}
@@ -228,6 +233,7 @@ runs:
         PLAYWRIGHT_BASE_URL: ${{ env.base_url }}
         PLAYWRIGHT_API_URL: ${{ env.api_url }}
         PLAYWRIGHT_WORKERS: ${{ inputs.workers }}
+        PLAYWRIGHT_MAX_FAILURES: ${{ inputs.max_failures }}
         STAGING_TEST_USER_EMAIL: ${{ inputs.staging_test_user_email }}
         STAGING_TEST_USER_PASSWORD: ${{ inputs.staging_test_user_password }}
         STAGING_TEST_USER_MFA_KEY: ${{ inputs.staging_test_user_mfa_key }}
