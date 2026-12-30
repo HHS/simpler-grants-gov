@@ -1,5 +1,6 @@
 import "form-library-xml";
 import "simpler-forms";
+import "simpler-forms-sgg";
 
 import "#forms/index.tsp";
 import "./examples.tsp";
@@ -8,6 +9,10 @@ import "./fragments.tsp";
 using SimplerForms;
 namespace Forms.Phs398ModularBudget;
 
+@Sgg.sync(#{
+  instructions: "3196fd89-cb5c-487d-be5a-38e5b0f48948",
+  xml: "mapping",
+})
 @Meta.form(#{
   id: "phs-398-modular-budget",
   formName: "PHS 398 Modular Budget",

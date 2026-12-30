@@ -1,0 +1,115 @@
+{
+  "format": "xml-mapping",
+  "namespaces": {
+    "default": "http://apply.grants.gov/forms/PHS398_ModularBudget_1_2-V1.2",
+    "budget": "http://apply.grants.gov/forms/PHS398_ModularBudget_1_2-V1.2",
+    "att": "http://apply.grants.gov/system/Attachments-V1.0",
+    "glob": "http://apply.grants.gov/system/Global-V1.0",
+    "globLib": "http://apply.grants.gov/system/GlobalLibrary-V2.0"
+  },
+  "xsd_url": "https://apply07.grants.gov/apply/forms/schemas/PHS398_ModularBudget_1_2-V1.2.xsd",
+  "root": {
+    "PHS398_ModularBudget_1_2": {
+      "@budget:FormVersion": {
+        "$const": "1.2"
+      },
+      "Periods": {
+        "$each": {
+          "items": {
+            "$field": "periods"
+          },
+          "map": {
+            "BudgetPeriodStartDate": {
+              "$field": "start_date"
+            },
+            "BudgetPeriodEndDate": {
+              "$field": "end_date"
+            },
+            "DirectCost": {
+              "DirectCostLessConsortiumFandA": {
+                "$field": "direct_costs_less_consortium_fand_a"
+              },
+              "ConsortiumFandA": {
+                "$field": "consortium_fand_a"
+              },
+              "TotalFundsRequestedDirectCosts": {
+                "$field": "direct_total"
+              }
+            },
+            "IndirectCost": {
+              "IndirectCostItems": {
+                "$each": {
+                  "items": {
+                    "$field": "indirect_costs"
+                  },
+                  "map": {
+                    "IndirectCostTypeDescription": {
+                      "$field": "type"
+                    },
+                    "IndirectCostRate": {
+                      "$field": "rate"
+                    },
+                    "IndirectCostBase": {
+                      "$field": "base"
+                    },
+                    "IndirectCostFundsRequested": {
+                      "$field": "funds_requested"
+                    }
+                  }
+                }
+              },
+              "CognizantFederalAgency": {
+                "$field": "cognizant_agency"
+              },
+              "IndirectCostAgreementDate": {
+                "$field": "agreement_date"
+              },
+              "TotalFundsRequestedIndirectCost": {
+                "$field": "indirect_total"
+              }
+            },
+            "TotalFundsRequestedDirectIndirectCosts": {
+              "$field": "total"
+            }
+          }
+        }
+      },
+      "CummulativeBudgetInfo": {
+        "EntirePeriodTotalCost": {
+          "CumulativeDirectCostLessConsortiumFandA": {
+            "$field": "totals.direct_costs_less_consortium_fand_a"
+          },
+          "CumulativeConsortiumFandA": {
+            "$field": "totals.consortium_fand_a"
+          },
+          "CumulativeTotalFundsRequestedDirectCosts": {
+            "$field": "totals.direct"
+          },
+          "CumulativeTotalFundsRequestedIndirectCost": {
+            "$field": "totals.indirect"
+          },
+          "CumulativeTotalFundsRequestedDirectIndirectCosts": {
+            "$field": "totals.total"
+          }
+        },
+        "BudgetJustifications": {
+          "PersonnelJustification": {
+            "attFile": {
+              "$attachment": "justifications.personnel"
+            }
+          },
+          "ConsortiumJustification": {
+            "attFile": {
+              "$attachment": "justifications.consortium"
+            }
+          },
+          "AdditionalNarrativeJustification": {
+            "attFile": {
+              "$attachment": "justifications.additional_narrative"
+            }
+          }
+        }
+      }
+    }
+  }
+}

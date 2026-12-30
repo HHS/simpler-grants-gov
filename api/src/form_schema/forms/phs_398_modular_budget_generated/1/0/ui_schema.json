@@ -1,0 +1,220 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "label": "Budget Period",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/periods",
+          "label": "Budget Period",
+          "options": {
+            "detail": {
+              "type": "Group",
+              "elements": [
+                {
+                  "type": "Control",
+                  "scope": "#/properties/start_date",
+                  "label": "Start Date"
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/end_date",
+                  "label": "End Date"
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/direct_costs_less_consortium_fand_a",
+                      "label": "Direct Cost less Consortium Indirect (F&A)",
+                      "options": {
+                        "widget": "Select"
+                      }
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/consortium_fand_a",
+                      "label": "Consortium Indirect (F&A)"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/direct_total",
+                      "label": "Total Direct Costs",
+                      "options": {
+                        "readonly": true
+                      }
+                    }
+                  ],
+                  "label": "A. Direct Costs"
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/indirect_costs",
+                      "label": "Indirect Cost",
+                      "options": {
+                        "detail": {
+                          "type": "Group",
+                          "elements": [
+                            {
+                              "type": "Control",
+                              "scope": "#/properties/type",
+                              "label": "Indirect (F&A) Type"
+                            },
+                            {
+                              "type": "Control",
+                              "scope": "#/properties/rate",
+                              "label": "Indirect (F&A) Rate (%)"
+                            },
+                            {
+                              "type": "Control",
+                              "scope": "#/properties/base",
+                              "label": "Indirect (F&A) Base ($)"
+                            },
+                            {
+                              "type": "Control",
+                              "scope": "#/properties/funds_requested",
+                              "label": "Funds Requested ($)"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/cognizant_agency",
+                      "label": "Cognizant Agency (Agency Name, POC Name and Phone Number)"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/agreement_date",
+                      "label": "Indirect (F&A) Rate Agreement Date"
+                    },
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/indirect_total",
+                      "label": "Total Indirect (F&A) Costs",
+                      "options": {
+                        "readonly": true
+                      }
+                    }
+                  ],
+                  "label": "B. Indirect (F&A) Costs"
+                },
+                {
+                  "type": "Group",
+                  "elements": [
+                    {
+                      "type": "Control",
+                      "scope": "#/properties/total",
+                      "label": "Funds Requested ($)",
+                      "options": {
+                        "readonly": true
+                      }
+                    }
+                  ],
+                  "label": "C. Total Direct and Indirect (F&A) Costs (A + B)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/direct_costs_less_consortium_fand_a",
+              "label": "Section A, Total Direct Cost less Consortium Indirect (F&A) for Entire Project Period $",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/consortium_fand_a",
+              "label": "Section A, Total Consortium Indirect (F&A) for Entire Project Period $",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/direct",
+              "label": "Section A, Total Direct Costs for Entire Project Period $",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/indirect",
+              "label": "Section B, Total Indirect (F&A) Costs for Entire Project Period $",
+              "options": {
+                "readonly": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/totals/properties/total",
+              "label": "Section C, Total Direct and Indirect (F&A) Costs (A+B) for Entire Project Period $",
+              "options": {
+                "readonly": true
+              }
+            }
+          ],
+          "label": "1. Total Costs, Entire Project Period"
+        },
+        {
+          "type": "Group",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/justifications/properties/personnel",
+              "label": "Personnel Justification",
+              "options": {
+                "widget": "Attachment"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/justifications/properties/consortium",
+              "label": "Consortium Justification",
+              "options": {
+                "widget": "Attachment"
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/justifications/properties/additional_narrative",
+              "label": "Additional Narrative Justification",
+              "options": {
+                "widget": "Attachment"
+              }
+            }
+          ],
+          "label": "2. Budget Justifications"
+        }
+      ],
+      "label": "Cumulative Budget Information"
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "Public reporting burden for this collection of information is estimated to average 1 hour per response, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information.  An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information unless it displays a currently valid OMB control number.  Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden, to: NIH, Project Clearance Branch, 6705 Rockledge Drive, MSC 7974, Bethesda, MD 20892-7974, ATTN: PRA (0925-0001).  Do not return the completed form to this address."
+      }
+    }
+  ]
+}

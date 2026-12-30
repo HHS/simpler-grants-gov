@@ -1,0 +1,168 @@
+{
+  "periods": {
+    "gg_type": "array",
+    "direct_total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "direct_costs_less_consortium_fand_a"
+            },
+            {
+              "$get": "consortium_fand_a"
+            }
+          ]
+        }
+      }
+    },
+    "indirect_total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "indirect_costs"
+              },
+              "return": {
+                "$get": "funds_requested"
+              }
+            }
+          }
+        }
+      }
+    },
+    "total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": [
+            {
+              "$get": "direct_total"
+            },
+            {
+              "$get": "indirect_total"
+            }
+          ]
+        },
+        "order": 2
+      }
+    }
+  },
+  "totals": {
+    "direct_costs_less_consortium_fand_a": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "direct_costs_less_consortium_fand_a"
+              }
+            }
+          }
+        }
+      }
+    },
+    "consortium_fand_a": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "consortium_fand_a"
+              }
+            }
+          }
+        }
+      }
+    },
+    "direct": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "direct_total"
+              }
+            }
+          }
+        },
+        "order": 2
+      }
+    },
+    "indirect": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "indirect_total"
+              }
+            }
+          }
+        },
+        "order": 2
+      }
+    },
+    "total": {
+      "gg_pre_population": {
+        "rule": "expression",
+        "result": "money",
+        "expression": {
+          "$sum": {
+            "$each": {
+              "items": {
+                "$get": "periods"
+              },
+              "return": {
+                "$get": "total"
+              }
+            }
+          }
+        },
+        "order": 3
+      }
+    }
+  },
+  "justifications": {
+    "personnel": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "consortium": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    },
+    "additional_narrative": {
+      "gg_validation": {
+        "rule": "attachment"
+      }
+    }
+  }
+}
