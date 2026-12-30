@@ -40,3 +40,32 @@ scalar IndirectCostType extends string;
 @UI.label("Indirect (F&A) Rate (%)")
 @pattern("^[0-9]{1,3}([.][0-9]{1,2})?$")
 scalar IndirectRate extends string;
+
+model IndirectCost {
+  type: IndirectCostType;
+
+  /** Enter the indirect cost rate, as a percentage. For example if the rate is 50 percent , enter the number 50 (not 0.5). */
+  rate?: IndirectRate;
+
+  /** Enter the dollar amount of the base, for this indirect cost type. */
+  @UI.label("Indirect (F&A) Base")
+  base?: BudgetAmount;
+
+  /** Enter funds requested for this indirect cost type. */
+  @UI.label("Funds Requested ($)")
+  fundsRequested: BudgetAmount;
+}
+
+model BudgetTotals {
+  @UI.readOnly
+  @UI.label("Total Direct Costs")
+  direct?: BudgetTotalAmount;
+
+  @UI.readOnly
+  @UI.label("Total Indirect (F&A) Costs")
+  indirect?: BudgetTotalAmount;
+
+  @UI.readOnly
+  @UI.label("Total Direct and Indirect (F&A) Costs")
+  total?: BudgetTotalAmount;
+}

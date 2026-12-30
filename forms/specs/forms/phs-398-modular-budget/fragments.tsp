@@ -46,18 +46,6 @@ model BudgetPeriod {
   @UI.label("Consortium Indirect (F&A)")
   consortiumFandA?: BudgetAmount;
 
-  /** Total direct costs for this budget period (auto-calculated). */
-  @UI.label("Total Direct Costs")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(
-    Sum<[
-      BudgetPeriod.directCostsLessConsortiumFandA,
-      BudgetPeriod.consortiumFandA
-    ]>
-  )
-  directTotal?: BudgetTotalAmount;
-
   @UI.label("Indirect Cost")
   @maxItems(4)
   indirectCosts?: IndirectCost[];
@@ -71,37 +59,25 @@ model BudgetPeriod {
   @UI.label("Indirect (F&A) Rate Agreement Date")
   agreementDate?: plainDate;
 
-  /** Total indirect (F&A) costs for this budget period  (auto-calculated). */
-  @UI.label("Total Indirect (F&A) Costs")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
   @Populate.value(
+    BudgetTotals.direct,
+    Sum<[
+      BudgetPeriod.directCostsLessConsortiumFandA,
+      BudgetPeriod.consortiumFandA
+    ]>
+  )
+  @Populate.value(
+    BudgetTotals.indirect,
     Sum<Each<BudgetPeriod.indirectCosts, IndirectCost.fundsRequested>>
   )
-  indirectTotal?: BudgetTotalAmount;
-
-  /** Total direct and indirect (F&A) costs requested for this budget period (auto-calculated). */
-  @UI.label("Funds Requested ($)")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<[BudgetPeriod.directTotal, BudgetPeriod.indirectTotal]>)
-  total?: BudgetTotalAmount;
-}
-
-model IndirectCost {
-  /** Enter the type of base; e.g., Salary & Wages, Modified Total Direct Costs, Other (explain).  Also indicate if Off-site.  If more than one rate/base is involved, use separate lines for each.   If you do not have a current indirect (F&A) rate(s) approved by a Federal agency, indicate "None--will negotiate" and include information for a proposed rate.  Use the budget justification if additional space is needed. */
-  type: IndirectCostType;
-
-  /** Enter the most recent Indirect (F&A) rate(s) established with a cognizant Federal office, or in the case of for-profit organizations, the rate(s) established with the appropriate agency. If you have a cognizant/ oversight agency and are selected for an award, you must submit your indirect rate proposal to that office for approval.  If you do not have a cognizant/oversight agency, contact the awarding agency. */
-  rate?: IndirectRate;
-
-  /** Enter the base amount for the indirect (F&A) type. */
-  @UI.label("Indirect (F&A) Base ($)")
-  base?: BudgetAmount;
-
-  /** Enter funds requested for the indirect (F&A) type. */
-  @UI.label("Funds Requested ($)")
-  fundsRequested: BudgetAmount;
+  @Populate.value(
+    BudgetTotals.total,
+    Sum<[
+      Path<[BudgetPeriod.totals, BudgetTotals.direct]>,
+      Path<[BudgetPeriod.totals, BudgetTotals.indirect]>
+    ]>
+  )
+  totals?: BudgetTotals;
 }
 
 model CumulativeTotals {
@@ -121,26 +97,7 @@ model CumulativeTotals {
   @Populate.value(Sum<Each<Form.periods, BudgetPeriod.consortiumFandA>>)
   consortiumFandA?: BudgetTotalAmount;
 
-  /** Auto-calculated. */
-  @UI.label("Section A, Total Direct Costs for Entire Project Period $")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, BudgetPeriod.directTotal>>)
-  direct?: BudgetTotalAmount;
-
-  /** Auto-calculated. */
-  @UI.label("Section B, Total Indirect (F&A) Costs for Entire Project Period $")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, BudgetPeriod.indirectTotal>>)
-  indirect?: BudgetTotalAmount;
-
-  /** Auto-calculated. */
-  @UI.label("Section C, Total Direct and Indirect (F&A) Costs (A+B) for Entire Project Period $")
-  @UI.readOnly
-  @Meta.role(ResponseRole.systemValue)
-  @Populate.value(Sum<Each<Form.periods, BudgetPeriod.total>>)
-  total?: BudgetTotalAmount;
+  ...BudgetTotals;
 }
 
 model Justifications {

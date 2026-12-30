@@ -3,9 +3,11 @@ import "simpler-forms";
 
 import "#forms/index.tsp";
 import "./examples.tsp";
+import "#questions/types/budget.tsp";
 import "./fragments.tsp";
 
 using SimplerForms;
+using Questions.Types;
 namespace Forms.Phs398ModularBudget;
 
 @Meta.form(#{
@@ -32,6 +34,18 @@ model Phs398ModularBudget {
   periods: BudgetPeriod[];
 
   @UI.label("1. Total Costs, Entire Project Period")
+  @Populate.value(
+    CumulativeTotals.direct,
+    Sum<Each<Form.periods, Path<[BudgetPeriod.totals, BudgetTotals.direct]>>>
+  )
+  @Populate.value(
+    CumulativeTotals.indirect,
+    Sum<Each<Form.periods, Path<[BudgetPeriod.totals, BudgetTotals.indirect]>>>
+  )
+  @Populate.value(
+    CumulativeTotals.total,
+    Sum<Each<Form.periods, Path<[BudgetPeriod.totals, BudgetTotals.total]>>>
+  )
   totals?: CumulativeTotals;
 
   @UI.label("2. Budget Justifications")

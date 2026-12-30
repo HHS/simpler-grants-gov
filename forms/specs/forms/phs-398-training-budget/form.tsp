@@ -6,10 +6,12 @@ import "#forms/index.tsp";
 import "#forms/sf424-r-r/form.tsp";
 import "#questions/organization/index.tsp";
 import "#questions/types/attachment.tsp";
+import "#questions/types/budget.tsp";
 import "./fragments.tsp";
 import "./examples.tsp";
 
 using SimplerForms;
+using Questions.Types;
 namespace Forms.Phs398TrainingBudget;
 
 @Meta.form(#{
@@ -54,6 +56,18 @@ model Phs398TrainingBudget {
   justification: Questions.Types.Attachment;
 
   @UI.label("Cumulative Budget")
+  @Populate.value(
+    Totals.direct,
+    Sum<Each<Form.periods, Path<[Period.totals, BudgetTotals.direct]>>>
+  )
+  @Populate.value(
+    Totals.indirect,
+    Sum<Each<Form.periods, Path<[Period.totals, BudgetTotals.indirect]>>>
+  )
+  @Populate.value(
+    Totals.total,
+    Sum<Each<Form.periods, Path<[Period.totals, BudgetTotals.total]>>>
+  )
   totals?: Totals;
 }
 

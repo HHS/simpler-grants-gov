@@ -120,7 +120,9 @@ model Period {
   indirectCost?: IndirectCost;
 
   @name("TotalFundsRequestedDirectIndirectCosts")
-  @Mapping.from(Source.BudgetPeriod.total)
+  @Mapping.from(
+    Path<[Source.BudgetPeriod.totals, Questions.Types.BudgetTotals.total]>
+  )
   totalFundsRequestedDirectIndirectCosts: string;
 }
 
@@ -140,26 +142,28 @@ model IndirectCost {
   indirectCostAgreementDate?: string;
 
   @name("TotalFundsRequestedIndirectCost")
-  @Mapping.from(Source.BudgetPeriod.indirectTotal)
+  @Mapping.from(
+    Path<[Source.BudgetPeriod.totals, Questions.Types.BudgetTotals.indirect]>
+  )
   totalFundsRequestedIndirectCost?: string;
 }
 
 @ns(Namespaces.budget)
 model IndirectCostItem {
   @name("IndirectCostTypeDescription")
-  @Mapping.from(Source.IndirectCost.type)
+  @Mapping.from(Questions.Types.IndirectCost.type)
   indirectCostTypeDescription?: string;
 
   @name("IndirectCostRate")
-  @Mapping.from(Source.IndirectCost.rate)
+  @Mapping.from(Questions.Types.IndirectCost.rate)
   indirectCostRate?: string;
 
   @name("IndirectCostBase")
-  @Mapping.from(Source.IndirectCost.base)
+  @Mapping.from(Questions.Types.IndirectCost.base)
   indirectCostBase?: string;
 
   @name("IndirectCostFundsRequested")
-  @Mapping.from(Source.IndirectCost.fundsRequested)
+  @Mapping.from(Questions.Types.IndirectCost.fundsRequested)
   indirectCostFundsRequested?: string;
 }
 
@@ -174,6 +178,8 @@ model DirectCost {
   consortiumFandA?: string;
 
   @name("TotalFundsRequestedDirectCosts")
-  @Mapping.from(Source.BudgetPeriod.directTotal)
+  @Mapping.from(
+    Path<[Source.BudgetPeriod.totals, Questions.Types.BudgetTotals.direct]>
+  )
   totalFundsRequestedDirectCosts: string;
 }
