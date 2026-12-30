@@ -352,6 +352,7 @@ model PostdocTotal {
   tuitionAndFees?: BudgetTotalAmount;
 }
 
+@Meta.role(ResponseRole.systemValue)
 @minValue(0)
 @maxValue(9999)
 scalar TraineeTotal extends int32;
@@ -416,6 +417,14 @@ model StipendCountTotals is StipendCountsOf<
   TraineeTotal,
   "Total number of stipends requested at this level (automatically calculated)."
 >;
+@@UI.readOnly(StipendCountTotals.level0);
+@@UI.readOnly(StipendCountTotals.level1);
+@@UI.readOnly(StipendCountTotals.level2);
+@@UI.readOnly(StipendCountTotals.level3);
+@@UI.readOnly(StipendCountTotals.level4);
+@@UI.readOnly(StipendCountTotals.level5);
+@@UI.readOnly(StipendCountTotals.level6);
+@@UI.readOnly(StipendCountTotals.level7);
 
 alias SumPostdocs<Level extends TypeSpec.Reflection.ModelProperty> = Sum<[
   Path<[Period.postdocNonDegree, PostdocTrainees.stipendCounts, Level]>,
@@ -569,35 +578,54 @@ model Totals {
   @UI.label("B. Other Direct Costs")
   @UI.readOnly
   @Populate.value(
-    OtherDirectCosts.traineeTravel,
+    OtherDirectCostTotals.traineeTravel,
     SumPeriods<Period.otherDirectCosts, OtherDirectCosts.traineeTravel>
   )
   @Populate.value(
-    OtherDirectCosts.trainingRelatedExpenses,
+    OtherDirectCostTotals.trainingRelatedExpenses,
     SumPeriods<
       Period.otherDirectCosts,
       OtherDirectCosts.trainingRelatedExpenses
     >
   )
   @Populate.value(
-    OtherDirectCosts.researchDirectCosts,
+    OtherDirectCostTotals.researchDirectCosts,
     SumPeriods<Period.otherDirectCosts, OtherDirectCosts.researchDirectCosts>
   )
   @Populate.value(
-    OtherDirectCosts.consortiumTrainingCosts,
+    OtherDirectCostTotals.consortiumTrainingCosts,
     SumPeriods<
       Period.otherDirectCosts,
       OtherDirectCosts.consortiumTrainingCosts
     >
   )
   @Populate.value(
-    OtherDirectCosts.total,
+    OtherDirectCostTotals.total,
     SumPeriods<Period.otherDirectCosts, OtherDirectCosts.total>
   )
-  otherDirectCosts?: OtherDirectCosts;
+  otherDirectCosts?: OtherDirectCostTotals;
 
   ...BudgetTotals;
 }
+
+model OtherDirectCostTotals is OtherDirectCosts;
+@@UI.readOnly(OtherDirectCostTotals.traineeTravel);
+@@Meta.role(OtherDirectCostTotals.traineeTravel, ResponseRole.systemValue);
+@@UI.readOnly(OtherDirectCostTotals.trainingRelatedExpenses);
+@@Meta.role(
+  OtherDirectCostTotals.trainingRelatedExpenses,
+  ResponseRole.systemValue
+);
+@@UI.readOnly(OtherDirectCostTotals.researchDirectCosts);
+@@Meta.role(
+  OtherDirectCostTotals.researchDirectCosts,
+  ResponseRole.systemValue
+);
+@@UI.readOnly(OtherDirectCostTotals.consortiumTrainingCosts);
+@@Meta.role(
+  OtherDirectCostTotals.consortiumTrainingCosts,
+  ResponseRole.systemValue
+);
 
 model TraineeCosts {
   /** Cumulative dollar amount of stipends requested, for all budget periods (automatically calculated). */

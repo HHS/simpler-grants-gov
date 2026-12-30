@@ -1,5 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { sharedBudgetHelp } from "./common.ts";
+import { budgetTotalHelp, sharedBudgetHelp } from "./common.ts";
 
 const oncePerPeriod: Pinned = {
   plan: 5,
@@ -55,7 +55,7 @@ export const DIFF: FormDiff = {
   slug: "phs-398-modular-budget",
   dat: {
     differingHelp: {
-      "A-01-05": sharedBudgetHelp(
+      "A-01-05": budgetTotalHelp(
         "Total direct costs (automatically calculated).",
         "Total direct costs for this budget period (auto-calculated).",
       ),
@@ -67,23 +67,23 @@ export const DIFF: FormDiff = {
         "Enter funds requested for this indirect cost type.",
         "Enter funds requested for the indirect (F&A) type.",
       ),
-      "B-01-09": sharedBudgetHelp(
+      "B-01-09": budgetTotalHelp(
         "Total indirect (F&A) costs (automatically calculated).",
         "Total indirect (F&A) costs for this budget period (auto-calculated).",
       ),
-      "C-01-02": sharedBudgetHelp(
+      "C-01-02": budgetTotalHelp(
         "Total direct and indirect (F&A) costs (automatically calculated).",
         "Total direct and indirect (F&A) costs requested for this budget period (auto-calculated).",
       ),
-      "F-01-04": sharedBudgetHelp(
+      "F-01-04": budgetTotalHelp(
         "Total direct costs (automatically calculated).",
         "Auto-calculated.",
       ),
-      "F-01-05": sharedBudgetHelp(
+      "F-01-05": budgetTotalHelp(
         "Total indirect (F&A) costs (automatically calculated).",
         "Auto-calculated.",
       ),
-      "F-01-06": sharedBudgetHelp(
+      "F-01-06": budgetTotalHelp(
         "Total direct and indirect (F&A) costs (automatically calculated).",
         "Auto-calculated.",
       ),

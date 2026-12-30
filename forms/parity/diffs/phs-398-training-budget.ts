@@ -1,5 +1,5 @@
 import type { FormDiff, Pinned } from "../harness/model.ts";
-import { sharedBudgetHelp } from "./common.ts";
+import { budgetTotalHelp } from "./common.ts";
 
 const once: Pinned = {
   plan: 5,
@@ -58,6 +58,14 @@ const groupHelp = (plan: string, source: string): Pinned => ({
     "The form uses the same help for every group of trainees. The DAT adds the group's name, which the form shows in the heading above the field.",
 });
 
+const levelHelp = (plan: string, source: string): Pinned => ({
+  plan,
+  source,
+  category: "intentional",
+  reason:
+    "The form uses the same help for every stipend level. The DAT adds the group of trainees and the level. The form shows the group in a heading and the level in the field's label.",
+});
+
 /** Records for the four fields that every group of trainees has in a budget period. */
 const traineeHelp = (
   group: string,
@@ -90,7 +98,7 @@ const stipendLevelHelp = (
   Object.fromEntries(
     Array.from({ length: 8 }, (_, level) => [
       `${item}-${String(level + 3).padStart(2, "0")}`,
-      groupHelp(plan, source(level)),
+      levelHelp(plan, source(level)),
     ]),
   );
 
@@ -114,11 +122,11 @@ export const DIFF: FormDiff = {
   dat: {
     differingHelp: {
       ...traineeHelp("undergraduate", ["A-01-1", "A-01-2", "A-01-3", "A-01-4"]),
-      "A-01-6": groupHelp(
+      "A-01-6": levelHelp(
         "Enter the number of stipends requested at this level.",
         "Enter the number of undergraduate stipends being requested at the first-year/sophomore level.",
       ),
-      "A-01-7": groupHelp(
+      "A-01-7": levelHelp(
         "Enter the number of stipends requested at this level.",
         "Enter the number of undergraduate stipends being requested at the junior/senior level.",
       ),
@@ -185,27 +193,27 @@ export const DIFF: FormDiff = {
       ),
       ...cumulativeHelp("H-CB-A-07", "total dollar amount of postdoctoral"),
       ...cumulativeHelp("H-CB-A-08", "dollar amount of other"),
-      "C-0": sharedBudgetHelp(
+      "C-0": budgetTotalHelp(
         "Total direct costs (automatically calculated).",
         "Total dollar amount of direct costs requested (automatically calculated).",
       ),
-      "D-5": sharedBudgetHelp(
+      "D-5": budgetTotalHelp(
         "Total indirect (F&A) costs (automatically calculated).",
         "Total dollar amount of indirect costs requested (automatically calculated).",
       ),
-      "E-0": sharedBudgetHelp(
+      "E-0": budgetTotalHelp(
         "Total direct and indirect (F&A) costs (automatically calculated).",
         "Total dollar amount of direct and indirect costs requested (automatically calculated).",
       ),
-      "H-CB-C-0": sharedBudgetHelp(
+      "H-CB-C-0": budgetTotalHelp(
         "Total direct costs (automatically calculated).",
         "Cumulative dollar amount of total direct costs requested, for all budget periods (automatically calculated).",
       ),
-      "H-CB-D-0": sharedBudgetHelp(
+      "H-CB-D-0": budgetTotalHelp(
         "Total indirect (F&A) costs (automatically calculated).",
         "Cumulative dollar amount of total indirect costs requested, for all budget periods (automatically calculated).",
       ),
-      "H-CB-E-0": sharedBudgetHelp(
+      "H-CB-E-0": budgetTotalHelp(
         "Total direct and indirect (F&A) costs (automatically calculated).",
         "Cumulative dollar amount of total direct and indirect costs requested, for all budget periods (automatically calculated).",
       ),

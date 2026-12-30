@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { loadFormValidator } from "../../../parity/harness/validate.ts";
@@ -97,4 +98,29 @@ describe("PHS 398 Modular Budget", () => {
       expect(form.validate(withRows({ ...row, rate }))).toBe(false);
     }
   });
+
+  it.each(["/periods/[]/totals/", "/totals/"])(
+    "marks each calculated value under %s as a system value",
+    (group) => {
+      const index = JSON.parse(
+        readFileSync(
+          "dist/canonical/forms/phs-398-modular-budget/index.json",
+          "utf8",
+        ),
+      ) as {
+        fieldOccurrences: {
+          path: string;
+          leaf: boolean;
+          responseRole?: string;
+        }[];
+      };
+      const fields = index.fieldOccurrences.filter(
+        ({ path, leaf }) => leaf && path.startsWith(group),
+      );
+      expect(fields.length).toBeGreaterThan(0);
+      expect(
+        fields.filter(({ responseRole }) => responseRole !== "systemValue"),
+      ).toEqual([]);
+    },
+  );
 });

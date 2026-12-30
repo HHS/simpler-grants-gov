@@ -191,7 +191,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.OtherDirectCosts.traineeTravel
+      F.OtherDirectCostTotals.traineeTravel
     ]>
   )
   cumulativeTraineeTravelRequested?: string;
@@ -201,7 +201,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.OtherDirectCosts.trainingRelatedExpenses
+      F.OtherDirectCostTotals.trainingRelatedExpenses
     ]>
   )
   cumulativeTrainingRelatedExpensesRequested?: string;
@@ -211,7 +211,7 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.OtherDirectCosts.researchDirectCosts
+      F.OtherDirectCostTotals.researchDirectCosts
     ]>
   )
   cumulativeResearchDirectCostsRequested?: string;
@@ -221,14 +221,18 @@ model Root {
     Path<[
       Form.totals,
       F.Totals.otherDirectCosts,
-      F.OtherDirectCosts.consortiumTrainingCosts
+      F.OtherDirectCostTotals.consortiumTrainingCosts
     ]>
   )
   cumulativeConsortiumTrainingCostsRequested?: string;
 
   @name("CumulativeTotalOtherDirectCostsRequested")
   @Mapping.from(
-    Path<[Form.totals, F.Totals.otherDirectCosts, F.OtherDirectCosts.total]>
+    Path<[
+      Form.totals,
+      F.Totals.otherDirectCosts,
+      F.OtherDirectCostTotals.total
+    ]>
   )
   cumulativeTotalOtherDirectCostsRequested?: string;
 

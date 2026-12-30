@@ -95,19 +95,19 @@ model TrainingBudgetLayout {
     @UI.field(Totals.otherDirectCosts)
     otherDirectCosts: {
       /** Cumulative dollar amount of trainee travel requested, for all budget periods (automatically calculated). */
-      traineeTravel: OtherDirectCosts.traineeTravel;
+      traineeTravel: OtherDirectCostTotals.traineeTravel;
 
       /** Cumulative dollar amount of training related expenses requested, for all budget periods (automatically calculated). */
-      trainingRelatedExpenses: OtherDirectCosts.trainingRelatedExpenses;
+      trainingRelatedExpenses: OtherDirectCostTotals.trainingRelatedExpenses;
 
       /** Cumulative dollar amount of total direct costs from R&R budget form, for all budget periods (automatically calculated). */
-      researchDirectCosts: OtherDirectCosts.researchDirectCosts;
+      researchDirectCosts: OtherDirectCostTotals.researchDirectCosts;
 
       /** Cumulative dollar amount of consortium training costs, for all budget periods (automatically calculated). */
-      consortiumTrainingCosts: OtherDirectCosts.consortiumTrainingCosts;
+      consortiumTrainingCosts: OtherDirectCostTotals.consortiumTrainingCosts;
 
       /** Cumulative dollar amount of other direct costs requested, for all budget periods (automatically calculated). */
-      total: OtherDirectCosts.total;
+      total: OtherDirectCostTotals.total;
     };
 
     @UI.label("C. Total Direct Costs Requested (A + B)")
