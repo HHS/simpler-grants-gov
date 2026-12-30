@@ -28,6 +28,7 @@ from src.form_schema.forms import (
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHSAssignmentRequestGenerated_v4_0,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
     ProjectAbstractSummary_v2_0,
@@ -392,6 +393,11 @@ def cd511_generated_v1_1():
 @pytest.fixture(scope="session")
 def afri_project_type_generated_v2_0():
     return setup_resolved_form(AFRIProjectTypeGenerated_v2_0)
+
+
+@pytest.fixture(scope="session")
+def phs_assignment_request_generated_v4_0():
+    return setup_resolved_form(PHSAssignmentRequestGenerated_v4_0)
 
 
 @pytest.fixture(scope="session")
