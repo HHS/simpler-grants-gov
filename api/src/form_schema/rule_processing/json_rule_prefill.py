@@ -28,6 +28,7 @@ from src.form_schema.rule_processing.json_rule_field_population import (
     get_agency_name,
     get_assistance_listing_number,
     get_assistance_listing_program_title,
+    get_competition_closing_date,
     get_competition_title,
     get_opportunity_number,
     get_opportunity_title,
@@ -54,6 +55,7 @@ SOURCE_READERS: dict[str, dict[str, population_func]] = {
         "assistance_listing_program_title": get_assistance_listing_program_title,
         "public_competition_id": get_public_competition_id,
         "competition_title": get_competition_title,
+        "competition_closing_date": get_competition_closing_date,
     },
 }
 

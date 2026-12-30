@@ -70,6 +70,7 @@ enum PrePopulationRule {
   uei: "uei",
   competitionId: "public_competition_id",
   competitionTitle: "competition_title",
+  competitionClosingDate: "competition_closing_date",
 }
 
 /** Rules the API runs on submission, such as filling the signature and date signed. */
