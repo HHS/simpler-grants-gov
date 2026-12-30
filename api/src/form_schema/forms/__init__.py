@@ -3,6 +3,7 @@ import logging
 from src.db.models.competition_models import Form
 
 from ..registry.form_template_registry import form_template_registry
+from .afri_project_type_generated import FORM as AFRIProjectTypeGenerated_v2_0
 from .attachment_form import AttachmentForm_v1_2
 from .attachments_generated import FORM as AttachmentsGenerated_v1_2
 from .budget_narrative_attachment import BudgetNarrativeAttachment_v1_2
@@ -133,6 +134,7 @@ _ALL_FORMS: list[Form] = [
     RROtherProjectInformationGenerated_v1_4,
     SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
+    AFRIProjectTypeGenerated_v2_0,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -180,6 +182,7 @@ GENERATED_FORMS: list[Form] = [
     RROtherProjectInformationGenerated_v1_4,
     SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
+    AFRIProjectTypeGenerated_v2_0,
 ]
 
 
