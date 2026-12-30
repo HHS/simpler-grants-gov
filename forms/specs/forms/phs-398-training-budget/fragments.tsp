@@ -205,7 +205,8 @@ model TraineeGroup {
 model Undergraduate {
   ...TraineeGroup;
 
-  @UI.label("Number Per Stipend Level")
+  /** Enter the number of undergraduate stipends requested at each level. */
+  @UI.label("Number of Stipends per Level")
   stipendCounts?: UndergraduateStipendCounts;
 }
 
@@ -218,7 +219,7 @@ model PostdocTrainees {
   @UI.label("Short Term")
   shortTerm?: TraineeCount;
 
-  @UI.label("Number Per Stipend Level")
+  @UI.label("Number of Stipends per Level")
   stipendCounts?: StipendCounts;
 
   /** Enter the dollar amount of stipends requested. */
@@ -315,7 +316,8 @@ model PostdocTotal {
   )
   shortTerm?: TraineeTotal;
 
-  @UI.label("Number Per Stipend Level")
+  /** Total number of postdoctoral stipends requested at each level (automatically calculated). */
+  @UI.label("Number of Stipends per Level")
   @UI.readOnly
   @Populate.value(StipendCountTotals.level0, SumPostdocs<StipendCounts.level0>)
   @Populate.value(StipendCountTotals.level1, SumPostdocs<StipendCounts.level1>)

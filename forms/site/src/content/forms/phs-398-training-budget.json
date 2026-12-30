@@ -220,8 +220,9 @@
                 },
                 {
                   "kind": "section",
-                  "label": "Number Per Stipend Level",
+                  "label": "Number of Stipends per Level",
                   "widget": "FieldsetWidget",
+                  "help_text": "Enter the number of undergraduate stipends requested at each level.",
                   "children": [
                     {
                       "kind": "field",
@@ -467,8 +468,9 @@
                 },
                 {
                   "kind": "section",
-                  "label": "Number Per Stipend Level",
+                  "label": "Number of Stipends per Level",
                   "widget": "FieldsetWidget",
+                  "help_text": "Enter the number of postdoctoral, non-degree seeking stipends requested at each level.",
                   "children": [
                     {
                       "kind": "field",
@@ -637,8 +639,9 @@
                 },
                 {
                   "kind": "section",
-                  "label": "Number Per Stipend Level",
+                  "label": "Number of Stipends per Level",
                   "widget": "FieldsetWidget",
+                  "help_text": "Enter the number of postdoctoral, degree seeking stipends requested at each level.",
                   "children": [
                     {
                       "kind": "field",
@@ -809,8 +812,9 @@
                 },
                 {
                   "kind": "section",
-                  "label": "Number Per Stipend Level",
+                  "label": "Number of Stipends per Level",
                   "widget": "FieldsetWidget",
+                  "help_text": "Total number of postdoctoral stipends requested at each level (automatically calculated).",
                   "children": [
                     {
                       "kind": "field",

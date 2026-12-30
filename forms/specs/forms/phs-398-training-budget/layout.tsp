@@ -42,8 +42,31 @@ model TrainingBudgetLayout {
       predocSingleDegree: Period.predocSingleDegree;
       predocDualDegree: Period.predocDualDegree;
       predocTotal: Period.predocTotal;
-      postdocNonDegree: Period.postdocNonDegree;
-      postdocDegree: Period.postdocDegree;
+
+      @UI.field(Period.postdocNonDegree)
+      postdocNonDegree: {
+        fullTime: PostdocTrainees.fullTime;
+        shortTerm: PostdocTrainees.shortTerm;
+
+        /** Enter the number of postdoctoral, non-degree seeking stipends requested at each level. */
+        stipendCounts: PostdocTrainees.stipendCounts;
+
+        stipends: PostdocTrainees.stipends;
+        tuitionAndFees: PostdocTrainees.tuitionAndFees;
+      };
+
+      @UI.field(Period.postdocDegree)
+      postdocDegree: {
+        fullTime: PostdocTrainees.fullTime;
+        shortTerm: PostdocTrainees.shortTerm;
+
+        /** Enter the number of postdoctoral, degree seeking stipends requested at each level. */
+        stipendCounts: PostdocTrainees.stipendCounts;
+
+        stipends: PostdocTrainees.stipends;
+        tuitionAndFees: PostdocTrainees.tuitionAndFees;
+      };
+
       postdocTotal: Period.postdocTotal;
       other: Period.other;
       stipends: Period.stipends;
