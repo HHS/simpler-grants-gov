@@ -16,6 +16,8 @@ import "./forms/project-abstract-summary/index.tsp";
 import "./forms/phs-398-research-plan/index.tsp";
 import "./forms/phs-398-research-training-program-plan/index.tsp";
 import "./forms/phs-398-career-development-award-supplemental-form/index.tsp";
+import "./forms/phs-398-modular-budget/index.tsp";
+import "./forms/phs-398-training-budget/index.tsp";
 import "./forms/attachments/index.tsp";
 import "./forms/nasa-pi-and-aor/index.tsp";
 import "./forms/sf424-individual/index.tsp";
