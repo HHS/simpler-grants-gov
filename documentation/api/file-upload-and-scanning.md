@@ -285,7 +285,7 @@ a pending file at this time can't be used for multiple different domain purposes
 
 # Local Setup Differences
 Locally we don't have actual virus scanning implemented, instead
-we have a background thread running in our API service which watches
+the `grants-file-scanner` service (`flask local-file-scanner run`) watches
 the file system where s3 files are stored and the behavior is dictated
 based on the name of the file. It checks if any of the following appear
 in the file name and behave accordingly:

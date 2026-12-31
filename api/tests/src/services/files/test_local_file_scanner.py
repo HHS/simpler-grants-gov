@@ -1,5 +1,4 @@
 import json
-import threading
 import uuid
 from pathlib import Path
 
@@ -14,7 +13,7 @@ from src.services.files.local_file_scanner import (
     _detect_scenario,
     _extract_pending_file_id,
     process_metadata_change,
-    setup_local_file_scanner,
+    run_local_file_scanner,
 )
 
 FAKE_FILE_SCAN_BUCKET = "test-local-mock-file-scan-bucket"
@@ -260,34 +259,33 @@ class TestProcessMetadataChange:
         assert "Item" not in response
 
 
-class TestSetupLocalFileScanner:
+class TestRunLocalFileScanner:
     """ENABLE_LOCAL_FILE_SCANNER is forced FALSE in conftest, so each test
-    re-enables it before re-checking one specific guard."""
+    sets it before checking one guard."""
 
-    def _scanner_thread_running(self) -> bool:
-        return any(
-            t.name == local_file_scanner.LOCAL_FILE_SCANNER_THREAD_NAME
-            for t in threading.enumerate()
-        )
+    @pytest.fixture
+    def watched_paths(self, monkeypatch, tmp_path):
+        paths: list[Path] = []
+        monkeypatch.setattr(local_file_scanner, "_run_scanner", paths.append)
+        monkeypatch.setenv("LOCAL_S3_STORE_PATH", str(tmp_path))
+        return paths
 
-    def test_does_not_spawn_when_environment_is_not_local(self, monkeypatch):
+    def test_does_not_run_when_environment_is_not_local(self, monkeypatch, watched_paths):
         monkeypatch.setenv("ENVIRONMENT", "prod")
         monkeypatch.setenv("ENABLE_LOCAL_FILE_SCANNER", "TRUE")
-        setup_local_file_scanner()
-        assert not self._scanner_thread_running()
+        run_local_file_scanner()
+        assert watched_paths == []
 
-    def test_does_not_spawn_when_disabled(self, monkeypatch):
+    def test_does_not_run_when_disabled(self, monkeypatch, watched_paths):
         monkeypatch.setenv("ENVIRONMENT", "local")
         monkeypatch.setenv("ENABLE_LOCAL_FILE_SCANNER", "FALSE")
-        setup_local_file_scanner()
-        assert not self._scanner_thread_running()
+        run_local_file_scanner()
+        assert watched_paths == []
 
-    def test_does_not_spawn_when_werkzeug_run_main_is_unset(self, monkeypatch):
-        # The Flask reloader sets WERKZEUG_RUN_MAIN to "true" only in the
-        # worker; the parent imports the app with the var unset. We must not
-        # spawn the thread there or it ends up running twice.
+    def test_watches_the_file_scan_bucket_when_enabled(self, monkeypatch, tmp_path, watched_paths):
         monkeypatch.setenv("ENVIRONMENT", "local")
         monkeypatch.setenv("ENABLE_LOCAL_FILE_SCANNER", "TRUE")
-        monkeypatch.delenv("WERKZEUG_RUN_MAIN", raising=False)
-        setup_local_file_scanner()
-        assert not self._scanner_thread_running()
+        monkeypatch.setenv("FILE_SCAN_BUCKET", f"s3://{FAKE_FILE_SCAN_BUCKET}")
+        run_local_file_scanner()
+        assert watched_paths == [tmp_path / FAKE_FILE_SCAN_BUCKET]
+        assert watched_paths[0].is_dir()
