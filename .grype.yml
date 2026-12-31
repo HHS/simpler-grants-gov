@@ -91,41 +91,7 @@ ignore:
       version: "3.15.3"
       reason: "No stable version released with fix"
       type: binary
-  # Same CVE as the 3.14.10 rule at the top of this file; still unfixed in 3.15.3.
-  # Covered by the #13178 risk acceptance; remove with that rule.
-  # Issue: https://github.com/HHS/simpler-grants-gov/issues/13178
-  - vulnerability: CVE-2026-116566
-    reason: "Temporary Python 3.15.3 exception, same risk acceptance as #13178"
-    package:
-      name: python
-      version: "3.15.3"
-      reason: "No stable version released with fix"
-      type: binary
-  - vulnerability: CVE-2026-115559
-    package:
-      name: python
-      version: "3.15.3"
-      reason: "No stable version released with fix"
-      type: binary
   - vulnerability: CVE-2026-16052
-    package:
-      name: python
-      version: "3.15.3"
-      reason: "No stable version released with fix"
-      type: binary
-  - vulnerability: CVE-2026-103995
-    package:
-      name: python
-      version: "3.15.3"
-      reason: "No stable version released with fix"
-      type: binary
-  - vulnerability: CVE-2026-115791
-    package:
-      name: python
-      version: "3.15.3"
-      reason: "No stable version released with fix"
-      type: binary
-  - vulnerability: CVE-2026-19552
     package:
       name: python
       version: "3.15.3"
