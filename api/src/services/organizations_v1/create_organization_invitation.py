@@ -17,15 +17,15 @@ from src.db.models.entity_models import (
 )
 from src.db.models.user_models import LinkExternalUser, OrganizationUser, User
 from src.services.organizations_v1.get_organization import get_organization
-from src.services.organizations_v1.invitation_email import build_invitation_email
+from src.services.organizations_v1.invitation_email import (
+    INVITATION_EXPIRY_DAYS,
+    build_invitation_email,
+)
 from src.services.organizations_v1.update_user_organization_roles import validate_roles
 from src.task.notifications.config import get_email_config
 from src.util import datetime_util
 
 logger = logging.getLogger(__name__)
-
-# Invitation expires after 7 days
-INVITATION_EXPIRY_DAYS = 7
 
 
 def _send_invitation_email(

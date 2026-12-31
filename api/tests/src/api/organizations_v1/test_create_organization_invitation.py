@@ -15,6 +15,7 @@ from tests.src.db.models.factories import (
     OrganizationFactory,
     OrganizationInvitationFactory,
     RoleFactory,
+    SamGovEntityFactory,
 )
 
 
@@ -686,8 +687,12 @@ class TestCreateOrganizationInvitation:
         monkeypatch.setenv("FRONTEND_BASE_URL", "http://localhost:3000")
         _reset_email_config()  # Reset singleton to pick up new env vars
 
-        # Create admin user in organization
-        admin_user, organization, token = create_user_in_org(db_session=db_session, role=admin_role)
+        # Create admin user in organization, with a name that needs HTML escaping
+        admin_user, organization, token = create_user_in_org(
+            db_session=db_session,
+            role=admin_role,
+            sam_gov_entity=SamGovEntityFactory.create(legal_business_name="Smith & Sons"),
+        )
 
         # Make request
         resp = client.post(
@@ -710,34 +715,33 @@ class TestCreateOrganizationInvitation:
         assert sent_email_tags[0].email_tags == {"email_type": EmailType.ORG_INVITATION}
 
         # Verify exact subject
-        assert (
-            sent_email.subject
-            == f"You've been invited to join {organization.organization_name} in SimplerGrants"
-        )
+        assert sent_email.subject == "You've been invited to join Smith & Sons in SimplerGrants"
 
         # Verify exact HTML content
         html_content = sent_email.body
-        expected_html = f"""
+        expected_html = """
 <html>
 <body>
 <p>Hello,</p>
 
-<p>You've been invited to join <strong>{organization.organization_name}</strong> in SimplerGrants, we're glad you're here.</p>
+<p>You've been invited to join <strong>Smith &amp; Sons</strong> in SimplerGrants, we're glad you're here.</p>
 
 <p>Here's how to get started:</p>
 <ol>
-<li>Go to <a href="http://localhost:3000" target="_blank">Simpler.Grants.gov</a> and sign in (top right) using your Login.gov email and password. If you don't have an account yet, you'll be guided to create one.</li>
-<li>After signing in, open your "Workspace dashboard" under Workspace in the navigation.</li>
-<li>A message will be waiting for you, select "Accept" to join your organization. Once you accept, you'll have access to your team, organization details, and more.</li>
+<li>Go to <a href="http://localhost:3000/workspace" target="_blank">your Simpler.Grants.gov Dashboard</a> and sign in (top right) using your Login.gov email and password. If you don't have an account yet, you'll be guided to create one.</li>
+<li>After signing in, a message will be waiting for you. Select "Accept" to join this organization. Once you accept, you'll have access to the organization roster, organization details, and more.</li>
+<li>After you accept, your administrator will be automatically notified to set your application(s) access.</li>
 </ol>
 
-<p>If you run into anything unexpected, you can always reach out to your organization's eBizPOC.</p>
+<p>Alternatively, you can "Reject" this invitation and not join this organization. This invitation expires in 7 days.</p>
 
-<p>Welcome aboard!</p>
+<p>If you run into anything unexpected, you can always reach out to this organization's eBizPOC.</p>
+
+<p>Welcome!</p>
 
 <p>The SimplerGrants Team</p>
 
-<p><a href="http://localhost:3000" target="_blank">SimplerGrants.gov</a></p>
+<p><a href="http://localhost:3000" target="_blank">http://localhost:3000</a></p>
 </body>
 </html>
 """
