@@ -81,14 +81,29 @@ const prePopulated = (rules: Json): Json => {
   return answers;
 };
 
+/**
+ * The page saves a blank required section as an empty object. Skip certification: its only
+ * editable input is a checkbox, and browsers don't send unchecked checkboxes.
+ */
+const blankSections = ({ properties, required }: RJSFSchema): Json =>
+  Object.fromEntries(
+    (required ?? [])
+      .filter(
+        (key) =>
+          key !== "certification" &&
+          (properties?.[key] as RJSFSchema)?.type === "object",
+      )
+      .map((key) => [key, {}]),
+  );
+
 /** The required-field warnings the API returns for an empty save, in its wording. */
-const emptySaveWarnings = (jsonSchema: Json, rules: Json) => {
+const emptySaveWarnings = (jsonSchema: Json, answers: Json) => {
   const validate = new Ajv2020({
     allErrors: true,
     strict: false,
     validateFormats: false,
   }).compile(jsonSchema);
-  validate(prePopulated(rules));
+  validate(answers);
   return (validate.errors ?? [])
     .filter((error) => error.keyword === "required")
     .map((error) => {
@@ -112,12 +127,18 @@ const emptySaveAlerts = (form: string) => {
     uiSchema: readForm(form, "ui_schema.json") as never,
     jsonSchema,
   });
-  const { formSchema } = processFormSchema(jsonSchema);
+  const { formSchema, conditionalValidationRules } =
+    processFormSchema(jsonSchema);
+  const answers = {
+    ...blankSections(formSchema),
+    ...prePopulated(readForm(form, "rule_schema.json") ?? {}),
+  };
   const warnings = buildWarningTree(
     uiSchema,
     null,
-    emptySaveWarnings(jsonSchema, readForm(form, "rule_schema.json") ?? {}),
+    emptySaveWarnings(jsonSchema, answers),
     formSchema,
+    { conditionalValidationRules, formData: answers },
   );
   // The page lists a warning once per field and message.
   const unique = new Map(

@@ -35,14 +35,17 @@ export type WarningContext = {
 
 let ruleAjv: Ajv | undefined;
 
-// Return false if Ajv can't compile the condition, so the warning stays on the parent object.
-const conditionHolds = (condition: unknown, data: object): boolean => {
+// Return undefined if Ajv can't compile the condition, so neither then nor else applies.
+const conditionHolds = (
+  condition: unknown,
+  data: object,
+): boolean | undefined => {
   try {
     // Disable strict mode so Ajv doesn't throw on unknown keywords in form schemas.
     ruleAjv = ruleAjv ?? new Ajv({ strict: false });
     return ruleAjv.validate(condition as object, data);
   } catch {
-    return false;
+    return undefined;
   } finally {
     // Remove the condition from Ajv's cache. Ajv caches by object identity, and each
     // request parses a new schema, so a cached condition is never reused.
@@ -80,34 +83,45 @@ const nestedWarningsForField = ({
     return [];
   }
 
-  // Check for an if/then rule that requires both the parent object and this field.
+  // Check for a conditional rule that requires this field, on the parent or any object above it.
   // The API reports only the missing parent, e.g. $.application.revision.
-  const parentName = parent.split(JSON_SCHEMA_NESTING_DELIMITER).at(-1) ?? "";
-  const ruleKey = parent
-    .replace(/\/properties\/\w+$/, "")
-    .replace(/^\/properties\//, "");
-  const ruleData: unknown = get(formData, ruleKey.split("/properties/"));
+  const ancestors = parent.split("/properties/").slice(1);
   // Only check rules when the API reported the parent missing.
   const parentWarning = errors.some(
     ({ field }) => path === `${field}.${fieldName}`,
   );
-  // Strip allOf[n] from rule keys. Rules from a model's allOf use keys like application/allOf[0].
   const conditionallyRequired =
     parentWarning &&
-    isObject(ruleData) &&
-    Object.entries(conditionalValidationRules)
-      .filter(([key]) => key.replace(/\/allOf\[\d+\]/g, "") === ruleKey)
-      .flatMap(([, rules]) => rules)
-      .some(({ if: condition, then }) => {
-        const branch = then as RJSFSchema | undefined;
-        const parentSchema = branch?.properties?.[parentName];
-        return (
-          !!branch?.required?.includes(parentName) &&
-          isObject(parentSchema) &&
-          !!parentSchema.required?.includes(fieldName) &&
-          conditionHolds(condition, ruleData)
-        );
-      });
+    [...ancestors, fieldName].some((_, depth) => {
+      const ruleOwner = ancestors.slice(0, depth);
+      // The missing parent has no data, so check its own rules against an empty object.
+      const ruleData: unknown =
+        (depth ? get(formData, ruleOwner) : formData) ?? {};
+      if (!isObject(ruleData)) return false;
+      const requiredPath = [
+        ...ancestors.slice(depth).flatMap((name) => ["properties", name]),
+        "required",
+      ];
+      // Strip allOf[n] from rule keys. Rules from a model's allOf use keys like application/allOf[0].
+      return Object.entries(conditionalValidationRules)
+        .filter(
+          ([key]) =>
+            key.replace(/\/allOf\[\d+\]/g, "") ===
+            ruleOwner.join("/properties/"),
+        )
+        .flatMap(([, rules]) => rules)
+        .some((rule) => {
+          const requiresField = (branch: unknown) => {
+            const required: unknown = get(branch, requiredPath);
+            return Array.isArray(required) && required.includes(fieldName);
+          };
+          const inThen = requiresField(rule.then);
+          const inElse = requiresField(rule.else);
+          if (!inThen && !inElse) return false;
+          const holds = conditionHolds(rule.if, ruleData);
+          return holds === undefined ? false : holds ? inThen : inElse;
+        });
+    });
 
   const matchingErrors = errors.filter(({ field }) => {
     if (conditionallyRequired && path === `${field}.${fieldName}`) {
@@ -836,6 +850,10 @@ export const processFormSchema = (
   try {
     const { propertiesWithoutComplexConditionals, conditionalValidationRules } =
       extricateConditionalValidationRules(formSchema.properties ?? {});
+    // Rules on the form itself use an empty key, since they aren't inside a property.
+    const formRules = [formSchema, ...(formSchema.allOf ?? [])].filter(
+      (rule) => isObject(rule) && "if" in rule,
+    ) as ConditionalValidationRules[string];
     const condensedProperties = mergeAllOf({
       properties: propertiesWithoutComplexConditionals,
     } as JSONSchema7);
@@ -844,7 +862,9 @@ export const processFormSchema = (
         ...formSchema,
         ...condensedProperties,
       },
-      conditionalValidationRules,
+      conditionalValidationRules: formRules.length
+        ? { ...conditionalValidationRules, "": formRules }
+        : conditionalValidationRules,
     };
   } catch (e) {
     console.error("Error processing schema");
