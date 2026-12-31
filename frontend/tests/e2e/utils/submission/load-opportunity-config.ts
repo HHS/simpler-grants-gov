@@ -1,3 +1,5 @@
+import { AFRI_PROJECT_TYPE_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/afri-project-type-data";
+import { AFRI_PROJECT_TYPE_FORM_CONFIG } from "tests/e2e/apply/fixtures/afri-project-type-field-definitions";
 import {
   ATTACHMENT_GENERATED_OPPORTUNITY_DATA,
   ATTACHMENT_OPPORTUNITY_DATA,
@@ -19,6 +21,8 @@ import { CD511_FORM_CONFIG } from "tests/e2e/apply/fixtures/cd511-field-definiti
 import { CD511_GENERATED_FORM_CONFIG } from "tests/e2e/apply/fixtures/cd511-generated-field-definitions";
 import { ED_ABSTRACT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/ed-abstract-form-data";
 import { ED_ABSTRACT_FORM_CONFIG } from "tests/e2e/apply/fixtures/ed-abstract-form-field-definitions";
+import { ED_SF424_SUPPLEMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/ed-sf424-supplement-data";
+import { ED_SF424_SUPPLEMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/ed-sf424-supplement-field-definitions";
 import {
   EPA_KEY_CONTACTS_GENERATED_OPPORTUNITY_DATA,
   EPA_KEY_CONTACTS_OPPORTUNITY_DATA,
@@ -46,6 +50,14 @@ import {
   NASA_PI_AND_AOR_PREFILL_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-data";
 import { NASA_PI_AND_AOR_FORM_CONFIG } from "tests/e2e/apply/fixtures/nasa-pi-and-aor-field-definitions";
+import { NEH_INSTITUTIONAL_PROFILE_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/neh-institutional-profile-data";
+import { NEH_INSTITUTIONAL_PROFILE_FORM_CONFIG } from "tests/e2e/apply/fixtures/neh-institutional-profile-field-definitions";
+import { NEH_STATE_COUNCILS_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/neh-state-councils-cover-sheet-data";
+import { NEH_STATE_COUNCILS_FORM_CONFIG } from "tests/e2e/apply/fixtures/neh-state-councils-cover-sheet-field-definitions";
+import { NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nifa-supplemental-information-data";
+import { NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG } from "tests/e2e/apply/fixtures/nifa-supplemental-information-field-definitions";
+import { NSF_COVER_PAGE_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-cover-page-data";
+import { NSF_COVER_PAGE_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-cover-page-field-definitions";
 import { NSF_DEVIATION_AUTHORIZATION_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-data";
 import { NSF_DEVIATION_AUTHORIZATION_FORM_CONFIG } from "tests/e2e/apply/fixtures/nsf-deviation-authorization-field-definitions";
 import {
@@ -60,6 +72,8 @@ import {
   OTHER_NARRATIVE_OPPORTUNITY_DATA,
 } from "tests/e2e/apply/fixtures/other-narrative-attachment-data";
 import { OTHER_NARRATIVE_ATTACHMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/other-narrative-attachment-field-definitions";
+import { PHS_ASSIGNMENT_REQUEST_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-assignment-request-data";
+import { PHS_ASSIGNMENT_REQUEST_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-assignment-request-field-definitions";
 import { PHS_CAREER_DEVELOPMENT_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-career-development-data";
 import { PHS_CAREER_DEVELOPMENT_FORM_CONFIG } from "tests/e2e/apply/fixtures/phs-career-development-field-definitions";
 import { PHS_RESEARCH_PLAN_GENERATED_OPPORTUNITY_DATA } from "tests/e2e/apply/fixtures/phs-research-plan-form-data";
@@ -211,6 +225,13 @@ const PRINT_VIEW_FORM_DATA: PrintViewFormData[] = [
   SF424_GENERATED_OPPORTUNITY_DATA,
   SF424_R_R_GENERATED_OPPORTUNITY_DATA,
   SF424_R_R_MULTI_PROJECT_COVER_GENERATED_OPPORTUNITY_DATA,
+  AFRI_PROJECT_TYPE_GENERATED_OPPORTUNITY_DATA,
+  PHS_ASSIGNMENT_REQUEST_GENERATED_OPPORTUNITY_DATA,
+  NEH_STATE_COUNCILS_GENERATED_OPPORTUNITY_DATA,
+  NIFA_SUPPLEMENTAL_INFO_GENERATED_OPPORTUNITY_DATA,
+  NSF_COVER_PAGE_GENERATED_OPPORTUNITY_DATA,
+  NEH_INSTITUTIONAL_PROFILE_GENERATED_OPPORTUNITY_DATA,
+  ED_SF424_SUPPLEMENT_GENERATED_OPPORTUNITY_DATA,
   SF424_SHORT_OPPORTUNITY_DATA,
   SF424_SHORT_GENERATED_OPPORTUNITY_DATA,
   SF424_MANDATORY_GENERATED_OPPORTUNITY_DATA,
@@ -261,6 +282,13 @@ const FORM_CONFIG_REGISTRY: Record<string, FillFormConfig> = {
   rrPersonalDataGenerated: RR_PERSONAL_DATA_FORM_CONFIG,
   rrOtherInfoGenerated: RR_OTHER_PROJECT_INFO_FORM_CONFIG,
   sbirSttrGenerated: SBIR_STTR_FORM_CONFIG,
+  afriProjectTypeGenerated: AFRI_PROJECT_TYPE_FORM_CONFIG,
+  phsAssignmentRequestGenerated: PHS_ASSIGNMENT_REQUEST_FORM_CONFIG,
+  nehStateCouncilsGenerated: NEH_STATE_COUNCILS_FORM_CONFIG,
+  nifaSupplementalInfoGenerated: NIFA_SUPPLEMENTAL_INFO_FORM_CONFIG,
+  nsfCoverPageGenerated: NSF_COVER_PAGE_FORM_CONFIG,
+  nehInstitutionalProfileGenerated: NEH_INSTITUTIONAL_PROFILE_FORM_CONFIG,
+  edSf424SupplementGenerated: ED_SF424_SUPPLEMENT_FORM_CONFIG,
   ppsl: PPSL_FORM_CONFIG,
   ppslGenerated: PPSL_FORM_CONFIG,
   projectAbstractSummary: PROJECT_ABSTRACT_SUMMARY_FORM_CONFIG,

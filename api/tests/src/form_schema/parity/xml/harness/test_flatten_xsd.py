@@ -60,6 +60,18 @@ class TestConstraints:
         _, rules = flatten_xsd._constraints(schema.elements["NsfId"])
         assert rules["pattern"] == "[0-9A-Z]{9}"
 
+    def test_reads_integer_type_of_restriction_on_integer(self):
+        schema = xmlschema.XMLSchema("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="Percent">
+                <xs:restriction base="xs:integer">
+                  <xs:minInclusive value="0"/><xs:maxInclusive value="100"/>
+                </xs:restriction>
+              </xs:simpleType>
+              <xs:element name="LevelOfEffort" type="Percent"/>
+            </xs:schema>""")
+        primitive, _ = flatten_xsd._constraints(schema.elements["LevelOfEffort"])
+        assert primitive == "integer"
+
 
 class TestImpliedRange:
     def test_reads_range_from_money_pattern(self):

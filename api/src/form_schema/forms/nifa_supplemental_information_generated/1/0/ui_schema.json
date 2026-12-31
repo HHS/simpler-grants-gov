@@ -1,0 +1,173 @@
+{
+  "type": "Group",
+  "elements": [
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/title",
+          "label": "Funding Opportunity Name",
+          "options": {
+            "readonly": true
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/number",
+          "label": "Funding Opportunity Number",
+          "options": {
+            "readonly": true
+          }
+        }
+      ],
+      "label": "1. Funding Opportunity",
+      "options": {
+        "description": "Please complete this form in conjunction with the SF-424 Application for Federal Financial Assistance."
+      }
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/program_name",
+          "label": "Program Code Name"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/opportunity/properties/program_code",
+          "label": "Program Code"
+        }
+      ],
+      "label": "2. Program to which you are applying"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/type",
+          "label": "3. Type of Applicant",
+          "options": {
+            "widget": "Select"
+          },
+          "rule": {
+            "effect": "DISABLE",
+            "condition": {
+              "scope": "#/properties/cover_sheet_has_applicant_type",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/additional_type",
+          "label": "4. Additional Applicant Types",
+          "options": {
+            "widget": "Select"
+          },
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/applicant/properties/type",
+              "schema": {
+                "enum": [
+                  "H: Public/State Controlled Institution of Higher Education",
+                  "X: Other (specify)"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/supplemental_types",
+          "label": "5. Supplemental Applicant Types (Check all that apply)",
+          "options": {
+            "widget": "CheckboxGroup"
+          }
+        }
+      ],
+      "label": "3-5. Type of Applicant"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/has_asap_id",
+          "label": "Does the legal applicant have an active Automated Standard Application for Payments (ASAP) Recipient Identification Number for NIFA awards?",
+          "options": {
+            "widget": "Radio"
+          }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/applicant/properties/asap_recipient_id",
+          "label": "What is the ASAP Recipient ID (which corresponds with this applications's DUNS and EIN) to be used in the event of an award?",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/applicant/properties/has_asap_id",
+              "schema": {
+                "const": true
+              }
+            }
+          }
+        }
+      ],
+      "label": "6. ASAP Recipient Information"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/keywords",
+          "label": "Key Words"
+        }
+      ],
+      "label": "7. Key Words"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/research_of_concern",
+          "label": "Does the research described in this proposal include dual use research of concern or potentially dangerous gain of function research?",
+          "options": {
+            "widget": "Radio"
+          }
+        }
+      ],
+      "label": "8. Research of Concern"
+    },
+    {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/conflict_of_interest_list",
+          "label": "Conflict of Interest List",
+          "options": {
+            "widget": "Attachment"
+          }
+        }
+      ],
+      "label": "9. Conflict of Interest List"
+    },
+    {
+      "type": "Group",
+      "elements": [],
+      "label": "Burden Statement",
+      "options": {
+        "description": "Public reporting for collection of information is estimated to average 120 minutes, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, and completing and reviewing the collection of information. An agency may not conduct or sponsor, and a person is not required to respond to, a collection of information, unless it displays a current valid OMB control number. Send comments regarding this burden estimate or any other aspect of this collection of information, including suggestions for reducing this burden to NIFA, OGFM, 2312 East Bannister Road, Mail Stop 10,000, Kansas City, MO 64131, Attention Policy Section. Do not return the completed form to this address. National Institute of Food and Agriculture US Department of Agriculture OMB No. 0524-0039 Form Approved For Use Through 12/31/2028"
+      }
+    }
+  ],
+  "label": "NIFA Supplemental Information, Grants.gov version 1.3."
+}

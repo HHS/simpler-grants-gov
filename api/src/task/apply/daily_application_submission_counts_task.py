@@ -200,7 +200,7 @@ class DailyApplicationSubmissionCountsTask(Task):
             "source": source,
             "channel": channel,
             "count": count,
-            "submission_date": str(self.target_date),
+            "submission_date": int(self.target_date.strftime("%Y%m%d")),
         }
         logger.info("Emitting NR event", extra={"event_type": NR_EVENT_TYPE, **payload})
         nr_events.record_custom_event(NR_EVENT_TYPE, payload)

@@ -4,12 +4,14 @@ import pytest
 
 from src.db.models.competition_models import Form
 from src.form_schema.forms import (
+    AFRIProjectTypeGenerated_v2_0,
     AttachmentForm_v1_2,
     AttachmentsGenerated_v1_2,
     BudgetNarrativeAttachment_v1_2,
     BudgetNarrativeGenerated_v1_2,
     CD511_v1_1,
     CD511Generated_v1_1,
+    EDSF424SupplementGenerated_v4_1,
     EPA_FORM_4700_4_v5_0,
     EPA_KEY_CONTACT_v2_0,
     EPAKeyContactsGenerated_v2_0,
@@ -21,12 +23,17 @@ from src.form_schema.forms import (
     LaborStandardsGenerated_v1_0,
     NasaOtherProjectInformationGenerated_v1_0,
     NasaPIAndAORGenerated_v1_0,
+    NEHInstitutionalProfileGenerated_v1_0,
+    NEHStateCouncilsGenerated_v1_0,
+    NIFASupplementalInfoGenerated_v1_3,
+    NSFCoverPageGenerated_v2_3,
     NSFDeviationAuthorization_v1_1,
     NSFKeyPersonExpandedGenerated_v3_3,
     NSFSuggestedReviewers_v1_1,
     OtherNarrativeAttachment_v1_2,
     OtherNarrativeGenerated_v1_2,
     PerformanceSitesGenerated_v4_0,
+    PHSAssignmentRequestGenerated_v4_0,
     ProjectAbstract_v1_2,
     ProjectAbstractGenerated_v1_2,
     ProjectAbstractSummary_v2_0,
@@ -386,6 +393,41 @@ def grants_gov_lobbying_generated_v1_1():
 @pytest.fixture(scope="session")
 def cd511_generated_v1_1():
     return setup_resolved_form(CD511Generated_v1_1)
+
+
+@pytest.fixture(scope="session")
+def afri_project_type_generated_v2_0():
+    return setup_resolved_form(AFRIProjectTypeGenerated_v2_0)
+
+
+@pytest.fixture(scope="session")
+def phs_assignment_request_generated_v4_0():
+    return setup_resolved_form(PHSAssignmentRequestGenerated_v4_0)
+
+
+@pytest.fixture(scope="session")
+def neh_state_councils_cover_sheet_generated_v1_0():
+    return setup_resolved_form(NEHStateCouncilsGenerated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def nifa_supplemental_information_generated_v1_3():
+    return setup_resolved_form(NIFASupplementalInfoGenerated_v1_3)
+
+
+@pytest.fixture(scope="session")
+def nsf_cover_page_generated_v2_3():
+    return setup_resolved_form(NSFCoverPageGenerated_v2_3)
+
+
+@pytest.fixture(scope="session")
+def neh_institutional_profile_generated_v1_0():
+    return setup_resolved_form(NEHInstitutionalProfileGenerated_v1_0)
+
+
+@pytest.fixture(scope="session")
+def ed_sf424_supplement_generated_v4_1():
+    return setup_resolved_form(EDSF424SupplementGenerated_v4_1)
 
 
 @pytest.fixture(scope="session")

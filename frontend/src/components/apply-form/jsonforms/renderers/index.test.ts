@@ -8,6 +8,7 @@ import { defaultRenderers } from "src/components/apply-form/jsonforms";
 import UswdsUnknownRenderer from "./additional/UswdsUnknownRenderer";
 import UswdsObjectRenderer from "./complex/UswdsObjectRenderer";
 import UswdsCheckboxControl from "./controls/UswdsCheckboxControl";
+import UswdsCheckboxGroupControl from "./controls/UswdsCheckboxGroupControl";
 import UswdsSelectControl from "./controls/UswdsSelectControl";
 import UswdsTextAreaControl from "./controls/UswdsTextAreaControl";
 import UswdsTextControl from "./controls/UswdsTextControl";
@@ -30,6 +31,7 @@ const NAMES = new Map<unknown, string>([
   [UswdsArrayLayout, "UswdsArrayLayout"],
   [UswdsObjectRenderer, "UswdsObjectRenderer"],
   [UswdsCheckboxControl, "UswdsCheckboxControl"],
+  [UswdsCheckboxGroupControl, "UswdsCheckboxGroupControl"],
   [UswdsTextControl, "UswdsTextControl"],
   [UswdsTextAreaControl, "UswdsTextAreaControl"],
   [UswdsSelectControl, "UswdsSelectControl"],
@@ -47,6 +49,7 @@ const WIDGET_NAMES = [
   "Radio",
   "Select",
   "MultiSelect",
+  "CheckboxGroup",
   "Print",
   "PrintAttachment",
   "Budget424aSectionA",
