@@ -15,6 +15,11 @@ alias F = Forms.SF424Research;
 /** SF-424 R&R's answers in the common model. */
 @Mapping.for(commonModel, F.ResearchCover)
 model ResearchCover {
+  @Mapping.from(
+    Path<[F.ResearchCover.application, F.ResearchApplication.applicationType]>
+  )
+  applicationType?: string;
+
   @Mapping.from(F.ResearchCover.applicant)
   applicant?: Applicant;
 

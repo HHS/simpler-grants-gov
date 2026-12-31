@@ -12,6 +12,8 @@ namespace CommonModel;
 
 /** The answers that forms copy from each other, grouped by what they describe. */
 model Proposal {
+  animalsUsed?: boolean;
+  applicationType?: string;
   applicant?: Applicant;
   project?: Project;
   contacts?: Contacts;

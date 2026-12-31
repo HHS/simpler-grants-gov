@@ -1,0 +1,7 @@
+{
+  "root": {
+    "animals_used": {
+      "$get": "vertebrate_animals.used"
+    }
+  }
+}
