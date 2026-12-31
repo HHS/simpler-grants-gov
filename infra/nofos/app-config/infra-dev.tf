@@ -44,7 +44,9 @@ module "infra_dev_config" {
 
   service_override_extra_environment_variables = {}
 
-  # Machine role for automated AS Word retrieval (#13590). Bucket, prefix and
-  # KMS key are added once agreed with GrantSolutions.
-  announcement_services_exchange = {}
+  # Opt in only after provisioning /nofos/infra-dev/as-verification/ in DEV:
+  # source (String, synthetic S3 ARN stem for v7/v8, visible in Terraform state).
+  # Leave bucket_name unset: it enables broader exchange access. After testing,
+  # set this back to false and apply before removing the parameter.
+  announcement_services_exchange = { verify_incoming_object = false }
 }
