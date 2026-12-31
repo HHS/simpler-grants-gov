@@ -133,11 +133,10 @@ export default function RadioWidget<
   );
 
   return (
-    // id/tabIndex here give the error summary link a real anchor target, since
-    // individual radio inputs are only addressable via their indexed ids (e.g. `${id}-0`)
+    // The id gives the error summary link a target, since each radio's id is indexed
+    // (e.g. `${id}-0`). The link focuses the checked or first radio inside it.
     <div
       id={id}
-      tabIndex={-1}
       data-testid={id}
       role="radiogroup"
       aria-labelledby={title ? `label-for-${id}` : undefined}

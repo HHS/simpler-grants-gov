@@ -8,7 +8,8 @@ namespace Rendering;
 
 /**
  * The widgets `@UI.widget` can name: the SGG frontend's `WidgetTypes`
- * (`frontend/src/types/applyForm/types.ts`), plus the form library preview's own.
+ * (`frontend/src/types/applyForm/types.ts`), the frontend's native JSON Forms controls, and
+ * the form library preview's own.
  */
 enum Widget {
   Attachment,
@@ -19,6 +20,10 @@ enum Widget {
   Radio,
   Select,
   MultiSelect,
+
+  /** One checkbox for each choice in a list. A native JSON Forms control, with no SGG widget. */
+  CheckboxGroup,
+
   Print,
   PrintAttachment,
   Budget424aSectionA,

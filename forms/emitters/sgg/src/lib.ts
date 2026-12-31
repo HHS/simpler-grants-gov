@@ -26,7 +26,7 @@ export const $lib = createTypeSpecLibrary({
     "invalid-population-target": {
       severity: "error",
       messages: {
-        default: paramMessage`The ${"rule"} provider cannot populate ${"name"}'s type. Use a text answer, or a date answer for current_date.`,
+        default: paramMessage`The ${"rule"} provider cannot populate ${"name"}'s type. Use a text answer, or a date answer for current_date or competition_closing_date.`,
       },
     },
     "conflicting-population": {
@@ -111,6 +111,12 @@ export const $lib = createTypeSpecLibrary({
       severity: "error",
       messages: {
         default: paramMessage`${"name"} has both @Populate.value and @Sgg.${"phase"}Populate. Use one or the other.`,
+      },
+    },
+    "attachment-condition-unsupported": {
+      severity: "warning",
+      messages: {
+        default: paramMessage`${"name"}'s attachment rule has no condition, so the submission ZIP includes the file whenever it's uploaded, even when the XML leaves it out: ${"reason"}.`,
       },
     },
   },

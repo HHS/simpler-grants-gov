@@ -3,6 +3,7 @@ import logging
 from src.db.models.competition_models import Form
 
 from ..registry.form_template_registry import form_template_registry
+from .afri_project_type_generated import FORM as AFRIProjectTypeGenerated_v2_0
 from .attachment_form import AttachmentForm_v1_2
 from .attachments_generated import FORM as AttachmentsGenerated_v1_2
 from .budget_narrative_attachment import BudgetNarrativeAttachment_v1_2
@@ -10,6 +11,7 @@ from .budget_narrative_generated import FORM as BudgetNarrativeGenerated_v1_2
 from .cd511 import CD511_v1_1
 from .cd511_generated import FORM as CD511Generated_v1_1
 from .ed_abstract_form_generated import FORM as EDAbstractGenerated_v1_1
+from .ed_sf424_supplement_generated import FORM as EDSF424SupplementGenerated_v4_1
 from .epa_form_4700_4 import EPA_FORM_4700_4_v5_0
 from .epa_key_contacts import EPA_KEY_CONTACT_v2_0
 from .epa_key_contacts_generated import FORM as EPAKeyContactsGenerated_v2_0
@@ -23,6 +25,10 @@ from .nasa_other_project_information_generated import (
     FORM as NasaOtherProjectInformationGenerated_v1_0,
 )
 from .nasa_pi_and_aor_generated import FORM as NasaPIAndAORGenerated_v1_0
+from .neh_institutional_profile_generated import FORM as NEHInstitutionalProfileGenerated_v1_0
+from .neh_state_councils_cover_sheet_generated import FORM as NEHStateCouncilsGenerated_v1_0
+from .nifa_supplemental_information_generated import FORM as NIFASupplementalInfoGenerated_v1_3
+from .nsf_cover_page_generated import FORM as NSFCoverPageGenerated_v2_3
 from .nsf_deviation_authorization_generated import FORM as NSFDeviationAuthorization_v1_1
 from .nsf_key_person_expanded_generated import FORM as NSFKeyPersonExpandedGenerated_v3_3
 from .nsf_suggested_reviewers_generated import FORM as NSFSuggestedReviewers_v1_1
@@ -36,6 +42,7 @@ from .phs_398_research_plan_generated import FORM as PHS398ResearchPlan_v5_0
 from .phs_398_research_training_program_plan_generated import (
     FORM as PHSResearchTrainingGenerated_v5_0,
 )
+from .phs_assignment_request_generated import FORM as PHSAssignmentRequestGenerated_v4_0
 from .project_abstract import ProjectAbstract_v1_2
 from .project_abstract_generated import FORM as ProjectAbstractGenerated_v1_2
 from .project_abstract_summary import ProjectAbstractSummary_v2_0
@@ -133,6 +140,13 @@ _ALL_FORMS: list[Form] = [
     RROtherProjectInformationGenerated_v1_4,
     SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
+    AFRIProjectTypeGenerated_v2_0,
+    PHSAssignmentRequestGenerated_v4_0,
+    NEHStateCouncilsGenerated_v1_0,
+    NIFASupplementalInfoGenerated_v1_3,
+    NSFCoverPageGenerated_v2_3,
+    NEHInstitutionalProfileGenerated_v1_0,
+    EDSF424SupplementGenerated_v4_1,
 ]
 
 # Forms generated from forms/specs that mirror a hand-written form still in _ALL_FORMS.
@@ -180,6 +194,13 @@ GENERATED_FORMS: list[Form] = [
     RROtherProjectInformationGenerated_v1_4,
     SbirSttrInformationGenerated_v3_0,
     RRPersonalDataGenerated_v1_2,
+    AFRIProjectTypeGenerated_v2_0,
+    PHSAssignmentRequestGenerated_v4_0,
+    NEHStateCouncilsGenerated_v1_0,
+    NIFASupplementalInfoGenerated_v1_3,
+    NSFCoverPageGenerated_v2_3,
+    NEHInstitutionalProfileGenerated_v1_0,
+    EDSF424SupplementGenerated_v4_1,
 ]
 
 

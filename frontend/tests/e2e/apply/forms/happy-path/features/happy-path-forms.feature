@@ -80,6 +80,13 @@ Feature: Apply - Application Form Happy Path
       | SF-424D Mandatory (Generated)      |
       | SF-424 (R&R) (Generated)           |
       | SF-424 R&R Multi-Project Cover (Generated)|
+      | AFRI Project Type (Generated)      |
+      | PHS Assignment Request Form (Generated)|
+      | Supplementary Cover Sheet for NEH State Councils (Generated)|
+      | NIFA Supplemental Information (Generated)|
+      | NSF Cover Page (Generated)         |
+      | NEH Institutional Profile (Generated)|
+      | ED SF424 Supplement (Generated)    |
  
   # Expected happy path form status on the application landing page:
   # "complete"   -> displays "No issues detected"

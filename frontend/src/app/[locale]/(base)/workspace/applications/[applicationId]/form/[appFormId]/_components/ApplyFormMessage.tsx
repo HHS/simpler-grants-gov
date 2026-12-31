@@ -57,6 +57,23 @@ export const getWarningLinkText = (
   return `${baseText} (Entry ${entryNumber})`;
 };
 
+// Skip inputs that are out of the tab order, like the hidden select inside a USWDS combo box.
+const FIELD_INPUT = ["input:not([type=hidden])", "select", "textarea"]
+  .map((tag) => `${tag}:not([disabled]):not([tabindex="-1"])`)
+  .join(", ");
+
+/**
+ * Return the element to focus for a field's error link: the element itself if it can take
+ * focus, or else its checked radio or first input. A radio group's id is on its wrapper,
+ * which can't take focus, so a label click doesn't focus the whole group.
+ */
+const focusTarget = (element: HTMLElement): HTMLElement =>
+  element.matches(`${FIELD_INPUT}, [tabindex], a[href], button`)
+    ? element
+    : (element.querySelector<HTMLElement>("input[type=radio]:checked") ??
+      element.querySelector<HTMLElement>(FIELD_INPUT) ??
+      element);
+
 export const ApplyFormMessage = ({
   error,
   validationWarnings,
@@ -119,7 +136,7 @@ export const ApplyFormMessage = ({
                   const targetElement = document.getElementById(targetId);
                   if (targetElement) {
                     event.preventDefault();
-                    targetElement.focus();
+                    focusTarget(targetElement).focus();
                     window.location.hash = `#${targetId}`;
                   }
                 }}
