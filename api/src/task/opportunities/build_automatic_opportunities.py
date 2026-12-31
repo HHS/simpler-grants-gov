@@ -324,10 +324,15 @@ class BuildAutomaticOpportunitiesTask(Task):
         # Always create an opportunity with all forms
         # that way if we add new forms, they're added
         # and we don't have to adjust something existing
+        all_forms_opportunity_number = f"{ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX}{datetime_util.get_now_us_eastern_date().isoformat()}"
         self.create_opportunity(
             OpportunityContainer(
                 opportunity_title=f"Opportunity with ALL forms - {datetime_util.get_now_us_eastern_date().isoformat()}",
-                opportunity_number=f"{ALL_FORMS_OPPORTUNITY_NUMBER_PREFIX}{datetime_util.get_now_us_eastern_date().isoformat()}",
+                opportunity_number=all_forms_opportunity_number,
+                opportunity_id=uuid.uuid5(
+                    uuid.NAMESPACE_DNS,
+                    f"simpler-grants-gov.all-forms.{all_forms_opportunity_number}",
+                ),
             ),
             competitions=[
                 CompetitionContainer(
@@ -431,6 +436,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="Test data 1 for only individuals - all forms are required",
                 opportunity_number="SGG-indv-only-test-1",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000009"),
             ),
             competitions=[
                 CompetitionContainer(
@@ -452,6 +458,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="Test data 2 for only individuals - Some forms are required",
                 opportunity_number="SGG-indv-only-test-2",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000010"),
             ),
             competitions=[
                 CompetitionContainer(
@@ -472,6 +479,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="Test data 3 for only individuals - All forms are Optional",
                 opportunity_number="SGG-indv-only-test-3",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000011"),
             ),
             competitions=[
                 CompetitionContainer(
@@ -582,6 +590,228 @@ class BuildAutomaticOpportunitiesTask(Task):
             ],
         )
 
+        ### SIMP Parent Agency - Test Opportunities (for sub-agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Parent Agency Test Opportunity 001",
+                opportunity_number="SIMP-001",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000005"),
+                agency_code="SIMP",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Parent Agency Test Competition 001",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Parent Agency Test Opportunity 002",
+                opportunity_number="SIMP-002",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000006"),
+                agency_code="SIMP",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Parent Agency Test Competition 002",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB Sub-Agency - Test Opportunities (for sub-agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Sub-Agency Test Opportunity 001",
+                opportunity_number="SIMP-SUB-001",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000007"),
+                agency_code="SIMP-SUB",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Sub-Agency Test Competition 001",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP Sub-Agency Test Opportunity 002",
+                opportunity_number="SIMP-SUB-002",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000008"),
+                agency_code="SIMP-SUB",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing sub-agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP Sub-Agency Test Competition 002",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB-DIV Sub-Agency - Test Cert Opportunities (for multilevel agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV Test Cert Opportunity PKG001",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG001",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0001-000000000001"),
+                agency_code="SIMP-SUB-DIV",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV Test Cert Competition PKG001",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV Test Cert Opportunity PKG002",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG002",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0001-000000000002"),
+                agency_code="SIMP-SUB-DIV",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV Test Cert Competition PKG002",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB-DIV-OFF Sub-Agency - Test Cert Opportunities (for multilevel agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV-OFF Test Cert Opportunity PKG003",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG003",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0002-000000000001"),
+                agency_code="SIMP-SUB-DIV-OFF",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV-OFF Test Cert Competition PKG003",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV-OFF Test Cert Opportunity PKG004",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG004",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0002-000000000002"),
+                agency_code="SIMP-SUB-DIV-OFF",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV-OFF Test Cert Competition PKG004",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB-DIV2 Sub-Agency - Test Cert Opportunities (for multilevel agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV2 Test Cert Opportunity PKG005",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG005",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0003-000000000001"),
+                agency_code="SIMP-SUB-DIV2",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV2 Test Cert Competition PKG005",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV2 Test Cert Opportunity PKG006",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG006",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0003-000000000002"),
+                agency_code="SIMP-SUB-DIV2",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV2 Test Cert Competition PKG006",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        ### SIMP-SUB-DIV2-OFF2 Sub-Agency - Test Cert Opportunities (for multilevel agency filter testing)
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV2-OFF2 Test Cert Opportunity PKG007",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG007",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0004-000000000001"),
+                agency_code="SIMP-SUB-DIV2-OFF2",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV2-OFF2 Test Cert Competition PKG007",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
+        self.create_opportunity(
+            OpportunityContainer(
+                opportunity_title="SIMP-SUB-DIV2-OFF2 Test Cert Opportunity PKG008",
+                opportunity_number="SIMP-SUB-TEST-CERT-SF424-PKG008",
+                opportunity_id=uuid.UUID("20000000-0000-0000-0004-000000000002"),
+                agency_code="SIMP-SUB-DIV2-OFF2",
+                summary_description="THIS IS NOT A REAL OPPORTUNITY - Used for testing multilevel agency filter behavior.",
+                close_date=date(2050, 1, 1),
+            ),
+            competitions=[
+                CompetitionContainer(
+                    competition_title="SIMP-SUB-DIV2-OFF2 Test Cert Competition PKG008",
+                    required_form_ids=[SF424_v4_0.form_id],
+                    open_to_applicants=[CompetitionOpenToApplicant.ORGANIZATION],
+                )
+            ],
+        )
+
         ### --- Apply Happy Path data similar to local seed ---
         # Opportunity with static OpportunityID open to both orgs and individuals
         self.create_opportunity(
@@ -642,6 +872,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="TEST-ALN-ALPHANUM-OT01",
                 opportunity_number="TEST-ALN-ALPHANUM-ON01",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000012"),
                 assistance_listing_number="93.KT1",
                 program_title="Alphanumeric ALN Test Program 1",
             ),
@@ -662,6 +893,7 @@ class BuildAutomaticOpportunitiesTask(Task):
             OpportunityContainer(
                 opportunity_title="TEST-ALN-ALPHANUM-OT02",
                 opportunity_number="TEST-ALN-ALPHANUM-ON02",
+                opportunity_id=uuid.UUID("10000000-0000-0000-0000-000000000013"),
                 assistance_listing_number="93.AA1",
                 program_title="Alphanumeric ALN Test Program 2",
             ),

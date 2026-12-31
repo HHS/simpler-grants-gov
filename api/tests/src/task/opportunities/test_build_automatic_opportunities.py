@@ -70,7 +70,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
 
     # Grab the opportunities created from the task itself
     opportunities = task.opportunities
-    assert len(opportunities) == 91
+    assert len(opportunities) == 103
 
     # Figure out the forms we added to each opportunity
     opp_form_ids_for_opps = set()
@@ -87,7 +87,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # There should also be one opportunity with every form
     assert all_form_ids in opp_form_ids_for_opps
 
-    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 91
+    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 103
     assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 0
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
 
@@ -117,7 +117,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     assert len(task.opportunities) == 0
 
     assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 0
-    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 91
+    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 103
     # Nothing is missing, so nothing is backfilled or changed
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
     assert [c.public_competition_id for c in competitions] == public_competition_ids
@@ -297,6 +297,23 @@ def test_opportunity_ids_are_consistent_across_runs(enable_factory_create, db_se
         "SGG-indv-only-test": uuid.UUID("10000000-0000-0000-0000-000000000002"),
         "MOCK-R25AS00293-Dec102025": uuid.UUID("10000000-0000-0000-0000-000000000003"),
         "MOCK-O-OVW-2025-172425-Dec102025": uuid.UUID("10000000-0000-0000-0000-000000000004"),
+        "SIMP-001": uuid.UUID("10000000-0000-0000-0000-000000000005"),
+        "SIMP-002": uuid.UUID("10000000-0000-0000-0000-000000000006"),
+        "SIMP-SUB-001": uuid.UUID("10000000-0000-0000-0000-000000000007"),
+        "SIMP-SUB-002": uuid.UUID("10000000-0000-0000-0000-000000000008"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG001": uuid.UUID("20000000-0000-0000-0001-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG002": uuid.UUID("20000000-0000-0000-0001-000000000002"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG003": uuid.UUID("20000000-0000-0000-0002-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG004": uuid.UUID("20000000-0000-0000-0002-000000000002"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG005": uuid.UUID("20000000-0000-0000-0003-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG006": uuid.UUID("20000000-0000-0000-0003-000000000002"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG007": uuid.UUID("20000000-0000-0000-0004-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG008": uuid.UUID("20000000-0000-0000-0004-000000000002"),
+        "SGG-indv-only-test-1": uuid.UUID("10000000-0000-0000-0000-000000000009"),
+        "SGG-indv-only-test-2": uuid.UUID("10000000-0000-0000-0000-000000000010"),
+        "SGG-indv-only-test-3": uuid.UUID("10000000-0000-0000-0000-000000000011"),
+        "TEST-ALN-ALPHANUM-ON01": uuid.UUID("10000000-0000-0000-0000-000000000012"),
+        "TEST-ALN-ALPHANUM-ON02": uuid.UUID("10000000-0000-0000-0000-000000000013"),
         "E2E-ATTG-ORG-IND-01": uuid.UUID("84fd9552-81fa-4765-a6f0-13ece83d68ab"),
         "E2E-ATT-ORG-IND-01": uuid.UUID("97ee34df-fd89-400d-b4d4-ac9c5c7f61c1"),
         "E2E-BNA-ORG-IND-01": uuid.UUID("caea0f33-b356-4fcd-aae3-c0244e11da1e"),
