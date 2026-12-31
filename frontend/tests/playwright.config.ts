@@ -94,6 +94,9 @@ export default defineConfig({
   forbidOnly: !!isCi,
   /* Retry on CI only */
   retries: isCi ? 3 : 0,
+  /* Stop after this many tests fail every retry. 0 runs every test. Set by the
+     E2E workflows' stop_on_first_failure input; locally, pass -x instead. */
+  maxFailures: Number(process.env.PLAYWRIGHT_MAX_FAILURES || 0),
   /* ci-frontend-e2e.yml — no workers passed → defaults to 10, sharding works as normal
      e2e-deployed-env.yml — passes workers: 1 → PLAYWRIGHT_WORKERS=1, so each shard runs
      its own tests sequentially and concurrency comes from the shard matrix instead.
@@ -103,7 +106,8 @@ export default defineConfig({
     ? parseInt(process.env.PLAYWRIGHT_WORKERS)
     : 10,
   // Use 'blob' for CI to allow merging of reports. See https://playwright.dev/docs/test-reporters
-  reporter: isCi ? "blob" : "html",
+  // Add 'list' in CI to print each test's result to the job log as it finishes.
+  reporter: isCi ? [["blob"], ["list"]] : "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */

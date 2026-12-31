@@ -20,6 +20,10 @@ on:
         description: "pipe separated list of @tags denoting groups of tests to run (e.g. @smoke|@full-regression). Leave blank to run all tests"
         required: false
         type: string
+      stop_on_first_failure:
+        description: "stop every shard after the first test fails all its retries"
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       version:
@@ -230,7 +234,7 @@ jobs:
     runs-on: ubuntu-22.04
 
     strategy:
-      fail-fast: true
+      fail-fast: ${{ inputs.stop_on_first_failure == true }}
       matrix:
         shard: [1, 2, 3, 4]
         total_shards: [4]
@@ -633,6 +637,7 @@ jobs:
           total_shards: ${{ matrix.total_shards }}
           current_shard: ${{ matrix.shard }}
           api_logs: ${{ inputs.api_logs && 'true' || 'false' }}
+          max_failures: ${{ inputs.stop_on_first_failure && '1' || '0' }}
           playwright_tags: ""
           # Not a secret: the local API seeds the test-user manager with the
           # committed LOCAL_TEST_USER_MANAGER_API_KEY default from api/local.env,
@@ -658,6 +663,7 @@ jobs:
           total_shards: ${{ matrix.total_shards }}
           current_shard: ${{ matrix.shard }}
           api_logs: ${{ inputs.api_logs && 'true' || 'false' }}
+          max_failures: ${{ inputs.stop_on_first_failure && '1' || '0' }}
           playwright_tags: ${{ env.test_group_tags }}
           # Not a secret: the local API seeds the test-user manager with the
           # committed LOCAL_TEST_USER_MANAGER_API_KEY default from api/local.env,
@@ -684,6 +690,7 @@ jobs:
           total_shards: ${{ matrix.total_shards }}
           current_shard: ${{ matrix.shard }}
           api_logs: ${{ inputs.api_logs && 'true' || 'false' }}
+          max_failures: ${{ inputs.stop_on_first_failure && '1' || '0' }}
           playwright_tags: ""
           spec_files: ${{ env.E2E_SPECS_CHANGED }}
           # Not a secret: the local API seeds the test-user manager with the
