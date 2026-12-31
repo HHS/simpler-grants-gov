@@ -45,6 +45,24 @@ describe("getWarningLinkText", () => {
     );
   });
 
+  it.each([
+    ["people[1]--phones[0]--number", "Entry 2, nested entry 1"],
+    ["people[1]--phones[1]--number", "Entry 2, nested entry 2"],
+    ["tags[1]", "Entry 2"],
+  ])("identifies the row of %s", (htmlField, position) => {
+    expect(
+      getWarningLinkText({
+        field: "$.tags[1]",
+        formatted: "Check this value",
+        htmlField,
+        definition: "/properties/tags/items",
+        type: "pattern",
+        message: "pattern",
+        value: null,
+      }),
+    ).toBe(`Check this value (${position})`);
+  });
+
   it("appends FieldList label and entry number for row-aware warnings", () => {
     const warning: FormattedFormValidationWarning = {
       field: "$.contact_people_test[1].first_name",

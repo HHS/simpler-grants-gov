@@ -28,20 +28,15 @@ export const getWarningLinkText = (
   warning: FormattedFormValidationWarning,
 ): string => {
   const baseText = warning.formatted ?? warning.message;
-  const entryMatch = warning.htmlField?.match(/\[(\d+)\]--/);
-  const fieldListLabel = warning.fieldListLabel ?? "";
+  // The current input id includes each row, even after a deletion.
+  const entries = Array.from(
+    warning.htmlField?.matchAll(/\[(\d+)\](?=--|$)/g) ?? [],
+    ([, index]) => Number(index) + 1,
+  );
+  if (!entries.length) return baseText;
 
-  if (!entryMatch) {
-    return baseText;
-  }
-
-  const entryIndex = Number(entryMatch[1]);
-
-  if (Number.isNaN(entryIndex)) {
-    return baseText;
-  }
-
-  const entryNumber = entryIndex + 1;
+  const entryNumber = entries.join(", nested entry ");
+  const fieldListLabel = warning.fieldListLabel;
   const requiredMatch = baseText.match(/^(.*)\s+is required$/i);
 
   if (fieldListLabel && requiredMatch) {

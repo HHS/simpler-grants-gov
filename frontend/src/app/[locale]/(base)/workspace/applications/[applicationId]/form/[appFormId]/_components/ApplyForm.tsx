@@ -51,7 +51,6 @@ type Translator = ((
 interface WidgetSupport {
   validationWarnings:
     FormattedFormValidationWarning[] | FormValidationWarning[];
-  deletedEntryIndexesByFieldListPath: Record<string, number[]>;
   onFieldListEntryDelete: (
     fieldListPath: string,
     deletedEntryIndex: number,
@@ -134,10 +133,11 @@ const ApplyForm = ({
 
   const [formChanged, setFormChanged] = useState<boolean>(false);
   const [attachmentsChanged, setAttachmentsChanged] = useState<boolean>(false);
-  const [
-    deletedEntryIndexesByFieldListPath,
-    setDeletedEntryIndexesByFieldListPath,
-  ] = useState<Record<string, number[]>>({});
+  // Indexes are relative to the list at the time of each deletion. Deleting a parent
+  // can make the same path refer to a different child list.
+  const [deletions, setDeletions] = useState<
+    { fieldListPath: string; deletedEntryIndex: number }[]
+  >([]);
   const [attachmentsUploading, setAttachmentsUploading] = useState<number>(0);
 
   useNavigationGuard({
@@ -161,13 +161,10 @@ const ApplyForm = ({
     fieldListPath: string,
     deletedEntryIndex: number,
   ): void => {
-    setDeletedEntryIndexesByFieldListPath((previousValue) => ({
-      ...previousValue,
-      [fieldListPath]: [
-        ...(previousValue[fieldListPath] ?? []),
-        deletedEntryIndex,
-      ],
-    }));
+    setDeletions((previous) => [
+      ...previous,
+      { fieldListPath, deletedEntryIndex },
+    ]);
   };
 
   const formObject = useMemo(
@@ -182,20 +179,14 @@ const ApplyForm = ({
       return null;
     }
 
-    return Object.entries(deletedEntryIndexesByFieldListPath).reduce<
+    return deletions.reduce<
       FormattedFormValidationWarning[] | FormValidationWarning[] | null
-    >((currentWarnings, [fieldListPath, deletedEntryIndexes]) => {
-      return deletedEntryIndexes.reduce<
-        FormattedFormValidationWarning[] | FormValidationWarning[] | null
-      >((rebasedWarnings, deletedEntryIndex) => {
-        return rebaseFieldListWarningsAfterDelete({
-          rawErrors: rebasedWarnings,
-          fieldListPath,
-          deletedEntryIndex,
-        });
-      }, currentWarnings);
-    }, validationWarnings);
-  }, [validationWarnings, deletedEntryIndexesByFieldListPath]);
+    >(
+      (rawErrors, deletion) =>
+        rebaseFieldListWarningsAfterDelete({ rawErrors, ...deletion }),
+      validationWarnings,
+    );
+  }, [validationWarnings, deletions]);
 
   const attachmentsUploadingCounter: AttachmentsUploadingCounter = useMemo(
     () => ({
@@ -215,14 +206,12 @@ const ApplyForm = ({
       rootFormData: formObject,
       widgetSupport: {
         validationWarnings: displayValidationWarnings ?? [],
-        deletedEntryIndexesByFieldListPath,
         onFieldListEntryDelete: handleFieldListEntryDelete,
         markFormDirty: handleFormEdited,
         attachmentsUploadingCounter,
       },
     }),
     [
-      deletedEntryIndexesByFieldListPath,
       displayValidationWarnings,
       formObject,
       formSchema,
@@ -233,7 +222,7 @@ const ApplyForm = ({
   useEffect(() => {
     // TODO #9633
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDeletedEntryIndexesByFieldListPath({});
+    setDeletions([]);
   }, [savedFormData, validationWarnings]);
 
   if (!formSchema || !formSchema.properties || isEmpty(formSchema.properties)) {

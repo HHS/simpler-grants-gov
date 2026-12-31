@@ -20,6 +20,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { GridContainer } from "@trussworks/react-uswds";
 
+import { includeListWarnings } from "src/components/apply-form/jsonforms/server";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
@@ -111,7 +112,7 @@ async function FormPage({ params }: formPageProps) {
   const isBudgetForm =
     formName.includes("SF-424A") || formName.includes("SF-424C");
 
-  const warnings = isBudgetForm
+  const formatted = isBudgetForm
     ? formValidationWarnings?.map((warning) => ({
         ...warning,
         field: pointerToFieldName(warning.field),
@@ -128,6 +129,15 @@ async function FormPage({ params }: formPageProps) {
           },
         )
       : [];
+  const warnings =
+    jsonFormsUiSchema && formValidationWarnings
+      ? includeListWarnings(
+          formatted ?? [],
+          formValidationWarnings,
+          formSchema,
+          jsonFormsUiSchema,
+        )
+      : formatted;
 
   return (
     <>
@@ -154,7 +164,7 @@ async function FormPage({ params }: formPageProps) {
         <h1 className="margin-top-0">{formName}</h1>
         <ApplyForm
           applicationId={applicationId}
-          validationWarnings={warnings || null}
+          validationWarnings={warnings ?? null}
           savedFormData={applicationResponse}
           formSchema={formSchema}
           uiSchema={formUiSchema}

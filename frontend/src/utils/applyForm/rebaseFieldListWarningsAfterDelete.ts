@@ -27,46 +27,30 @@ export const rebaseFieldListWarningsAfterDelete = ({
     return rawErrors ?? null;
   }
 
-  const escapedFieldListPath = fieldListPath
-    .replace(/^\$\./, "")
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const list = fieldListPath.replace(/^\$\./, "");
+  const prefix = `$.${list}[`;
+  const htmlPrefix = list.replaceAll(".", "--") + "[";
 
   return rawErrors.flatMap((warning) => {
-    const entryAwareFieldMatch = warning.field.match(
-      new RegExp(`^\\$\\.${escapedFieldListPath}\\[(\\d+)\\]\\.(.+)$`),
-    );
+    if (!warning.field.startsWith(prefix)) return [warning];
+    const index = warning.field.slice(prefix.length).match(/^(\d+)\](?:\.|$)/);
+    if (!index) return [warning];
 
-    if (!entryAwareFieldMatch) {
-      return [warning];
-    }
-
-    const [, entryIndexText, storageKey] = entryAwareFieldMatch;
-    const entryIndex = Number(entryIndexText);
-
-    if (Number.isNaN(entryIndex)) {
-      return [warning];
-    }
-
-    if (entryIndex === deletedEntryIndex) {
-      return [];
-    }
-
-    if (entryIndex < deletedEntryIndex) {
-      return [warning];
-    }
-
-    const nextEntryIndex = entryIndex - 1;
-    const nextField = `${fieldListPath}[${nextEntryIndex}].${storageKey}`;
-
-    const nextHtmlField = warning.htmlField
-      ? warning.htmlField.replace(/\[(\d+)\]--/, `[${nextEntryIndex}]--`)
-      : warning.htmlField;
+    const entry = Number(index[1]);
+    if (entry === deletedEntryIndex) return [];
+    if (entry < deletedEntryIndex) return [warning];
 
     return [
       {
         ...warning,
-        field: nextField,
-        htmlField: nextHtmlField,
+        field: warning.field.replace(
+          `${prefix}${entry}]`,
+          `${prefix}${entry - 1}]`,
+        ),
+        htmlField: warning.htmlField?.replace(
+          `${htmlPrefix}${entry}]`,
+          `${htmlPrefix}${entry - 1}]`,
+        ),
       },
     ];
   });
