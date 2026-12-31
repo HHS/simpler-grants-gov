@@ -14,9 +14,14 @@ import playwrightEnv, { SupportedEnvs } from "tests/e2e/playwright-env";
 */
 
 export type TestUserKey =
-  "primaryOrgAdmin" | "orgMember" | "orgMemberWithAgency" | "noAgencyUser";
+  | "primaryOrgAdmin"
+  | "orgMember"
+  | "orgMemberWithAgency"
+  | "noAgencyUser"
+  | "orgCollaborator"
+  | "orgCollaboratorPermissions";
 // Organization ids used to build org-scoped URLs (e.g. the org detail page).
-export type TestOrgKey = "e2eTestOrg";
+export type TestOrgKey = "e2eTestOrg" | "collaboratorOrg";
 
 const targetEnv = playwrightEnv.targetEnv as SupportedEnvs;
 
@@ -34,6 +39,14 @@ const LOCAL_TEST_USER_IDS: Record<TestUserKey, string> = {
   orgMemberWithAgency: "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
   // Authenticated user with no agency associations for the no-agency branch.
   noAgencyUser: "c0ffee00-1234-4e56-89ab-cdef01234567",
+  // Collaborator in the same organization as primaryOrgAdmin, with access to all
+  // applications. No test changes its permissions. Matches
+  // E2E_STABLE_ORG_COLLABORATOR_USER_ID in api/tests/lib/seed_e2e.py.
+  orgCollaborator: "c01ab0f0-7d2e-4f3a-8b4c-5d6e7f8a9bf0",
+  // Collaborator that permission-changing tests are allowed to modify. Local runs
+  // spread those tests over the per-worker pool in sharded-test-user-utils.ts,
+  // of which this is one user.
+  orgCollaboratorPermissions: "c01ab002-7d2e-4f3a-8b4c-5d6e7f8a9b02",
 };
 
 // Staging ids reference users provisioned directly in staging (not by the repo
@@ -49,11 +62,21 @@ const STAGING_TEST_USER_IDS: Record<TestUserKey, string> = {
   orgMemberWithAgency: "ba856cd5-e047-436e-9b6b-f53b4cc534cc",
   // Staging user with no agency membership for the no-agency branch.
   noAgencyUser: "deadbeef-4321-4e56-89ab-cdef01234567",
+  // Collaborator (simpler-grants-e2e-tester+collab01) in the same organization
+  // as the staging primaryOrgAdmin. Holds the "E2E Test User" internal role,
+  // which is what lets the token endpoint spoof a login for it.
+  orgCollaborator: "519cd2bc-7811-49ba-8261-a0be225d58ea",
+  // Collaborator (simpler-grants-e2e-tester+collab02) reserved for tests that
+  // change permissions, so they never affect orgCollaborator. Also holds the
+  // "E2E Test User" internal role.
+  orgCollaboratorPermissions: "9b2fd734-a09b-4bca-9c5a-b6dac82286c1",
 };
 
 const LOCAL_TEST_ORG_IDS: Record<TestOrgKey, string> = {
   // "E2E Test Organization" — orgMember above is a member of this org.
   e2eTestOrg: "e5f6a7b8-c9d0-4e5f-8a0b-1c2d3e4f5061",
+  // "Sally's Soup Emporium": primaryOrgAdmin and the Collaborator pool belong here.
+  collaboratorOrg: "47d95649-c70d-44d9-ae78-68bf848e32f8",
 };
 
 // "E2E Test Organization" — the staging orgMember is a member (not admin) here.
@@ -61,6 +84,8 @@ const LOCAL_TEST_ORG_IDS: Record<TestOrgKey, string> = {
 // can view it.
 const STAGING_TEST_ORG_IDS: Record<TestOrgKey, string> = {
   e2eTestOrg: "9c6fcfb9-029d-4b69-af43-3b41257639f5",
+  // Organization shared by the staging primaryOrgAdmin and orgCollaborator.
+  collaboratorOrg: "7aff8bae-ee30-4c32-a7d0-42ab19c1ebeb",
 };
 
 export const TEST_USER_IDS = {

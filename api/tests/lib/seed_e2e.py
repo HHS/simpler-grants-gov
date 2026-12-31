@@ -65,6 +65,28 @@ E2E_PRIMARY_ORG_ADMIN_POOL_USER_IDS = [
     uuid.UUID("fa5c7491-7ebc-4f4f-8de6-3ac0594d9c6c"),  # pool[9]
 ]
 
+# Collaborator in the same organization whose permissions no test changes. Specs that
+# need a Collaborator with access to all applications (starting and submitting one,
+# viewing rosters) log in as this user. Not part of the pool below.
+E2E_STABLE_ORG_COLLABORATOR_USER_ID = uuid.UUID("c01ab0f0-7d2e-4f3a-8b4c-5d6e7f8a9bf0")
+
+# Collaborators in the same organization as the org admins above. Tests that change a
+# Collaborator's permissions log in as one of these, one per concurrently-running worker,
+# so they never change the shared E2E_ORG_MEMBER_USER_ID or each other's user. Must match
+# ORG_COLLABORATOR_POOL_IDS in utils/auth/sharded-test-user-utils.ts on the frontend side.
+E2E_ORG_COLLABORATOR_POOL_USER_IDS = [
+    uuid.UUID("c01ab001-7d2e-4f3a-8b4c-5d6e7f8a9b01"),
+    uuid.UUID("c01ab002-7d2e-4f3a-8b4c-5d6e7f8a9b02"),
+    uuid.UUID("c01ab003-7d2e-4f3a-8b4c-5d6e7f8a9b03"),
+    uuid.UUID("c01ab004-7d2e-4f3a-8b4c-5d6e7f8a9b04"),
+    uuid.UUID("c01ab005-7d2e-4f3a-8b4c-5d6e7f8a9b05"),
+    uuid.UUID("c01ab006-7d2e-4f3a-8b4c-5d6e7f8a9b06"),
+    uuid.UUID("c01ab007-7d2e-4f3a-8b4c-5d6e7f8a9b07"),
+    uuid.UUID("c01ab008-7d2e-4f3a-8b4c-5d6e7f8a9b08"),
+    uuid.UUID("c01ab009-7d2e-4f3a-8b4c-5d6e7f8a9b09"),
+    uuid.UUID("c01ab00a-7d2e-4f3a-8b4c-5d6e7f8a9b0a"),
+]
+
 # "Sally's Soup Emporium": the organization the primary E2E user (one_org_user in
 # seed_orgs_and_users.py) is ORG_ADMIN of. Pool users must belong to it too so
 # application-creation tests can select the same organization.
@@ -126,6 +148,38 @@ def _build_users_and_tokens(db_session: db.Session) -> None:
             .with_e2e_test_user()
             .with_organization(sally_org, roles=[ORG_ADMIN])
             .with_agency(e2e_agency, roles=[])
+            .build()
+        )
+
+    (
+        UserBuilder(
+            E2E_STABLE_ORG_COLLABORATOR_USER_ID, db_session, "e2e org collaborator (stable)"
+        )
+        .with_e2e_test_user()
+        .with_oauth_login("e2e_org_collaborator_stable")
+        .with_organization(
+            sally_org,
+            roles=[ORG_COLLABORATOR, VIEW_APPLICATIONS, MODIFY_APPLICATIONS, SUBMIT_APPLICATIONS],
+        )
+        .build()
+    )
+
+    # The oauth login gives each user an email, which the organization rosters show and
+    # tests use to find the user's row.
+    for index, collaborator_user_id in enumerate(E2E_ORG_COLLABORATOR_POOL_USER_IDS):
+        (
+            UserBuilder(collaborator_user_id, db_session, "e2e org collaborator (pool)")
+            .with_e2e_test_user()
+            .with_oauth_login(f"e2e_org_collaborator_{index}")
+            .with_organization(
+                sally_org,
+                roles=[
+                    ORG_COLLABORATOR,
+                    VIEW_APPLICATIONS,
+                    MODIFY_APPLICATIONS,
+                    SUBMIT_APPLICATIONS,
+                ],
+            )
             .build()
         )
 

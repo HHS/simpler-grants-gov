@@ -15,7 +15,10 @@
 import { type BrowserContext, type Page } from "@playwright/test";
 import playwrightEnv from "tests/e2e/playwright-env";
 import { createSpoofedSessionCookie } from "tests/e2e/utils/auth/login-utils";
-import { getShardedPrimaryOrgAdminId } from "tests/e2e/utils/auth/sharded-test-user-utils";
+import {
+  getShardedOrgCollaboratorId,
+  getShardedPrimaryOrgAdminId,
+} from "tests/e2e/utils/auth/sharded-test-user-utils";
 import {
   getTestUserId,
   type TestUserKey,
@@ -55,19 +58,27 @@ const fetchE2eSessionToken = async (
 // The user the browser session was created for and its API session token
 export type E2eUserSession = { userId: string; token: string };
 
+// Users that are spread across a seeded pool, one per worker/shard, because tests
+// change their data. Every other key maps to one user.
+const getUserId = (testUserKey: TestUserKey | "pooledOrgCollaborator") => {
+  switch (testUserKey) {
+    case "primaryOrgAdmin":
+      return getShardedPrimaryOrgAdminId();
+    case "pooledOrgCollaborator":
+      return getShardedOrgCollaboratorId();
+    default:
+      return getTestUserId(testUserKey);
+  }
+};
+
 export async function authenticateE2eUser(
   page: Page,
   context: BrowserContext,
   isMobile: boolean,
-  testUserKey: TestUserKey = "primaryOrgAdmin",
+  testUserKey: TestUserKey | "pooledOrgCollaborator" = "primaryOrgAdmin",
   { sessionDurationSeconds }: { sessionDurationSeconds?: number } = {},
 ): Promise<E2eUserSession> {
-  // primaryOrgAdmin is the identity every mutating test shares, so spread it
-  // across the seeded pool per worker/shard. Every other key maps to one user.
-  const userId =
-    testUserKey === "primaryOrgAdmin"
-      ? getShardedPrimaryOrgAdminId()
-      : getTestUserId(testUserKey);
+  const userId = getUserId(testUserKey);
   const token = await fetchE2eSessionToken(userId, sessionDurationSeconds);
   await createSpoofedSessionCookie(context, token, sessionDurationSeconds);
 
