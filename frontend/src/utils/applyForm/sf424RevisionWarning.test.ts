@@ -7,7 +7,10 @@ import {
   processFormSchema,
 } from "src/utils/applyForm/applyFormUtils";
 
-import { prepareJsonFormsUiSchema } from "src/components/apply-form/jsonforms/server";
+import {
+  expandMissingSections,
+  prepareJsonFormsUiSchema,
+} from "src/components/apply-form/jsonforms/server";
 
 jest.mock("src/services/logger/simplerLogger", () => ({
   logger: { warn: jest.fn(), error: jest.fn(), info: jest.fn() },
@@ -50,25 +53,24 @@ describe("SF-424 revision type", () => {
       uiSchema: readJson("ui_schema.json") as never,
       jsonSchema,
     });
-    const { formSchema, conditionalValidationRules } =
-      processFormSchema(jsonSchema);
+    const formData = { application: { application_type: "Revision" } };
 
     const warnings = buildWarningTree(
       uiSchema,
       null,
-      [
-        {
-          field: "$.application.revision",
-          message: "'revision' is a required property",
-          type: "required",
-          value: null,
-        },
-      ],
-      formSchema,
-      {
-        conditionalValidationRules,
-        formData: { application: { application_type: "Revision" } },
-      },
+      expandMissingSections(
+        [
+          {
+            field: "$.application.revision",
+            message: "'revision' is a required property",
+            type: "required",
+            value: null,
+          },
+        ],
+        jsonSchema,
+        formData,
+      ),
+      processFormSchema(jsonSchema).formSchema,
     ).map((warning) => ({
       fieldId: warning.htmlField,
       message: getWarningLinkText(warning),

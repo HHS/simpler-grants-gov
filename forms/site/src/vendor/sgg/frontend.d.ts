@@ -43,7 +43,7 @@ declare module "@sgg/frontend/utils/applyForm/applyFormUtils" {
     parent: any,
     warnings: object[],
     formSchema: RJSFSchema,
-    context?: { conditionalValidationRules?: object; formData?: object },
+    context?: { formData?: object },
   ) => FormattedFormValidationWarning[];
 }
 
@@ -109,6 +109,13 @@ declare module "@sgg/frontend/components/apply-form/jsonforms" {
     message: string;
     formatted?: string;
   };
+  export const expandMissingSections: <
+    T extends { field: string; message: string; type: string },
+  >(
+    warnings: T[],
+    jsonSchema: RJSFSchema,
+    formData?: object,
+  ) => T[];
   export const JsonFormsFields: (props: {
     schema: JsonSchema;
     uischema: UISchemaElement;

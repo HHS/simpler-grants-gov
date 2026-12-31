@@ -3,4 +3,5 @@
 */
 
 export { dataPathToWarningPath } from "./dataPathToWarningPath";
+export { expandMissingSections } from "./expandMissingSections";
 export { toAdditionalErrors, type ApiWarning } from "./toAdditionalErrors";

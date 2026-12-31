@@ -377,11 +377,7 @@ describe("getFormData", () => {
     mockGetSession.mockResolvedValue({ token: "session-token" });
     mockProcessFormSchema.mockReturnValue({
       formSchema: {},
-      conditionalValidationRules: {
-        application: [
-          { if: { required: ["revision"] }, then: { required: ["type"] } },
-        ],
-      },
+      conditionalValidationRules: {},
     });
     mockGetApplicationFormDetails.mockResolvedValue({
       status_code: 200,
@@ -421,11 +417,7 @@ describe("getFormData", () => {
         ombNumber: "4040-0006",
         expirationDate: "2028-06-30",
         formSchema: {},
-        conditionalValidationRules: {
-          application: [
-            { if: { required: ["revision"] }, then: { required: ["type"] } },
-          ],
-        },
+        jsonSchema: {},
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],
@@ -485,7 +477,7 @@ describe("getFormData", () => {
         ombNumber: "4040-0006",
         expirationDate: "2028-06-30",
         formSchema: {},
-        conditionalValidationRules: {},
+        jsonSchema: {},
         formUiSchema: {},
         formRenderer: "sgg",
         formValidationWarnings: [],

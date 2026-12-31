@@ -39,6 +39,7 @@ export {
   sectionName,
   type FormSection,
 } from "./load";
+export { expandMissingSections } from "./warnings";
 
 // --------------------------------------------------
 // Deprecated: SGG adapters, still used by the page and the form library's preview

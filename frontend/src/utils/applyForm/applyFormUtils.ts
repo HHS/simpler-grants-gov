@@ -1,5 +1,4 @@
 import { RJSFSchema } from "@rjsf/utils";
-import Ajv from "ajv";
 import { JSONSchema7 } from "json-schema";
 import mergeAllOf from "json-schema-merge-allof";
 import { get, isObject } from "lodash";
@@ -27,144 +26,8 @@ import { isBasicallyAnObject } from "src/utils/generalUtils";
 /** Optional arguments for buildWarningTree and findValidationErrors. */
 export type WarningContext = {
   rootUiSchema?: UiSchema;
-  /** The if/then rules that processFormSchema removes from the schema. */
-  conditionalValidationRules?: ConditionalValidationRules;
-  /** The saved form data, used to check whether a rule's `if` matches. */
+  /** The saved form data. */
   formData?: object;
-};
-
-let ruleAjv: Ajv | undefined;
-
-// Return undefined if Ajv can't compile the condition, so neither then nor else applies.
-const conditionHolds = (
-  condition: unknown,
-  data: object,
-): boolean | undefined => {
-  try {
-    // Disable strict mode so Ajv doesn't throw on unknown keywords in form schemas.
-    ruleAjv = ruleAjv ?? new Ajv({ strict: false });
-    return ruleAjv.validate(condition as object, data);
-  } catch {
-    return undefined;
-  } finally {
-    // Remove the condition from Ajv's cache. Ajv caches by object identity, and each
-    // request parses a new schema, so a cached condition is never reused.
-    if (isObject(condition)) ruleAjv?.removeSchema(condition);
-  }
-};
-
-const nestedWarningsForField = ({
-  context: { conditionalValidationRules = {}, formData } = {},
-  definition,
-  errors,
-  fieldName,
-  fieldSchema,
-  formSchema,
-  path,
-  uiSchema,
-}: {
-  context?: WarningContext;
-  definition: string;
-  errors: FormValidationWarning[];
-  fieldName: string;
-  fieldSchema: SchemaField;
-  formSchema: RJSFSchema;
-  path: string;
-  uiSchema: UiSchema;
-}): FormattedFormValidationWarning[] => {
-  const parent = definition.replace(/\/properties\/\w+$/, "");
-  const parentFieldDefinition = getFieldSchema({
-    definition: parent,
-    formSchema,
-    schema: undefined,
-  });
-
-  if (!parentFieldDefinition) {
-    return [];
-  }
-
-  // Check for a conditional rule that requires this field, on the parent or any object above it.
-  // The API reports only the missing parent, e.g. $.application.revision.
-  const ancestors = parent.split("/properties/").slice(1);
-  // Only check rules when the API reported the parent missing.
-  const parentWarning = errors.some(
-    ({ field }) => path === `${field}.${fieldName}`,
-  );
-  const conditionallyRequired =
-    parentWarning &&
-    [...ancestors, fieldName].some((_, depth) => {
-      const ruleOwner = ancestors.slice(0, depth);
-      // The missing parent has no data, so check its own rules against an empty object.
-      const ruleData: unknown =
-        (depth ? get(formData, ruleOwner) : formData) ?? {};
-      if (!isObject(ruleData)) return false;
-      const requiredPath = [
-        ...ancestors.slice(depth).flatMap((name) => ["properties", name]),
-        "required",
-      ];
-      // Strip allOf[n] from rule keys. Rules from a model's allOf use keys like application/allOf[0].
-      return Object.entries(conditionalValidationRules)
-        .filter(
-          ([key]) =>
-            key.replace(/\/allOf\[\d+\]/g, "") ===
-            ruleOwner.join("/properties/"),
-        )
-        .flatMap(([, rules]) => rules)
-        .some((rule) => {
-          const requiresField = (branch: unknown) => {
-            const required: unknown = get(branch, requiredPath);
-            return Array.isArray(required) && required.includes(fieldName);
-          };
-          const inThen = requiresField(rule.then);
-          const inElse = requiresField(rule.else);
-          if (!inThen && !inElse) return false;
-          const holds = conditionHolds(rule.if, ruleData);
-          return holds === undefined ? false : holds ? inThen : inElse;
-        });
-    });
-
-  const matchingErrors = errors.filter(({ field }) => {
-    if (conditionallyRequired && path === `${field}.${fieldName}`) {
-      return true;
-    }
-    if (
-      path.includes(field) &&
-      path !== field &&
-      "required" in parentFieldDefinition &&
-      parentFieldDefinition.required?.indexOf(fieldName) !== -1
-    ) {
-      return true;
-    }
-    return false;
-  });
-
-  if (matchingErrors.length < 1) {
-    return [];
-  }
-
-  return matchingErrors.map((error) => {
-    const fieldListLabel = getFieldListLabelFromDefinition({
-      definition,
-      uiSchema,
-    });
-    const message = error.message.replace(/'\S+'/, fieldName);
-    const formatted = formatValidationWarning(fieldName, message, fieldSchema);
-    const formattedWithParent = parentFieldDefinition.title
-      ? `${parentFieldDefinition.title} ${formatted}`
-      : formatted;
-    const htmlField = getHtmlFieldForWarning({
-      definition,
-      field: error.field,
-      schema: fieldSchema,
-    });
-    return {
-      ...error,
-      formatted: formattedWithParent,
-      htmlField,
-      definition,
-      fieldListLabel,
-    };
-  });
 };
 
 // formats warning messages for more helpful display
@@ -260,6 +123,18 @@ export const findValidationErrors = (
       const formatted =
         exclusiveChoiceWarning(directWarning, fieldSchema, context.formData) ??
         formatValidationWarning(fieldName, directWarning.message, fieldSchema);
+      // Add the section's title when the whole section is missing.
+      const section = directWarning.field.replace(/(\[\d+\])?\.\w+$/, "");
+      const sectionTitle =
+        errors.some(
+          ({ field, type }) =>
+            field === section && (type === "required" || type === "minItems"),
+        ) &&
+        getFieldSchema({
+          definition: definition?.replace(/\/properties\/\w+$/, ""),
+          formSchema,
+          schema: undefined,
+        })?.title;
       const htmlField = getHtmlFieldForWarning({
         definition,
         field: directWarning.field,
@@ -268,23 +143,11 @@ export const findValidationErrors = (
 
       return {
         ...directWarning,
-        formatted,
+        formatted: sectionTitle ? `${sectionTitle} ${formatted}` : formatted,
         htmlField,
         definition,
         fieldListLabel,
       };
-    });
-  }
-  if (fieldSchema && definition) {
-    return nestedWarningsForField({
-      context,
-      path,
-      definition,
-      fieldName,
-      errors,
-      fieldSchema,
-      formSchema,
-      uiSchema,
     });
   }
   return [];
@@ -850,10 +713,6 @@ export const processFormSchema = (
   try {
     const { propertiesWithoutComplexConditionals, conditionalValidationRules } =
       extricateConditionalValidationRules(formSchema.properties ?? {});
-    // Rules on the form itself use an empty key, since they aren't inside a property.
-    const formRules = [formSchema, ...(formSchema.allOf ?? [])].filter(
-      (rule) => isObject(rule) && "if" in rule,
-    ) as ConditionalValidationRules[string];
     const condensedProperties = mergeAllOf({
       properties: propertiesWithoutComplexConditionals,
     } as JSONSchema7);
@@ -862,9 +721,7 @@ export const processFormSchema = (
         ...formSchema,
         ...condensedProperties,
       },
-      conditionalValidationRules: formRules.length
-        ? { ...conditionalValidationRules, "": formRules }
-        : conditionalValidationRules,
+      conditionalValidationRules,
     };
   } catch (e) {
     console.error("Error processing schema");

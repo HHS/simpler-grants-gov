@@ -201,6 +201,21 @@ describe("application form page", () => {
   });
 
   it("shows the warning for a missing conditionally required object on its required field", async () => {
+    const formSchema = {
+      type: "object",
+      properties: {
+        application: {
+          type: "object",
+          properties: {
+            application_type: { type: "string" },
+            revision: {
+              type: "object",
+              properties: { type: { type: "string", title: "Type" } },
+            },
+          },
+        },
+      },
+    };
     mockGetFormData.mockResolvedValue({
       data: {
         applicationName: "Application",
@@ -208,31 +223,23 @@ describe("application form page", () => {
         formId: "form",
         applicationAttachments: [],
         applicationResponse: { application: { application_type: "Revision" } },
-        formSchema: {
-          type: "object",
-          properties: {
-            application: {
-              type: "object",
-              properties: {
-                application_type: { type: "string" },
-                revision: {
-                  type: "object",
-                  properties: { type: { type: "string", title: "Type" } },
-                },
+        formSchema,
+        jsonSchema: {
+          ...formSchema,
+          if: {
+            properties: {
+              application: {
+                properties: { application_type: { const: "Revision" } },
               },
             },
           },
-        },
-        conditionalValidationRules: {
-          application: [
-            {
-              if: { properties: { application_type: { const: "Revision" } } },
-              then: {
-                required: ["revision"],
+          then: {
+            properties: {
+              application: {
                 properties: { revision: { required: ["type"] } },
               },
             },
-          ],
+          },
         },
         formUiSchema: [
           {

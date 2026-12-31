@@ -19,7 +19,7 @@ import { SF424_R_R_REQUIRED_FIELD_ERRORS } from "tests/e2e/apply/fixtures/sf424-
 import { SF424_SHORT_GENERATED_REQUIRED_FIELD_ERRORS } from "tests/e2e/apply/fixtures/sf424short-field-definitions";
 import type { FieldError } from "tests/e2e/utils/forms/verify-form-errors-utils";
 
-import { prepareJsonFormsUiSchema } from "./server";
+import { expandMissingSections, prepareJsonFormsUiSchema } from "./server";
 
 jest.mock("src/services/logger/simplerLogger", () => ({
   logger: { warn: jest.fn(), error: jest.fn(), info: jest.fn() },
@@ -127,8 +127,7 @@ const emptySaveAlerts = (form: string) => {
     uiSchema: readForm(form, "ui_schema.json") as never,
     jsonSchema,
   });
-  const { formSchema, conditionalValidationRules } =
-    processFormSchema(jsonSchema);
+  const { formSchema } = processFormSchema(jsonSchema);
   const answers = {
     ...blankSections(formSchema),
     ...prePopulated(readForm(form, "rule_schema.json") ?? {}),
@@ -136,9 +135,12 @@ const emptySaveAlerts = (form: string) => {
   const warnings = buildWarningTree(
     uiSchema,
     null,
-    emptySaveWarnings(jsonSchema, answers),
+    expandMissingSections(
+      emptySaveWarnings(jsonSchema, answers),
+      jsonSchema,
+      answers,
+    ),
     formSchema,
-    { conditionalValidationRules, formData: answers },
   );
   // The page lists a warning once per field and message.
   const unique = new Map(

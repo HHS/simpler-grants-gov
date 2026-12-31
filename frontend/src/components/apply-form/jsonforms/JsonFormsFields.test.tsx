@@ -5,6 +5,7 @@ import {
   type JsonSchema,
   type UISchemaElement,
 } from "@jsonforms/core";
+import type { RJSFSchema } from "@rjsf/utils";
 import {
   fireEvent,
   render,
@@ -15,6 +16,7 @@ import {
 
 import {
   defaultRenderers,
+  expandMissingSections,
   JsonFormsFields,
   RANK,
   type JsonFormsFieldsProps,
@@ -234,35 +236,37 @@ describe("JsonFormsFields", () => {
     expect(screen.getByTestId("title")).toHaveValue("Saved title");
   });
 
-  it("shows a warning about a missing object on the required field the page matched it to", () => {
+  it("shows a missing section's warning on its required question", () => {
+    const schema: RJSFSchema = {
+      type: "object",
+      properties: {
+        applicant: {
+          type: "object",
+          required: ["first_name"],
+          properties: { first_name: { type: "string", title: "First Name" } },
+        },
+      },
+    };
     render(
       <form>
         <JsonFormsFields
-          schema={{
-            type: "object",
-            properties: {
-              applicant: {
-                type: "object",
-                required: ["first_name"],
-                properties: {
-                  first_name: { type: "string", title: "First Name" },
-                },
-              },
-            },
-          }}
+          schema={schema as object}
           uischema={{
             type: "Control",
             scope: "#/properties/applicant/properties/first_name",
           }}
           data={{}}
-          warnings={[
-            {
-              field: "$.applicant",
-              message: "'applicant' is a required property",
-              formatted: "First Name is required",
-              definition: "/properties/applicant/properties/first_name",
-            },
-          ]}
+          warnings={expandMissingSections(
+            [
+              {
+                field: "$.applicant",
+                message: "'applicant' is a required property",
+                type: "required",
+                value: null,
+              },
+            ],
+            schema,
+          )}
         />
       </form>,
     );
