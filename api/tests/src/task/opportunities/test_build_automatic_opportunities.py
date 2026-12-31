@@ -70,7 +70,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
 
     # Grab the opportunities created from the task itself
     opportunities = task.opportunities
-    assert len(opportunities) == 88
+    assert len(opportunities) == 96
 
     # Figure out the forms we added to each opportunity
     opp_form_ids_for_opps = set()
@@ -87,7 +87,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     # There should also be one opportunity with every form
     assert all_form_ids in opp_form_ids_for_opps
 
-    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 88
+    assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 96
     assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 0
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
 
@@ -102,13 +102,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
         assert len(competition.public_competition_id) <= PUBLIC_COMPETITION_ID_MAX_LENGTH
         assert competition.public_competition_id.isupper()
         assert competition.competition_title
-    # SIMP-SHARED-001 is intentionally used on both SIMP and SIMP-SUB agencies to test
-    # the FundingOpportunityNumber SOAP filter returning submissions from multiple agencies.
-    # This means two competitions will share the same public_competition_id (SIMP-SHARED-001-C01).
-    shared_opp_duplicate_count = 1
-    assert (
-        len(set(public_competition_ids)) == len(public_competition_ids) - shared_opp_duplicate_count
-    )
+    assert len(set(public_competition_ids)) == len(public_competition_ids)
 
     # Default titles include the form name so the competitions are easy to tell apart
     titles_by_opp_number = {
@@ -123,7 +117,7 @@ def test_build_automatic_opportunities(enable_factory_create, db_session, forms)
     assert len(task.opportunities) == 0
 
     assert task.metrics[task.Metrics.OPPORTUNITY_CREATED_COUNT] == 0
-    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 88
+    assert task.metrics[task.Metrics.OPPORTUNITY_ALREADY_EXIST_COUNT] == 96
     # Nothing is missing, so nothing is backfilled or changed
     assert task.metrics[task.Metrics.COMPETITION_BACKFILLED_COUNT] == 0
     assert [c.public_competition_id for c in competitions] == public_competition_ids
@@ -303,8 +297,18 @@ def test_opportunity_ids_are_consistent_across_runs(enable_factory_create, db_se
         "SGG-indv-only-test": uuid.UUID("10000000-0000-0000-0000-000000000002"),
         "MOCK-R25AS00293-Dec102025": uuid.UUID("10000000-0000-0000-0000-000000000003"),
         "MOCK-O-OVW-2025-172425-Dec102025": uuid.UUID("10000000-0000-0000-0000-000000000004"),
-        "SIMP-UNIQUE-001": uuid.UUID("10000000-0000-0000-0000-000000000005"),
-        "SIMP-SUB-UNIQUE-001": uuid.UUID("10000000-0000-0000-0000-000000000007"),
+        "SIMP-001": uuid.UUID("10000000-0000-0000-0000-000000000005"),
+        "SIMP-002": uuid.UUID("10000000-0000-0000-0000-000000000006"),
+        "SIMP-SUB-001": uuid.UUID("10000000-0000-0000-0000-000000000007"),
+        "SIMP-SUB-002": uuid.UUID("10000000-0000-0000-0000-000000000008"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG001": uuid.UUID("20000000-0000-0000-0001-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG002": uuid.UUID("20000000-0000-0000-0001-000000000002"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG003": uuid.UUID("20000000-0000-0000-0002-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG004": uuid.UUID("20000000-0000-0000-0002-000000000002"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG005": uuid.UUID("20000000-0000-0000-0003-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG006": uuid.UUID("20000000-0000-0000-0003-000000000002"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG007": uuid.UUID("20000000-0000-0000-0004-000000000001"),
+        "SIMP-SUB-TEST-CERT-SF424-PKG008": uuid.UUID("20000000-0000-0000-0004-000000000002"),
         "SGG-indv-only-test-1": uuid.UUID("10000000-0000-0000-0000-000000000009"),
         "SGG-indv-only-test-2": uuid.UUID("10000000-0000-0000-0000-000000000010"),
         "SGG-indv-only-test-3": uuid.UUID("10000000-0000-0000-0000-000000000011"),
