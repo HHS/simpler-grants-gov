@@ -119,6 +119,12 @@ def test_user_get_applications_success(
     assert response.json["message"] == "Success"
     assert "data" in response.json
 
+    pagination = response.json["pagination_info"]
+    assert pagination["page_offset"] == 1
+    assert pagination["page_size"] == 25
+    assert pagination["total_records"] == 2
+    assert pagination["total_pages"] == 1
+
     # Check that we got both applications
     applications = response.json["data"]
     assert len(applications) == 2

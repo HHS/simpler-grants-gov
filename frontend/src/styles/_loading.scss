@@ -55,6 +55,25 @@ $spinner-size: units(4);
   }
 }
 
+.paginated-table__content--loading {
+  opacity: 0.55;
+}
+
+// Stay in view when the page change starts from the pagination under a long table.
+.paginated-table__loading {
+  position: sticky;
+  top: units(6);
+  z-index: 1;
+  background-color: color("white");
+}
+
+// The USWDS page list does not wrap. On a narrow screen the previous and next
+// controls otherwise sit outside the viewport.
+.paginated-table .usa-pagination__list {
+  flex-wrap: wrap;
+  row-gap: units(0.5);
+}
+
 .grants-pagination.disabled {
   opacity: 0.5;
   cursor: not-allowed;
