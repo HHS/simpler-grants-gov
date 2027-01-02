@@ -3,6 +3,7 @@ import type { RJSFSchema } from "@rjsf/utils";
 import {
   convertJsonFormsUiSchema,
   defaultRenderers,
+  expandMissingSections,
   HeadingLevel,
   JsonFormsFields,
 } from "@sgg/frontend/components/apply-form/jsonforms";
@@ -38,8 +39,8 @@ export const SggFormRenderer = ({
   showErrors,
   onChange,
 }: FormRendererProps) => {
-  const { formSchema, conditionalValidationRules } = useMemo(
-    () => processFormSchema(schema as RJSFSchema),
+  const formSchema = useMemo(
+    () => processFormSchema(schema as RJSFSchema).formSchema as RJSFSchema,
     [schema],
   );
   const sggUiSchema = useMemo(
@@ -55,9 +56,13 @@ export const SggFormRenderer = ({
       buildWarningTree(
         sggUiSchema,
         null,
-        toValidationWarnings(validate.errors ?? []),
+        expandMissingSections(
+          toValidationWarnings(validate.errors ?? []),
+          schema as RJSFSchema,
+          next as object,
+        ),
         formSchema,
-        { conditionalValidationRules, formData: next as object },
+        { formData: next as object },
       ),
     );
   };

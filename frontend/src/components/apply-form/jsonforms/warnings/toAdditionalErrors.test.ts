@@ -13,35 +13,6 @@ describe("toAdditionalErrors", () => {
     ]);
   });
 
-  it.each([
-    [
-      "$.applicant.name",
-      "/properties/applicant/properties/name/properties/first_name",
-      "/applicant/name/first_name",
-    ],
-    [
-      "$.applicant",
-      "/properties/applicant/properties/name/properties/first_name",
-      "/applicant/name/first_name",
-    ],
-    [
-      "$.people[1].name",
-      "/properties/people/items/properties/name/properties/first_name",
-      "/people/1/name/first_name",
-    ],
-    ["$.title", "/properties/title", "/title"],
-    // No index for the entry, so the warning stays on the list.
-    ["$.people", "/properties/people/items/properties/first_name", "/people"],
-    ["$.other", "/properties/applicant/properties/name", "/other"],
-  ])(
-    "points a warning on %s that the page matched to %s at %s",
-    (field, definition, instancePath) => {
-      expect(toAdditionalErrors([{ field, definition, message: "m" }])).toEqual(
-        [expect.objectContaining({ instancePath })],
-      );
-    },
-  );
-
   it("shows a warning's formatted message when it has one", () => {
     expect(
       toAdditionalErrors([

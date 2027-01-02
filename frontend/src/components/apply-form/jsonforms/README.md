@@ -12,7 +12,7 @@ The folders follow a form's lifecycle. Each stage's `index.ts` is its seam: stab
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `load/` (server) | `getFormData` prepares the form. `formOutline` lists its sections; `findUnsupportedControls` finds controls that can't render | The SGG section/field tree (`convertJsonFormsUiSchema`), read by navigation, `buildWarningTree` and the UI schema validator  | Navigation reads `formOutline` and the warnings summary reads the API's warnings |
 | `renderers/`     | `JsonFormsFields` renders the form with our USWDS renderer set                                                                | `SggWidgetControl` draws a control with an SGG widget, for controls without a native renderer                                | `renderers/index.test.ts` shows no control resolving to an SGG widget            |
-| `warnings/`      | The page's API warnings reach each control through JSON Forms' `additionalErrors`                                             | Nothing                                                                                                                      | —                                                                                |
+| `warnings/`      | `expandMissingSections` finds the questions in a missing section, and `additionalErrors` passes each control its warnings     | Nothing                                                                                                                      | —                                                                                |
 | `answers/`       | The page saves the answers                                                                                                    | The save action reads the HTML `<form>`'s FormData, so inputs need SGG field names (`dataPathToHtmlName`: `people[0]--name`) | The page saves the JSON Forms data from `onChange`                               |
 
 ## Public API
@@ -20,8 +20,8 @@ The folders follow a form's lifecycle. Each stage's `index.ts` is its seam: stab
 Import from `index.ts`, or `server.ts` on the server. Lint rules (below) block imports of anything else.
 
 - **The page and print view:** `JsonFormsFields` and its props, `JsonFormsUiSchema`, `ApiWarning`.
-- **The server:** `prepareJsonFormsUiSchema` in `server.ts`, kept apart so the server logger stays out of client bundles.
-- **Renderer authors and the form library:** `defaultRenderers`, `uswdsRenderers`, `RANK`, `FormPage`, `isFieldRequired`, `HeadingLevel`, `Heading`, `useHeadingLevel`, `FORM_HEADING_LEVEL`, `MarkdownDescription`, `formOutline`, `sectionId`, `findUnsupportedControls`.
+- **The server:** `prepareJsonFormsUiSchema` and `expandMissingSections` in `server.ts`, kept apart so the server logger stays out of client bundles.
+- **Renderer authors and the form library:** `defaultRenderers`, `uswdsRenderers`, `RANK`, `FormPage`, `isFieldRequired`, `HeadingLevel`, `Heading`, `useHeadingLevel`, `FORM_HEADING_LEVEL`, `MarkdownDescription`, `formOutline`, `sectionId`, `findUnsupportedControls`, `expandMissingSections`.
 - **Deprecated:** `sggRenderers`, `SggWidgetContext`, `convertJsonFormsUiSchema`, `controlToNodes`.
 
 `JsonFormsFields` takes the standard `<JsonForms>` props (`schema`, `uischema`, `data`, `readonly`, `config`, `onChange`, `renderers`) and three from the page:

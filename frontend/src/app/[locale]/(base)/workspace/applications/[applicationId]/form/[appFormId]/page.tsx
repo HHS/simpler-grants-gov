@@ -20,6 +20,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { GridContainer } from "@trussworks/react-uswds";
 
+import { expandMissingSections } from "src/components/apply-form/jsonforms/server";
 import Breadcrumbs from "src/components/core/Breadcrumbs";
 import { UnauthenticatedMessage } from "src/components/core/UnauthenticatedMessage";
 
@@ -100,7 +101,7 @@ async function FormPage({ params }: formPageProps) {
     formId,
     formName,
     formSchema,
-    conditionalValidationRules,
+    jsonSchema,
     formUiSchema,
     jsonFormsUiSchema,
     formValidationWarnings,
@@ -120,12 +121,13 @@ async function FormPage({ params }: formPageProps) {
       ? buildWarningTree(
           formUiSchema,
           null,
-          formValidationWarnings,
+          expandMissingSections(
+            formValidationWarnings,
+            jsonSchema,
+            applicationResponse,
+          ),
           formSchema,
-          {
-            conditionalValidationRules,
-            formData: applicationResponse,
-          },
+          { formData: applicationResponse },
         )
       : [];
 

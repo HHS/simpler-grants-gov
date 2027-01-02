@@ -11,6 +11,8 @@ import { convertJsonFormsUiSchema } from "src/components/apply-form/jsonforms/lo
   getFormData. Kept apart from index.ts so the server logger stays out of client bundles.
 */
 
+export { expandMissingSections } from "src/components/apply-form/jsonforms/warnings";
+
 /**
  * Return the section/field tree for a JSON Forms form, which navigation, warnings and the
  * UI schema validator read. Log each control the form can't render. Throw if the form's
